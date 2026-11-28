@@ -139,7 +139,13 @@
     }
 
     function enhanceLegacyCard(li) {
-        if (li.querySelector('.word_line') || li.querySelector('.ci_word_head')) return;
+        if (li.querySelector('.ci_word_head')) return;
+        // 旧页面用 word_line 结构但漏了 word-card 类，CSS 不会隐藏释义，
+        // 按钮也找不到卡片；这里补上类，让旧页面恢复“先隐藏后显示”。
+        if (li.querySelector('.word_line')) {
+            li.classList.add('word-card');
+            return;
+        }
         var container = li.querySelector(':scope > span');
         if (!container) return;
         var code = container.querySelector('code.en');
@@ -187,12 +193,25 @@
         }
     }
 
+    function initLegacyCardToggles() {
+        // 旧页面自带 .card_toggle 按钮；默认先隐藏 .answer，点击按钮再显示。
+        document.querySelectorAll('.word_div > li').forEach(function (li) {
+            var button = li.querySelector('.card_toggle');
+            var answer = li.querySelector('.answer');
+            if (!button || !answer) return;
+            answer.style.display = 'none';
+            button.textContent = '显示';
+            button.setAttribute('aria-expanded', 'false');
+        });
+    }
+
     function prepareCards() {
         document.body.classList.add('word-scroll-page');
         document.querySelectorAll('.word_div > li').forEach(function (li) {
             if (enhanceExistingCard(li)) return;
             enhanceLegacyCard(li);
         });
+        initLegacyCardToggles();
         ensureRevealButton();
         syncRevealButton();
     }
@@ -270,6 +289,21 @@
     }
 
     document.addEventListener('click', function (event) {
+        // 旧页面自带的单卡显示/隐藏按钮
+        var toggle = event.target.closest('.card_toggle');
+        if (toggle) {
+            event.preventDefault();
+            event.stopPropagation();
+            var card = toggle.closest('.word_div > li');
+            var answer = card && card.querySelector('.answer');
+            if (!answer) return;
+            var show = answer.style.display === 'none';
+            answer.style.display = show ? '' : 'none';
+            toggle.textContent = show ? '隐藏' : '显示';
+            toggle.setAttribute('aria-expanded', show ? 'true' : 'false');
+            return;
+        }
+
         var li = event.target.closest('.word_div > li.word-card');
         if (!li) return;
 

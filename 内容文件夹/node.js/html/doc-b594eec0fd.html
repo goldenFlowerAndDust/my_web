@@ -5,20 +5,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="theme-color" content="#425fe8">
 <title>第七节课 ｜ http 模块：自己搭一个 Web 服务器 · Node.js 笔记</title>
-<link rel="stylesheet" href="../共享配置/vendor/katex/katex.min.css?v=1795535133865">
-<link rel="stylesheet" href="../共享配置/css/notes.css?v=1795535133865">
+<link rel="stylesheet" href="../共享配置/vendor/katex/katex.min.css?v=1795878175798">
+<link rel="stylesheet" href="../共享配置/css/notes.css?v=1795878175798">
 </head>
 <body class="reader-page">
-<main class="reader-shell">
+<header class="topbar">
+  <a class="topbar-back" href="index.html?v=1795878218096">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+</header>
+<main class="reader-shell reader-single">
   <div class="doc-wrap">
     <header class="doc-head">
-      <span class="card-tag">课堂</span>
+      <span class="card-tag">第七节课——HTTP模块</span>
       <h1>第七节课 ｜ http 模块：自己搭一个 Web 服务器</h1>
       <div class="doc-meta">数据来源：课堂/第七节课——HTTP模块/第七节课-总结.md · 更新于 2026-11-10</div>
     </header>
-    <article class="doc"><blockquote><p>板块定位：Node 从「玩文件」进入「对外提供服务」，理解 <code>req / res</code> 这对东西，是后面 Express 的地基。本板块已有文件：<code>HTTP模块.js</code>（两个服务器：文本响应 + 文件下载）、<code>image/</code>（三层报错截图）</p></blockquote>
+    <article class="doc"><blockquote><p>板块定位：Node 从「玩文件」进入「对外提供服务」，理解 <code>req / res</code> 这对东西，是后面 Express 的地基。<br>本板块已有文件：<code>HTTP模块.js</code>（两个服务器：文本响应 + 文件下载）、<code>image/</code>（三层报错截图）</p></blockquote>
 <hr>
 <h2 id="sec-1">一、重点</h2>
 <ol><li>服务器 = 一个<strong>一直挂着的进程</strong>，监听端口，每来一个请求就执行一次回调。</li><li><code>http.createServer((req, res) =&gt; {})</code> 的等价写法是 <code>server.on('request', cb)</code>。</li><li><code>req</code> 是「请求」：网址、方法、请求头；<code>res</code> 是「响应」：状态码、响应头、正文。</li><li><strong>响应头决定浏览器怎么处理内容</strong>：<code>Content-Type</code> 决定「当文本/图片/下载」，<code>Content-Disposition</code> 决定「直接打开还是下载」。</li><li>大文件不要一次读进内存，用 <code>fs.createReadStream().pipe(res)</code> 流式输出。</li></ol>
@@ -88,8 +93,8 @@ req.on('end', () =&gt; { console.log('收到：', body) })</code></pre>
   </div>
 </main>
 <footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：课堂/第七节课——HTTP模块/第七节课-总结.md</span></footer>
-<script src="../共享配置/vendor/katex/katex.min.js?v=1795535133865"></script>
-<script src="../共享配置/vendor/katex/auto-render.min.js?v=1795535133865"></script>
+<script src="../共享配置/vendor/katex/katex.min.js?v=1795878175798"></script>
+<script src="../共享配置/vendor/katex/auto-render.min.js?v=1795878175798"></script>
 <script>
 try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
 </script>

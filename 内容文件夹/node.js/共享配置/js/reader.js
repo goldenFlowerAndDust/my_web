@@ -155,6 +155,7 @@
       link.textContent = item.text;
       link.dataset.target = item.id;
       if (item.level === 3) link.className = "lv3";
+      else if (item.level === 1) link.className = "lv1";
       tocEl.appendChild(link);
     });
 
@@ -238,6 +239,8 @@
   };
 
   /* ---------- 翻页 ---------- */
+  const buildQuery = INDEX.buildId ? "?v=" + encodeURIComponent(INDEX.buildId) : "";
+
   const buildPager = (index) => {
     if (!pagerEl) return;
     pagerEl.innerHTML = "";
@@ -247,7 +250,7 @@
 
     if (prev) {
       const link = document.createElement("a");
-      link.href = "view.html#doc=" + encodeURIComponent(prev.slug);
+      link.href = "view.html" + buildQuery + "#doc=" + encodeURIComponent(prev.slug);
       link.innerHTML = `<small>← 上一篇</small><strong>${prev.title}</strong>`;
       pagerEl.appendChild(link);
     } else {
@@ -257,7 +260,7 @@
     if (next) {
       const link = document.createElement("a");
       link.className = "next";
-      link.href = "view.html#doc=" + encodeURIComponent(next.slug);
+      link.href = "view.html" + buildQuery + "#doc=" + encodeURIComponent(next.slug);
       link.innerHTML = `<small>下一篇 →</small><strong>${next.title}</strong>`;
       pagerEl.appendChild(link);
     } else {
@@ -271,8 +274,19 @@
     if (!force && hash && !hash.startsWith(DOC_PREFIX)) return;
 
     const slug = slugFromHash();
-    const index = INDEX.docs.findIndex((doc) => doc.slug === slug);
-    const doc = index >= 0 ? INDEX.docs[index] : INDEX.docs[0];
+    let index = 0;
+    if (slug) {
+      index = INDEX.docs.findIndex((doc) => doc.slug === slug);
+      if (index < 0) {
+        fail(`找不到这篇笔记：${slug}。请回到目录重新点击，或重新运行一次构建脚本。`);
+        if (titleEl) titleEl.textContent = "笔记未找到";
+        if (catEl) catEl.textContent = "未找到";
+        if (metaEl) metaEl.innerHTML = "";
+        return;
+      }
+    }
+
+    const doc = INDEX.docs[index];
     if (!doc) {
       fail("没有可显示的笔记。");
       return;
@@ -283,7 +297,7 @@
     /* 头部立刻显示（元数据来自索引，不必等正文） */
     if (barTitle) barTitle.textContent = doc.title;
     if (titleEl) titleEl.textContent = doc.title;
-    if (catEl) catEl.textContent = doc.category || "未分类";
+    if (catEl) catEl.textContent = (doc.short || doc.category || "未分类") + (doc.kind === "SQL" ? " · SQL" : "");
     if (metaEl) {
       const sourceText = String(doc.source || "").replace(/[&<>"]/g, (ch) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"
@@ -303,7 +317,8 @@
 
     if (!window.location.hash) {
       try {
-        history.replaceState(null, "", DOC_PREFIX + encodeURIComponent(doc.slug));
+        const search = window.location.search || "";
+        history.replaceState(null, "", search + DOC_PREFIX + encodeURIComponent(doc.slug));
       } catch (error) { /* file:// 下个别浏览器禁止改地址 */ }
     }
 
@@ -373,7 +388,7 @@
       if (tocPanel && tocPanel.classList.contains("is-open")) {
         tocPanel.classList.remove("is-open");
       } else {
-        window.location.href = "index.html";
+        window.location.href = "index.html" + buildQuery;
       }
     }
     if (event.key === "ArrowLeft") {

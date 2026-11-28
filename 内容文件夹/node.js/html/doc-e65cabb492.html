@@ -5,20 +5,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="theme-color" content="#425fe8">
 <title>学生管理系统 · 工程文档 · Node.js 笔记</title>
-<link rel="stylesheet" href="../共享配置/vendor/katex/katex.min.css?v=1795535133865">
-<link rel="stylesheet" href="../共享配置/css/notes.css?v=1795535133865">
+<link rel="stylesheet" href="../共享配置/vendor/katex/katex.min.css?v=1795878175798">
+<link rel="stylesheet" href="../共享配置/css/notes.css?v=1795878175798">
 </head>
 <body class="reader-page">
-<main class="reader-shell">
+<header class="topbar">
+  <a class="topbar-back" href="index.html?v=1795878218096">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+</header>
+<main class="reader-shell reader-single">
   <div class="doc-wrap">
     <header class="doc-head">
-      <span class="card-tag">课堂</span>
+      <span class="card-tag">第十二节课——完整项目</span>
       <h1>学生管理系统 · 工程文档</h1>
       <div class="doc-meta">数据来源：课堂/第十二节课——完整项目/学生管理系统/工程文档.md · 更新于 2026-11-20</div>
     </header>
-    <article class="doc"><blockquote><p>版本：v1.0 ｜ 日期：2026-11-20  一句话：一个最小但<strong>完整</strong>的全栈项目——前端页面能查、能加、能改、能删，所有操作真实落到 MySQL。</p></blockquote>
+    <article class="doc"><blockquote><p>版本：v1.0 ｜ 日期：2026-11-20<br>一句话：一个最小但<strong>完整</strong>的全栈项目——前端页面能查、能加、能改、能删，所有操作真实落到 MySQL。</p></blockquote>
 <blockquote><p>📂 <strong>目录约定</strong></p>
 <ul><li><strong>根目录</strong>：只有文档和 <code>.env.example</code> —— 你自己写代码的地方</li><li><strong><code>示例\</code></strong>：完整可运行的参考实现</li><li>本文下面提到的 <code>server.js</code>、<code>db.js</code>、<code>public/</code>、<code>init.sql</code>、<code>启动.cmd</code>，<strong>都位于 <code>示例\</code> 下</strong>（为简洁省略前缀）</li></ul></blockquote>
 <hr>
@@ -141,7 +146,7 @@ editingId === 9     →  表单是“编辑”，按钮文字「保存修改」
 <table><thead><tr><th>实践</th><th>在本项目里的样子</th><th>为什么重要</th></tr></thead><tbody><tr><td><strong>配置与代码分离</strong></td><td><code>.env</code> + <code>process.env</code>，代码里零密码</td><td>换环境不用改代码；密码不进 Git</td></tr><tr><td><strong>忽略敏感文件</strong></td><td><code>.gitignore</code> 里有 <code>.env</code>、<code>node_modules/</code></td><td>一次失误就能把密码传上 GitHub</td></tr><tr><td><strong>依赖只装一次</strong></td><td>根目录 <code>node_modules</code>，示例通过「向上查找」共用</td><td>子目录不需要再装一遍包</td></tr><tr><td><strong>连接池</strong></td><td><code>db.js</code> 里 <code>createPool</code></td><td>并发请求复用连接，不反复握手</td></tr><tr><td><strong>参数化查询</strong></td><td>所有 SQL 都用 <code>?</code></td><td>防 SQL 注入</td></tr><tr><td><strong>统一错误处理</strong></td><td><code>server.js:142</code> 的 4 参数中间件</td><td>避免每个接口都写一遍 try/catch 的返回</td></tr><tr><td><strong>REST 语义</strong></td><td>GET 查、POST 增、PUT 改、DELETE 删</td><td>别人（和未来的你）一看就懂</td></tr><tr><td><strong>一键启动</strong></td><td><code>示例\启动.cmd</code></td><td>不用记命令，也不用担心忘参数</td></tr></tbody></table>
 <hr>
 <h2 id="sec-25">八、知识清单（独立完成需要掌握的全部）</h2>
-<blockquote><p>用法：逐条自评。<strong>“掌握标准”能不看资料做到，才打勾。</strong>优先级：★★★ 不会就写不出来；★★ 决定代码质量；★ 锦上添花。</p></blockquote>
+<blockquote><p>用法：逐条自评。<strong>“掌握标准”能不看资料做到，才打勾。</strong><br>优先级：★★★ 不会就写不出来；★★ 决定代码质量；★ 锦上添花。</p></blockquote>
 <h3 id="sec-26">8.1 HTML（★★★ 基础）</h3>
 <table><thead><tr><th>知识点</th><th>掌握标准</th><th>本项目位置</th></tr></thead><tbody><tr><td>表单 <code>&lt;form&gt;</code> + <code>submit</code> 事件</td><td>知道默认会刷新页面，会用 <code>e.preventDefault()</code> 阻止</td><td>index.html 表单</td></tr><tr><td><code>&lt;input&gt;</code> 的 type / required / maxlength</td><td>能约束输入，知道 <code>required</code> 是浏览器原生校验</td><td>学号/姓名/年龄</td></tr><tr><td><code>&lt;select&gt;</code> + <code>&lt;option&gt;</code></td><td>能写出固定选项的下拉框</td><td>性别</td></tr><tr><td><code>&lt;table&gt;/&lt;thead&gt;/&lt;tbody&gt;/&lt;tr&gt;/&lt;th&gt;/&lt;td&gt;</code></td><td>能徒手写出带表头的表格</td><td>列表</td></tr><tr><td><code>colspan</code></td><td>知道空数据时一行占满所有列</td><td>“没有数据”提示</td></tr><tr><td><code>id</code> vs <code>class</code></td><td>id 唯一用于 JS 取元素，class 可重复用于样式</td><td>全项目</td></tr><tr><td><code>label</code> 包裹 input</td><td>点文字也能聚焦输入框</td><td>表单</td></tr></tbody></table>
 <h3 id="sec-27">8.2 CSS（★★）</h3>
@@ -162,17 +167,17 @@ editingId === 9     →  表单是“编辑”，按钮文字「保存修改」
 <table><thead><tr><th>知识点</th><th>掌握标准</th></tr></thead><tbody><tr><td><code>.env</code> + <code>.gitignore</code></td><td>会配置，且知道<strong>为什么密码不能进仓库</strong></td></tr><tr><td>连接池 vs 单连接</td><td>能说出池子解决了什么</td></tr><tr><td>REST 命名</td><td>资源用名词复数：<code>/api/students</code></td></tr><tr><td>统一的错误返回格式</td><td>前端只写一次错误处理</td></tr><tr><td>日志</td><td>至少 <code>console.error</code> 带上 code 和 message</td></tr></tbody></table>
 <hr>
 <h2 id="sec-35">九、从零独立完成（照着打勾）</h2>
-<blockquote><p>想做第二遍时，<strong>不要看现有代码</strong>，从空文件夹开始，按这份清单走。括号里是参考耗时，熟练后应该更快。</p></blockquote>
+<blockquote><p>想做第二遍时，<strong>不要看现有代码</strong>，从空文件夹开始，按这份清单走。<br>括号里是参考耗时，熟练后应该更快。</p></blockquote>
 <h3 id="sec-36">阶段 A：环境与骨架（20 分钟）</h3>
-<ul><li>[ ] 新建文件夹，<code>npm init -y</code></li><li>[ ] <code>npm install express mysql2</code></li><li>[ ] 确认 <code>node -v</code>、MySQL 服务在跑</li><li>[ ] 建 <code>public/</code> 目录</li></ul>
+<ul><li class="task"><span class="task-box" aria-hidden="true"></span><span class="task-text">新建文件夹，<code>npm init -y</code></span></li><li class="task"><span class="task-box" aria-hidden="true"></span><span class="task-text"><code>npm install express mysql2</code></span></li><li class="task"><span class="task-box" aria-hidden="true"></span><span class="task-text">确认 <code>node -v</code>、MySQL 服务在跑</span></li><li class="task"><span class="task-box" aria-hidden="true"></span><span class="task-text">建 <code>public/</code> 目录</span></li></ul>
 <h3 id="sec-37">阶段 B：数据库（15 分钟）</h3>
-<ul><li>[ ] 写 <code>示例/init.sql</code>：建库 + 建表（含 id/sno/name/gender/age/class_name/created_at）</li><li>[ ] <code>sno</code> 加 UNIQUE，<code>gender</code> 用 ENUM，<code>created_at</code> 用 DEFAULT CURRENT_TIMESTAMP</li><li>[ ] 插入 8 条测试数据（为了能试分页）</li><li>[ ] 执行脚本，<code>SELECT COUNT(*)</code> 确认 8 条</li></ul>
+<ul><li class="task"><span class="task-box" aria-hidden="true"></span><span class="task-text">写 <code>示例/init.sql</code>：建库 + 建表（含 id/sno/name/gender/age/class_name/created_at）</span></li><li class="task"><span class="task-box" aria-hidden="true"></span><span class="task-text"><code>sno</code> 加 UNIQUE，<code>gender</code> 用 ENUM，<code>created_at</code> 用 DEFAULT CURRENT_TIMESTAMP</span></li><li class="task"><span class="task-box" aria-hidden="true"></span><span class="task-text">插入 8 条测试数据（为了能试分页）</span></li><li class="task"><span class="task-box" aria-hidden="true"></span><span class="task-text">执行脚本，<code>SELECT COUNT(*)</code> 确认 8 条</span></li></ul>
 <h3 id="sec-38">阶段 C：后端（60 分钟）</h3>
-<ul><li>[ ] <code>db.js</code>：用 <code>createPool</code> 建连接池，参数从 <code>process.env</code> 读</li><li>[ ] <code>server.js</code>：<code>express()</code> + <code>express.json()</code> + <code>express.static</code></li><li>[ ] 写 <code>GET /api/students</code>：接收 kw/page/size，返回 <code>{ list, total, page, size, pages }</code></li><li>[ ] 写 <code>POST /api/students</code>：校验 → INSERT → 201</li><li>[ ] 写 <code>PUT /api/students/:id</code>：校验 → UPDATE → 404 判断</li><li>[ ] 写 <code>DELETE /api/students/:id</code>：DELETE → 404 判断</li><li>[ ] 加 404 中间件 + 4 参数错误处理中间件</li><li>[ ] 用浏览器/Invoke-RestMethod 把 4 个接口<strong>先测通</strong>（此时还没有页面）</li></ul>
+<ul><li class="task"><span class="task-box" aria-hidden="true"></span><span class="task-text"><code>db.js</code>：用 <code>createPool</code> 建连接池，参数从 <code>process.env</code> 读</span></li><li class="task"><span class="task-box" aria-hidden="true"></span><span class="task-text"><code>server.js</code>：<code>express()</code> + <code>express.json()</code> + <code>express.static</code></span></li><li class="task"><span class="task-box" aria-hidden="true"></span><span class="task-text">写 <code>GET /api/students</code>：接收 kw/page/size，返回 <code>{ list, total, page, size, pages }</code></span></li><li class="task"><span class="task-box" aria-hidden="true"></span><span class="task-text">写 <code>POST /api/students</code>：校验 → INSERT → 201</span></li><li class="task"><span class="task-box" aria-hidden="true"></span><span class="task-text">写 <code>PUT /api/students/:id</code>：校验 → UPDATE → 404 判断</span></li><li class="task"><span class="task-box" aria-hidden="true"></span><span class="task-text">写 <code>DELETE /api/students/:id</code>：DELETE → 404 判断</span></li><li class="task"><span class="task-box" aria-hidden="true"></span><span class="task-text">加 404 中间件 + 4 参数错误处理中间件</span></li><li class="task"><span class="task-box" aria-hidden="true"></span><span class="task-text">用浏览器/Invoke-RestMethod 把 4 个接口<strong>先测通</strong>（此时还没有页面）</span></li></ul>
 <h3 id="sec-39">阶段 D：前端（90 分钟）</h3>
-<ul><li>[ ] <code>index.html</code>：表单（5 个字段 + 提交按钮）</li><li>[ ] <code>index.html</code>：搜索框 + 表格骨架 + 分页按钮</li><li>[ ] <code>style.css</code>：卡片、表格边框、按钮 hover/disabled</li><li>[ ] <code>app.js</code>：<code>api()</code> 封装（统一头、统一错误）</li><li>[ ] <code>app.js</code>：<code>load()</code> 拉数据 + <code>renderRows()</code> 渲染</li><li>[ ] <code>app.js</code>：表单提交（先做新增）</li><li>[ ] <code>app.js</code>：编辑（回填表单 + 切换 POST/PUT）</li><li>[ ] <code>app.js</code>：删除（confirm + DELETE）</li><li>[ ] <code>app.js</code>：搜索 + 翻页</li></ul>
+<ul><li class="task"><span class="task-box" aria-hidden="true"></span><span class="task-text"><code>index.html</code>：表单（5 个字段 + 提交按钮）</span></li><li class="task"><span class="task-box" aria-hidden="true"></span><span class="task-text"><code>index.html</code>：搜索框 + 表格骨架 + 分页按钮</span></li><li class="task"><span class="task-box" aria-hidden="true"></span><span class="task-text"><code>style.css</code>：卡片、表格边框、按钮 hover/disabled</span></li><li class="task"><span class="task-box" aria-hidden="true"></span><span class="task-text"><code>app.js</code>：<code>api()</code> 封装（统一头、统一错误）</span></li><li class="task"><span class="task-box" aria-hidden="true"></span><span class="task-text"><code>app.js</code>：<code>load()</code> 拉数据 + <code>renderRows()</code> 渲染</span></li><li class="task"><span class="task-box" aria-hidden="true"></span><span class="task-text"><code>app.js</code>：表单提交（先做新增）</span></li><li class="task"><span class="task-box" aria-hidden="true"></span><span class="task-text"><code>app.js</code>：编辑（回填表单 + 切换 POST/PUT）</span></li><li class="task"><span class="task-box" aria-hidden="true"></span><span class="task-text"><code>app.js</code>：删除（confirm + DELETE）</span></li><li class="task"><span class="task-box" aria-hidden="true"></span><span class="task-text"><code>app.js</code>：搜索 + 翻页</span></li></ul>
 <h3 id="sec-40">阶段 E：联调与打磨（30 分钟）</h3>
-<ul><li>[ ] 每个按钮点一遍，看 Network 面板状态码</li><li>[ ] 故意输入空学号 / 非法性别 / 重复学号，确认提示友好</li><li>[ ] 断开 MySQL（<code>net stop MySQL80</code>）看前端是否显示错误而不是白屏</li><li>[ ] 加 <code>.env</code> / <code>.gitignore</code> / <code>示例\启动.cmd</code></li></ul>
+<ul><li class="task"><span class="task-box" aria-hidden="true"></span><span class="task-text">每个按钮点一遍，看 Network 面板状态码</span></li><li class="task"><span class="task-box" aria-hidden="true"></span><span class="task-text">故意输入空学号 / 非法性别 / 重复学号，确认提示友好</span></li><li class="task"><span class="task-box" aria-hidden="true"></span><span class="task-text">断开 MySQL（<code>net stop MySQL80</code>）看前端是否显示错误而不是白屏</span></li><li class="task"><span class="task-box" aria-hidden="true"></span><span class="task-text">加 <code>.env</code> / <code>.gitignore</code> / <code>示例\启动.cmd</code></span></li></ul>
 <hr>
 <h2 id="sec-41">十、验收标准（能答上来才算真会）</h2>
 <h3 id="sec-42">10.1 概念题</h3>
@@ -223,13 +228,13 @@ Get-NetTCPConnection -LocalPort 3100 -State Listen | Select-Object OwningProcess
 Get-CimInstance Win32_Process -Filter &quot;ProcessId=12345&quot; | Select-Object CommandLine</code></pre>
 <hr>
 <h2 id="sec-48">十四、一句话总结</h2>
-<blockquote><p><strong>前端只做三件事：发请求、渲染、改状态。</strong> <strong>后端只做三件事：收参数、校验、查库。</strong> <strong>中间用 JSON 串起来——这十二个字，就是全栈。</strong></p></blockquote>
+<blockquote><p><strong>前端只做三件事：发请求、渲染、改状态。</strong><br><strong>后端只做三件事：收参数、校验、查库。</strong><br><strong>中间用 JSON 串起来——这十二个字，就是全栈。</strong></p></blockquote>
 <p>更新：2026-11-20</p></article>
   </div>
 </main>
 <footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：课堂/第十二节课——完整项目/学生管理系统/工程文档.md</span></footer>
-<script src="../共享配置/vendor/katex/katex.min.js?v=1795535133865"></script>
-<script src="../共享配置/vendor/katex/auto-render.min.js?v=1795535133865"></script>
+<script src="../共享配置/vendor/katex/katex.min.js?v=1795878175798"></script>
+<script src="../共享配置/vendor/katex/auto-render.min.js?v=1795878175798"></script>
 <script>
 try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
 </script>

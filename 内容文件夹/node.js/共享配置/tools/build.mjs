@@ -17,6 +17,8 @@ const ROOT = path.resolve(HERE, "..", "..");
 const SHARED_DIR = path.join(ROOT, "共享配置");
 const CFG = JSON.parse(fs.readFileSync(path.join(SHARED_DIR, "配置.json"), "utf8"));
 const OUTPUT_DIR = path.join(ROOT, CFG.output || "html");
+/* 每次构建的唯一标记：给 data.js 加查询串，防止浏览器拿旧的索引数据 */
+const BUILD_ID = String(Date.now());
 const ASSET_VERSION = (() => {
   const files = [
     path.join(SHARED_DIR, "css", "notes.css"),
@@ -44,7 +46,8 @@ const SUBJECTS = [
   },
 ];
 
-const CATEGORY_ORDER = ["模块总览", "课堂", "作业", "课件", "其他", "未分类"];
+/* 顶层分类顺序：node.js 下的文件夹；未列出的文件夹排在后面。 */
+const AREA_ORDER = ["课堂", "作业", "模块总览", "课件"];
 
 /* 中文节次/次数转数字：第二 → 2，第十一 → 11。 */
 const CN_DIGIT = { 零: 0, 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
@@ -57,8 +60,8 @@ const cnNumber = (text) => {
   const right = at === s.length - 1 ? 0 : (CN_DIGIT[s.slice(at + 1)] ?? 0);
   return left * 10 + right;
 };
-const naturalLessonRank = (doc) => {
-  const m = String(doc.slug || "").match(/第([零一二两三四五六七八九十]+)[节课次]/);
+const lessonRankOf = (text) => {
+  const m = String(text || "").match(/第([零一二两三四五六七八九十]+)[节课次]/);
   return m ? cnNumber(m[1]) : 999;
 };
 
@@ -88,7 +91,11 @@ const inline = (text) => {
   s = escapeHtml(s);
 
   s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, src) => `<img src="${src}" alt="${alt}" loading="lazy">`);
-  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, href) => `<a href="${href}" target="_blank" rel="noopener">${label}</a>`);
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, href) => {
+    const external = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(href);
+    const attrs = external ? ' target="_blank" rel="noopener"' : "";
+    return `<a href="${href}"${attrs}>${label}</a>`;
+  });
   s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
   s = s.replace(/~~([^~]+)~~/g, "<del>$1</del>");
@@ -135,10 +142,15 @@ const parseList = (lines) => {
       continue;
     }
     const indent = match[1].replace(/\t/g, "  ").length;
+    let text = match[3].trim();
+    const task = /^\[([ xX])\]\s*(.*)$/.exec(text);
+    if (task) text = task[2];
     items.push({
       level: Math.max(0, Math.floor(indent / 2)),
       ordered: /\d/.test(match[2]),
-      text: match[3].trim(),
+      text,
+      task: Boolean(task),
+      checked: Boolean(task) && task[1].toLowerCase() === "x",
     });
   }
 
@@ -155,7 +167,13 @@ const parseList = (lines) => {
       parent.container.children.push(list);
     }
 
-    const node = { type: "item", children: [], text: item.text };
+    const node = {
+      type: "item",
+      children: [],
+      text: item.text,
+      task: item.task,
+      checked: item.checked,
+    };
     list.children.push(node);
     stack.push({ level: item.level, container: node });
   }
@@ -167,6 +185,10 @@ const parseList = (lines) => {
       return `<${tag}>${inner}</${tag}>`;
     }
     const nested = node.children.map(renderNode).join("");
+    if (node.task) {
+      const box = `<span class="task-box${node.checked ? " is-checked" : ""}" aria-hidden="true"></span>`;
+      return `<li class="task">${box}<span class="task-text">${inline(node.text)}</span>${nested}</li>`;
+    }
     return `<li>${inline(node.text)}${nested}</li>`;
   };
 
@@ -261,7 +283,7 @@ const normalizeMathInMarkdown = (markdown) => {
   return text.replace(/\u0000B(\d+)\u0000/g, (_, index) => "\n$$\n" + blocks[Number(index)] + "\n$$\n");
 };
 
-const renderMarkdown = (markdown) => {
+const renderMarkdown = (markdown, options = {}) => {
   const lines = normalizeMathInMarkdown(markdown).split("\n");
   const html = [];
   const toc = [];
@@ -314,11 +336,17 @@ const renderMarkdown = (markdown) => {
       /* 跳过文内自带的「目录」清单：阅读页左侧已有导航，避免重复 */
       if (level === 2 && /^目\s*录$/.test(plain)) {
         i += 1;
-        while (i < lines.length && !/^##\s/.test(lines[i])) i += 1;
+        while (i < lines.length && !/^#{1,6}\s/.test(lines[i])) i += 1;
         continue;
       }
 
-      if (level === 2 || level === 3) {
+      if (level === 1) {
+        /* 第一个 H1 是文档标题（已在 doc-head 显示）；后面的一级标题按章节进目录 */
+        headingIndex += 1;
+        const id = `sec-${headingIndex}`;
+        toc.push({ id, text: plain, level: 1 });
+        html.push(`<h1 id="${id}">${inline(text)}</h1>`);
+      } else if (level === 2 || level === 3) {
         headingIndex += 1;
         const id = `sec-${headingIndex}`;
         toc.push({ id, text: plain, level });
@@ -358,7 +386,7 @@ const renderMarkdown = (markdown) => {
         buffer.push(lines[i].replace(/^\s*>\s?/, ""));
         i += 1;
       }
-      const inner = renderMarkdown(buffer.join("\n")).html;
+      const inner = renderMarkdown(buffer.join("\n"), { softBreak: true }).html;
       html.push(`<blockquote>${inner}</blockquote>`);
       continue;
     }
@@ -415,7 +443,9 @@ const renderMarkdown = (markdown) => {
       buffer.push(lines[i]);
       i += 1;
     }
-    html.push(`<p>${inline(joinLines(buffer))}</p>`);
+    html.push(`<p>${options.softBreak
+      ? buffer.map((part) => inline(part.trim())).filter(Boolean).join("<br>")
+      : inline(joinLines(buffer))}</p>`);
   }
 
   return { html: html.join("\n"), toc, title };
@@ -440,9 +470,20 @@ const walk = (dir, base = dir, list = []) => {
   return list;
 };
 
-const categoryRank = (name) => {
-  const index = CATEGORY_ORDER.indexOf(name);
-  return index === -1 ? CATEGORY_ORDER.length : index;
+const areaRank = (name) => {
+  const index = AREA_ORDER.indexOf(name);
+  return index === -1 ? AREA_ORDER.length : index;
+};
+
+/* 把相对路径翻译成：
+   area     —— 顶层分类（课堂 / 作业 / 模块总览 / 课件，就是 node.js 下的文件夹）
+   category —— 内层文件夹名（一节课 / 一次作业；直接放在顶层文件夹里的文件用它本身）
+   short    —— 去卡片标签用的短名（去掉「——副标题」） */
+const describePath = (relative) => {
+  const parts = relative.split(path.sep);
+  const area = parts[0] || "未分类";
+  const category = parts.length > 2 ? (parts[1] || area) : area;
+  return { area, category, short: category.split("——")[0] };
 };
 
 const summarize = (markdown) => {
@@ -462,15 +503,29 @@ const summarize = (markdown) => {
 };
 
 /* 生成的 HTML 都放在 node.js/html/ 根下；把 Markdown 里相对源文件的
-   图片/附件路径重写成“从 html 目录到源目录”的相对路径。 */
+   图片/附件路径重写成“从 html 目录到源目录”的相对路径。
+   指向 .md/.sql 的链接改写成阅读页 view.html#doc=…，不直接打开源文件。 */
 const rebaseHtml = (html, sourceDir) => html.replace(/\b(src|href)="([^"]+)"/g, (whole, attr, url) => {
   if (!url || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#|\/)/i.test(url)) return whole;
   const hashAt = url.indexOf("#");
   const suffix = hashAt >= 0 ? url.slice(hashAt) : "";
   const clean = hashAt >= 0 ? url.slice(0, hashAt) : url;
+
+  let decoded = clean;
+  try { decoded = decodeURIComponent(clean); } catch (error) { /* 保持原样 */ }
+
+  const target = path.resolve(sourceDir, decoded);
+  const rootRelative = path.relative(ROOT, target).split(path.sep).join("/");
+  const docSlug = rootRelative.replace(/\.(md|sql)$/i, "");
+
+  /* 指向 .md/.sql 的链接一律进阅读页，不直接打开源文件 */
+  if (attr === "href" && /\.(md|sql)$/i.test(decoded)) {
+    return `href="view.html?v=${BUILD_ID}#doc=${encodeURIComponent(docSlug)}"`;
+  }
+
   let relative;
   try {
-    relative = path.relative(OUTPUT_DIR, path.resolve(sourceDir, clean)).split(path.sep).join("/");
+    relative = path.relative(OUTPUT_DIR, target).split(path.sep).join("/");
   } catch {
     return whole;
   }
@@ -567,12 +622,15 @@ const collectSubject = (subject) => {
   const dir = path.join(ROOT, subject.dir);
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
 
-  const docs = walk(dir).map((relative) => {
+  const files = walk(dir)
+    /* 根目录的 md 不归档：只收「顶层文件夹/…」里的笔记 */
+    .filter((relative) => relative.includes(path.sep));
+
+  const docs = files.map((relative) => {
     const full = path.join(dir, relative);
     const rawText = fs.readFileSync(full, "utf8");
     const isSql = /\.sql$/i.test(relative);
-    const parts = relative.split(path.sep);
-    const category = (parts.length > 1 ? parts[0] : "未分类") + (isSql ? " · SQL" : "");
+    const { area, category, short } = describePath(relative);
     const slug = relative.replace(/\\/g, "/").replace(/\.(md|sql)$/i, "");
     const stat = fs.statSync(full);
     const rendered = isSql
@@ -583,9 +641,13 @@ const collectSubject = (subject) => {
       slug,
       source: relative.split(path.sep).join("/"),
       title: rendered.title || path.basename(relative, path.extname(relative)),
+      area,
       category,
+      short,
       summary: rendered.summary,
-      html: isSql ? rendered.html : rebaseHtml(highlightCodeComments(rendered.html), path.dirname(full)),
+      html: isSql
+        ? rendered.html
+        : rebaseHtml(highlightCodeComments(rendered.html), path.dirname(full)),
       toc: rendered.toc,
       chars: rawText.replace(/\s/g, "").length,
       updated: stat.mtime.toISOString().slice(0, 10),
@@ -599,12 +661,12 @@ const collectSubject = (subject) => {
     if (a.slug === "README-板块总览" || b.slug === "README-板块总览") {
       return a.slug === "README-板块总览" ? -1 : 1;
     }
-    const rank = categoryRank(a.category) - categoryRank(b.category);
+    const rank = areaRank(a.area) - areaRank(b.area);
     if (rank !== 0) return rank;
-    if (a.category !== b.category) return a.category.localeCompare(b.category, "zh-CN");
-    const na = naturalLessonRank(a);
-    const nb = naturalLessonRank(b);
+    const na = lessonRankOf(a.category);
+    const nb = lessonRankOf(b.category);
     if (na !== nb) return na - nb;
+    if (a.category !== b.category) return a.category.localeCompare(b.category, "zh-CN");
     return a.title.localeCompare(b.title, "zh-CN");
   });
 
@@ -630,6 +692,7 @@ const head = (title, extra = "") => `<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="theme-color" content="#425fe8">
 <title>${title}</title>
 <link rel="stylesheet" href="../共享配置/vendor/katex/katex.min.css?v=${ASSET_VERSION}">
@@ -653,18 +716,56 @@ const buildIndex = (subject, docs, generatedAt) => `${head(`${subject.name} · D
   <section class="toolbar" aria-label="搜索与筛选">
     <label class="search-box" for="q">
       <span aria-hidden="true">⌕</span>
-      <input id="q" type="search" autocomplete="off" placeholder="搜索标题、摘要、分类…" aria-label="搜索笔记">
+      <input id="q" type="search" autocomplete="off" placeholder="搜索标题、摘要、日期、分组…" aria-label="搜索笔记">
       <kbd>/</kbd>
     </label>
-    <div class="chips" id="chips" role="group" aria-label="按分类筛选"></div>
+    <div class="chips" id="chips" role="group" aria-label="按区块筛选"></div>
     <button class="icon-btn" id="theme" type="button" aria-label="切换深色模式">☾</button>
   </section>
+
+  <section class="filters" aria-label="筛选、排序与跳转">
+    <label class="select-box">类型
+      <select id="typeFilter">
+        <option value="all">全部</option>
+        <option value="笔记">笔记</option>
+        <option value="SQL">SQL</option>
+      </select>
+    </label>
+    <label class="select-box">时间
+      <select id="dateFilter">
+        <option value="all">全部时间</option>
+        <option value="today">今天</option>
+        <option value="7">近 7 天</option>
+        <option value="30">近 30 天</option>
+      </select>
+    </label>
+    <label class="select-box">跳到
+      <select id="groupJump"><option value="">全部分组</option></select>
+    </label>
+    <label class="select-box">排序
+      <select id="sort">
+        <option value="default">文件夹顺序</option>
+        <option value="updated">最近更新</option>
+        <option value="title">标题</option>
+      </select>
+    </label>
+    <button class="reset-filters" id="resetFilters" type="button">重置筛选</button>
+    <span class="result-info" id="resultInfo" aria-live="polite"></span>
+  </section>
+
+  <p class="search-hint">
+    多个关键词用空格（全部满足）；可用
+    <code>date:2026-11-28</code>、<code>cat:完整项目</code>、<code>type:sql</code>、<code>title:从零</code>，
+    也可用 <code>-关键词</code> 排除。
+  </p>
+
+  <button class="today-banner" id="todayBanner" type="button" hidden></button>
 
   <main id="groups"></main>
 
   <div class="empty" id="empty">
     <strong>没有找到匹配内容</strong>
-    <span>换个关键词，或点“全部”清除分类筛选。</span>
+    <span>换个关键词，或点“重置筛选”清除筛选。</span>
   </div>
 </div>
 
@@ -674,7 +775,7 @@ const buildIndex = (subject, docs, generatedAt) => `${head(`${subject.name} · D
   <span>生成于 ${generatedAt}</span>
 </footer>
 
-<script src="./data.js"></script>
+<script src="./data.js?v=${BUILD_ID}"></script>
 <script src="../共享配置/js/index.js?v=${ASSET_VERSION}"></script>
 </body>
 </html>
@@ -685,10 +786,10 @@ const buildView = (subject) => `${head(`阅读 · ${subject.name} · DSH 笔记`
 <div class="progress" aria-hidden="true"><span></span></div>
 
 <header class="topbar">
-  <a class="topbar-back" href="index.html">← 目录</a>
   <span class="topbar-title" id="bar-title">${subject.name}笔记</span>
   <div class="topbar-actions">
-    <button class="icon-btn" id="toc-toggle" type="button" aria-label="展开目录">目录</button>
+    <a class="icon-btn" href="index.html?v=${BUILD_ID}" title="返回笔记目录">← 目录</a>
+    <button class="icon-btn" id="toc-toggle" type="button" aria-label="展开页内目录">页内</button>
     <button class="icon-btn" id="font" type="button" aria-label="切换字号">AM</button>
     <button class="icon-btn" id="print" type="button" aria-label="打印">打印</button>
     <button class="icon-btn" id="theme" type="button" aria-label="切换深色模式">☾</button>
@@ -718,7 +819,7 @@ const buildView = (subject) => `${head(`阅读 · ${subject.name} · DSH 笔记`
   <span>← → 翻页 · Esc 返回目录</span>
 </footer>
 
-<script src="./data.js"></script>
+<script src="./data.js?v=${BUILD_ID}"></script>
 <script src="../共享配置/vendor/katex/katex.min.js?v=${ASSET_VERSION}"></script>
 <script src="../共享配置/vendor/katex/auto-render.min.js?v=${ASSET_VERSION}"></script>
 <script src="../共享配置/js/reader.js?v=${ASSET_VERSION}"></script>
@@ -762,7 +863,9 @@ const indexDocs = docs.map((doc) => {
     slug: doc.slug,
     source: doc.source,
     title: doc.title,
+    area: doc.area,
     category: doc.category,
+    short: doc.short,
     html: doc.html,
     toc: doc.toc,
     chars: doc.chars,
@@ -776,7 +879,11 @@ const indexDocs = docs.map((doc) => {
 
   const page = `${sourceComment(doc.source)}${head(`${doc.title} · Node.js 笔记`)}
 <body class="reader-page">
-<main class="reader-shell">
+<header class="topbar">
+  <a class="topbar-back" href="index.html?v=${BUILD_ID}">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+</header>
+<main class="reader-shell reader-single">
   <div class="doc-wrap">
     <header class="doc-head">
       <span class="card-tag">${escapeHtml(doc.category)}</span>
@@ -801,8 +908,11 @@ try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",di
     slug: doc.slug,
     source: doc.source,
     title: doc.title,
+    area: doc.area,
     category: doc.category,
+    short: doc.short,
     summary: doc.summary,
+    headings: doc.toc.map((item) => item.text).join(" "),
     chars: doc.chars,
     updated: doc.updated,
     kind: doc.kind,
@@ -818,12 +928,13 @@ const data = {
   subjectName: CFG.name || "Node.js",
   description: CFG.description,
   generatedAt,
+  buildId: BUILD_ID,
   docs: indexDocs,
 };
 fs.writeFileSync(path.join(OUTPUT_DIR, "data.json"), JSON.stringify(data, null, 2), "utf8");
 fs.writeFileSync(path.join(OUTPUT_DIR, "data.js"), "// source: 共享配置/配置.json\n// source-root: node.js\nwindow.DSH_INDEX = " + JSON.stringify(data) + ";\n", "utf8");
 fs.writeFileSync(path.join(OUTPUT_DIR, "index.html"), withSource(buildIndex(subject, docs, generatedAt), "共享配置/配置.json"), "utf8");
-const viewHtml = buildView(subject).replace("</head>", '<script>if (!location.hash.startsWith("#doc=")) location.replace("index.html");</script></head>');
+const viewHtml = buildView(subject).replace("</head>", `<script>if (!location.hash.startsWith("#doc=")) location.replace("index.html?v=${BUILD_ID}");</script></head>`);
 fs.writeFileSync(path.join(OUTPUT_DIR, "view.html"), withSource(viewHtml, "共享配置/配置.json"), "utf8");
 
 console.log(`✓ Node.js：${docs.length} 篇，输出 ${path.relative(ROOT, OUTPUT_DIR)}/，索引 ${(fs.statSync(path.join(OUTPUT_DIR, "data.js")).size / 1024).toFixed(1)} KB`);

@@ -5,20 +5,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="theme-color" content="#425fe8">
 <title>第五节课 ｜ fs + path：建目录、批量建文件、改名、删除 · Node.js 笔记</title>
-<link rel="stylesheet" href="../共享配置/vendor/katex/katex.min.css?v=1795535133865">
-<link rel="stylesheet" href="../共享配置/css/notes.css?v=1795535133865">
+<link rel="stylesheet" href="../共享配置/vendor/katex/katex.min.css?v=1795878175798">
+<link rel="stylesheet" href="../共享配置/css/notes.css?v=1795878175798">
 </head>
 <body class="reader-page">
-<main class="reader-shell">
+<header class="topbar">
+  <a class="topbar-back" href="index.html?v=1795878218096">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+</header>
+<main class="reader-shell reader-single">
   <div class="doc-wrap">
     <header class="doc-head">
-      <span class="card-tag">课堂</span>
+      <span class="card-tag">第五节课——fs模块的path-创建目录文件，删除目录文件</span>
       <h1>第五节课 ｜ fs + path：建目录、批量建文件、改名、删除</h1>
       <div class="doc-meta">数据来源：课堂/第五节课——fs模块的path-创建目录文件，删除目录文件/第五节课-总结.md · 更新于 2026-11-10</div>
     </header>
-    <article class="doc"><blockquote><p>板块定位：从「读写一个文件」升级到「管理一堆文件」，并第一次用 <code>fs.promises</code> + <code>async/await</code> 串流程。本板块已有文件：<code>创建目录.js</code>、<code>创建多个后缀不同文件.js</code>、<code>读取后缀文件-删除-修改文件.js</code>、<code>2026-10-20——复习/创建目录以及文件.js</code>、<code>测试/</code></p></blockquote>
+    <article class="doc"><blockquote><p>板块定位：从「读写一个文件」升级到「管理一堆文件」，并第一次用 <code>fs.promises</code> + <code>async/await</code> 串流程。<br>本板块已有文件：<code>创建目录.js</code>、<code>创建多个后缀不同文件.js</code>、<code>读取后缀文件-删除-修改文件.js</code>、<code>2026-10-20——复习/创建目录以及文件.js</code>、<code>测试/</code></p></blockquote>
 <hr>
 <h2 id="sec-1">一、重点</h2>
 <ol><li><strong>目录 ≠ 文件</strong>：<code>mkdir</code> 建目录，<code>writeFile</code> 建文件，<code>rm</code> 删目录，<code>unlink</code> 删文件。</li><li><code>mkdir</code> 默认<strong>不递归</strong>：父目录不存在直接报错，必须 <code>{ recursive: true }</code>。</li><li><code>readdir</code> 拿到的是<strong>文件名数组</strong>，不含路径，后续操作要自己 <code>path.join</code> 拼回去。</li><li>改后缀 = <code>rename</code>（同一目录内改名），不是「新建再删掉」。</li><li><strong><code>fs.promises</code> 是同一套 API 的 Promise 版</strong>，能用 <code>await</code>，不用嵌套回调。</li></ol>
@@ -86,8 +91,8 @@ main()</code></pre>
   </div>
 </main>
 <footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：课堂/第五节课——fs模块的path-创建目录文件，删除目录文件/第五节课-总结.md</span></footer>
-<script src="../共享配置/vendor/katex/katex.min.js?v=1795535133865"></script>
-<script src="../共享配置/vendor/katex/auto-render.min.js?v=1795535133865"></script>
+<script src="../共享配置/vendor/katex/katex.min.js?v=1795878175798"></script>
+<script src="../共享配置/vendor/katex/auto-render.min.js?v=1795878175798"></script>
 <script>
 try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
 </script>

@@ -5,20 +5,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="theme-color" content="#425fe8">
 <title>第二节课 ｜ 模块化开发 + npm 包管理 · Node.js 笔记</title>
-<link rel="stylesheet" href="../共享配置/vendor/katex/katex.min.css?v=1795535133865">
-<link rel="stylesheet" href="../共享配置/css/notes.css?v=1795535133865">
+<link rel="stylesheet" href="../共享配置/vendor/katex/katex.min.css?v=1795878175798">
+<link rel="stylesheet" href="../共享配置/css/notes.css?v=1795878175798">
 </head>
 <body class="reader-page">
-<main class="reader-shell">
+<header class="topbar">
+  <a class="topbar-back" href="index.html?v=1795878218096">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+</header>
+<main class="reader-shell reader-single">
   <div class="doc-wrap">
     <header class="doc-head">
-      <span class="card-tag">课堂</span>
+      <span class="card-tag">第二节课</span>
       <h1>第二节课 ｜ 模块化开发 + npm 包管理</h1>
       <div class="doc-meta">数据来源：课堂/第二节课/第二节课-总结.md · 更新于 2026-11-10</div>
     </header>
-    <article class="doc"><blockquote><p>板块定位：把「一个文件写完」拆成「多个模块 + 第三方包」，这是 Node 项目的组织方式起点。本板块已有文件：<code>main.js</code>、<code>price.js</code>、<code>shopp.js</code>、<code>注意.txt</code>、<code>package.json</code>、<code>node_modules/moment</code></p></blockquote>
+    <article class="doc"><blockquote><p>板块定位：把「一个文件写完」拆成「多个模块 + 第三方包」，这是 Node 项目的组织方式起点。<br>本板块已有文件：<code>main.js</code>、<code>price.js</code>、<code>shopp.js</code>、<code>注意.txt</code>、<code>package.json</code>、<code>node_modules/moment</code></p></blockquote>
 <hr>
 <h2 id="sec-1">一、重点（这个板块解决什么问题）</h2>
 <ol><li><strong>自定义模块</strong>：<code>price.js</code> 只负责算钱，<code>main.js</code> / <code>shopp.js</code> 通过 <code>require('./price')</code> 使用它。</li><li><strong>第三方包</strong>：用 <code>npm install moment</code> 引入日期库，不自己手写日期格式化。</li><li><strong>模块的边界</strong>：文件里没写 <code>module.exports</code> 的东西，外面拿不到；写了的才是「出口」。</li></ol>
@@ -82,8 +87,8 @@ moment('2020-10-08', 'YYYY-MM-DD').format('YYYY年MM月DD日')  -&gt;  &quot;202
   </div>
 </main>
 <footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：课堂/第二节课/第二节课-总结.md</span></footer>
-<script src="../共享配置/vendor/katex/katex.min.js?v=1795535133865"></script>
-<script src="../共享配置/vendor/katex/auto-render.min.js?v=1795535133865"></script>
+<script src="../共享配置/vendor/katex/katex.min.js?v=1795878175798"></script>
+<script src="../共享配置/vendor/katex/auto-render.min.js?v=1795878175798"></script>
 <script>
 try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
 </script>

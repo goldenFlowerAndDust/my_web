@@ -5,20 +5,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="theme-color" content="#425fe8">
 <title>process、.env、loadEnvFile —— 一次讲透 · Node.js 笔记</title>
-<link rel="stylesheet" href="../共享配置/vendor/katex/katex.min.css?v=1795535133865">
-<link rel="stylesheet" href="../共享配置/css/notes.css?v=1795535133865">
+<link rel="stylesheet" href="../共享配置/vendor/katex/katex.min.css?v=1795878175798">
+<link rel="stylesheet" href="../共享配置/css/notes.css?v=1795878175798">
 </head>
 <body class="reader-page">
-<main class="reader-shell">
+<header class="topbar">
+  <a class="topbar-back" href="index.html?v=1795878218096">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+</header>
+<main class="reader-shell reader-single">
   <div class="doc-wrap">
     <header class="doc-head">
-      <span class="card-tag">课堂</span>
+      <span class="card-tag">第十二节课——完整项目</span>
       <h1>process、.env、loadEnvFile —— 一次讲透</h1>
       <div class="doc-meta">数据来源：课堂/第十二节课——完整项目/学生管理系统/环境变量与进程.md · 更新于 2026-11-24</div>
     </header>
-    <article class="doc"><blockquote><p>这篇解决三个困惑：① <code>process</code> 到底是什么；② <code>loadEnvFile</code> 干了什么；③ 它和 <code>fs.readFile</code> 差在哪、自己写要怎么解析。文中结论都在 Node 24 上实测过。</p></blockquote>
+    <article class="doc"><blockquote><p>这篇解决三个困惑：<br>① <code>process</code> 到底是什么；② <code>loadEnvFile</code> 干了什么；③ 它和 <code>fs.readFile</code> 差在哪、自己写要怎么解析。<br>文中结论都在 Node 24 上实测过。</p></blockquote>
 <hr>
 <h2 id="sec-1">一、<code>process</code> 是 Node 的全局对象</h2>
 <p>代表<strong>当前这个 Node 进程</strong>。不用 <code>require</code>、不用 <code>import</code>，任何文件里直接能写。</p>
@@ -93,7 +98,7 @@ console.log(obj)   <span class="code-comment">// { PORT: '3100', DB_HOST: '127.0
 <hr>
 <h2 id="sec-10">七、加载 .env 的三种方式</h2>
 <table><thead><tr><th>方式</th><th>怎么写</th><th>谁负责</th><th>优点</th><th>缺点</th></tr></thead><tbody><tr><td><strong>命令行参数</strong></td><td><code>node --env-file=.env server.mjs</code></td><td>Node 启动时</td><td>零代码</td><td>忘带就报错、依赖工作目录</td></tr><tr><td><strong>代码里加载</strong></td><td><code>process.loadEnvFile(path)</code></td><td>你的代码</td><td>不会忘、可指定绝对路径</td><td>多一行代码</td></tr><tr><td><strong>第三方包</strong></td><td><code>import 'dotenv/config'</code></td><td>dotenv 包</td><td>兼容老 Node</td><td>要装包，内置方法已够用</td></tr></tbody></table>
-<blockquote><p>你现在用的是第二种：<code>process.loadEnvFile(path.join(import.meta.dirname, '.env'))</code>，用 <code>import.meta.dirname</code> 定位，所以<strong>不管从哪个目录启动都能找到</strong>。</p></blockquote>
+<blockquote><p>你现在用的是第二种：<code>process.loadEnvFile(path.join(import.meta.dirname, '.env'))</code>，<br>用 <code>import.meta.dirname</code> 定位，所以<strong>不管从哪个目录启动都能找到</strong>。</p></blockquote>
 <hr>
 <h2 id="sec-11">八、ESM（.mjs）相关的小抄</h2>
 <table><thead><tr><th>想干的事</th><th>CJS（.js）</th><th>ESM（.mjs）</th></tr></thead><tbody><tr><td>导入</td><td><code>require('./a')</code></td><td><code>import a from './a.mjs'</code>（<strong>扩展名不能省</strong>）</td></tr><tr><td>导出</td><td><code>module.exports = x</code></td><td><code>export { x }</code> / <code>export default x</code></td></tr><tr><td>当前目录</td><td><code>__dirname</code></td><td><code>import.meta.dirname</code>（20.11+）</td></tr><tr><td>顶层 await</td><td>不行</td><td>可以</td></tr><tr><td>内置模块</td><td><code>require('fs')</code></td><td><code>import fs from 'node:fs'</code>（<code>node:</code> 前缀可选但推荐）</td></tr></tbody></table>
@@ -131,10 +136,10 @@ export { connection as conn }</code></pre>
 <hr>
 <h2 id="sec-15">十二、.env 是永久存储吗？（重点）</h2>
 <blockquote><h3 id="sec-1">⚠️ 结论先说</h3>
-<p><strong><code>.env</code> 是文件，永久的；<code>process.env</code> 是内存，进程一退出就没了。</strong> <code>loadEnvFile</code> 只做「文件 → 内存」，<strong>从不回写文件</strong>。</p></blockquote>
+<p><strong><code>.env</code> 是文件，永久的；<code>process.env</code> 是内存，进程一退出就没了。</strong><br><code>loadEnvFile</code> 只做「文件 → 内存」，<strong>从不回写文件</strong>。</p></blockquote>
 <h3 id="sec-16">12.1 三个东西，三种生命周期</h3>
 <table><thead><tr><th>东西</th><th>存在哪</th><th>活多久</th><th>谁能改</th></tr></thead><tbody><tr><td><strong><code>.env</code> 文件</strong></td><td>磁盘</td><td><strong>永久</strong></td><td>只有你手动编辑</td></tr><tr><td><strong><code>process.env</code></strong></td><td><strong>内存</strong></td><td><strong>这个进程活着期间</strong></td><td>代码随时可改，退出即消失</td></tr><tr><td>数据库</td><td>磁盘</td><td>永久</td><td>SQL</td></tr></tbody></table>
-<blockquote><p>✅ 正确理解：<strong>持久化的是文件，内存只是启动时的一份副本。</strong> ❌ 错误理解：“我代码里改了 <code>process.env</code>，下次启动还在”——<strong>不会</strong>。</p></blockquote>
+<blockquote><p>✅ 正确理解：<strong>持久化的是文件，内存只是启动时的一份副本。</strong><br>❌ 错误理解：“我代码里改了 <code>process.env</code>，下次启动还在”——<strong>不会</strong>。</p></blockquote>
 <h3 id="sec-17">12.2 实测：两个进程对比</h3>
 <pre><code class="language-text">=== 第一个进程 ===
 读到 DB_USER = root
@@ -153,7 +158,7 @@ TEST_KEY = undefined          ← 上一个进程设的，没了
 <pre><code class="language-js">import { conn } from './ab.mjs'   <span class="code-comment">// ← 这一句就触发了 loadEnvFile</span></code></pre>
 <pre><code class="language-bash">node ab.mjs        # 直接跑：触发
 node server.mjs    # server.mjs 里 import 了它：同样触发</code></pre>
-<blockquote><p>✅ <strong>只执行一次</strong>：Node 对同一个模块只执行一次，第二次 <code>import</code> 拿的是缓存。所以 <code>.env</code> 不会重复加载，连接池也不会重复创建。</p></blockquote>
+<blockquote><p>✅ <strong>只执行一次</strong>：Node 对同一个模块只执行一次，第二次 <code>import</code> 拿的是缓存。<br>所以 <code>.env</code> 不会重复加载，连接池也不会重复创建。</p></blockquote>
 <h3 id="sec-19">12.4 影响范围（谁看得到）</h3>
 <table><thead><tr><th>对象</th><th>会不会受影响</th></tr></thead><tbody><tr><td><code>.env</code> 文件本身</td><td>❌ 完全不动</td></tr><tr><td>当前进程的 <code>process.env</code></td><td>✅ 被填充</td></tr><tr><td>别的终端 / 别的 node 进程</td><td>❌ 完全不知道</td></tr><tr><td>进程退出后</td><td>❌ 内存里的值消失</td></tr><tr><td><strong>当前进程 spawn 的子进程</strong></td><td>✅ <strong>会继承</strong>（实测：父进程 set 的变量，子进程能读到）</td></tr></tbody></table>
 <blockquote><p>⚠️ 所以“进程树内部能传下去，但进程一结束就断”——不会留到下次启动。</p></blockquote>
@@ -167,8 +172,8 @@ node server.mjs    # server.mjs 里 import 了它：同样触发</code></pre>
   </div>
 </main>
 <footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：课堂/第十二节课——完整项目/学生管理系统/环境变量与进程.md</span></footer>
-<script src="../共享配置/vendor/katex/katex.min.js?v=1795535133865"></script>
-<script src="../共享配置/vendor/katex/auto-render.min.js?v=1795535133865"></script>
+<script src="../共享配置/vendor/katex/katex.min.js?v=1795878175798"></script>
+<script src="../共享配置/vendor/katex/auto-render.min.js?v=1795878175798"></script>
 <script>
 try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
 </script>

@@ -5,20 +5,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="theme-color" content="#425fe8">
 <title>外部插件与依赖清单 · Node.js 笔记</title>
-<link rel="stylesheet" href="../共享配置/vendor/katex/katex.min.css?v=1795535133865">
-<link rel="stylesheet" href="../共享配置/css/notes.css?v=1795535133865">
+<link rel="stylesheet" href="../共享配置/vendor/katex/katex.min.css?v=1795878175798">
+<link rel="stylesheet" href="../共享配置/css/notes.css?v=1795878175798">
 </head>
 <body class="reader-page">
-<main class="reader-shell">
+<header class="topbar">
+  <a class="topbar-back" href="index.html?v=1795878218096">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+</header>
+<main class="reader-shell reader-single">
   <div class="doc-wrap">
     <header class="doc-head">
       <span class="card-tag">模块总览</span>
       <h1>外部插件与依赖清单</h1>
       <div class="doc-meta">数据来源：模块总览/Node项目外部依赖清单.md · 更新于 2026-11-17</div>
     </header>
-    <article class="doc"><blockquote><p>统计时间：2026-11-17  统计来源：工作区各个 <code>package.json</code> + <code>node_modules</code> 里实际安装的版本 + Windows 卸载程序列表  这里的“外部插件”分三类：<strong>npm 包</strong>、<strong>数据库工具</strong>、<strong>IDE 插件</strong>。</p></blockquote>
+    <article class="doc"><blockquote><p>统计时间：2026-11-17<br>统计来源：工作区各个 <code>package.json</code> + <code>node_modules</code> 里实际安装的版本 + Windows 卸载程序列表<br>这里的“外部插件”分三类：<strong>npm 包</strong>、<strong>数据库工具</strong>、<strong>IDE 插件</strong>。</p></blockquote>
 <hr>
 <h2 id="sec-1">一、总览</h2>
 <table><thead><tr><th>类别</th><th>名称</th><th>版本</th><th>状态</th></tr></thead><tbody><tr><td>npm 包</td><td>express</td><td>5.3.0</td><td>✅ 在用（第十一节课）</td></tr><tr><td>npm 包</td><td>mysql2</td><td>3.24.6</td><td>✅ 在用（第十、十一节课）</td></tr><tr><td>npm 包</td><td>mysql</td><td>2.18.1</td><td>⚠️ 旧驱动，已被 mysql2 取代</td></tr><tr><td>npm 包</td><td>jquery</td><td>4.0.0</td><td>✅ 在用（第九节课）</td></tr><tr><td>npm 包</td><td>moment</td><td>2.31.0</td><td>✅ 在用（第二节课）</td></tr><tr><td>npm 包</td><td>fs</td><td>0.0.1-security</td><td>❌ 误装（空壳包，建议卸载）</td></tr><tr><td>npm 包</td><td>ajax</td><td>0.0.4</td><td>❌ 已卸载（曾误当 jQuery 用）</td></tr><tr><td>运行时</td><td>Node.js</td><td>24.20.0</td><td>✅ 必需</td></tr><tr><td>数据库</td><td>MySQL Server</td><td>8.0.46</td><td>✅ 必需</td></tr><tr><td>数据库工具</td><td>MySQL Workbench</td><td>8.0.47</td><td>✅ 可选</td></tr><tr><td>数据库工具</td><td>MySQL Shell / Router</td><td>8.0.46</td><td>✅ 可选</td></tr><tr><td>数据库工具</td><td>Navicat Premium</td><td>17.3.8</td><td>✅ 在用</td></tr><tr><td>IDE</td><td>WebStorm</td><td>2026.1.3</td><td>✅ 在用</td></tr><tr><td>IDE 插件</td><td>Database（内置）</td><td>随 IDE</td><td>✅ 内置，无需安装</td></tr></tbody></table>
@@ -92,13 +97,13 @@ SELECT VERSION();</code></pre>
 <blockquote><p>其余课程（第四、五、六、七、八节）只用了 Node 内置模块（<code>fs</code>、<code>path</code>、<code>http</code>、<code>url</code>），<strong>不需要装任何包</strong>。</p></blockquote>
 <hr>
 <h2 id="sec-24">九、一句话总结</h2>
-<blockquote><p><strong>整套项目真正的外部依赖只有 4 个 npm 包</strong>：<code>express</code>、<code>mysql2</code>、<code>jquery</code>、<code>moment</code>。其余（<code>fs</code>、<code>path</code>、<code>http</code>、<code>url</code>）都是 Node 自带，装包反而是错的。</p></blockquote>
+<blockquote><p><strong>整套项目真正的外部依赖只有 4 个 npm 包</strong>：<code>express</code>、<code>mysql2</code>、<code>jquery</code>、<code>moment</code>。<br>其余（<code>fs</code>、<code>path</code>、<code>http</code>、<code>url</code>）都是 Node 自带，装包反而是错的。</p></blockquote>
 <p>更新：2026-11-17</p></article>
   </div>
 </main>
 <footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：模块总览/Node项目外部依赖清单.md</span></footer>
-<script src="../共享配置/vendor/katex/katex.min.js?v=1795535133865"></script>
-<script src="../共享配置/vendor/katex/auto-render.min.js?v=1795535133865"></script>
+<script src="../共享配置/vendor/katex/katex.min.js?v=1795878175798"></script>
+<script src="../共享配置/vendor/katex/auto-render.min.js?v=1795878175798"></script>
 <script>
 try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
 </script>

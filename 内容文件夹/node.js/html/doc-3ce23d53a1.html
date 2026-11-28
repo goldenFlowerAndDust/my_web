@@ -5,20 +5,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="theme-color" content="#425fe8">
 <title>第一次学习 MySQL 模块 · Node.js 笔记</title>
-<link rel="stylesheet" href="../共享配置/vendor/katex/katex.min.css?v=1795535133865">
-<link rel="stylesheet" href="../共享配置/css/notes.css?v=1795535133865">
+<link rel="stylesheet" href="../共享配置/vendor/katex/katex.min.css?v=1795878175798">
+<link rel="stylesheet" href="../共享配置/css/notes.css?v=1795878175798">
 </head>
 <body class="reader-page">
-<main class="reader-shell">
+<header class="topbar">
+  <a class="topbar-back" href="index.html?v=1795878218096">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+</header>
+<main class="reader-shell reader-single">
   <div class="doc-wrap">
     <header class="doc-head">
-      <span class="card-tag">课堂</span>
+      <span class="card-tag">第十节课——MySQL模块</span>
       <h1>第一次学习 MySQL 模块</h1>
       <div class="doc-meta">数据来源：课堂/第十节课——MySQL模块/第一次学习MySQL模块.md · 更新于 2026-11-24</div>
     </header>
-    <article class="doc"><blockquote><p>日期：2026-11-10  环境：Windows / MySQL 8.0.46 / Node.js v24 / mysql2 3.24.6  目标：让 Node 连上 MySQL，跑通「查 → 增 → 改」，为作业交差。</p></blockquote>
+    <article class="doc"><blockquote><p>日期：2026-11-10<br>环境：Windows / MySQL 8.0.46 / Node.js v24 / mysql2 3.24.6<br>目标：让 Node 连上 MySQL，跑通「查 → 增 → 改」，为作业交差。</p></blockquote>
 <hr>
 <h2 id="sec-1">0. 一句话总结</h2>
 <p>这节课真正难的不是 SQL 语法，而是 <strong>三件环境上的事</strong>：MySQL 服务没启动、数据目录被强杀留下残骸、Node 驱动与 MySQL 8 的认证方式不兼容。SQL 本身的坑（拼写、引号）反而不难，难在报错信息看不出层次。</p>
@@ -101,7 +106,7 @@ const [del] = await conn.query('DELETE FROM product WHERE id = ? LIMIT 1', [6])<
 <p><code>DELETE</code> 删的是<strong>行</strong>（横向的一条记录）；删列用 <code>ALTER TABLE ... DROP COLUMN</code>，删表用 <code>DROP TABLE</code>。</p>
 <hr>
 <h2 id="sec-9">6. 回调版 vs Promise 版（本课最大的分水岭）</h2>
-<blockquote><p>同一个查询，mysql2 有<strong>两套 API</strong>。一开始写的是回调版（非异步），后来改成 async 版。两者能力完全一样，区别在<strong>错误处理和顺序控制</strong>。</p></blockquote>
+<blockquote><p>同一个查询，mysql2 有<strong>两套 API</strong>。一开始写的是回调版（非异步），后来改成 async 版。<br>两者能力完全一样，区别在<strong>错误处理和顺序控制</strong>。</p></blockquote>
 <hr>
 <h3 id="sec-10">6.1 回调版（最初的写法，不用 async）</h3>
 <pre><code class="language-js">const ab = require('./ab.mjs')
@@ -226,8 +231,8 @@ node manage-async.js</code></pre>
   </div>
 </main>
 <footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：课堂/第十节课——MySQL模块/第一次学习MySQL模块.md</span></footer>
-<script src="../共享配置/vendor/katex/katex.min.js?v=1795535133865"></script>
-<script src="../共享配置/vendor/katex/auto-render.min.js?v=1795535133865"></script>
+<script src="../共享配置/vendor/katex/katex.min.js?v=1795878175798"></script>
+<script src="../共享配置/vendor/katex/auto-render.min.js?v=1795878175798"></script>
 <script>
 try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
 </script>

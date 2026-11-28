@@ -5,20 +5,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="theme-color" content="#425fe8">
 <title>http 模块 API 速查（照着写版） · Node.js 笔记</title>
-<link rel="stylesheet" href="../共享配置/vendor/katex/katex.min.css?v=1795535133865">
-<link rel="stylesheet" href="../共享配置/css/notes.css?v=1795535133865">
+<link rel="stylesheet" href="../共享配置/vendor/katex/katex.min.css?v=1795878175798">
+<link rel="stylesheet" href="../共享配置/css/notes.css?v=1795878175798">
 </head>
 <body class="reader-page">
-<main class="reader-shell">
+<header class="topbar">
+  <a class="topbar-back" href="index.html?v=1795878218096">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+</header>
+<main class="reader-shell reader-single">
   <div class="doc-wrap">
     <header class="doc-head">
-      <span class="card-tag">课堂</span>
+      <span class="card-tag">第十二节课——完整项目</span>
       <h1>http 模块 API 速查（照着写版）</h1>
       <div class="doc-meta">数据来源：课堂/第十二节课——完整项目/学生管理系统/实操/http-API速查.md · 更新于 2026-11-24</div>
     </header>
-    <article class="doc"><blockquote><p>目标：<strong>不装 Express</strong>，用 Node 自带的 <code>http</code> 写出「静态页面 + JSON 接口」。所有示例都是 ESM（<code>.mjs</code>），可以直接放进你的 <code>server.mjs</code>。</p></blockquote>
+    <article class="doc"><blockquote><p>目标：<strong>不装 Express</strong>，用 Node 自带的 <code>http</code> 写出「静态页面 + JSON 接口」。<br>所有示例都是 ESM（<code>.mjs</code>），可以直接放进你的 <code>server.mjs</code>。</p></blockquote>
 <hr>
 <h2 id="sec-1">一、最小可跑骨架（先跑通再改）</h2>
 <pre><code class="language-js">import http from 'node:http'
@@ -69,7 +74,7 @@ const server = http.createServer((req, res) =&gt; {
 })
 
 server.listen(PORT, () =&gt; console.log(`http:<span class="code-comment">//localhost:\${PORT}`))</span></code></pre>
-<blockquote><p>跑起来后：访问 <code>/api/ping</code> 看 JSON，访问 <code>/</code> 看 web.html。<strong>先让这两个都通，再往里加业务。</strong></p></blockquote>
+<blockquote><p>跑起来后：访问 <code>/api/ping</code> 看 JSON，访问 <code>/</code> 看 web.html。<br><strong>先让这两个都通，再往里加业务。</strong></p></blockquote>
 <hr>
 <h2 id="sec-2">二、http 模块本身的 API</h2>
 <table><thead><tr><th>API</th><th>作用</th><th>备注</th></tr></thead><tbody><tr><td><code>http.createServer(cb)</code></td><td>创建服务器，<code>cb(req, res)</code> 每个请求执行一次</td><td>等价于 <code>.on('request', cb)</code></td></tr><tr><td><code>server.listen(port, cb)</code></td><td>监听端口</td><td>端口被占报 <code>EADDRINUSE</code></td></tr><tr><td><code>server.close(cb)</code></td><td>关闭服务器</td><td></td></tr><tr><td><code>server.on('error', cb)</code></td><td>监听端口占用等错误</td><td>不监听会直接崩</td></tr></tbody></table>
@@ -157,8 +162,8 @@ req.on('end', () =&gt; {
   </div>
 </main>
 <footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：课堂/第十二节课——完整项目/学生管理系统/实操/http-API速查.md</span></footer>
-<script src="../共享配置/vendor/katex/katex.min.js?v=1795535133865"></script>
-<script src="../共享配置/vendor/katex/auto-render.min.js?v=1795535133865"></script>
+<script src="../共享配置/vendor/katex/katex.min.js?v=1795878175798"></script>
+<script src="../共享配置/vendor/katex/auto-render.min.js?v=1795878175798"></script>
 <script>
 try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
 </script>

@@ -5,20 +5,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="theme-color" content="#425fe8">
 <title>第三节课 ｜ fs 模块：同步 / 异步读写文件 · Node.js 笔记</title>
-<link rel="stylesheet" href="../共享配置/vendor/katex/katex.min.css?v=1795535133865">
-<link rel="stylesheet" href="../共享配置/css/notes.css?v=1795535133865">
+<link rel="stylesheet" href="../共享配置/vendor/katex/katex.min.css?v=1795878175798">
+<link rel="stylesheet" href="../共享配置/css/notes.css?v=1795878175798">
 </head>
 <body class="reader-page">
-<main class="reader-shell">
+<header class="topbar">
+  <a class="topbar-back" href="index.html?v=1795878218096">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+</header>
+<main class="reader-shell reader-single">
   <div class="doc-wrap">
     <header class="doc-head">
-      <span class="card-tag">课堂</span>
+      <span class="card-tag">第三节课</span>
       <h1>第三节课 ｜ fs 模块：同步 / 异步读写文件</h1>
       <div class="doc-meta">数据来源：课堂/第三节课/第三节课-总结.md · 更新于 2026-11-10</div>
     </header>
-    <article class="doc"><blockquote><p>板块定位：Node 第一次真正碰「磁盘」。重点不是背 API，是理解<strong>同步与异步的区别</strong>以及回调风格。本板块已有文件：<code>dom1.js</code>（自定义模块）、<code>dom2.js</code>（读写练习）、<code>hello.txt</code>、<code>txt2.txt</code>、<code>package.json</code></p></blockquote>
+    <article class="doc"><blockquote><p>板块定位：Node 第一次真正碰「磁盘」。重点不是背 API，是理解<strong>同步与异步的区别</strong>以及回调风格。<br>本板块已有文件：<code>dom1.js</code>（自定义模块）、<code>dom2.js</code>（读写练习）、<code>hello.txt</code>、<code>txt2.txt</code>、<code>package.json</code></p></blockquote>
 <hr>
 <h2 id="sec-1">一、重点</h2>
 <ol><li><code>fs</code> 是内置模块，<code>require('fs')</code> 直接用，不需要 npm 安装。</li><li>每个常用操作都有两套：<strong>异步（回调）</strong> 和 <strong>同步（<code>...Sync</code>）</strong>。</li><li>异步回调的固定形状是 <code>(err, data)</code> —— <strong>错误在前</strong>，这是 Node 的通用约定。</li><li>同步方法出错会 <strong>throw</strong>，必须 <code>try / catch</code>；异步方法出错只把 <code>err</code> 传给你，不 catch 就永远不知道。</li></ol>
@@ -71,8 +76,8 @@ fs.appendFile('./txt2.txt', '新的一行\n', 'utf-8', (err) =&gt; {
   </div>
 </main>
 <footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：课堂/第三节课/第三节课-总结.md</span></footer>
-<script src="../共享配置/vendor/katex/katex.min.js?v=1795535133865"></script>
-<script src="../共享配置/vendor/katex/auto-render.min.js?v=1795535133865"></script>
+<script src="../共享配置/vendor/katex/katex.min.js?v=1795878175798"></script>
+<script src="../共享配置/vendor/katex/auto-render.min.js?v=1795878175798"></script>
 <script>
 try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
 </script>

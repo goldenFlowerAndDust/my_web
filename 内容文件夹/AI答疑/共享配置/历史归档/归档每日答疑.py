@@ -50,6 +50,7 @@ SUBJECTS = {
         "kicker": "ENGLISH · DAILY ARCHIVE",
         "description": "按 年/月/日 汇总当天全部答疑；点开卡片阅读全文。",
         "home": "../../../自建本地网站/导航栏内容/专升本/英语/专升本英语.html",
+        "siteHome": "../../../../index.html",
         "logs": AI / "英语答疑" / "engine" / "词素工具" / "英语问答日志",
     },
     "math": {
@@ -59,6 +60,7 @@ SUBJECTS = {
         "kicker": "MATH · DAILY ARCHIVE",
         "description": "按 年/月/日 汇总当天全部答疑；公式本地渲染。",
         "home": "../../../自建本地网站/导航栏内容/专升本/数学/专升本数学.html",
+        "siteHome": "../../../../index.html",
         "logs": AI / "数学答疑" / "engine" / "数学工具" / "数学问答日志",
     },
     "code": {
@@ -68,6 +70,7 @@ SUBJECTS = {
         "kicker": "CODE · DAILY ARCHIVE",
         "description": "按 年/月/日 汇总当天全部答疑。",
         "home": "../../../自建本地网站/导航栏内容/专升本/数学/专升本数学.html",
+        "siteHome": "../../../../index.html",
         "logs": None,
     },
     "politics": {
@@ -77,6 +80,7 @@ SUBJECTS = {
         "kicker": "POLITICS · DAILY ARCHIVE",
         "description": "按 年/月/日 汇总当天全部政治答疑。",
         "home": "../../../自建本地网站/导航栏内容/专升本/政治/专升本政治.html",
+        "siteHome": "../../../../index.html",
         "logs": AI / "政治答疑" / "history" / "politics",
     },
     "it": {
@@ -86,6 +90,7 @@ SUBJECTS = {
         "kicker": "IT · DAILY ARCHIVE",
         "description": "按 年/月/日 汇总当天全部信息技术答疑。",
         "home": "../../../自建本地网站/导航栏内容/专升本/信息技术/专升本信息技术.html",
+        "siteHome": "../../../../index.html",
         "logs": AI / "信息技术答疑" / "history" / "it",
     },
 }
@@ -699,11 +704,26 @@ def head(title: str) -> str:
 </head>"""
 
 
+def site_home_link(cfg: dict, css_class: str = "hero-back") -> str:
+    href = cfg.get("siteHome")
+    if not href:
+        return ""
+    return f'<a class="{css_class}" href="{html_mod.escape(href)}">⌂ 网站主页</a>'
+
+
+def dsh_home_link(cfg: dict, css_class: str = "icon-btn") -> str:
+    href = cfg.get("dshHome")
+    if not href:
+        return ""
+    return f'<a class="{css_class}" href="{html_mod.escape(href)}">← DSH-答疑主页</a>'
+
+
 def build_index(cfg: dict, total: int, generated_at: str) -> str:
     return f"""{head(cfg['name'] + ' · 每日答疑归档')}
 <body class="index-page">
 <div class="index-shell">
   <header class="hero">
+    {site_home_link(cfg)}
     <a class="hero-back" href="{cfg['home']}">← 返回{cfg['label']}主页</a>
     <span class="hero-kicker">{cfg['kicker']}</span>
     <h1 id="hero-title">{html_mod.escape(cfg['name'])}</h1>
@@ -720,7 +740,7 @@ def build_index(cfg: dict, total: int, generated_at: str) -> str:
       <input id="q" type="search" autocomplete="off" placeholder="搜索日期、知识分类、题目…" aria-label="搜索归档">
       <kbd>/</kbd>
     </label>
-    <div class="chips" id="chips" role="group" aria-label="按月份筛选"></div>
+    <div class="chips" id="chips" role="group" aria-label="按分类筛选"></div>
     <button class="icon-btn" id="theme" type="button" aria-label="切换深色模式">☾</button>
   </section>
 
@@ -754,6 +774,8 @@ def build_view(cfg: dict) -> str:
   <a class="topbar-back" href="index.html">← 目录</a>
   <span class="topbar-title" id="bar-title">{html_mod.escape(cfg['name'])}</span>
   <div class="topbar-actions">
+    {dsh_home_link(cfg)}
+    {site_home_link(cfg, "icon-btn")}
     <button class="icon-btn" id="toc-toggle" type="button" aria-label="展开目录">目录</button>
     <button class="icon-btn" id="font" type="button" aria-label="切换字号">AM</button>
     <button class="icon-btn" id="print" type="button" aria-label="打印">打印</button>

@@ -27,6 +27,8 @@ import threading
 import time
 import urllib.error
 import urllib.request
+import difflib
+import gzip
 try:
     import requests
 except ImportError:  # 兼容没装 requests 的环境，退回 urllib
@@ -263,6 +265,73 @@ def normalize_word(raw: str) -> str:
     if word.endswith("'s"):
         word = word[:-2]
     return word
+
+
+# ---------------------------------------------------------------------------
+# 本地单词检查：错词不写库，并给出近似正确拼写
+# ---------------------------------------------------------------------------
+
+_WORD_SET: frozenset[str] | None = None
+
+
+def _load_word_set() -> frozenset[str]:
+    global _WORD_SET
+    if _WORD_SET is not None:
+        return _WORD_SET
+    path = TOOL_DIR / "english_words.json.gz"
+    try:
+        with gzip.open(path, "rt", encoding="utf-8") as fh:
+            raw = json.load(fh)
+        _WORD_SET = frozenset(str(k).strip().lower() for k in raw if k)
+    except (OSError, ValueError, gzip.BadGzipFile):
+        _WORD_SET = frozenset()
+    return _WORD_SET
+
+
+def _base_forms(word: str) -> list[str]:
+    bases = [word]
+    for suffix in ("s", "es", "ed", "ing", "ly", "er", "est"):
+        if word.endswith(suffix) and len(word) > len(suffix) + 2:
+            base = word[: -len(suffix)]
+            bases.append(base)
+            if base.endswith("i"):
+                bases.append(base[:-1] + "y")
+            if len(base) > 2 and base[-1] == base[-2]:
+                bases.append(base[:-1])
+    return list(dict.fromkeys(bases))
+
+
+def check_spelling(word: str) -> tuple[bool, list[str]]:
+    """返回 (是否像正确英文词, 近似建议)。词典缺失时不拦截。"""
+    words = _load_word_set()
+    if not words:
+        return True, []
+    lowered = word.strip().lower()
+    if lowered in words:
+        return True, []
+
+    # 连字符/撇号词：每一段都是已知词才通过。
+    if "-" in lowered or "'" in lowered:
+        parts = [p for p in re.split(r"[-']", lowered) if p]
+        if parts and all(p in words for p in parts):
+            return True, []
+
+    # 允许常见屈折变化；不把 improt 这类词误放进去。
+    if any(base in words for base in _base_forms(lowered)):
+        return True, []
+
+    suggestions = difflib.get_close_matches(lowered, list(words), n=3, cutoff=0.72)
+    return False, suggestions
+
+
+def spelling_error(word: str, suggestions: list[str]) -> ArchiveError:
+    hint = ""
+    if suggestions:
+        hint = "；你是不是想输入：" + " / ".join(suggestions)
+    return ArchiveError(
+        "「%s」不像常见英文单词，疑似拼写错误%s。为避免污染词库，未写入。"
+        % (word, hint)
+    )
 
 
 def esc(value: Any) -> str:
@@ -753,7 +822,12 @@ def analyze_word(word: str, hint: str = "") -> dict[str, Any]:
     if not word:
         raise ArchiveError("请输入英文单词。")
     raw = call_deepseek(word, hint)
-    return validate_analysis(raw, word)
+    analysis = validate_analysis(raw, word)
+    # 模型偶尔会把请求词回成库里的近形词（例如 port → improt），
+    # 页面路径和 data.json 必须跟随用户实际请求的词，不能跟着模型的错词走。
+    if str(analysis.get("word") or "").strip().lower() != word:
+        analysis["word"] = word
+    return analysis
 
 
 # ---------------------------------------------------------------------------
@@ -1528,15 +1602,22 @@ def find_existing_word(word: str) -> str:
     core_pattern = re.compile(r'data-word="' + re.escape(word) + r'"')
     if WORD_PAGE.exists() and core_pattern.search(read_text(WORD_PAGE)):
         return "专升本英语核心词汇通关.html"
-    # 词素页的旧卡片不一定有 data-word，兼容 <code class="en">word</code>
-    ci_pattern = re.compile(
-        r'(?:data-word="' + re.escape(word) + r'"|'
-        r'<code class="en">' + re.escape(word) + r'(?:</code>|\s*\())'
-    )
+    # 词素页只认真正的卡片锚点，不能把页面正文里的同形词（例如 import 页里的
+    # root=port）当成“port 已收录”，否则 port 会被误判成 html_only 并触发 repair。
+    ci_pattern = re.compile(r'data-word="' + re.escape(word) + r'"')
     if CI_DIR.exists():
         for path in CI_DIR.rglob("*.html"):
             try:
-                if ci_pattern.search(read_text(path)):
+                text = read_text(path)
+                if ci_pattern.search(text):
+                    return str(path.relative_to(BASE))
+                # 兼容早期没有 data-word 的页面：只认文件名本身就是该词。
+                stem = path.stem.strip().lower()
+                for prefix in ("原子词：", "复合词："):
+                    if stem.startswith(prefix):
+                        stem = stem[len(prefix):].strip()
+                        break
+                if re.fullmatch(r"[a-z][a-z'-]{0,48}", stem) and stem == word:
                     return str(path.relative_to(BASE))
             except OSError:
                 continue
@@ -1618,6 +1699,25 @@ def check_word(word: str) -> dict[str, Any]:
     data = load_data()
     category, item = find_data_item(data, word)
     page_file = find_existing_word(word)
+    if not item:
+        ok_spelling, suggestions = check_spelling(word)
+        if not ok_spelling:
+            return {
+                "ok": True,
+                "exists": False,
+                "state": "invalid",
+                "recommended": "none",
+                "word": word,
+                "data_category": "",
+                "data_item": None,
+                "data_path": "",
+                "data_path_ok": False,
+                "page_file": "",
+                "has_html": False,
+                "has_json": False,
+                "suggestions": suggestions,
+                "message": spelling_error(word, suggestions).args[0],
+            }
     data_path = _data_page_relative(item or {})
     path_ok = bool(item and _page_contains_word(data_path, word))
     has_html = bool(page_file)
@@ -1910,6 +2010,9 @@ def rebuild_in_new_category(
 def repair_word(word: str, hint: str = "") -> dict[str, Any]:
     """删除该词所有旧 data.json 记录，按新分析重建 HTML + JSON，进入额外新增。"""
     word = normalize_word(word)
+    ok_spelling, suggestions = check_spelling(word)
+    if not ok_spelling:
+        raise spelling_error(word, suggestions)
     analysis = analyze_word(word, hint)
     target = analysis["target"]
     new_category = target["category"]
@@ -2141,6 +2244,11 @@ def archive_word(word: str, hint: str = "", overwrite: bool = False, repair: boo
         page_file = find_existing_word(word)
         data_before = load_data()
         category, item = find_data_item(data_before, word)
+
+        if not item:
+            ok_spelling, suggestions = check_spelling(word)
+            if not ok_spelling:
+                raise spelling_error(word, suggestions)
 
         if page_file or item:
             if not overwrite:

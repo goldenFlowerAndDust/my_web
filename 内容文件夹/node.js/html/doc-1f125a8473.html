@@ -5,20 +5,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="theme-color" content="#425fe8">
 <title>第四节课 ｜ JSON 文件规则 + 增删改查（CRUD） · Node.js 笔记</title>
-<link rel="stylesheet" href="../共享配置/vendor/katex/katex.min.css?v=1795535133865">
-<link rel="stylesheet" href="../共享配置/css/notes.css?v=1795535133865">
+<link rel="stylesheet" href="../共享配置/vendor/katex/katex.min.css?v=1795878175798">
+<link rel="stylesheet" href="../共享配置/css/notes.css?v=1795878175798">
 </head>
 <body class="reader-page">
-<main class="reader-shell">
+<header class="topbar">
+  <a class="topbar-back" href="index.html?v=1795878218096">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+</header>
+<main class="reader-shell reader-single">
   <div class="doc-wrap">
     <header class="doc-head">
-      <span class="card-tag">课堂</span>
+      <span class="card-tag">第四节课——json文件规则-json文件增删改查</span>
       <h1>第四节课 ｜ JSON 文件规则 + 增删改查（CRUD）</h1>
       <div class="doc-meta">数据来源：课堂/第四节课——json文件规则-json文件增删改查/第四节课-总结.md · 更新于 2026-11-10</div>
     </header>
-    <article class="doc"><blockquote><p>板块定位：把 JSON 当成「最简单的数据库」，练会 <code>读 → parse → 改 → stringify → 覆盖写</code> 这条链路。本板块已有文件：<code>JSON批量读取-增删改查.js</code>、<code>测试文件读写.js</code>、<code>注意事项.txt</code>、<code>order.json</code>、<code>new_order.json</code></p></blockquote>
+    <article class="doc"><blockquote><p>板块定位：把 JSON 当成「最简单的数据库」，练会 <code>读 → parse → 改 → stringify → 覆盖写</code> 这条链路。<br>本板块已有文件：<code>JSON批量读取-增删改查.js</code>、<code>测试文件读写.js</code>、<code>注意事项.txt</code>、<code>order.json</code>、<code>new_order.json</code></p></blockquote>
 <hr>
 <h2 id="sec-1">一、重点</h2>
 <ol><li><strong>JSON 是字符串格式，不是 JavaScript 对象</strong>。要操作先 <code>JSON.parse()</code> 转成数组/对象，改完再 <code>JSON.stringify()</code> 转回字符串才能写文件。</li><li><strong>Node 没有「直接写对象到文件」的 API</strong>，必须序列化成字符串（Python 的 <code>json.dump</code> 没有对应物）。</li><li><strong>写入是覆盖式的</strong>：<code>writeFile</code> 一次把整个文件重写，所以「改一条数据」= 读出全部 → 改 → 整体写回。</li><li><strong>异步顺序不保证</strong>：<code>writeFile</code> 还没落地就去 <code>readFile</code>，会读到旧内容或报错 —— 这就是你笔记里的「抢跑」。</li></ol>
@@ -88,8 +93,8 @@ fs.renameSync('./order.tmp', './order.json')</code></pre>
   </div>
 </main>
 <footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：课堂/第四节课——json文件规则-json文件增删改查/第四节课-总结.md</span></footer>
-<script src="../共享配置/vendor/katex/katex.min.js?v=1795535133865"></script>
-<script src="../共享配置/vendor/katex/auto-render.min.js?v=1795535133865"></script>
+<script src="../共享配置/vendor/katex/katex.min.js?v=1795878175798"></script>
+<script src="../共享配置/vendor/katex/auto-render.min.js?v=1795878175798"></script>
 <script>
 try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
 </script>
