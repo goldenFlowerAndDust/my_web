@@ -18,6 +18,77 @@
     CONNECTION_KEY, LEGACY_PRIMARY_URL_KEY, LEGACY_PRIMARY_TOKEN_KEY,
     LEGACY_BACKUP_URL_KEY, LEGACY_BACKUP_TOKEN_KEY, LEGACY_URL_KEY, LEGACY_TOKEN_KEY
   ];
+  const LOCAL_HISTORY_KEY = "programmingTutor.localHistory.v1";
+
+  function readLocalHistory() {
+    try {
+      const raw = localStorage.getItem(LOCAL_HISTORY_KEY);
+      const data = raw ? JSON.parse(raw) : [];
+      return Array.isArray(data) ? data.filter((item) => item && item.question && item.answer) : [];
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function writeLocalHistory(records) {
+    try {
+      localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify(records.slice(0, 500)));
+    } catch (error) { /* ignore */ }
+  }
+
+  function addLocalHistory(record) {
+    if (!record || !record.question || !record.answer) return;
+    const key = [record.language || "", record.time || "", record.question || ""].join("|");
+    const records = readLocalHistory().filter((item) =>
+      [item.language || "", item.time || "", item.question || ""].join("|") !== key
+    );
+    records.unshift(record);
+    writeLocalHistory(records);
+  }
+
+  function languageLabel(id) {
+    const all = ((meta && meta.languages) || []).concat(FALLBACK_LANGUAGES);
+    const found = all.find((item) => item.id === id);
+    return found ? found.name : (id || "未知语言");
+  }
+
+  function localSessionRecords() {
+    if (!Array.isArray(sessions)) return [];
+    return sessions.flatMap((session) => {
+      if (!session || !Array.isArray(session.messages) || !session.messages.length) return [];
+      const userMessage = session.messages.find((item) => item && item.role === "user");
+      const assistant = session.messages.filter((item) => item && item.role === "assistant").pop();
+      const question = String(session.question || (userMessage && userMessage.content) || "").trim();
+      const answer = String((assistant && assistant.content) || "").trim() ||
+        String(session.answerHtml || "").replace(/<[^>]+>/g, " ").trim();
+      if (!question || !answer) return [];
+      const timeMatch = String(session.answerTime || "").match(/\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/);
+      const time = timeMatch ? timeMatch[0] : "";
+      return [{
+        time,
+        date: time ? time.slice(0, 10) : "",
+        language: session.language || "python",
+        language_name: languageLabel(session.language || "python"),
+        question,
+        answer,
+        conversation_id: session.id || "",
+        source: "local-session"
+      }];
+    });
+  }
+
+  function mergeLocalHistory(records) {
+    const all = readLocalHistory().concat(localSessionRecords(), Array.isArray(records) ? records : []);
+    const seen = new Set();
+    return all.filter((item) => {
+      if (!item || !item.question || !item.answer) return false;
+      const key = [item.language || "", item.time || "", item.question || ""].join("|");
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }).sort((a, b) => String(b.time || "").localeCompare(String(a.time || "")));
+  }
+
   let remember = localStorage.getItem(REMEMBER_KEY) === "true";
   if (!remember) {
     SENSITIVE_KEYS.forEach((key) => localStorage.removeItem(key));
@@ -828,9 +899,13 @@
 
   function buildHistoryTabs() {
     if (!historyTabs) return;
-    const rows = [{ id: "all", name: "全部" }].concat(
-      (meta && meta.languages) || FALLBACK_LANGUAGES
-    );
+    const rows = [{ id: "all", name: "全部" }];
+    const seen = new Set(["all"]);
+    ((meta && meta.languages) || []).concat(FALLBACK_LANGUAGES).forEach((item) => {
+      if (!item || !item.id || seen.has(item.id)) return;
+      seen.add(item.id);
+      rows.push(item);
+    });
     historyTabs.innerHTML = rows.map((item) =>
       '<button type="button" class="history-tab' +
       (item.id === historyFilterLanguage ? " is-active" : "") +
@@ -951,7 +1026,17 @@
         (window.ConversationStore.entries("code").length ||
          window.ConversationStore.isDeleted("code"))) {
       const stored = window.ConversationStore.entries("code");
-      historyRecords = stored.sort((a, b) => String(b.time || "").localeCompare(String(a.time || "")));
+      let records = stored.slice();
+      try {
+        records = records.concat(await loadStaticHistory());
+      } catch (error) { /* keep local store */ }
+      if (routeConfig().base && routeConfig().token) {
+        try {
+          const data = await fetchJson("/api/code-log");
+          records = records.concat(data.entries || []);
+        } catch (error) { /* keep local/static */ }
+      }
+      historyRecords = mergeLocalHistory(records);
       buildHistoryTabs();
       renderHistory();
       return;
@@ -959,8 +1044,12 @@
     try {
       let records = [];
       if (routeConfig().local) {
-        const data = await fetchJson("/api/history?limit=100");
-        records = data.records || [];
+        try {
+          const data = await fetchJson("/api/history?limit=100");
+          records = data.records || [];
+        } catch (error) {
+          records = await loadStaticHistory();
+        }
       } else {
         records = await loadStaticHistory();
         if (routeConfig().base && routeConfig().token) {
@@ -973,13 +1062,13 @@
         }
       }
       const seen = new Set();
-      historyRecords = records.filter((item) => {
+      historyRecords = mergeLocalHistory(records).filter((item) => {
         if (!item) return false;
         const key = [item.language || "", item.time || "", item.question || ""].join("|");
         if (seen.has(key)) return false;
         seen.add(key);
         return true;
-      }).sort((a, b) => String(b.time || "").localeCompare(String(a.time || "")));
+      });
       buildHistoryTabs();
       renderHistory();
     } catch (error) {
@@ -1090,6 +1179,16 @@
       });
       session.answerHtml = renderMarkdown(data.answer || "");
       session.answerTime = (data.language_name || "") + " · " + (data.time || "");
+      addLocalHistory({
+        time: data.time || new Date().toISOString().slice(0, 19).replace("T", " "),
+        date: (data.time || new Date().toISOString()).slice(0, 10),
+        language: session.language || "python",
+        language_name: data.language_name || languageLabel(session.language || "python"),
+        question,
+        answer: data.answer || "",
+        conversation_id: session.id || "",
+        source: "local-page"
+      });
       session.messages = (session.messages || []).concat([
         { role: "user", content: question },
         {
