@@ -1,6 +1,7 @@
 /* ==========================================================================
-   DSH-woker · 阅读页脚本
+   专升本 · 阅读页脚本
    索引（data.js，只有元数据）先加载；点到哪一篇，才去取哪一篇的正文（content/*.js）
+   顶栏出口：← 目录 / ← 科目主页（按该篇的顶层分类）/ ⌂ 网站主页
    ========================================================================== */
 (() => {
   "use strict";
@@ -17,8 +18,24 @@
   const tocToggle = document.getElementById("toc-toggle");
   const pagerEl = document.getElementById("pager");
   const barTitle = document.getElementById("bar-title");
+  const subjectHomeEl = document.getElementById("subject-home");
   const progressBar = document.querySelector(".progress span");
   const backTop = document.querySelector(".back-top");
+
+  /* 顶层分类 → 科目主页（由构建写进 data.js 的 areaPages；答疑归档没有这一项） */
+  const areaPages = (INDEX && INDEX.areaPages) || {};
+  const syncSubjectHome = (doc) => {
+    if (!subjectHomeEl) return;
+    const page = areaPages[doc && doc.area];
+    if (!page || !page.home) {
+      subjectHomeEl.hidden = true;
+      return;
+    }
+    subjectHomeEl.hidden = false;
+    subjectHomeEl.href = page.home;
+    subjectHomeEl.textContent = "← " + (page.label || doc.area) + "主页";
+    subjectHomeEl.title = "返回" + (page.label || doc.area) + "主页";
+  };
 
   const fail = (message) => {
     if (docEl) docEl.innerHTML = `<blockquote><p>${message}</p></blockquote>`;
@@ -155,6 +172,7 @@
       link.textContent = item.text;
       link.dataset.target = item.id;
       if (item.level === 3) link.className = "lv3";
+      else if (item.level === 1) link.className = "lv1";
       tocEl.appendChild(link);
     });
 
@@ -238,6 +256,8 @@
   };
 
   /* ---------- 翻页 ---------- */
+  const buildQuery = INDEX.buildId ? "?v=" + encodeURIComponent(INDEX.buildId) : "";
+
   const buildPager = (index) => {
     if (!pagerEl) return;
     pagerEl.innerHTML = "";
@@ -247,7 +267,7 @@
 
     if (prev) {
       const link = document.createElement("a");
-      link.href = "view.html#doc=" + encodeURIComponent(prev.slug);
+      link.href = "view.html" + buildQuery + "#doc=" + encodeURIComponent(prev.slug);
       link.innerHTML = `<small>← 上一篇</small><strong>${prev.title}</strong>`;
       pagerEl.appendChild(link);
     } else {
@@ -257,7 +277,7 @@
     if (next) {
       const link = document.createElement("a");
       link.className = "next";
-      link.href = "view.html#doc=" + encodeURIComponent(next.slug);
+      link.href = "view.html" + buildQuery + "#doc=" + encodeURIComponent(next.slug);
       link.innerHTML = `<small>下一篇 →</small><strong>${next.title}</strong>`;
       pagerEl.appendChild(link);
     } else {
@@ -271,8 +291,20 @@
     if (!force && hash && !hash.startsWith(DOC_PREFIX)) return;
 
     const slug = slugFromHash();
-    const index = INDEX.docs.findIndex((doc) => doc.slug === slug);
-    const doc = index >= 0 ? INDEX.docs[index] : INDEX.docs[0];
+    let index = 0;
+    if (slug) {
+      index = INDEX.docs.findIndex((doc) => doc.slug === slug);
+      if (index < 0) {
+        fail(`找不到这篇笔记：${slug}。请回到目录重新点击，或重新运行一次构建脚本。`);
+        if (titleEl) titleEl.textContent = "笔记未找到";
+        if (catEl) catEl.textContent = "未找到";
+        if (metaEl) metaEl.innerHTML = "";
+        if (subjectHomeEl) subjectHomeEl.hidden = true;
+        return;
+      }
+    }
+
+    const doc = INDEX.docs[index];
     if (!doc) {
       fail("没有可显示的笔记。");
       return;
@@ -283,11 +315,21 @@
     /* 头部立刻显示（元数据来自索引，不必等正文） */
     if (barTitle) barTitle.textContent = doc.title;
     if (titleEl) titleEl.textContent = doc.title;
-    if (catEl) catEl.textContent = doc.category || "未分类";
+    if (catEl) {
+      const label = doc.area && doc.area !== doc.category
+        ? `${doc.area} · ${doc.short || doc.category || "未分类"}`
+        : (doc.short || doc.category || "未分类");
+      catEl.textContent = label + (doc.kind === "SQL" ? " · SQL" : "");
+    }
+    syncSubjectHome(doc);
     if (metaEl) {
+      const sourceText = String(doc.source || "").replace(/[&<>"]/g, (ch) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"
+      })[ch]);
       metaEl.innerHTML = [
         doc.updated ? `<span>更新 ${doc.updated}</span>` : "",
         doc.chars ? `<span>约 ${doc.chars} 字</span>` : "",
+        sourceText ? `<span class="doc-source">来源：${sourceText}</span>` : "",
         `<span>${INDEX.subjectName || ""}</span>`,
       ]
         .filter(Boolean)
@@ -299,7 +341,8 @@
 
     if (!window.location.hash) {
       try {
-        history.replaceState(null, "", DOC_PREFIX + encodeURIComponent(doc.slug));
+        const search = window.location.search || "";
+        history.replaceState(null, "", search + DOC_PREFIX + encodeURIComponent(doc.slug));
       } catch (error) { /* file:// 下个别浏览器禁止改地址 */ }
     }
 
@@ -369,7 +412,7 @@
       if (tocPanel && tocPanel.classList.contains("is-open")) {
         tocPanel.classList.remove("is-open");
       } else {
-        window.location.href = "index.html";
+        window.location.href = "index.html" + buildQuery;
       }
     }
     if (event.key === "ArrowLeft") {
