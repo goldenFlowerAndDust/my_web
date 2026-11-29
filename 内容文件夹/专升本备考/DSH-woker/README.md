@@ -1,264 +1,252 @@
-# DSH 笔记站 · 交接说明（Markdown → 网页体系）
+# DSH 笔记站 · 交接说明
 
-> **30 秒速览**：把 `.md` 丢进 `DSH-woker/<科目>/<分类>/`，跑一次 `node build.mjs`，脚本会把它编译成网页，自动出现在目录页里。没有数据库、没有服务器、没有框架，纯静态，双击就能看。
+> **30 秒速览**：把 `.md` 放进 `DSH-woker/<科目>/<分类>/`，双击 `共享配置/构建笔记.bat`，脚本把它编译成网页，出现在 `DSH-woker/html/index.html` 的目录页里。没有数据库、没有服务器、没有框架，纯静态，双击就能看。
+
+- 源码根：`D:\GitHub\my_web\内容文件夹\专升本备考\DSH-woker\`
+- 生成物：`DSH-woker\html\`（**全部自动生成，不要手改**）
+- 构建：`node 共享配置\tools\build.mjs` 或双击 `共享配置\构建笔记.bat`
+- 详细使用说明：[共享配置/说明.md](共享配置/说明.md)
+- 本次改造记录（四份指南）：[共享配置/文档/2026-11-29-四指南实施记录.md](共享配置/文档/2026-11-29-四指南实施记录.md)
 
 ---
 
 ## 1. 这是什么
 
-一套「Markdown 笔记 → 静态网页」的最小系统，服务于专升本备考资料。
+一套「Markdown 笔记 → 静态网页」的最小系统，服务于专升本备考资料。核心思路：**内容只有一个数据源（md），页面全部由脚本生成**。
 
-核心思路：**内容只有一个数据源（md），页面全部由脚本生成**。
+- 加一篇笔记不用改任何 HTML；
+- 目录页只加载「索引」（元数据），点开某篇才加载「正文」，笔记再多也不拖慢首屏；
+- 公式用本地 KaTeX 渲染，离线可用；
+- 顶层分类 = 科目文件夹，内层分组 = 分类文件夹，卡片标签显示科目。
 
-- 不手写 `<a>` 标签，加一篇笔记不用改任何 HTML
-- 目录页只加载「索引」（元数据），点开某篇才加载「正文」，所以笔记再多也不拖慢首屏
-- 公式用本地 KaTeX 渲染，离线可用
-
----
-
-## 2. 放在哪（绝对路径）
-
-```text
-D:\GitHub\my_web\内容文件夹\专升本备考\DSH-woker\
-```
-
-工作区：`D:\GitHub\my_web\内容文件夹\专升本备考`
-操作系统：Windows
+同款实现（参考基线）：`D:\GitHub\my_web\内容文件夹\node.js\共享配置\`。
 
 ---
 
-## 3. 目录结构
+## 2. 目录结构
 
 ```text
 DSH-woker/
-├─ README.md                     ← 本文件
-├─ 共享配置/                      ← 所有科目共用，不要放笔记
-│  ├─ css/notes.css              ← 目录页 + 阅读页样式（深色模式、响应式、打印）
-│  ├─ js/index.js                ← 目录页：分组、搜索、分类筛选、统计
-│  ├─ js/reader.js               ← 阅读页：路由、按需加载、目录、翻页、字号、主题
-│  ├─ vendor/katex/              ← 本地 KaTeX（katex.min.js/css、auto-render、fonts/）
-│  ├─ tools/build.mjs            ← 构建脚本（Node ESM，无第三方依赖）
-│  ├─ tools/构建笔记.bat         ← 双击构建
-│  └─ 说明.md                    ← 面向使用者的操作说明
-├─ 英语/
-│  ├─ index.html                 ← 自动生成：笔记目录
-│  ├─ view.html                  ← 自动生成：阅读模板
-│  ├─ data.js                    ← 自动生成：索引（只有元数据）
-│  ├─ data.json                  ← 自动生成：同样的数据，给外部工具读
-│  ├─ content/                   ← 自动生成：正文，每篇一个 js
-│  ├─ 语法/  ├─ 后缀/  ├─ 词根/  └─ 构词/
-├─ 数学/     公式速查/ · 不定积分/
-├─ 信息技术/ （暂无笔记）
-└─ 政治/     （暂无笔记）
+├─ README.md                        ← 本文件
+├─ 共享配置/                        ← 构建器与共用资源，不放笔记
+│  ├─ 配置.json                     ← 标题、输出目录、科目顺序、分组顺序、排除项
+│  ├─ 构建笔记.bat                  ← 双击构建
+│  ├─ tools/build.mjs               ← 构建脚本（Node ESM，无第三方依赖）
+│  ├─ js/index.js                   ← 目录页脚本
+│  ├─ js/reader.js                  ← 阅读页脚本
+│  ├─ css/notes.css                 ← 目录页 + 阅读页样式
+│  ├─ vendor/katex/                 ← 本地 KaTeX（含字体）
+│  ├─ 说明.md                       ← 使用说明
+│  ├─ 文档/                         ← 实施记录
+│  └─ _legacy/20261129-旧版共享配置/ ← 改前备份，可删
+├─ html/                            ← 自动生成
+│  ├─ index.html                    ← 目录页
+│  ├─ view.html                     ← 阅读页（按需加载正文）
+│  ├─ doc-<hash>.html               ← 每篇笔记的独立页面
+│  ├─ data.js / data.json           ← 索引（元数据 + buildId + 科目主页映射）
+│  └─ content/<hash>.js             ← 正文，每篇一个
+├─ 英语/  语法/ 后缀/ 词根/ 构词/      ← 源笔记
+├─ 数学/  公式速查/ 不定积分/
+├─ 信息技术/                        ← 暂无笔记（含跳转页 index.html）
+├─ 政治/                            ← 暂无笔记（含跳转页 index.html）
+└─ _legacy/                         ← 旧版科目页面备份，可删
 ```
 
-**规则**：`index.html`、`view.html`、`data.js`、`data.json`、`content/*.js` 全部由构建生成，**不要手改**，改了下次构建会被覆盖。
+`英语/index.html` 等科目目录下的 `index.html` 是**迁移跳转页**，会转到 `html/index.html?area=<科目>`；不是构建产物，也不要改。
 
 ---
 
-## 4. 数据格式（两个文件）
+## 3. 配置（`共享配置/配置.json`）
 
-### 4.1 索引 `data.js`（目录页与阅读页共用的入口）
+```json
+{
+  "name": "专升本",
+  "kicker": "ZHUANSHENGBEN · NOTES",
+  "description": "……",
+  "output": "html",
+  "groupOrder": ["语法", "后缀", "词根", "构词", "公式速查", "不定积分"],
+  "exclude": ["html", "共享配置", "_legacy", "_preview", "node_modules", ".git"],
+  "areas": [
+    { "name": "英语", "label": "英语", "home": "../../自建本地网站/导航栏内容/专升本/英语/专升本英语.html" },
+    { "name": "数学", "label": "数学", "home": "../../自建本地网站/导航栏内容/专升本/数学/专升本数学.html" },
+    { "name": "信息技术", "label": "信息技术", "home": "../../自建本地网站/导航栏内容/专升本/信息技术/专升本信息技术.html" },
+    { "name": "政治", "label": "政治", "home": "../../自建本地网站/导航栏内容/专升本/政治/专升本政治.html" }
+  ]
+}
+```
+
+- `areas[].home` 相对 **DSH-woker 根**；构建时换算成从 `html/` 出发的相对路径；
+- `areas` 的顺序就是目录页顺序；新增科目 = 加一条 `areas` + 建同名一级文件夹；
+- 网站主页固定算作 `DSH-woker/../../../index.html`（`build.mjs` 的 `SITE_HOME`），换层级要改这里。
+
+---
+
+## 4. 数据格式
+
+### 4.1 索引 `html/data.js`
 
 ```js
 window.DSH_INDEX = {
-  subject: "数学",
-  subjectName: "数学",
+  subject: "zhuanshengben",
+  subjectName: "专升本",
   description: "……",
-  generatedAt: "2026-11-19 14:36",
-  docs: [
-    {
-      slug: "不定积分/不定积分第二类换元法",   // 相对路径去掉 .md
-      title: "不定积分第二类换元法",
-      category: "不定积分",                      // 一级子目录名
-      summary: "一句话：……",                    // 正文第一段，截断 96 字
-      chars: 7011,                               // 去空白字符数
-      updated: "2026-11-18",                     // md 文件修改日期
-      file: "content/a74063fc5b.js"              // 正文文件名 = sha1(slug) 前 10 位
-    }
-  ]
+  buildId: "1795941872387",          // 每次构建变化，用于破缓存
+  generatedAt: "2026-11-29 16:47",
+  areaPages: { "英语": { "label": "英语", "home": "../../../…专升本英语.html" } },
+  areas: ["英语", "数学", "信息技术", "政治"],
+  docs: [{
+    slug: "英语/语法/v+ing知识点总结",   // 相对路径去掉 .md
+    source: "英语/语法/v+ing知识点总结.md",
+    title: "v+ing 形式知识点总结（附词性标注）",
+    area: "英语", category: "语法", short: "语法",
+    summary: "……", headings: "词性标注说明 一、一个形式……",
+    chars: 11017, updated: "2026-11-16", kind: "笔记",
+    file: "content/xxxx.js",          // 正文
+    htmlFile: "doc-xxxx.html"         // 单篇页
+  }]
 };
 ```
 
-### 4.2 正文 `content/<hash>.js`（每篇一个）
+### 4.2 正文 `html/content/<hash>.js`
 
 ```js
-window.__DSH_DOC = {
-  slug: "不定积分/不定积分第二类换元法",
-  title: "不定积分第二类换元法",
-  category: "不定积分",
-  html: "<blockquote><p>……</p></blockquote>\n<h2 id=\"sec-1\">……",
-  toc: [ { id: "sec-1", text: "一、先分清", level: 2 } ],
-  chars: 7011,
-  updated: "2026-11-18"
-};
+window.__DSH_DOC = { slug, source, title, area, category, short, html, toc, chars, updated };
 ```
 
-正文是**预渲染好的 HTML**，阅读页不再解析 Markdown，直接把 `html` 注入即可。
+正文是**预渲染好的 HTML**，阅读页不再解析 Markdown，直接把 `html` 注入。
 
 ---
 
-## 5. 构建做了什么（`共享配置/tools/build.mjs`）
+## 5. 构建做了什么
 
-对每个科目目录依次执行：
-
-1. **扫盘**：递归找出所有 `.md`（`fs.readdirSync` + `path`），一级子目录名作为分类，根目录下的记为「未分类」
-2. **转 HTML**：自写转换器把 md 转成 HTML，同时收集 h2/h3 生成 `toc`，第一个 `# 标题` 作为 `title` 并从正文移除
-3. **写正文**：`content/<sha1(slug) 前10位>.js`，内容为 `window.__DSH_DOC = {...}`
-4. **写索引**：`data.js`（`window.DSH_INDEX`）与 `data.json`
-5. **写页面**：`index.html`、`view.html` 由模板生成（每个科目一份，内容相同、科目名不同）
-6. **清理**：删掉旧版整包文件 `docs.js` / `docs.json`，并清空上一轮生成的 `content/*.js`（避免删笔记后留孤儿文件）
-
-排序：先按分类（`CATEGORY_ORDER` 里定义的顺序：语法/词法/后缀/前缀/词根/构词/阅读/写作/真题/其他/未分类），再按标题中文排序。
+1. 扫盘：递归找 `DSH-woker` 下所有 `.md`，跳过 `exclude` 里的目录；根目录 `.md` 不收；
+2. 分类：一级文件夹 = `area`，第一层子文件夹 = `category`；文件直接放在一级文件夹里时 `category = area`；
+3. 转 HTML：自写转换器（标题/列表/引用/代码/表格/公式/任务框），同时收集 h2/h3 生成 `toc`，第一个 `# 标题` 作为 `title`；
+4. 写正文：`content/<sha1(slug) 前10位>.js`；写单篇页 `doc-<hash>.html`；
+5. 写索引：`data.js`（含 buildId、areaPages）+ `data.json`；
+6. 写页面：`index.html`、`view.html`；
+7. 清理上一轮生成物（只删 `html/` 里匹配 `doc-*.html`、`index.html`、`view.html`、`data.*`、`content/*.js` 的文件）。
 
 ---
 
-## 6. 运行时怎么加载
-
-### 目录页 `index.html`
-
-```text
-index.html
-  ├─ <script src="./data.js">       ← 索引（实测约 0.4 KB/篇）
-  └─ <script src="../共享配置/js/index.js">
-                                    → 渲染分组卡片、搜索、分类 chips、统计
-```
-
-### 阅读页 `view.html`
-
-```text
-view.html
-  ├─ <script src="./data.js">              ← 只拿索引
-  ├─ KaTeX（katex.min.js + auto-render）
-  └─ <script src="../共享配置/js/reader.js">
-        → 解析 #doc=<slug>
-        → 动态创建 <script src="content/xxx.js"> 取正文
-        → 注入 html、生成左侧目录、渲染公式、建上下篇
-```
-
-**路由约定**：`#doc=<encodeURIComponent(slug)>`。
-
-- 只有 `#doc=` 开头才会触发换文章
-- 左侧目录点击**不改地址栏 hash**，用 `scrollIntoView` 直接滚，避免和路由打架
-
-**正文用 `<script>` 加载而不是 `fetch`**，因为 `file://` 下 fetch 会被 CORS 拦截；用 script 标签，双击本地文件也能正常读。
-
----
-
-## 7. 新增一篇笔记（三步）
+## 6. 新增一篇笔记
 
 ```text
 1. 把 xxx.md 放进  DSH-woker/<科目>/<分类>/
-2. 双击  DSH-woker/共享配置/tools/构建笔记.bat
-   （或在该目录执行  node build.mjs）
-3. 刷新  DSH-woker/<科目>/index.html
+2. 双击  DSH-woker/共享配置/构建笔记.bat
+3. 打开  DSH-woker/html/index.html
 ```
-
-命令行方式：
-
-```powershell
-cd "D:\GitHub\my_web\内容文件夹\专升本备考\DSH-woker\共享配置\tools"
-node build.mjs
-```
-
-构建输出示例：
 
 ```text
-✓ 英语：9 篇，索引 3.7 KB
-✓ 数学：2 篇，索引 1.0 KB
-✓ 信息技术：0 篇，索引 0.2 KB
-✓ 政治：0 篇，索引 0.2 KB
+✓ 专升本：11 篇，输出 html/，索引 15.6 KB
 ```
 
-构建是可重复执行的，不会破坏已有内容。
+md 写作约定：
+
+- 首行 `# 标题` 作为笔记标题，正文里不再重复显示；
+- `##`、`###` 自动进左侧目录；写了「## 目录」这一节会在构建时自动跳过；
+- 公式：行内 `$...$`，独立 `$$...$$`，构建器会规范化常见错误写法（假乘方、全角标点、`\(...\)` 等）；
+- 文件名可以中文；`slug` 是相对路径，不同分类下同名文件不冲突。
 
 ---
 
-## 8. md 写作约定
+## 7. 页面能力
 
-- **首行 `# 标题`** 会作为笔记标题，正文里不再重复显示
-- `##`、`###` 自动进入左侧目录
-- 如果写了「## 目录」这一节，构建时**自动跳过**（避免和左侧导航重复）
-- 公式：行内 `$...$`，独立 `$$...$$`，交给 KaTeX
-- 支持：标题、段落、有序/无序列表（2 空格缩进表示嵌套）、引用块、代码块、行内代码、粗体/斜体/删除线、链接、图片、表格、分隔线
-- 摘要取正文第一段（引用块也算），超过 96 字截断
-- 文件名可以中文；`slug` 就是相对路径去掉 `.md`，所以**不同分类下同名文件不会冲突**
+**目录页 `html/index.html`**
 
----
+- 顶层科目 chips；卡片按「科目 → 分类」分组；
+- 搜索语法：空格 = AND、`"精确短语"`、`date:2026-11-16`、`cat:语法`、`area:英语`、`title:词根`、`-排除`；
+- 日期筛选：年（输入 + 候选）、月 1–12、日（只列真实日期，两两成对）；
+- 跳到分组、排序、重置筛选、最新归档、今天更新条、深色模式、窄屏单列；
+- **重置筛选**：一次点击清空搜索、顶层分类、内层分组、类型、年/月/日，关掉日期弹层，并清掉地址栏里的筛选参数；**不动主题、字号、打印设置和排序**（排序是展示偏好）；
+- 网址参数：`?area=数学`、`?q=词根`、`?date=2026-11-16`、`?year=2026&month=11&day=16`、`?group=语法`、`?sort=updated`。
 
-## 9. 四个主页怎么接的
+**阅读页 `html/view.html`**
 
-主页在：
+- 路由 `view.html?v=<buildId>#doc=<encodeURIComponent(slug)>`；
+- 顶栏：`← 目录` / `← <科目>主页`（按该篇 area 自动填）/ `⌂ 主页` / 页内 / AM / 打印 / ☾；
+- 页内目录、滚动高亮、上下篇、← → 翻页、Esc 返回目录、阅读进度、代码块复制、KaTeX；
+- 窄屏页内目录是左下角 ☰ 抽屉；右下角只有 ↑ 回到顶部；
+- **slug 找不到直接报「找不到这篇笔记」**，不回退到第一篇。
 
-```text
-D:\GitHub\my_web\内容文件夹\自建本地网站\导航栏内容\专升本\<科目>\专升本<科目>.html
-```
+**单篇页 `html/doc-*.html`**
 
-各自的接入方式不同，**别再改错地方**：
-
-- **英语**：hero 快捷链接里加了 `DSH 笔记` 按钮，正文新增 `07 · DSH NOTES` 板块（`.hub-section` + `.resource-card`）
-- **数学**：在 `<ol><li>` 的**最前面**加了 `<h2>DSH 笔记</h2>` + `<ul>` 链接，由 `专升本-博客.js` 渲染成第一张卡片
-- **信息技术 / 政治**：`<body>` 上加了 `data-eyebrow` / `data-description` / `data-footer`，`<ol><li>` 里放 DSH 笔记内容，同一套脚本渲染
-
-> `专升本-博客.js` 里，原来首屏文案是写死的「MATH · STUDY HUB」，现在改成读 `body.dataset.*`，**不传就保持原值**，所以数学页不受影响。
->
-> 另外：该脚本原先只读 `<ol>` 的**第一个 `<li>`**，后来加了 AI 答疑再分段写 `<li>`，后面的内容会被整段忽略（DSH 笔记卡片就是这样丢的）。现已改成**按顺序合并所有 `<li>` 的子节点**，多段书写不会再丢内容。
+- 无脚本可读；顶部 `← 目录` / `← <科目>主页` / `⌂ 主页`。
 
 ---
 
-## 10. 设计约束（踩过的坑）
+## 8. 入口与返回（改错位置最常见）
 
-- **`file://` 不能 fetch**：所以索引与正文都用 `<script>` 注入
-- **一个 json 会撑爆**：索引只放元数据（约 0.4 KB/篇），正文按篇独立；单科索引建议控制在 500 KB 以内（约 1200 篇），超了就在 build 里按分类再拆索引
-- **正文文件名用哈希**：新增笔记不会让旧文件改名，浏览器缓存不会失效
-- **路由与锚点必须分开**：早期把 `#sec-3` 也当成「换文章」，导致第一次点目录就跳回顶部、还渲染成第一篇
-- **KaTeX 本地化**：`vendor/katex/` 含字体，不依赖 CDN
-- **`$$` 必须整块处理**：早期被拆成 `<p>$$</p>`，公式完全匹配不到
+| 页面 | 入口写法 |
+|---|---|
+| 网站主页 `my_web/index.html` | 「专升本准备」里：`内容文件夹/专升本备考/DSH-woker/html/index.html?v=20261129` |
+| 专升本英语主页 | hero 快捷链接 + `07 · DSH NOTES` 板块 → `../../../../专升本备考/DSH-woker/html/index.html?area=英语` |
+| 专升本数学主页 | `<ol><li>` 第一段「DSH 笔记」→ 同上，`?area=数学` |
+| 专升本信息技术 / 政治主页 | `<ol><li>` 里「DSH 笔记」→ 同上，`?area=信息技术` / `?area=政治` |
+| 笔记站 → 网站主页 | `../../../../index.html` |
+| 笔记站 → 科目主页 | `../../../自建本地网站/导航栏内容/专升本/<科目>/专升本<科目>.html` |
+
+> 数学 / 信息技术 / 政治主页由 `专升本-博客.js` 渲染，首屏的「⌂ 网站主页」是脚本生成的；英语主页是静态 HTML。
+> 该脚本原先只读 `<ol>` 的第一个 `<li>`，已改成按顺序合并所有 `<li>`——**在 `<ol>` 里分段写 `<li>` 不会再丢内容**。
 
 ---
 
-## 11. 验证与排错
+## 9. 设计约束（踩过的坑）
 
-### 快速自检
+- **`file://` 不能 fetch**：索引与正文都用 `<script>` 注入；
+- **索引只放元数据**：正文按篇独立，索引约 1.4 KB/篇（含章节标题，用于搜索），500 KB 约 350 篇；真超了按 `area` 再拆索引；
+- **正文文件名用哈希**：新增笔记不会让旧文件改名，缓存不失效；
+- **路由与锚点必须分开**：`#doc=<slug>` 只表示换文章，`#sec-3` 只表示跳节；左侧目录点击用 `scrollIntoView` 不改 hash；
+- **`$$` 必须整块处理**：否则会被拆成 `<p>$$</p>`，KaTeX 匹配不到；
+- **构建加 `buildId`**：目录、返回、上下篇、正文内 `.md` 链接都带 `?v=`，避免旧缓存；
+- **KaTeX 本地化**：`vendor/katex/` 含字体，不依赖 CDN；
+- **共享脚本被 AI答疑归档页复用**：`内容文件夹/AI答疑/答疑归档/<科目>/` 的 `index.html` / `view.html` 直接引用本目录的 `js/index.js`、`js/reader.js`、`css/notes.css`。它们的数据没有 `area` 和 `buildId`，靠脚本的兼容分支工作：**没有 area 就按 category 分组、没有日期控件就自动创建、没有「最新归档 / 重置筛选」按钮就自动补**。改这三个文件必须回归那几页；
+- **重置筛选不是「恢复默认外观」**：只清筛选（含 URL 参数），主题、字号、打印、排序都保留，否则用户只是清一次筛选却被迫改了阅读习惯。
+
+---
+
+## 10. 验证与排错
 
 ```powershell
-node --check "共享配置\js\reader.js"
-node --check "共享配置\js\index.js"
-node --check "共享配置\tools\build.mjs"
+node --check "D:\GitHub\my_web\内容文件夹\专升本备考\DSH-woker\共享配置\js\reader.js"
+node --check "D:\GitHub\my_web\内容文件夹\专升本备考\DSH-woker\共享配置\js\index.js"
+node --check "D:\GitHub\my_web\内容文件夹\专升本备考\DSH-woker\共享配置\tools\build.mjs"
+node "D:\GitHub\my_web\内容文件夹\专升本备考\DSH-woker\共享配置\tools\build.mjs"
 ```
 
-### 无头截图（可选，用来眼见为实）
+无头截图（Chrome）：
 
 ```powershell
 & "C:\Program Files\Google\Chrome\Application\chrome.exe" `
-  --headless=new --disable-gpu --no-sandbox `
-  --user-data-dir="<临时目录>" --hide-scrollbars `
-  --virtual-time-budget=6000 `
-  --screenshot="<输出.png>" --window-size=1440,1500 `
-  "file:///D:/GitHub/my_web/内容文件夹/专升本备考/DSH-woker/数学/view.html#doc=<url编码后的slug>"
+  --headless=new --disable-gpu --no-sandbox --hide-scrollbars `
+  --user-data-dir="$env:TEMP\dsh-shot" --virtual-time-budget=8000 `
+  --window-size=1440,1400 --screenshot="D:\…\shot.png" `
+  "file:///D:/GitHub/my_web/内容文件夹/专升本备考/DSH-woker/html/index.html"
 ```
 
-### 症状对照
+症状对照：
 
-- **目录页空白 / 提示「索引没加载」** → `data.js` 不存在，跑一次构建
-- **点开笔记一直「正在加载正文」** → `content/` 下缺文件，或索引与正文不是同一次构建的产物，重新构建
-- **公式显示成 `$...$` 原文** → 检查 delimiters、`vendor/katex/` 是否齐全
-- **改了样式没生效** → 浏览器缓存，Ctrl+F5
-- **目录点了不动** → 旧版 `reader.js` 被缓存，Ctrl+F5
-- **GitHub Pages 上没变化** → 本地改完要 `git add / commit / push`，静态托管不会自动同步
-
----
-
-## 12. 不要做的事
-
-- 不要手改 `index.html`、`view.html`、`data.js`、`data.json`、`content/*.js`
-- 不要在 `共享配置/` 里放笔记
-- 不要删 `content/` 里的文件（会失配），要删就删源 md 再构建
-- 不要把 KaTeX 换成 CDN 链接（会失去离线能力）
+- **目录页空白 / 提示「清单还没生成」** → `html/data.js` 不存在，重新构建；
+- **点开一直「正在加载正文」** → 索引与正文不是同一次构建的，重新构建；
+- **公式显示成 `$...$`** → `vendor/katex/` 是否齐全；
+- **改了样式没生效** → Ctrl+F5；构建会给 css/js 加版本号；
+- **提示「找不到这篇笔记」** → 文件改名/移动导致 slug 变了，从目录重新点；
+- **GitHub Pages 上看不到变化** → 本地改完要 `git add / commit / push`。
 
 ---
 
-## 13. 当前内容清单（截至 2026-11-19）
+## 11. 不要做的事
+
+- 不要手改 `html/` 里的任何文件（包括 `doc-*.html`、`content/*.js`）；
+- 不要在 `共享配置/` 里放笔记；
+- 不要删 `html/content/` 里的文件，要删就删源 `.md` 再构建；
+- 不要把 KaTeX 换成 CDN；
+- 不要删掉共享脚本里的「无 area / 无日期控件」兼容分支（AI答疑归档页依赖它）；
+- 不要忘了四个科目主页里改为 `html/index.html?area=...` 之后，同时保留网站主页入口。
+
+---
+
+## 12. 当前内容清单（截至 2026-11-29）
 
 - **英语 9 篇**
   - 语法：`v+ing 形式知识点总结`、`-ly 结尾词族知识点总结`
@@ -268,16 +256,17 @@ node --check "共享配置\tools\build.mjs"
 - **数学 2 篇**
   - 公式速查：`高数常用公式速查`
   - 不定积分：`不定积分第二类换元法`
-- **信息技术 / 政治**：暂无，页面已建好，放 md 即可
+- **信息技术 / 政治**：暂无，把 `.md` 放进去再构建即可出现。
 
-`_preview/` 目录是验证用的截图，可随时整个删除，不影响功能。
+`_legacy/`、`_preview/`、`共享配置/AI-screenshot/` 都是备份/验证用的，可随时删除，不影响功能。
 
 ---
 
-## 14. 给接手者的最短路径
+## 13. 给接手者的最短路径
 
-1. 读本文件第 3、4、5、7 节，就能加内容、能改数据
-2. 想改样式 → 只动 `共享配置/css/notes.css`
-3. 想改目录页行为 → `共享配置/js/index.js`
-4. 想改阅读页行为 → `共享配置/js/reader.js`
-5. 想改编译规则（分类、排序、模板）→ `共享配置/tools/build.mjs`，改完必须重新构建
+1. 读第 2、3、6 节：知道结构、配置、怎么加笔记；
+2. 读第 4、5 节：知道数据形态与构建流程；
+3. 改内容 → 只加 `.md`；改样式 → 只动 `共享配置/css/notes.css`；
+4. 改目录页行为 → `共享配置/js/index.js`；改阅读页 → `共享配置/js/reader.js`；
+5. 改分类/排序/输出目录 → `共享配置/配置.json`；改模板/路径 → `共享配置/tools/build.mjs`，改完必须重新构建；
+6. 动共享脚本前，先看第 9 节最后一条（AI答疑归档页复用）。

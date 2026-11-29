@@ -179,7 +179,13 @@
     body.dataset.description ||
     "从基础知识到高等数学，把章节、题型、笔记与复习资料整理成一张清晰的学习地图。";
 
-  heroCopy.append(eyebrow, title, description);
+  const homeLink = document.createElement("a");
+  homeLink.className = "hero-home";
+  homeLink.href = "../../../../../index.html";
+  homeLink.textContent = "⌂ 网站主页";
+  homeLink.setAttribute("aria-label", "返回网站主页");
+
+  heroCopy.append(eyebrow, title, description, homeLink);
 
   const heroFooter = document.createElement("div");
   heroFooter.className = "hero-footer";
