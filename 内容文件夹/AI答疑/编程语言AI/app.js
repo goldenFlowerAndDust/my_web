@@ -77,11 +77,38 @@
     });
   }
 
+  function historyClearBefore() {
+    try {
+      return String(localStorage.getItem("aiTutor.historyClearBefore") || "").trim();
+    } catch (error) {
+      return "";
+    }
+  }
+
+  function historyTimeValue(value) {
+    const text = String(value || "").trim();
+    if (!text) return NaN;
+    return Date.parse(text.replace(" ", "T"));
+  }
+
+  function isAfterHistoryClear(item) {
+    const cutoff = historyClearBefore();
+    if (!cutoff) return true;
+    const cutoffMs = historyTimeValue(cutoff);
+    if (Number.isNaN(cutoffMs)) return true;
+    const stamp = String((item && (item.time || item.date)) || "").trim();
+    if (!stamp) return false;
+    const stampMs = historyTimeValue(stamp);
+    if (Number.isNaN(stampMs)) return false;
+    return stampMs > cutoffMs;
+  }
+
   function mergeLocalHistory(records) {
     const all = readLocalHistory().concat(localSessionRecords(), Array.isArray(records) ? records : []);
     const seen = new Set();
     return all.filter((item) => {
       if (!item || !item.question || !item.answer) return false;
+      if (!isAfterHistoryClear(item)) return false;
       const key = [item.language || "", item.time || "", item.question || ""].join("|");
       if (seen.has(key)) return false;
       seen.add(key);
@@ -479,6 +506,57 @@
       session.answerTime = (lastAssistant.language_name || conversation.language_name || "") +
         " · " + (lastAssistant.time || "");
     }
+    activeSessionId = session.id;
+    try { localStorage.setItem("programmingTutor.activeSession", session.id); } catch (error) { /* ignore */ }
+    if (session.language) languageSelect.value = session.language;
+    renderSessionTabs();
+    loadSessionView();
+    updateLanguageUi(true);
+    saveSessions();
+    syncConversationStore();
+    questionInput.focus();
+    return true;
+  }
+
+  function resumeHistoryRecord(record) {
+    if (!record || !record.question) return false;
+    if (sessions.length >= MAX_SESSIONS) {
+      setStatus("最多同时保留 " + MAX_SESSIONS + " 个标签，请先关闭一个。", "error");
+      return false;
+    }
+    const existing = sessions.find((item) =>
+      item.id === record.conversation_id ||
+      (item.messages || []).some((message) => message.role === "user" && message.content === record.question)
+    );
+    if (existing) {
+      activeSessionId = existing.id;
+      renderSessionTabs();
+      loadSessionView();
+      questionInput.focus();
+      return true;
+    }
+    const session = newSession(record.language || languageSelect.value || "python");
+    session.title = record.question;
+    session.question = "";
+    session.busy = false;
+    session.error = false;
+    session.answerState = "content";
+    session.messages = [
+      { role: "user", content: record.question },
+      {
+        role: "assistant",
+        content: record.answer || "",
+        html: renderMarkdown(record.answer || ""),
+        time: record.time || "",
+        language: record.language || "",
+        language_name: record.language_name || ""
+      }
+    ];
+    session.answerHtml = renderMarkdown(record.answer || "");
+    session.answerTime = record.time
+      ? (record.language_name || "") + " · " + record.time
+      : (record.language_name || "");
+    sessions.push(session);
     activeSessionId = session.id;
     try { localStorage.setItem("programmingTutor.activeSession", session.id); } catch (error) { /* ignore */ }
     if (session.language) languageSelect.value = session.language;
@@ -985,13 +1063,18 @@
     historyList.innerHTML = groups.map((group) => {
       const first = group.items[0].item;
       const latest = group.items[group.items.length - 1].item;
+      const firstTime = first.time || first.date || "时间未知";
+      const latestTime = latest.time || latest.date || firstTime;
+      const timeLabel = firstTime === latestTime ? firstTime : firstTime + " → " + latestTime;
       const options = group.items.map((row, roundIndex) =>
         '<option value="' + row.index + '">第' + (roundIndex + 1) + '轮 · ' +
+        escapeHtml(String(row.item.time || row.item.date || "时间未知")) + ' · ' +
         escapeHtml(String(row.item.question || "（无问题）")) + "</option>"
       ).join("");
       return '<div class="history-conversation">' +
         '<div class="history-conversation-head">' +
         '<span class="history-conversation-title">' + escapeHtml(first.question || "（无原题）") + "</span>" +
+        '<span class="history-conversation-time">' + escapeHtml(timeLabel) + "</span>" +
         '<span class="history-conversation-count">共 ' + group.items.length + ' 轮</span>' +
         (first.conversation_id ? '<button type="button" class="history-conversation-delete" data-delete-conversation="' + escapeHtml(first.conversation_id) + '">删除</button>' : '') +
         "</div>" +
@@ -1498,11 +1581,18 @@
       const select = card ? card.querySelector("[data-history-select]") : null;
       const record = historyRecords[Number(select && select.value)];
       const id = resumeButton.getAttribute("data-resume-conversation");
+      const round = record && record.round ? Number(record.round) : (select ? select.selectedIndex + 1 : 1);
+      let resumed = false;
       if (id && window.ProgrammingResumeConversation) {
-        const round = record && record.round ? Number(record.round) : (select ? select.selectedIndex + 1 : 1);
-        if (window.ProgrammingResumeConversation(id, round)) {
-          document.querySelector(".ask-card").scrollIntoView({ behavior: "smooth", block: "start" });
-        }
+        resumed = window.ProgrammingResumeConversation(id, round);
+      }
+      if (!resumed) {
+        resumed = resumeHistoryRecord(record);
+      }
+      if (resumed) {
+        document.querySelector(".ask-card").scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        setStatus("这条历史暂时无法继续，请刷新后再试。", "error");
       }
       return;
     }

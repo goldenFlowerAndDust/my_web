@@ -79,6 +79,32 @@
         return Boolean(remote && remote.base && !/^(https?:\/\/)?(127\.0\.0\.1|localhost)(:|\/|$)/.test(remote.base));
     }
 
+    function clearBefore() {
+        try {
+            return String(localStorage.getItem("aiTutor.historyClearBefore") || "").trim();
+        } catch (error) {
+            return "";
+        }
+    }
+
+    function timeValue(value) {
+        var text = String(value || "").trim();
+        if (!text) return NaN;
+        return Date.parse(text.replace(" ", "T"));
+    }
+
+    function isAfterClear(item) {
+        var cutoff = clearBefore();
+        if (!cutoff) return true;
+        var cutoffMs = timeValue(cutoff);
+        if (isNaN(cutoffMs)) return true;
+        var stamp = String((item && (item.updated_at || item.created_at)) || "").trim();
+        if (!stamp) return true;
+        var stampMs = timeValue(stamp);
+        if (isNaN(stampMs)) return true;
+        return stampMs > cutoffMs;
+    }
+
     function remoteMoney(value) {
         if (!value) return "≈RMB 0.000000";
         var text = Number(value) < 0.01 ? value.toFixed(6) : (Number(value) < 1 ? value.toFixed(4) : value.toFixed(2));
@@ -161,7 +187,7 @@
         var listItems = Object.keys(windows).map(function (id) {
             var item = summarizeRemoteWindow(Object.assign({ id: id }, windows[id] || {}));
             return item;
-        }).filter(function (item) { return item.rounds > 0; });
+        }).filter(function (item) { return item.rounds > 0 && isAfterClear(item); });
         if (!listItems.length) return false;
         state.remoteMode = true;
         state.remoteWindows = windows;
@@ -444,7 +470,7 @@
         list.innerHTML = "";
         var windows = (state.monthIndex && state.monthIndex.windows) || [];
         windows = windows.filter(function (item) {
-            return !item.subject || String(item.subject) === subject;
+            return (!item.subject || String(item.subject) === subject) && isAfterClear(item);
         });
         if (MODE_TABS[subject] && state.category !== "all") {
             windows = windows.filter(function (item) {
