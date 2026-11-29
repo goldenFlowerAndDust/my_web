@@ -1,8 +1,8 @@
 @echo off
 chcp 65001 >nul
-cd /d "%~dp0"
+cd /d "%~dp0.."
 echo ==========================================
-echo   DSH-woker 笔记站 · 重新构建
+echo   专升本笔记站 - 重新构建
 echo ==========================================
 echo.
 
@@ -14,14 +14,14 @@ if errorlevel 1 (
     exit /b 1
 )
 
-node build.mjs
+node "%~dp0tools\build.mjs"
 set CODE=%errorlevel%
 
 echo.
 if %CODE%==0 (
-    echo [完成] 可以打开对应科目的 index.html 查看了。
+    echo [完成] 打开 DSH-woker\html\index.html 查看目录页。
 ) else (
-    echo [失败] 构建出错，错误码 %CODE%，请把上面的红字发给 AI。
+    echo [失败] 错误码 %CODE%，把上面的输出发给 AI。
 )
 echo.
 pause

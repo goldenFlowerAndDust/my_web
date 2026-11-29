@@ -5,21 +5,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>多表查询 · MySQL 笔记</title>
-<link rel="stylesheet" href="../共享配置/css/mysql-notes.css?v=20261124-3">
+<link rel="stylesheet" href="../共享配置/css/mysql-notes.css?v=1795944097275">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("programmingTutor.theme")||"dark"}catch(e){}</script>
 </head>
 <body class="doc-page">
 <script>if (location.search.includes("embed=1")) document.body.classList.add("is-embed");</script>
 <nav class="topbar">
-  <a class="topbar-back" href="index.html">← 目录</a>
+  <a class="topbar-back" href="index.html?v=1795944097275">← 目录</a>
   <span class="topbar-title">多表查询</span>
-  <div class="topbar-actions"><button class="icon-btn" type="button" data-theme-toggle>亮色</button></div>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../自建本地网站/导航栏内容/博客/MySQL博客.html" title="返回 MySQL 博客">← 博客</a>
+    <a class="icon-btn" href="../../../index.html" title="返回网站主页">⌂ 主页</a>
+    <button class="icon-btn" type="button" data-theme-toggle>亮色</button>
+  </div>
 </nav>
 <main class="doc-page">
   <header class="doc-head">
     <div>
-      <span class="hero-kicker">笔记 · 学习笔记</span>
+      <span class="hero-kicker">笔记 · 学习笔记存放地</span>
       <h1>多表查询</h1>
       <div class="doc-meta">
         <span>来源：笔记/学习笔记存放地/多表查询.sql</span>
@@ -149,8 +154,8 @@ and book.`书名` = '网页程序设计' and sell.`订购册数` &gt; 5;
 </textarea>
   </section>
   <footer class="doc-foot">
-    <span><a href="doc-9d08da45c6.html">← 分类汇总</a></span>
-    <span><a href="doc-4a605ee1c6.html">子查询 →</a></span>
+    <span><a href="doc-9d08da45c6.html?v=1795944097275">← 分类汇总</a></span>
+    <span><a href="doc-4a605ee1c6.html?v=1795944097275">子查询 →</a></span>
   </footer>
 </main>
 <script>
@@ -173,6 +178,15 @@ document.getElementById("copy-sql")?.addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(raw); document.getElementById("copy-sql").textContent = "已复制"; setTimeout(() => document.getElementById("copy-sql").textContent = "复制 SQL", 1300); }
   catch (e) { document.getElementById("copy-sql").textContent = "复制失败"; }
 });
+if (location.search.includes("embed=1")) {
+  document.querySelectorAll(".doc-foot a").forEach((a) => {
+    try {
+      const url = new URL(a.href, location.href);
+      url.searchParams.set("embed", "1");
+      a.href = url.href;
+    } catch (e) { /* file:// 下新旧浏览器都可忽略 */ }
+  });
+}
 </script>
 </body>
 </html>

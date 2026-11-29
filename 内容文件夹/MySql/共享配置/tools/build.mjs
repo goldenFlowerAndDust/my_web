@@ -8,6 +8,12 @@ const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, "共享配置", "配置.j
 const OUT = path.join(ROOT, CFG.output || "html");
 const SOURCE_ROOT = CFG.sourceRoot || ".";
 const EXCLUDES = new Set(CFG.exclude || []);
+const HOME = CFG.home || "../../自建本地网站/导航栏内容/博客/MySQL博客.html";
+const SITE_HOME = CFG.siteHome || path
+  .relative(OUT, path.resolve(ROOT, "..", "..", "index.html"))
+  .split(path.sep)
+  .join("/");
+const BUILD_ID = String(Date.now());
 
 const escapeHtml = (value) => String(value ?? "")
   .replace(/&/g, "&amp;")
@@ -107,17 +113,18 @@ const walk = (dir, base = dir, list = []) => {
   return list;
 };
 
-const groupOf = (relative) => {
-  const rel = relative.split(path.sep).join("/");
-  if (rel.startsWith("笔记/学习笔记存放地/")) return { section: "笔记", group: "学习笔记" };
-  if (rel.startsWith("笔记/回顾数据库/")) return { section: "笔记", group: "回顾数据库" };
-  if (rel.startsWith("笔记/dudainfo/")) return { section: "笔记", group: "dudainfo" };
-  if (rel.startsWith("查询/")) return { section: "查询练习", group: "查询练习" };
-  return { section: "其他", group: "其他" };
+const describePath = (relative) => {
+  const parts = relative.split(path.sep);
+  const area = parts.length > 1 ? (parts[0] || "其他") : "其他";
+  const category = parts.length > 2 ? (parts[1] || area) : area;
+  return { area, category };
 };
 
-const sectionRank = { 笔记: 0, 查询练习: 1, 其他: 2 };
-const groupRank = { 学习笔记: 0, 回顾数据库: 1, dudainfo: 2, 查询练习: 0, 其他: 9 };
+const areaOrder = new Map((CFG.areaOrder || []).map((name, index) => [name, index]));
+const categoryOrder = new Map();
+for (const [area, names] of Object.entries(CFG.categoryOrder || {})) {
+  (names || []).forEach((name, index) => categoryOrder.set(area + "\u0000" + name, index));
+}
 const noteOrder = new Map((CFG.noteOrder || []).map((name, index) => [name, index]));
 
 const summarize = (sql) => {
@@ -138,14 +145,14 @@ const docs = walk(ROOT)
     const full = path.join(ROOT, relative);
     const sql = fs.readFileSync(full, "utf8").replace(/^\uFEFF/, "");
     const source = relative.split(path.sep).join("/");
-    const { section, group } = groupOf(relative);
+    const { area, category } = describePath(relative);
     const base = path.basename(relative, path.extname(relative));
     const stat = fs.statSync(full);
     return {
       slug: source.replace(/\.sql$/i, ""),
       source,
-      section,
-      group,
+      area,
+      category,
       title: base,
       summary: summarize(sql),
       lines: sql.replace(/\r\n/g, "\n").split("\n").length,
@@ -156,10 +163,11 @@ const docs = walk(ROOT)
     };
   })
   .sort((a, b) => {
-    const sr = (sectionRank[a.section] ?? 9) - (sectionRank[b.section] ?? 9);
-    if (sr) return sr;
-    const gr = (groupRank[a.group] ?? 9) - (groupRank[b.group] ?? 9);
-    if (gr) return gr;
+    const ar = (areaOrder.get(a.area) ?? 999) - (areaOrder.get(b.area) ?? 999);
+    if (ar) return ar;
+    const cr = (categoryOrder.get(a.area + "\u0000" + a.category) ?? 999)
+      - (categoryOrder.get(b.area + "\u0000" + b.category) ?? 999);
+    if (cr) return cr;
     const na = noteOrder.get(path.basename(a.source, ".sql")) ?? 999;
     const nb = noteOrder.get(path.basename(b.source, ".sql")) ?? 999;
     if (na !== nb) return na - nb;
@@ -180,8 +188,9 @@ const htmlHead = (title) => `<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>${escapeHtml(title)}</title>
-<link rel="stylesheet" href="../共享配置/css/mysql-notes.css?v=20261124-3">
+<link rel="stylesheet" href="../共享配置/css/mysql-notes.css?v=${BUILD_ID}">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("programmingTutor.theme")||"dark"}catch(e){}</script>
 </head>`;
 
@@ -205,14 +214,18 @@ const renderDoc = (doc, prev, next) => `${sourceComment(doc.source)}${htmlHead(`
 <body class="doc-page">
 <script>if (location.search.includes("embed=1")) document.body.classList.add("is-embed");</script>
 <nav class="topbar">
-  <a class="topbar-back" href="index.html">← 目录</a>
+  <a class="topbar-back" href="index.html?v=${BUILD_ID}">← 目录</a>
   <span class="topbar-title">${escapeHtml(doc.title)}</span>
-  <div class="topbar-actions">${themeButton}</div>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="${HOME}" title="返回 MySQL 博客">← 博客</a>
+    <a class="icon-btn" href="${SITE_HOME}" title="返回网站主页">⌂ 主页</a>
+    ${themeButton}
+  </div>
 </nav>
 <main class="doc-page">
   <header class="doc-head">
     <div>
-      <span class="hero-kicker">${escapeHtml(doc.section)} · ${escapeHtml(doc.group)}</span>
+      <span class="hero-kicker">${escapeHtml(doc.area)} · ${escapeHtml(doc.category)}</span>
       <h1>${escapeHtml(doc.title)}</h1>
       <div class="doc-meta">
         <span>来源：${escapeHtml(doc.source)}</span>
@@ -230,8 +243,8 @@ const renderDoc = (doc, prev, next) => `${sourceComment(doc.source)}${htmlHead(`
     <textarea id="sql-raw" hidden>${escapeHtml(doc.raw)}</textarea>
   </section>
   <footer class="doc-foot">
-    <span>${prev ? `<a href="doc-${prev.id}.html">← ${escapeHtml(prev.title)}</a>` : ""}</span>
-    <span>${next ? `<a href="doc-${next.id}.html">${escapeHtml(next.title)} →</a>` : ""}</span>
+    <span>${prev ? `<a href="doc-${prev.id}.html?v=${BUILD_ID}">← ${escapeHtml(prev.title)}</a>` : ""}</span>
+    <span>${next ? `<a href="doc-${next.id}.html?v=${BUILD_ID}">${escapeHtml(next.title)} →</a>` : ""}</span>
   </footer>
 </main>
 ${themeScript}
@@ -241,32 +254,37 @@ document.getElementById("copy-sql")?.addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(raw); document.getElementById("copy-sql").textContent = "已复制"; setTimeout(() => document.getElementById("copy-sql").textContent = "复制 SQL", 1300); }
   catch (e) { document.getElementById("copy-sql").textContent = "复制失败"; }
 });
+if (location.search.includes("embed=1")) {
+  document.querySelectorAll(".doc-foot a").forEach((a) => {
+    try {
+      const url = new URL(a.href, location.href);
+      url.searchParams.set("embed", "1");
+      a.href = url.href;
+    } catch (e) { /* file:// 下新旧浏览器都可忽略 */ }
+  });
+}
 </script>
 </body>
 </html>`;
 
 const renderIndex = (docs, generatedAt) => {
-  const data = {
-    sourceRoot: SOURCE_ROOT,
-    generatedFrom: "共享配置/配置.json",
-    name: CFG.name,
-    generatedAt,
-    docs: docs.map(({ raw, ...doc }) => doc),
-  };
-  const notes = docs.filter((doc) => doc.section === "笔记").length;
-  const queries = docs.filter((doc) => doc.section === "查询练习").length;
+  const areaCount = new Set(docs.map((doc) => doc.area)).size;
+  const noteCount = docs.filter((doc) => doc.area === "笔记").length;
   return `${sourceComment("共享配置/配置.json")}${htmlHead("MySQL 笔记归档")}
 <body class="index-page">
 <main class="index-shell">
   <header class="hero">
-    <a class="hero-back" href="../../../自建本地网站/导航栏内容/博客/MySQL博客.html">← 返回 MySQL 主页</a>
+    <div class="hero-nav">
+      <a class="hero-back" href="${SITE_HOME}">⌂ 网站主页</a>
+      <a class="hero-back" href="${HOME}">← MySQL 博客</a>
+    </div>
     <span class="hero-kicker">MYSQL · NOTES ARCHIVE</span>
     <h1>MySQL 笔记归档</h1>
     <p>${escapeHtml(CFG.description)}</p>
     <div class="hero-stats">
       <div class="stat"><strong>${docs.length}</strong><span>篇 SQL</span></div>
-      <div class="stat"><strong>${notes}</strong><span>笔记</span></div>
-      <div class="stat"><strong>${queries}</strong><span>查询练习</span></div>
+      <div class="stat"><strong>${areaCount}</strong><span>个分类</span></div>
+      <div class="stat"><strong>${noteCount}</strong><span>篇笔记</span></div>
       <div class="stat"><strong>${generatedAt}</strong><span>最近构建</span></div>
     </div>
   </header>
@@ -274,75 +292,60 @@ const renderIndex = (docs, generatedAt) => {
   <div class="toolbar">
     <label class="search-box"><span>⌕</span><input id="q" type="search" placeholder="搜索标题、来源、注释…"><kbd>/</kbd></label>
     <div class="chips" id="chips"></div>
+    <div class="date-filter" id="dateFilter">
+      <span>日期</span>
+      <input id="filter-year" type="number" min="2000" max="2100" placeholder="年" aria-label="筛选年份" list="filter-year-options">
+      <datalist id="filter-year-options"></datalist>
+      <select id="filter-month" aria-label="筛选月份">
+        <option value="">全部月</option>
+        <option value="01">1 月</option>
+        <option value="02">2 月</option>
+        <option value="03">3 月</option>
+        <option value="04">4 月</option>
+        <option value="05">5 月</option>
+        <option value="06">6 月</option>
+        <option value="07">7 月</option>
+        <option value="08">8 月</option>
+        <option value="09">9 月</option>
+        <option value="10">10 月</option>
+        <option value="11">11 月</option>
+        <option value="12">12 月</option>
+      </select>
+      <div class="day-picker">
+        <button class="day-toggle" id="filter-day" type="button" aria-label="筛选日期" aria-expanded="false">全部日</button>
+        <div class="day-popover" id="filter-day-popover" hidden>
+          <p class="day-popover-title">选日期</p>
+          <div class="day-grid" id="filter-day-grid"></div>
+        </div>
+      </div>
+    </div>
+    <a class="latest-link" id="latestLink" href="#" hidden>最新归档</a>
+    <button class="reset-filters" id="resetFilters" type="button">重置筛选</button>
     ${themeButton}
+    <span class="result-info" id="resultInfo" aria-live="polite"></span>
   </div>
+
   <main id="groups"></main>
   <div class="empty" id="empty">没有匹配的 SQL 笔记。</div>
 </main>
-<script>window.MYSQL_INDEX = ${JSON.stringify(data)};</script>
-<script src="data.js"></script>
-<script>
-(() => {
-  const data = window.MYSQL_INDEX;
-  const groups = document.getElementById("groups");
-  const chips = document.getElementById("chips");
-  const empty = document.getElementById("empty");
-  const q = document.getElementById("q");
-  let section = "全部";
-  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  const sections = ["全部", ...new Set(data.docs.map((d) => d.section))];
-  sections.forEach((name) => {
-    const b = document.createElement("button");
-    b.className = "chip"; b.textContent = name; b.dataset.section = name;
-    b.addEventListener("click", () => { section = name; render(); });
-    chips.appendChild(b);
-  });
-  const groupKey = (d) => d.section + " · " + d.group;
-  const render = () => {
-    [...chips.children].forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.section === section)));
-    const query = q.value.trim().toLowerCase();
-    const visible = data.docs.filter((d) => (section === "全部" || d.section === section) && (!query || [d.title,d.source,d.group,d.summary].join(" ").toLowerCase().includes(query)));
-    groups.innerHTML = "";
-    const map = new Map();
-    visible.forEach((d) => { const k = groupKey(d); if (!map.has(k)) map.set(k, []); map.get(k).push(d); });
-    map.forEach((list, key) => {
-      const sec = document.createElement("section"); sec.className = "group";
-      const head = document.createElement("div"); head.className = "group-head";
-      head.innerHTML = '<h2>' + esc(key) + '</h2><span class="group-count">' + list.length + ' 篇</span><span class="group-line"></span>';
-      const grid = document.createElement("div"); grid.className = "grid";
-      list.forEach((d) => {
-        const a = document.createElement("a"); a.className = "card"; a.href = "view.html#doc=" + encodeURIComponent(d.slug);
-        a.innerHTML = '<span class="card-tag">' + esc(d.group) + '</span><h3>' + esc(d.title) + '</h3><p>' + esc(d.summary) + '</p><span class="card-meta"><span>' + esc(d.source) + '</span><span>' + d.lines + ' 行</span></span>';
-        grid.appendChild(a);
-      });
-      sec.append(head, grid); groups.appendChild(sec);
-    });
-    empty.classList.toggle("is-visible", visible.length === 0);
-  };
-  q.addEventListener("input", render);
-  document.addEventListener("keydown", (e) => { if (e.key === "/" && document.activeElement !== q) { e.preventDefault(); q.focus(); } });
-  render();
-})();
-</script>
+<script src="data.js?v=${BUILD_ID}"></script>
+<script src="../共享配置/js/mysql-index.js?v=${BUILD_ID}"></script>
 ${themeScript}
 </body>
 </html>`;
 };
 
 const renderView = (docs, generatedAt) => {
-  const data = {
-    sourceRoot: SOURCE_ROOT,
-    generatedFrom: "共享配置/配置.json",
-    name: CFG.name,
-    generatedAt,
-    docs: docs.map(({ raw, ...doc }) => doc),
-  };
   return `${sourceComment("共享配置/配置.json")}${htmlHead("阅读 · MySQL 笔记")}
 <body class="view-page">
 <nav class="topbar">
-  <a class="topbar-back" href="index.html">← 目录</a>
+  <a class="topbar-back" href="index.html?v=${BUILD_ID}">← 目录</a>
   <span class="topbar-title" id="bar-title">MySQL 笔记</span>
-  <div class="topbar-actions">${themeButton}</div>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="${HOME}" title="返回 MySQL 博客">← 博客</a>
+    <a class="icon-btn" href="${SITE_HOME}" title="返回网站主页">⌂ 主页</a>
+    ${themeButton}
+  </div>
 </nav>
 <div class="reader-shell">
   <aside class="side">
@@ -354,49 +357,8 @@ const renderView = (docs, generatedAt) => {
     <iframe id="doc-frame" title="SQL 笔记正文"></iframe>
   </div>
 </div>
-<script>window.MYSQL_INDEX = ${JSON.stringify(data)};</script>
-<script src="data.js"></script>
-<script>
-(() => {
-  const data = window.MYSQL_INDEX;
-  const list = document.getElementById("doc-list");
-  const q = document.getElementById("q");
-  const frame = document.getElementById("doc-frame");
-  const bar = document.getElementById("bar-title");
-  const count = document.getElementById("side-count");
-  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  const bySlug = new Map(data.docs.map((d) => [d.slug, d]));
-  const groupKey = (d) => d.section + (d.section === "笔记" ? " · " + d.group : "");
-  const slugFromHash = () => { const h = location.hash; if (!h.startsWith("#doc=")) return ""; try { return decodeURIComponent(h.slice(5)); } catch (e) { return ""; } };
-  const choose = (slug) => {
-    const doc = bySlug.get(slug) || data.docs[0];
-    if (!doc) return;
-    frame.src = doc.file + "?embed=1";
-    bar.textContent = doc.title;
-    document.title = doc.title + " · MySQL 笔记";
-    document.querySelectorAll(".doc-link").forEach((a) => a.classList.toggle("is-active", a.dataset.slug === doc.slug));
-    if (location.hash !== "#doc=" + encodeURIComponent(doc.slug)) history.replaceState(null, "", "#doc=" + encodeURIComponent(doc.slug));
-  };
-  const render = () => {
-    const query = q.value.trim().toLowerCase();
-    const visible = data.docs.filter((d) => !query || [d.title,d.source,d.group,d.summary].join(" ").toLowerCase().includes(query));
-    count.textContent = visible.length + " 篇";
-    list.innerHTML = "";
-    let last = "";
-    visible.forEach((d) => {
-      const key = groupKey(d);
-      if (key !== last) { const h = document.createElement("div"); h.className = "doc-group"; h.textContent = key; list.appendChild(h); last = key; }
-      const a = document.createElement("a"); a.className = "doc-link"; a.href = "#doc=" + encodeURIComponent(d.slug); a.dataset.slug = d.slug; a.textContent = d.title;
-      a.addEventListener("click", (e) => { e.preventDefault(); choose(d.slug); });
-      list.appendChild(a);
-    });
-    choose(slugFromHash());
-  };
-  q.addEventListener("input", render);
-  window.addEventListener("hashchange", () => choose(slugFromHash()));
-  render();
-})();
-</script>
+<script src="data.js?v=${BUILD_ID}"></script>
+<script src="../共享配置/js/mysql-view.js?v=${BUILD_ID}"></script>
 ${themeScript}
 </body>
 </html>`;
@@ -417,18 +379,24 @@ const indexData = {
   generatedFrom: "共享配置/配置.json",
   name: CFG.name,
   generatedAt,
+  buildId: BUILD_ID,
   docs: pages.map(({ raw, ...doc }) => doc),
 };
 fs.writeFileSync(path.join(OUT, "data.json"), JSON.stringify(indexData, null, 2), "utf8");
-fs.writeFileSync(path.join(OUT, "data.js"), "// source: 共享配置/配置.json\n// source-root: MySql\nwindow.MYSQL_INDEX = " + JSON.stringify(indexData) + ";\n", "utf8");
+fs.writeFileSync(
+  path.join(OUT, "data.js"),
+  "// source: 共享配置/配置.json\n// source-root: MySql\nwindow.MYSQL_INDEX = " + JSON.stringify(indexData) + ";\n",
+  "utf8"
+);
 fs.writeFileSync(path.join(OUT, "index.html"), renderIndex(pages, generatedAt), "utf8");
 fs.writeFileSync(path.join(OUT, "view.html"), renderView(pages, generatedAt), "utf8");
 
 console.log(JSON.stringify({
   ok: true,
   sql: pages.length,
-  notes: pages.filter((d) => d.section === "笔记").length,
-  queries: pages.filter((d) => d.section === "查询练习").length,
+  notes: pages.filter((doc) => doc.area === "笔记").length,
+  queries: pages.filter((doc) => doc.area === "查询").length,
+  areas: [...new Set(pages.map((doc) => doc.area))],
   output: path.relative(ROOT, OUT),
   first: pages[0]?.source,
 }, null, 2));

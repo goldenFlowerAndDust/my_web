@@ -207,6 +207,147 @@ html[data-theme="dark"] .hero {
 .doc-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 16px; color: var(--faint); font-size: 12px; }
 .doc-foot a { color: var(--primary); font-weight: 700; }
 
+/* 返回入口 */
+.hero-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 13px; }
+.hero-nav .hero-back { margin-bottom: 0; }
+
+/* 顶层分类 → 内层文件夹 */
+.area { margin: 26px 0 30px; }
+.area-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--primary) 10%, transparent), transparent);
+  border-left: 4px solid var(--primary);
+  border-radius: 0 10px 10px 0;
+}
+.area-head h2 { margin: 0; font-size: 1.2rem; font-weight: 900; letter-spacing: -0.02em; }
+.area-count {
+  padding: 2px 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.area-body { padding-left: 12px; border-left: 1px solid var(--line); }
+.area-body > .group { margin-bottom: 22px; }
+.area-body > .group:last-child { margin-bottom: 0; }
+
+/* 年 / 月 / 日 */
+.date-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  background: var(--surface-soft);
+  border-radius: 999px;
+}
+.date-filter > span { font-size: 12px; }
+.date-filter select,
+.date-filter input[type="number"] {
+  padding: 0;
+  font: inherit;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  outline: 0;
+  text-decoration: none;
+}
+.date-filter select { max-width: 82px; cursor: pointer; }
+.date-filter input[type="number"] { width: 58px; -moz-appearance: textfield; }
+.date-filter input[type="number"]::-webkit-inner-spin-button,
+.date-filter input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.day-picker { position: relative; }
+.day-toggle {
+  padding: 0 2px;
+  font: inherit;
+  color: var(--text);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  text-decoration: none;
+}
+.day-toggle::after {
+  content: "▾";
+  margin-left: 3px;
+  font-size: 10px;
+  color: var(--faint);
+}
+.day-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 60;
+  width: 214px;
+  padding: 10px;
+  color: var(--text);
+  background: var(--surface-solid);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+.day-popover[hidden] { display: none; }
+.day-popover-title {
+  margin: 0 0 8px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--faint);
+}
+.day-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+.day-option {
+  padding: 7px 6px;
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--text);
+  cursor: pointer;
+  background: var(--surface-soft);
+  border: 0;
+  border-radius: 8px;
+}
+.day-option:hover { color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, transparent); }
+.day-all { grid-column: 1 / -1; margin-bottom: 2px; }
+
+.latest-link {
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--primary);
+  text-decoration: none;
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--primary) 16%, transparent);
+  border-radius: 999px;
+}
+.latest-link:hover { border-color: var(--primary); }
+.latest-link[hidden] { display: none; }
+.reset-filters {
+  padding: 6px 12px;
+  font: 700 12.5px var(--font);
+  color: var(--muted);
+  cursor: pointer;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.reset-filters:hover { color: var(--primary); border-color: var(--primary); }
+.result-info { margin-left: auto; font-size: 12px; color: var(--faint); white-space: nowrap; }
+
+.topbar-actions { flex-wrap: wrap; }
+
 @media (max-width: 900px) {
   .reader-shell { grid-template-columns: 1fr; height: auto; }
   .side { max-height: 40vh; }
@@ -218,6 +359,7 @@ html[data-theme="dark"] .hero {
   .hero h1 { font-size: 2.35rem; }
   .grid { grid-template-columns: 1fr; }
   .topbar { flex-wrap: wrap; }
+  .topbar-actions { flex: 1 1 100%; justify-content: flex-end; }
   .reader-shell { padding: 10px; }
   .sql-line .ln { flex-basis: 40px; padding-right: 9px; }
 }

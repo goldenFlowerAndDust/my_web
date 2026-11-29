@@ -26,10 +26,16 @@
   const themeBtn = document.getElementById("theme");
   const backTop = document.querySelector(".back-top");
   const typeEl = document.getElementById("typeFilter");
-  const dateEl = document.getElementById("dateFilter");
+  const yearEl = document.getElementById("filter-year");
+  const monthEl = document.getElementById("filter-month");
+  const dayBtn = document.getElementById("filter-day");
+  const dayPopover = document.getElementById("filter-day-popover");
+  const dayGrid = document.getElementById("filter-day-grid");
+  const yearListEl = document.getElementById("filter-year-options");
   const groupEl = document.getElementById("groupJump");
   const sortEl = document.getElementById("sort");
   const resetEl = document.getElementById("resetFilters");
+  const latestEl = document.getElementById("latestLink");
   const resultEl = document.getElementById("resultInfo");
   const todayBtn = document.getElementById("todayBanner");
 
@@ -89,16 +95,6 @@
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
   };
 
-  const dayDiff = (value) => {
-    const matched = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ""));
-    if (!matched) return Infinity;
-    const date = new Date(Number(matched[1]), Number(matched[2]) - 1, Number(matched[3]));
-    if (Number.isNaN(date.getTime())) return Infinity;
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    return Math.round((today - date) / 86400000);
-  };
-
   /* ---------- 统计 ---------- */
   const chars = DATA.docs.reduce((sum, doc) => sum + (doc.chars || 0), 0);
   const areaNames = [];
@@ -129,7 +125,7 @@
   let activeArea = "全部";     // 顶层分类
   let activeGroup = "";        // 内层文件夹（空 = 全部分组）
   let activeType = "all";      // all / 笔记 / SQL
-  let activeDate = "all";      // all / today / 7 / 30
+  const dateFilter = { year: "", month: "", day: "" };
   let activeSort = "default";  // default / updated / title
   let queryTerms = [];
   let areaNodes = [];
@@ -201,14 +197,15 @@
     });
   };
 
-  const matchesDate = (card) => {
-    if (activeDate === "all") return true;
-    const diff = dayDiff(card.dataset.updated);
-    if (activeDate === "today") return diff === 0;
-    if (activeDate === "7") return diff >= 0 && diff < 7;
-    if (activeDate === "30") return diff >= 0 && diff < 30;
+  const dateMatches = (value) => {
+    const s = String(value || "");
+    if (dateFilter.year && s.slice(0, 4) !== dateFilter.year) return false;
+    if (dateFilter.month && s.slice(5, 7) !== dateFilter.month) return false;
+    if (dateFilter.day && s.slice(8, 10) !== dateFilter.day) return false;
     return true;
   };
+
+  const matchesDate = (card) => dateMatches(card.dataset.updated);
 
   const matchesCard = (card) => {
     if (activeArea !== "全部" && card.dataset.area !== activeArea) return false;
@@ -317,7 +314,7 @@
         activeArea !== "全部" ||
         Boolean(activeGroup) ||
         activeType !== "all" ||
-        activeDate !== "all";
+        Boolean(dateFilter.year || dateFilter.month || dateFilter.day);
       resultEl.textContent = filtering ? `找到 ${visible} 篇` : `共 ${DATA.docs.length} 篇`;
     }
 
@@ -462,11 +459,114 @@
     });
   }
 
-  if (dateEl) {
-    dateEl.addEventListener("change", () => {
-      activeDate = dateEl.value;
+  /* ---------- 年 / 月 / 日筛选 ---------- */
+  const yearOptions = [...new Set(
+    DATA.docs.map((doc) => dateOf(doc).slice(0, 4)).filter(Boolean)
+  )].sort().reverse();
+
+  if (yearListEl) {
+    yearListEl.innerHTML = yearOptions
+      .map((year) => `<option value="${esc(year)}"></option>`)
+      .join("");
+  }
+
+  const closeDayPopover = () => {
+    if (!dayPopover || !dayBtn) return;
+    dayPopover.hidden = true;
+    dayBtn.setAttribute("aria-expanded", "false");
+  };
+
+  const updateDateDays = () => {
+    if (!dayGrid || !dayBtn) return;
+
+    const year = String(yearEl?.value || "").trim();
+    const month = String(monthEl?.value || "");
+    dateFilter.year = year;
+    dateFilter.month = month;
+    const days = [...new Set(
+      DATA.docs
+        .map((doc) => dateOf(doc))
+        .filter((date) => date && (!year || date.slice(0, 4) === year) && (!month || date.slice(5, 7) === month))
+        .map((date) => date.slice(8, 10))
+    )].sort();
+
+    if (!days.includes(dateFilter.day)) dateFilter.day = "";
+
+    const cells = ['<button type="button" class="day-option day-all" data-day="">全部日</button>'];
+    for (let i = 0; i < days.length; i += 2) {
+      const left = days[i];
+      const right = days[i + 1];
+      cells.push(`<button type="button" class="day-option" data-day="${left}">${Number(left)}</button>`);
+      cells.push(right
+        ? `<button type="button" class="day-option" data-day="${right}">${Number(right)}</button>`
+        : "<span></span>");
+    }
+    dayGrid.innerHTML = cells.join("");
+    dayBtn.textContent = dateFilter.day ? `${Number(dateFilter.day)} 日` : "全部日";
+  };
+
+  const syncDateFilter = () => {
+    dateFilter.year = String(yearEl?.value || "").trim();
+    dateFilter.month = String(monthEl?.value || "");
+    applyFilter();
+  };
+
+  if (yearEl) {
+    yearEl.addEventListener("change", () => {
+      updateDateDays();
+      syncDateFilter();
+    });
+  }
+
+  if (monthEl) {
+    monthEl.addEventListener("change", () => {
+      updateDateDays();
+      syncDateFilter();
+    });
+  }
+
+  if (dayBtn && dayPopover) {
+    dayBtn.addEventListener("click", (event) => {
+      event.stopPropagation();
+      if (dayPopover.hidden) updateDateDays();
+      dayPopover.hidden = !dayPopover.hidden;
+      dayBtn.setAttribute("aria-expanded", String(!dayPopover.hidden));
+    });
+  }
+
+  if (dayPopover) {
+    dayPopover.addEventListener("click", (event) => {
+      const option = event.target.closest("button[data-day]");
+      if (!option) return;
+      dateFilter.day = option.dataset.day || "";
+      dayBtn.textContent = dateFilter.day ? `${Number(dateFilter.day)} 日` : "全部日";
+      closeDayPopover();
       applyFilter();
     });
+  }
+
+  document.addEventListener("click", (event) => {
+    if (dayPopover && dayBtn && !dayPickerContains(event.target)) closeDayPopover();
+  });
+
+  function dayPickerContains(target) {
+    if (!dayPopover || !dayBtn) return false;
+    return dayPopover.contains(target) || dayBtn.contains(target);
+  }
+
+  updateDateDays();
+
+  /* ---------- 最新归档 ---------- */
+  const latestDoc = DATA.docs
+    .slice()
+    .sort((a, b) => dateOf(b).localeCompare(dateOf(a)))[0];
+
+  if (latestEl && latestDoc) {
+    latestEl.hidden = false;
+    latestEl.href = "view.html" +
+      (DATA.buildId ? "?v=" + encodeURIComponent(DATA.buildId) : "") +
+      "#doc=" + encodeURIComponent(latestDoc.slug);
+    latestEl.title = "打开最新一条：" + (latestDoc.title || latestDoc.updated || "");
   }
 
   if (sortEl) {
@@ -482,12 +582,17 @@
       activeArea = "全部";
       activeGroup = "";
       activeType = "all";
-      activeDate = "all";
+      dateFilter.year = "";
+      dateFilter.month = "";
+      dateFilter.day = "";
       activeSort = "default";
       if (typeEl) typeEl.value = "all";
-      if (dateEl) dateEl.value = "all";
+      if (yearEl) yearEl.value = "";
+      if (monthEl) monthEl.value = "";
       if (sortEl) sortEl.value = "default";
       if (groupEl) groupEl.value = "";
+      closeDayPopover();
+      updateDateDays();
       updateChips();
       renderAreas();
     });
@@ -528,8 +633,13 @@
     todayBtn.hidden = false;
     todayBtn.textContent = `今天更新：${label}`;
     todayBtn.addEventListener("click", () => {
-      activeDate = "today";
-      if (dateEl) dateEl.value = "today";
+      const today = todayKey();
+      dateFilter.year = today.slice(0, 4);
+      dateFilter.month = today.slice(5, 7);
+      dateFilter.day = today.slice(8, 10);
+      if (yearEl) yearEl.value = dateFilter.year;
+      if (monthEl) monthEl.value = dateFilter.month;
+      updateDateDays();
       activeType = "all";
       if (typeEl) typeEl.value = "all";
       if (searchEl) searchEl.value = "";
@@ -545,7 +655,8 @@
   /* ---------- 从网址读取查询参数（可收藏的查询） ----------
      例如：index.html?q=2026-11-28
            index.html?group=第十二节课——完整项目
-           index.html?type=sql&date=today  */
+           index.html?type=sql&date=today
+           index.html?year=2026&month=11&day=28  */
   const params = new URLSearchParams(window.location.search);
   if (searchEl && params.get("q")) searchEl.value = params.get("q");
 
@@ -557,9 +668,44 @@
   }
 
   const paramDate = params.get("date");
-  if (dateEl && ["all", "today", "7", "30"].includes(paramDate)) {
-    activeDate = paramDate;
-    dateEl.value = paramDate;
+  let dateValue = "";
+  let requestedDay = "";
+  if (paramDate === "today") dateValue = todayKey();
+  else if (/^\d{4}-\d{2}-\d{2}$/.test(paramDate || "")) dateValue = paramDate;
+
+  if (dateValue) {
+    dateFilter.year = dateValue.slice(0, 4);
+    dateFilter.month = dateValue.slice(5, 7);
+    dateFilter.day = dateValue.slice(8, 10);
+    requestedDay = dateFilter.day;
+    if (yearEl) yearEl.value = dateFilter.year;
+    if (monthEl) monthEl.value = dateFilter.month;
+  }
+
+  const paramYear = String(params.get("year") || "").trim();
+  if (/^\d{4}$/.test(paramYear)) {
+    dateFilter.year = paramYear;
+    if (yearEl) yearEl.value = paramYear;
+  }
+
+  const paramMonth = Number(params.get("month") || 0);
+  if (Number.isInteger(paramMonth) && paramMonth >= 1 && paramMonth <= 12) {
+    dateFilter.month = String(paramMonth).padStart(2, "0");
+    if (monthEl) monthEl.value = dateFilter.month;
+  }
+
+  const paramDay = Number(params.get("day") || 0);
+  if (Number.isInteger(paramDay) && paramDay >= 1 && paramDay <= 31) {
+    dateFilter.day = String(paramDay).padStart(2, "0");
+    requestedDay = dateFilter.day;
+  }
+
+  updateDateDays();
+
+  /* 网址里明确指定的日期，即使当天没有归档也保留，让结果明确显示 0 篇 */
+  if (requestedDay) {
+    dateFilter.day = requestedDay;
+    if (dayBtn) dayBtn.textContent = `${Number(requestedDay)} 日`;
   }
 
   const paramSort = params.get("sort");

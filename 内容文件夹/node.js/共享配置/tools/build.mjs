@@ -17,6 +17,11 @@ const ROOT = path.resolve(HERE, "..", "..");
 const SHARED_DIR = path.join(ROOT, "共享配置");
 const CFG = JSON.parse(fs.readFileSync(path.join(SHARED_DIR, "配置.json"), "utf8"));
 const OUTPUT_DIR = path.join(ROOT, CFG.output || "html");
+/* 网站主页：my_web/index.html（从 html/ 出发的相对路径） */
+const SITE_HOME = path
+  .relative(OUTPUT_DIR, path.resolve(ROOT, "..", "..", "index.html"))
+  .split(path.sep)
+  .join("/");
 /* 每次构建的唯一标记：给 data.js 加查询串，防止浏览器拿旧的索引数据 */
 const BUILD_ID = String(Date.now());
 const ASSET_VERSION = (() => {
@@ -42,6 +47,7 @@ const SUBJECTS = [
     name: CFG.name || "Node.js",
     kicker: "NODE.JS · NOTES",
     home: CFG.home,
+    siteHome: SITE_HOME,
     description: CFG.description,
   },
 ];
@@ -703,7 +709,10 @@ const buildIndex = (subject, docs, generatedAt) => `${head(`${subject.name} · D
 <body class="index-page">
 <div class="index-shell">
   <header class="hero">
-    <a class="hero-back" href="${subject.home}">← 返回${subject.name}主页</a>
+    <div class="hero-nav">
+      <a class="hero-back" href="${subject.siteHome}">⌂ 网站主页</a>
+      <a class="hero-back" href="${subject.home}">← ${subject.name} 博客</a>
+    </div>
     <span class="hero-kicker">${subject.kicker}</span>
     <h1 id="hero-title">${subject.name}</h1>
     <p id="hero-desc">${subject.description}</p>
@@ -731,14 +740,33 @@ const buildIndex = (subject, docs, generatedAt) => `${head(`${subject.name} · D
         <option value="SQL">SQL</option>
       </select>
     </label>
-    <label class="select-box">时间
-      <select id="dateFilter">
-        <option value="all">全部时间</option>
-        <option value="today">今天</option>
-        <option value="7">近 7 天</option>
-        <option value="30">近 30 天</option>
+    <div class="date-filter" id="dateFilter">
+      <span>日期</span>
+      <input id="filter-year" type="number" min="2000" max="2100" placeholder="年" aria-label="筛选年份" list="filter-year-options">
+      <datalist id="filter-year-options"></datalist>
+      <select id="filter-month" aria-label="筛选月份">
+        <option value="">全部月</option>
+        <option value="01">1 月</option>
+        <option value="02">2 月</option>
+        <option value="03">3 月</option>
+        <option value="04">4 月</option>
+        <option value="05">5 月</option>
+        <option value="06">6 月</option>
+        <option value="07">7 月</option>
+        <option value="08">8 月</option>
+        <option value="09">9 月</option>
+        <option value="10">10 月</option>
+        <option value="11">11 月</option>
+        <option value="12">12 月</option>
       </select>
-    </label>
+      <div class="day-picker">
+        <button class="day-toggle" id="filter-day" type="button" aria-label="筛选日期" aria-expanded="false">全部日</button>
+        <div class="day-popover" id="filter-day-popover" hidden>
+          <p class="day-popover-title">选日期</p>
+          <div class="day-grid" id="filter-day-grid"></div>
+        </div>
+      </div>
+    </div>
     <label class="select-box">跳到
       <select id="groupJump"><option value="">全部分组</option></select>
     </label>
@@ -750,6 +778,7 @@ const buildIndex = (subject, docs, generatedAt) => `${head(`${subject.name} · D
       </select>
     </label>
     <button class="reset-filters" id="resetFilters" type="button">重置筛选</button>
+    <a class="latest-link" id="latestLink" href="#" hidden>最新归档</a>
     <span class="result-info" id="resultInfo" aria-live="polite"></span>
   </section>
 
@@ -789,6 +818,8 @@ const buildView = (subject) => `${head(`阅读 · ${subject.name} · DSH 笔记`
   <span class="topbar-title" id="bar-title">${subject.name}笔记</span>
   <div class="topbar-actions">
     <a class="icon-btn" href="index.html?v=${BUILD_ID}" title="返回笔记目录">← 目录</a>
+    <a class="icon-btn" href="${subject.home}" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="${subject.siteHome}" title="返回网站主页">⌂ 主页</a>
     <button class="icon-btn" id="toc-toggle" type="button" aria-label="展开页内目录">页内</button>
     <button class="icon-btn" id="font" type="button" aria-label="切换字号">AM</button>
     <button class="icon-btn" id="print" type="button" aria-label="打印">打印</button>
@@ -882,6 +913,10 @@ const indexDocs = docs.map((doc) => {
 <header class="topbar">
   <a class="topbar-back" href="index.html?v=${BUILD_ID}">← 目录</a>
   <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="${subject.home}" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="${subject.siteHome}" title="返回网站主页">⌂ 主页</a>
+  </div>
 </header>
 <main class="reader-shell reader-single">
   <div class="doc-wrap">
