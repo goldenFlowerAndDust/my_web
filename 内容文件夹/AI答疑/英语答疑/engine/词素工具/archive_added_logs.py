@@ -101,10 +101,11 @@ def rows_html(entries: list[dict]) -> str:
             f'<a href="{esc(file_href(file_value))}" target="_blank" rel="noopener">{esc(file_value)}</a>'
             if file_value else "—"
         )
+        fish_badge = '<span class="badge-fish">鱼添加</span>' if str(item.get("addedBy") or "") == "鱼" else ""
         rows.append(
             "<tr>"
             f'<td class="time">{esc(item.get("time", ""))}</td>'
-            f'<td class="word">{esc(item.get("word", ""))}</td>'
+            f'<td class="word">{esc(item.get("word", ""))} {fish_badge}</td>'
             f'<td>{esc(type_label(str(item.get("type", ""))))}</td>'
             f'<td>{esc(item.get("target", ""))}</td>'
             f"<td>{link}</td>"
@@ -142,6 +143,7 @@ def page_shell(title: str, subtitle: str, body: str) -> str:
         tr:last-child td {{ border-bottom:0; }}
         .time {{ white-space:nowrap; font-family:ui-monospace,Consolas,monospace; color:var(--muted); }}
         .word {{ font-weight:700; }}
+        .badge-fish {{ display:inline-block; margin-left:6px; padding:1px 6px; border:1px solid #e7b04b; border-radius:999px; color:#8a5b00; background:#fff7df; font-size:10px; font-weight:700; vertical-align:1px; }}
         td a {{ color:var(--accent); word-break:break-all; }}
         .empty {{ padding:20px; text-align:center; color:var(--muted); }}
         .day-list {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; }}

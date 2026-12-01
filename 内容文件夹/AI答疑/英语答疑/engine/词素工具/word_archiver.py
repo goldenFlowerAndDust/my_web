@@ -118,6 +118,8 @@ from typing import Any
 CONTENT_ROOT = Path(__file__).resolve().parents[4]
 BASE = CONTENT_ROOT / "专升本备考" / "备考专升本英语"
 TOOL_DIR = Path(__file__).resolve().parent
+FISH_WORD_ADDED_BY = os.environ.get("FISH_WORD_ADDED_BY", "").strip()
+FISH_WORD_SOURCE = os.environ.get("FISH_WORD_SOURCE", "").strip()
 WORD_PAGE = BASE / "专升本英语核心词汇通关.html"
 DATA_JSON = BASE / "复习清单" / "data.json"
 CI_DIR = BASE / "词素"
@@ -378,6 +380,10 @@ def append_log(record: dict[str, Any]) -> None:
         "time": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         **record,
     }
+    if FISH_WORD_ADDED_BY:
+        entry["addedBy"] = FISH_WORD_ADDED_BY
+    if FISH_WORD_SOURCE:
+        entry["source"] = FISH_WORD_SOURCE
     # 添加日志自动带出词性，避免每个归档分支重复拼字段。
     if "pos" not in entry and entry.get("word") and "," not in str(entry.get("word")):
         try:
@@ -1422,7 +1428,9 @@ def build_data_item(
     if extra:
         item["extra"] = True
         item["extraDate"] = extra_date or created
-        item["source"] = source or "generator"
+        item["source"] = FISH_WORD_SOURCE or source or "generator"
+        if FISH_WORD_ADDED_BY:
+            item["addedBy"] = FISH_WORD_ADDED_BY
     return item
 
 
