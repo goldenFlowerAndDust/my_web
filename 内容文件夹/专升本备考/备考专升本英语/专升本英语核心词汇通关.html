@@ -8280,10 +8280,11 @@
     }
 
     function uploadWordLocal(entry) {
-        fetch('/api/fish-word', {
+        var localBase = location.port === '8767' ? '' : 'http://127.0.0.1:8767';
+        fetch(localBase + '/api/fish-word', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ word: entry.en, zh: entry.zh })
+            body: JSON.stringify({ word: entry.en, hint: '来自鱼的本地生词器：' + entry.zh })
         }).then(function (resp) {
             return resp.json().catch(function () { return null; }).then(function (data) {
                 if (!resp.ok || !data || !data.ok) {
@@ -8299,7 +8300,7 @@
                 ? '已存在（鱼）：' + entry.en + '，未重复写入。'
                 : '已写入本地（鱼添加）：' + entry.en + '，明天进入复习队列。', false);
         }).catch(function (error) {
-            showAddMsg('已保存到本机，但本地写入失败：' + (error.message || error) + '；详见 鱼生词器-错误日志.log', true);
+            showAddMsg('已保存到本机，但本地写入失败：' + (error.message || error) + '；请确认 8767 词素服务已启动，详见 鱼生词器-错误日志.log', true);
         });
     }
 
@@ -8628,7 +8629,7 @@
         var footerBottom = document.querySelector('.footer_bottom');
         if (footerBottom) footerBottom.textContent = '专升本英语核心词汇通关 · 词族库 ' + words + ' 词（自动维护）';
 
-        document.title = '专升本英语核心词汇通关 · 词族库 ' + words + ' 词';
+        if (!FISH_MODE) document.title = '专升本英语核心词汇通关 · 词族库 ' + words + ' 词';
     }
 
     if (document.readyState === 'loading') {

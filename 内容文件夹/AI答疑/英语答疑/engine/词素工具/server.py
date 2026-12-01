@@ -19,6 +19,7 @@ import json
 import posixpath
 import sys
 import traceback
+from datetime import datetime
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
@@ -31,8 +32,24 @@ sys.path.insert(0, str(TOOL_DIR))
 sys.path.insert(0, str(CONVERSATION_DIR))
 sys.path.insert(0, str(AI_ROOT / "共享配置" / "网络"))
 BASE = CONTENT_ROOT / "专升本备考" / "备考专升本英语"
+FISH_LOG = BASE / "鱼生词器-错误日志.log"
+
+
+def write_fish_log(word: str, error: str) -> None:
+    try:
+        FISH_LOG.parent.mkdir(parents=True, exist_ok=True)
+        with FISH_LOG.open("a", encoding="utf-8", newline="\n") as fh:
+            fh.write(json.dumps({
+                "time": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                "event": "fish_word_error",
+                "word": word,
+                "error": str(error)[:2000],
+            }, ensure_ascii=False) + "\n")
+    except OSError:
+        pass
 
 from word_archiver import ArchiveError, analyze_only, apply_review_updates, archive_word, archive_word_pair, audit_word_json, check_word, health, repair_missing_standalone  # noqa: E402
+import word_archiver as word_archiver_module  # noqa: E402
 from english_tutor import TutorError, ask_tutor, read_tutor_logs  # noqa: E402
 from archive_added_logs import refresh as refresh_added_logs, recover_missing_extra_entries  # noqa: E402
 from 对话历史 import ConversationError, delete_window, read_document, read_history_document, remove_round, upsert_window  # noqa: E402
@@ -188,7 +205,7 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_POST(self):  # noqa: N802
         path = unquote(urlparse(self.path).path)
-        if path not in {"/api/analyze", "/api/archive", "/api/check", "/api/review", "/api/tutor", "/api/json-audit", "/api/conversations", "/api/repair"}:
+        if path not in {"/api/analyze", "/api/archive", "/api/check", "/api/review", "/api/tutor", "/api/json-audit", "/api/conversations", "/api/repair", "/api/fish-word"}:
             self._send_json(404, {"ok": False, "error": "未知接口"})
             return
 
@@ -222,6 +239,31 @@ class Handler(SimpleHTTPRequestHandler):
 
             if path == "/api/repair":
                 self._send_json(200, repair_missing_standalone())
+                return
+
+            if path == "/api/fish-word":
+                word = str(payload.get("word") or "").strip()
+                hint = str(payload.get("hint") or "来自鱼的本地生词器").strip()
+                if not word:
+                    raise ArchiveError("请输入英文单词。")
+                old_by = word_archiver_module.FISH_WORD_ADDED_BY
+                old_source = word_archiver_module.FISH_WORD_SOURCE
+                word_archiver_module.FISH_WORD_ADDED_BY = "鱼"
+                word_archiver_module.FISH_WORD_SOURCE = "fish-local"
+                try:
+                    result = archive_word_pair(word, hint)
+                except Exception as exc:
+                    write_fish_log(word, exc)
+                    raise
+                finally:
+                    word_archiver_module.FISH_WORD_ADDED_BY = old_by
+                    word_archiver_module.FISH_WORD_SOURCE = old_source
+                self._send_json(200, {
+                    "ok": True,
+                    "word": word,
+                    "already_exists": bool(result.get("exists")),
+                    "result": result,
+                })
                 return
 
             word = str(payload.get("word") or "").strip()
