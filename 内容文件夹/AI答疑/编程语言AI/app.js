@@ -794,10 +794,12 @@
       const start = Math.max(0, Number(roundIndex) || 0) * 2;
       if (start + 1 >= windowData.messages.length) return false;
       const messages = windowData.messages.slice(0, start).concat(windowData.messages.slice(start + 2));
+      const action = window.ConversationStore.remoteActionStrict || window.ConversationStore.remoteAction;
+      let result;
       if (!messages.length) {
-        await window.ConversationStore.remoteAction({ action: "delete_window", window_id: id });
+        result = await action({ action: "delete_window", window_id: id });
       } else {
-        await window.ConversationStore.remoteAction({
+        result = await action({
           action: "upsert",
           window_id: id,
           title: windowData.title || "历史对话",
@@ -808,7 +810,7 @@
           messages
         });
       }
-      return true;
+      return Boolean(result && result.ok);
     } catch (error) {
       return false;
     }
@@ -816,11 +818,12 @@
 
   async function deleteHistoryConversation(id) {
     if (!id) return false;
+    const cloudOk = await deleteCloudConversation(id);
+    if (!cloudOk) return false;
     markDeletedConversation(id);
     removeLocalHistoryForConversation(id);
     closeSession(id);
     if (window.ConversationStore) window.ConversationStore.clearConversation(id, "code");
-    await deleteCloudConversation(id);
     await loadHistory();
     return true;
   }
@@ -828,6 +831,8 @@
   async function deleteHistoryRound(record, roundIndex, sessionId, synthetic) {
     const target = record || synthetic;
     if (!target || !target.conversation_id) return false;
+    const cloudOk = await deleteCloudRound(target.conversation_id, roundIndex);
+    if (!cloudOk) return false;
     const session = sessionId ? sessions.find((item) => item.id === sessionId) : null;
     let roundId = target.round_id || "";
     if (!roundId && session) {
@@ -855,7 +860,6 @@
       }
     }
     if (window.ConversationStore) window.ConversationStore.removeRound(target.conversation_id, roundIndex, "code");
-    await deleteCloudRound(target.conversation_id, roundIndex);
     await loadHistory();
     return true;
   }

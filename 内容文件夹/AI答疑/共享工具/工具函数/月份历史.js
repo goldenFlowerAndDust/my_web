@@ -700,19 +700,22 @@
             var del = card.querySelector(".month-history-delete");
             if (del) del.addEventListener("click", function () {
                 if (!window.confirm("删除这个对话？")) return;
-                markDeletedWindow(item.id);
-                if (window.TutorTabs && window.TutorTabs.removeConversation) {
-                    window.TutorTabs.removeConversation(item.id);
-                }
-                if (window.ConversationStore) {
-                    window.ConversationStore.clearConversation(item.id, subject);
-                }
                 var deleteJob = window.ConversationStore && window.ConversationStore.remoteActionStrict
                     ? window.ConversationStore.remoteActionStrict({ action: "delete_window", window_id: item.id })
                     : (window.ConversationStore && window.ConversationStore.remoteAction
                         ? window.ConversationStore.remoteAction({ action: "delete_window", window_id: item.id })
                         : callConversationApi({ action: "delete_window", window_id: item.id }));
-                deleteJob.then(refreshNow).catch(function (error) {
+                deleteJob.then(function () {
+                    // 云端成功后才删本地，避免界面变少、刷新又回来。
+                    markDeletedWindow(item.id);
+                    if (window.TutorTabs && window.TutorTabs.removeConversation) {
+                        window.TutorTabs.removeConversation(item.id);
+                    }
+                    if (window.ConversationStore) {
+                        window.ConversationStore.clearConversation(item.id, subject);
+                    }
+                    refreshNow();
+                }).catch(function (error) {
                     window.alert("云端删除失败：" + (error && error.message ? error.message : error));
                     refreshNow();
                 });
