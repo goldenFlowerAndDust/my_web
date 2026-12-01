@@ -72,6 +72,11 @@
         });
     }
 
+    function postConversationStrict(payload) {
+        if (!remoteBase || !remoteSubject) return Promise.reject(new Error("未配置云端历史"));
+        return postTo(remoteBase, remoteSubject, remoteToken, payload);
+    }
+
     function queueSync() {
         if ((!remoteBase || !remoteSubject) && (!mirrorBase || !mirrorSubject)) return;
         if (syncTimer) clearTimeout(syncTimer);
@@ -525,6 +530,7 @@
         setMirror: setMirror,
         remoteDocument: fetchRemoteDocument,
         remoteAction: postConversation,
+        remoteActionStrict: postConversationStrict,
         syncNow: queueSync
     };
 })();

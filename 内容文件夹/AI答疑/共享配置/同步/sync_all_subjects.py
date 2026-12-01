@@ -21,6 +21,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -646,7 +647,7 @@ class SyncRunner:
 
     def sync_conversations(self) -> dict[str, Any]:
         result: dict[str, Any] = {"status": "ok", "subjects": {}, "uploaded": 0, "downloaded": 0}
-        for subject in ("english", "math", "code"):
+        for subject in ("english", "math", "code", "politics", "it"):
             try:
                 cloud = self.api_get("/api/conversations", {"subject": subject}).get("document") or {}
                 local = read_document(subject)
@@ -1146,6 +1147,9 @@ class SyncRunner:
                 )
                 result["saved"] = str(saved)
                 result["import"] = self.import_pending_words(subject, saved)
+                if result["import"].get("status") not in ("ok", "skipped"):
+                    time.sleep(1)
+                    result["import"] = self.import_pending_words(subject, saved)
                 details = self.parse_import_details(result["import"].get("output", ""), "pending")
                 result["archived"] = details["archived"]
                 result["existing_words"] = details["existing_words"]
@@ -1185,6 +1189,12 @@ class SyncRunner:
         }
         languages = ("python", "javascript", "web", "mysql", "node")
         root = self.base / "编程语言AI" / "history"
+        cutoff = ""
+        try:
+            version_data = json.loads((self.base / "历史记录" / "历史版本.json").read_text(encoding="utf-8-sig"))
+            cutoff = str(version_data.get("clearBefore") or "").strip()
+        except (OSError, ValueError):
+            cutoff = ""
         total_new = 0
         total_seen = 0
         errors: list[str] = []
@@ -1199,6 +1209,8 @@ class SyncRunner:
                 if not isinstance(entries, list):
                     entries = []
                 entries = [item for item in entries if isinstance(item, dict)]
+                if cutoff:
+                    entries = [item for item in entries if str(item.get("time") or "") > cutoff]
                 total_seen += len(entries)
 
                 folder = root / language

@@ -46,6 +46,122 @@
     writeLocalHistory(records);
   }
 
+  const DELETED_KEY = "programmingTutor.deleted.v1";
+  const V2_TOMBSTONE_KEY = "programmingTutor.v2.deleted.v1";
+
+  function readV2Tombstone() {
+    try {
+      const data = JSON.parse(localStorage.getItem(V2_TOMBSTONE_KEY) || "{}");
+      return {
+        conversations: Array.isArray(data.conversations) ? data.conversations : [],
+        rounds: Array.isArray(data.rounds) ? data.rounds : []
+      };
+    } catch (error) {
+      return { conversations: [], rounds: [] };
+    }
+  }
+
+  function writeV2Tombstone(data) {
+    try {
+      localStorage.setItem(V2_TOMBSTONE_KEY, JSON.stringify({
+        conversations: Array.from(new Set(data.conversations)).slice(-500),
+        rounds: data.rounds.slice(-1000)
+      }));
+    } catch (error) { /* ignore */ }
+  }
+
+  function markV2Conversation(id) {
+    if (!id) return;
+    const data = readV2Tombstone();
+    if (!data.conversations.includes(String(id))) data.conversations.push(String(id));
+    writeV2Tombstone(data);
+  }
+
+  function markV2Round(conversationId, roundId) {
+    if (!conversationId || !roundId) return;
+    const data = readV2Tombstone();
+    const exists = data.rounds.some((item) =>
+      item && item.conversation_id === conversationId && item.round_id === roundId
+    );
+    if (!exists) data.rounds.push({ conversation_id: conversationId, round_id: roundId });
+    writeV2Tombstone(data);
+  }
+
+  function isV2Deleted(item) {
+    if (!item || !item.conversation_id) return false;
+    const data = readV2Tombstone();
+    if (data.conversations.includes(String(item.conversation_id))) return true;
+    return Boolean(item.round_id) && data.rounds.some((row) =>
+      row && row.conversation_id === item.conversation_id && row.round_id === item.round_id
+    );
+  }
+
+  function readDeletedHistory() {
+    try {
+      const data = JSON.parse(localStorage.getItem(DELETED_KEY) || "{}");
+      return {
+        conversations: Array.isArray(data.conversations) ? data.conversations : [],
+        rounds: Array.isArray(data.rounds) ? data.rounds : []
+      };
+    } catch (error) {
+      return { conversations: [], rounds: [] };
+    }
+  }
+
+  function writeDeletedHistory(data) {
+    try {
+      localStorage.setItem(DELETED_KEY, JSON.stringify({
+        conversations: Array.from(new Set(data.conversations)).slice(-200),
+        rounds: Array.from(new Set(data.rounds)).slice(-500)
+      }));
+    } catch (error) { /* ignore */ }
+  }
+
+  function roundTombstone(item) {
+    return [
+      item.conversation_id || "",
+      String(item.question || "").trim()
+    ].join("|");
+  }
+
+  function markDeletedConversation(id) {
+    if (!id) return;
+    const data = readDeletedHistory();
+    data.conversations.push(String(id));
+    writeDeletedHistory(data);
+    markV2Conversation(id);
+  }
+
+  function markDeletedRound(item) {
+    if (!item || !item.conversation_id) return;
+    const data = readDeletedHistory();
+    data.rounds.push(roundTombstone(item));
+    writeDeletedHistory(data);
+    if (item.round_id) markV2Round(item.conversation_id, item.round_id);
+  }
+
+  function isDeletedHistory(item) {
+    if (!item) return true;
+    if (isV2Deleted(item)) return true;
+    const data = readDeletedHistory();
+    if (item.conversation_id && data.conversations.includes(String(item.conversation_id))) return true;
+    return Boolean(item.conversation_id) && data.rounds.includes(roundTombstone(item));
+  }
+
+  function removeLocalHistoryForConversation(id) {
+    if (!id) return;
+    writeLocalHistory(readLocalHistory().filter((item) => String(item.conversation_id || "") !== String(id)));
+  }
+
+  function removeLocalHistoryRecord(record) {
+    if (!record) return;
+    const target = [
+      record.conversation_id || "",
+      String(record.question || "").trim()
+    ].join("|");
+    writeLocalHistory(readLocalHistory().filter((item) => roundTombstone(item) !== target));
+  }
+
   function languageLabel(id) {
     const all = ((meta && meta.languages) || []).concat(FALLBACK_LANGUAGES);
     const found = all.find((item) => item.id === id);
@@ -109,7 +225,10 @@
     return all.filter((item) => {
       if (!item || !item.question || !item.answer) return false;
       if (!isAfterHistoryClear(item)) return false;
-      const key = [item.language || "", item.time || "", item.question || ""].join("|");
+      if (isDeletedHistory(item)) return false;
+      const key = item.conversation_id
+        ? ["c", item.conversation_id, item.language || "", item.question || ""].join("|")
+        : [item.language || "", item.time || "", item.question || ""].join("|");
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
@@ -218,6 +337,7 @@
   let meta = null;
   let historyRecords = [];
   let historyFilterLanguage = "all";
+  let historyFilterTouched = false;
   let sessions = [];
   let activeSessionId = "";
   const SESSION_KEY = "programmingTutor.sessions-v1";
@@ -235,7 +355,9 @@
 
   function newSession(language) {
     return {
-      id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      id: window.HistoryV2
+        ? window.HistoryV2.createConversationId("code")
+        : "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       title: "新问题",
       language: language || "python",
       question: "",
@@ -339,10 +461,14 @@
       const user = session.messages[i];
       const assistant = session.messages[i + 1];
       if (!user || !assistant || user.role !== "user" || assistant.role !== "assistant") continue;
+      const question = user.content || "";
+      const answer = assistant.content || "";
+      if (turns.some((turn) => turn.question === question && turn.answer === answer)) continue;
       turns.push({
         index: turns.length + 1,
-        question: user.content || "",
-        answer: assistant.content || "",
+        roundId: user.round_id || assistant.round_id || "",
+        question,
+        answer,
         html: assistant.html || "",
         time: assistant.time || "",
         usage: assistant.usage || null
@@ -473,6 +599,9 @@
     if (!id || !window.ConversationStore) return false;
     const conversation = window.ConversationStore.list("code").find((item) => item.id === id);
     if (!conversation || !Array.isArray(conversation.messages) || !conversation.messages.length) return false;
+    // 继续追问：先清空当前页全部问答，再只加载目标记录。
+    captureSession();
+    sessions = [];
     const pairs = Math.max(1, Math.min(Number(roundLimit) || conversation.messages.length / 2,
       Math.floor(conversation.messages.length / 2)));
     const messages = conversation.messages.slice(0, pairs * 2);
@@ -520,6 +649,9 @@
 
   function resumeHistoryRecord(record) {
     if (!record || !record.question) return false;
+    // 继续追问：先清空当前页全部问答，再加载目标记录。
+    captureSession();
+    sessions = [];
     if (sessions.length >= MAX_SESSIONS) {
       setStatus("最多同时保留 " + MAX_SESSIONS + " 个标签，请先关闭一个。", "error");
       return false;
@@ -620,6 +752,132 @@
     loadHistory();
   });
   syncConversationRemote();
+
+  async function directCloudConversationDelete(id) {
+    const profile = currentProfile();
+    if (!id || connection.mode !== "cloud" || !profile || !profile.url) return false;
+    try {
+      const response = await fetch(String(profile.url).replace(/\/+$/, "") + "/api/conversations", {
+        method: "POST",
+        headers: Object.assign(
+          { "Content-Type": "application/json" },
+          profile.token ? { "X-Tutor-Token": profile.token } : {}
+        ),
+        body: JSON.stringify({ subject: "code", action: "delete_window", window_id: id })
+      });
+      return response.ok;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  async function deleteCloudConversation(id) {
+    if (!id) return false;
+    let ok = false;
+    if (window.ConversationStore && window.ConversationStore.remoteAction) {
+      try {
+        const result = await window.ConversationStore.remoteAction({ action: "delete_window", window_id: id });
+        ok = Boolean(result && result.ok);
+      } catch (error) { ok = false; }
+    }
+    // remoteAction 内部会吞掉网络错误，这里再直连一次，确保云端真的删掉。
+    const direct = await directCloudConversationDelete(id);
+    return ok || direct;
+  }
+
+  async function deleteCloudRound(id, roundIndex) {
+    if (!id || !window.ConversationStore || !window.ConversationStore.remoteDocument) return false;
+    try {
+      const document = await window.ConversationStore.remoteDocument();
+      const windowData = document && document.windows && document.windows[id];
+      if (!windowData || !Array.isArray(windowData.messages)) return false;
+      const start = Math.max(0, Number(roundIndex) || 0) * 2;
+      if (start + 1 >= windowData.messages.length) return false;
+      const messages = windowData.messages.slice(0, start).concat(windowData.messages.slice(start + 2));
+      if (!messages.length) {
+        await window.ConversationStore.remoteAction({ action: "delete_window", window_id: id });
+      } else {
+        await window.ConversationStore.remoteAction({
+          action: "upsert",
+          window_id: id,
+          title: windowData.title || "历史对话",
+          mode: windowData.mode || "",
+          language: windowData.language || "python",
+          language_name: windowData.language_name || "",
+          topic: windowData.topic || "",
+          messages
+        });
+      }
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  async function deleteHistoryConversation(id) {
+    if (!id) return false;
+    markDeletedConversation(id);
+    removeLocalHistoryForConversation(id);
+    closeSession(id);
+    if (window.ConversationStore) window.ConversationStore.clearConversation(id, "code");
+    await deleteCloudConversation(id);
+    await loadHistory();
+    return true;
+  }
+
+  async function deleteHistoryRound(record, roundIndex, sessionId, synthetic) {
+    const target = record || synthetic;
+    if (!target || !target.conversation_id) return false;
+    const session = sessionId ? sessions.find((item) => item.id === sessionId) : null;
+    let roundId = target.round_id || "";
+    if (!roundId && session) {
+      const start = Math.max(0, Number(roundIndex) || 0) * 2;
+      const userMessage = session.messages[start];
+      roundId = (userMessage && userMessage.round_id) || "";
+    }
+    if (roundId) markV2Round(target.conversation_id, roundId);
+    markDeletedRound(target);
+    removeLocalHistoryRecord(target);
+    if (session) {
+      const start = Math.max(0, Number(roundIndex) || 0) * 2;
+      session.messages.splice(start, 2);
+      if (!session.messages.length) {
+        closeSession(session.id);
+      } else {
+        const firstUser = session.messages.find((message) => message.role === "user");
+        session.title = firstUser ? sessionTitle(firstUser.content) : "新问题";
+        session.answerHtml = "";
+        session.answerState = "empty";
+        session.answerTime = "";
+        saveSessions();
+        syncConversationStore();
+        if (session.id === activeSessionId) loadSessionView();
+      }
+    }
+    if (window.ConversationStore) window.ConversationStore.removeRound(target.conversation_id, roundIndex, "code");
+    await deleteCloudRound(target.conversation_id, roundIndex);
+    await loadHistory();
+    return true;
+  }
+
+  window.ProgrammingDeleteConversation = function (id) {
+    return deleteHistoryConversation(id);
+  };
+  window.ProgrammingDeleteRound = function (id, roundIndex, record, sessionId) {
+    return deleteHistoryRound(record, roundIndex, sessionId);
+  };
+  window.ProgrammingCurrentRoundRecord = function (index) {
+    const session = currentSession();
+    const turn = conversationTurns()[Number(index) || 0];
+    if (!session || !turn) return null;
+    return {
+      conversation_id: session.id,
+      round_id: turn.roundId || "",
+      question: turn.question,
+      time: String(turn.time || "").match(/\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/)?.[0] || "",
+      language: session.language || "python"
+    };
+  };
 
   window.ProgrammingCloseConversation = function (id) {
     closeSession(id);
@@ -843,6 +1101,12 @@
     if (session && (!Array.isArray(session.messages) || !session.messages.length)) {
       session.language = language;
     }
+    if (!skipHistory) {
+      historyFilterLanguage = language;
+      historyFilterTouched = true;
+      buildHistoryTabs();
+      renderHistory();
+    }
     if (!meta) return;
     const item = meta.languages.find((row) => row.id === language);
     if (!item) return;
@@ -876,7 +1140,7 @@
       const queryLang = new URLSearchParams(location.search).get("lang");
       const saved = localStorage.getItem("programmingTutor.language");
       const available = data.languages.map((row) => row.id);
-      const initial = [queryLang, saved, "python"].find((id) => available.includes(id)) || available[0];
+      const initial = [saved, queryLang, "python"].find((id) => available.includes(id)) || available[0];
       languageSelect.value = initial;
       updateLanguageUi();
       await checkHealth();
@@ -977,18 +1241,13 @@
 
   function buildHistoryTabs() {
     if (!historyTabs) return;
-    const rows = [{ id: "all", name: "全部" }];
-    const seen = new Set(["all"]);
-    ((meta && meta.languages) || []).concat(FALLBACK_LANGUAGES).forEach((item) => {
-      if (!item || !item.id || seen.has(item.id)) return;
-      seen.add(item.id);
-      rows.push(item);
-    });
-    historyTabs.innerHTML = rows.map((item) =>
-      '<button type="button" class="history-tab' +
-      (item.id === historyFilterLanguage ? " is-active" : "") +
-      '" data-language="' + escapeHtml(item.id) + '">' + escapeHtml(item.name) + "</button>"
-    ).join("");
+    const language = currentLanguage();
+    const row = ((meta && meta.languages) || []).concat(FALLBACK_LANGUAGES)
+      .find((item) => item && item.id === language);
+    historyTabs.innerHTML = row
+      ? '<button type="button" class="history-tab is-active" data-language="' +
+        escapeHtml(row.id) + '">' + escapeHtml(row.name) + "</button>"
+      : "";
   }
 
   function filteredHistoryRecords() {
@@ -996,8 +1255,10 @@
     const range = historyDate ? historyDate.value : "all";
     const today = new Date();
     const cutoff = range === "today" ? 0 : (range === "7" ? 7 : (range === "30" ? 30 : null));
+    const current = currentLanguage();
     return historyRecords.filter((item) => {
-      if (historyFilterLanguage !== "all" && item.language !== historyFilterLanguage) return false;
+      // 历史永远只属于当前语言；即使旧标签/旧缓存里有 all，也不放行。
+      if (item.language !== current) return false;
       if (query) {
         const haystack = [item.question, item.answer, item.language_name]
           .map((value) => String(value || "")).join("\n").toLowerCase();
@@ -1099,7 +1360,13 @@
   }
 
   async function loadHistory() {
-    if (window.__AI_HISTORY_LIGHT__) return;
+    if (!historyFilterTouched) {
+      historyFilterLanguage = currentLanguage();
+    }
+    if (window.__AI_HISTORY_LIGHT__) {
+      if (window.MonthHistory && window.MonthHistory.refresh) window.MonthHistory.refresh();
+      return;
+    }
     if (window.ConversationStore && window.ConversationStore.ready) {
       await window.ConversationStore.ready;
     }
@@ -1262,7 +1529,12 @@
       });
       session.answerHtml = renderMarkdown(data.answer || "");
       session.answerTime = (data.language_name || "") + " · " + (data.time || "");
+      const roundSequence = Math.floor(((session.messages || []).length) / 2) + 1;
+      const roundId = window.HistoryV2
+        ? window.HistoryV2.createRoundId(session.id, roundSequence)
+        : (session.id + "-r-" + String(roundSequence).padStart(4, "0"));
       addLocalHistory({
+        round_id: roundId,
         time: data.time || new Date().toISOString().slice(0, 19).replace("T", " "),
         date: (data.time || new Date().toISOString()).slice(0, 10),
         language: session.language || "python",
@@ -1273,7 +1545,7 @@
         source: "local-page"
       });
       session.messages = (session.messages || []).concat([
-        { role: "user", content: question },
+        { role: "user", content: question, round_id: roundId, conversation_id: session.id || "" },
         {
           role: "assistant",
           content: data.answer || "",
@@ -1281,7 +1553,9 @@
           time: (data.language_name || "") + " · " + (data.time || ""),
           usage: data.usage || null,
           language: session.language || "",
-          language_name: data.language_name || ""
+          language_name: data.language_name || "",
+          round_id: roundId,
+          conversation_id: session.id || ""
         }
       ]).slice(-MAX_ROUNDS * 2);
       syncConversationStore();
@@ -1328,33 +1602,24 @@
       setStatus("当前标签正在回答，完成后再切换语言。", "error");
       return;
     }
-    if (Array.isArray(session.messages) && session.messages.length) {
-      // 已有问答的窗口不能中途换语言，否则历史会混在同一窗口。
-      captureSession();
-      if (sessions.length >= MAX_SESSIONS) {
-        languageSelect.value = session.language;
-        setStatus("最多同时保留 " + MAX_SESSIONS + " 个标签，请先关闭一个。", "error");
-        return;
-      }
-      const next = newSession(languageSelect.value);
-      sessions.push(next);
-      activeSessionId = next.id;
-      renderSessionTabs();
-      loadSessionView();
-      updateLanguageUi(true);
-      saveSessions();
-      questionInput.focus();
-      return;
-    }
-    session.language = languageSelect.value;
-    session.error = false;
-    session.answerHtml = emptyAnswerHtml();
-    session.answerTime = "";
-    answerEl.innerHTML = session.answerHtml;
+    // 直接切换语言：当前页全部清空，只保留目标语言的新空白会话。
+    // 历史数据不删除，但页面上不能残留任何旧语言问题。
+    captureSession();
+    const target = languageSelect.value || "python";
+    sessions = [newSession(target)];
+    activeSessionId = sessions[0].id;
+    try { localStorage.setItem("programmingTutor.activeSession", activeSessionId); } catch (error) { /* ignore */ }
+    localStorage.setItem("programmingTutor.language", target);
+    questionInput.value = "";
+    answerEl.innerHTML = emptyAnswerHtml();
     answerTime.textContent = "";
-    updateLanguageUi();
     renderSessionTabs();
+    loadSessionView();
+    updateLanguageUi(true);
     saveSessions();
+    loadHistory();
+    setStatus("", "");
+    questionInput.focus();
   });
 
   if (themeToggle) {
@@ -1499,22 +1764,22 @@
     roundSelect.addEventListener("change", () => showRound(Number(roundSelect.value) || 0));
   }
   if (answerRoundDelete) {
-    answerRoundDelete.addEventListener("click", () => {
+    answerRoundDelete.addEventListener("click", async () => {
       const session = currentSession();
       const index = Number(roundSelect && roundSelect.value);
       if (!session || !Number.isFinite(index)) return;
       if (!window.confirm("删除第 " + (index + 1) + " 轮？删除后不可恢复。")) return;
-      const removed = window.ProgrammingRemoveRound ? window.ProgrammingRemoveRound(session.id, index) : false;
-      if (!removed && window.ConversationStore) {
-        window.ConversationStore.removeRound(session.id, index, "code");
+      const record = window.ProgrammingCurrentRoundRecord ? window.ProgrammingCurrentRoundRecord(index) : null;
+      if (window.ProgrammingDeleteRound) {
+        await window.ProgrammingDeleteRound(session.id, index, record, session.id);
+      } else {
+        const removed = window.ProgrammingRemoveRound ? window.ProgrammingRemoveRound(session.id, index) : false;
+        if (!removed && window.ConversationStore) {
+          window.ConversationStore.removeRound(session.id, index, "code");
+        }
+        renderRoundSelect(true);
+        await loadHistory();
       }
-      renderRoundSelect(true);
-      if (!conversationTurns().length) {
-        answerEl.innerHTML = emptyAnswerHtml();
-        answerTime.textContent = "";
-        if (answerToken) answerToken.textContent = "";
-      }
-      loadHistory();
     });
   }
   askBtn.addEventListener("click", ask);
@@ -1532,6 +1797,12 @@
       const button = event.target.closest(".history-tab");
       if (!button) return;
       historyFilterLanguage = button.dataset.language || "all";
+      historyFilterTouched = true;
+      if (historyFilterLanguage !== "all") {
+        languageSelect.value = historyFilterLanguage;
+        const session = currentSession();
+        if (session && !session.messages.length) session.language = historyFilterLanguage;
+      }
       buildHistoryTabs();
       renderHistory();
     });
@@ -1565,22 +1836,31 @@
     }
   });
 
-  historyList.addEventListener("click", (event) => {
+  historyList.addEventListener("click", async (event) => {
     const deleteButton = event.target.closest("[data-delete-conversation]");
     if (!deleteButton) return;
     const id = deleteButton.getAttribute("data-delete-conversation");
     if (!id || !window.confirm("删除这个对话？删除后不可恢复。")) return;
-    if (window.ProgrammingCloseConversation) window.ProgrammingCloseConversation(id);
-    loadHistory();
+    if (window.ProgrammingDeleteConversation) {
+      await window.ProgrammingDeleteConversation(id);
+    } else {
+      if (window.ProgrammingCloseConversation) window.ProgrammingCloseConversation(id);
+      await loadHistory();
+    }
   });
 
-  historyList.addEventListener("click", (event) => {
+  historyList.addEventListener("click", async (event) => {
     const resumeButton = event.target.closest("[data-resume-conversation]");
     if (resumeButton) {
       const card = resumeButton.closest(".history-conversation");
       const select = card ? card.querySelector("[data-history-select]") : null;
       const record = historyRecords[Number(select && select.value)];
       const id = resumeButton.getAttribute("data-resume-conversation");
+      if (record && record.language) {
+        languageSelect.value = record.language;
+        const current = currentSession();
+        if (current && !current.messages.length) current.language = record.language;
+      }
       const round = record && record.round ? Number(record.round) : (select ? select.selectedIndex + 1 : 1);
       let resumed = false;
       if (id && window.ProgrammingResumeConversation) {
@@ -1605,14 +1885,13 @@
       if (!record || !record.conversation_id) return;
       const round = Number(record.round || (select ? select.selectedIndex + 1 : 1));
       if (!window.confirm("删除第 " + round + " 轮？删除后不可恢复。")) return;
-      let removed = false;
-      if (window.ProgrammingRemoveRound) {
-        removed = window.ProgrammingRemoveRound(record.conversation_id, round - 1);
+      if (window.ProgrammingDeleteRound) {
+        await window.ProgrammingDeleteRound(record.conversation_id, round - 1, record, record.conversation_id);
+      } else {
+        if (window.ProgrammingRemoveRound) window.ProgrammingRemoveRound(record.conversation_id, round - 1);
+        if (window.ConversationStore) window.ConversationStore.removeRound(record.conversation_id, round - 1, "code");
+        await loadHistory();
       }
-      if (!removed && window.ConversationStore) {
-        window.ConversationStore.removeRound(record.conversation_id, round - 1, "code");
-      }
-      loadHistory();
       return;
     }
     const button = event.target.closest(".view-history");

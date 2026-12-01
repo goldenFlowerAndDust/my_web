@@ -45,13 +45,22 @@
                 "分析：Only when we face difficulties can we grow."
             ]
         },
-        "其他": {
-            placeholder: "问一个语法、用法、翻译或备考问题…",
-            hint: "先结论，再规则、例子和常见错误。",
+        "语法": {
+            placeholder: "问一个语法规则，例如：虚拟语气、时态、从句、非谓语…",
+            hint: "先给结论，再讲规则、结构和易错点。",
             examples: [
                 "虚拟语气在 if 条件句中的用法，配例句。",
+                "一般现在时和现在完成时怎么区分？",
+                "定语从句 that 和 which 的用法区别。"
+            ]
+        },
+        "其他": {
+            placeholder: "问一个英语用法、翻译或备考问题…",
+            hint: "先结论，再规则、例子和常见错误。",
+            examples: [
                 "专升本作文开头有哪些自然、不模板化的写法？",
-                "说明 affect 和 effect 的用法区别。"
+                "说明 affect 和 effect 的用法区别。",
+                "翻译：越努力，越幸运。"
             ]
         }
     };
@@ -707,6 +716,17 @@
             answerError.hidden = true;
             answerMode.textContent = data.mode || submittedMode;
             answerTime.textContent = data.time || "";
+            if (window.TutorTabs && window.TutorTabs.appendTurnTo) {
+                window.TutorTabs.appendTurnTo(
+                    window.TutorTabs.activeId(),
+                    question,
+                    data.answer || "",
+                    window.TutorRenderAnswer ? window.TutorRenderAnswer(data.answer || "") : "",
+                    data.mode || submittedMode,
+                    data.time || "",
+                    data.usage
+                );
+            }
             var logWhere = connection.mode === "cloud" ? "已写入云端 KV" : "已写入对应分类日志";
             answerMeta.textContent = data.logged
                 ? logWhere + " · " + (data.model || "deepseek-chat")
@@ -716,6 +736,18 @@
             if (window.innerWidth < 940) {
                 document.querySelector(".answer-panel").scrollIntoView({ behavior: "smooth", block: "start" });
             }
+            historyCategory = "all";
+            if (window.MonthHistory && window.MonthHistory.setCategory) {
+                window.MonthHistory.setCategory("all");
+            }
+            if (window.MonthHistory && window.MonthHistory.refresh) window.MonthHistory.refresh();
+            // appendTurnTo 的云端 upsert 是异步的：等写入完成后再刷一次，不能只在回答瞬间刷。
+            setTimeout(function () {
+                if (window.MonthHistory && window.MonthHistory.refresh) window.MonthHistory.refresh();
+            }, 1200);
+            setTimeout(function () {
+                if (window.MonthHistory && window.MonthHistory.refresh) window.MonthHistory.refresh();
+            }, 3000);
             await loadHistory(historyCategory);
         } catch (error) {
             showAnswerState("error");
@@ -906,7 +938,7 @@
     function loadHistoryEntry(index) {
         var entry = historyEntries[index];
         if (!entry) return;
-        setMode(entry.mode || "其他");
+        answerMode.textContent = entry.mode || "其他";
         questionEl.value = entry.question || "";
         updateCharCount();
         currentAnswer = entry.answer || "";
@@ -930,7 +962,7 @@
             return;
         }
 
-        var categories = ["单词解释", "作文", "句子分析", "其他"];
+        var categories = ["单词解释", "作文", "句子分析", "语法", "其他"];
         historyExport.disabled = true;
         showToast("正在导出记录…");
         try {
@@ -1081,7 +1113,10 @@
         return staticHistoryPromise;
     }
     async function loadHistory(category) {
-        if (window.__AI_HISTORY_LIGHT__) return;
+        if (window.__AI_HISTORY_LIGHT__) {
+            if (window.MonthHistory && window.MonthHistory.refresh) window.MonthHistory.refresh();
+            return;
+        }
         if (window.ConversationStore && window.ConversationStore.ready) {
             await window.ConversationStore.ready;
         }

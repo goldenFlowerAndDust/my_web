@@ -24,6 +24,7 @@ from pathlib import Path
 AI = Path(__file__).resolve().parent.parent.parent
 BASE = AI / "答疑归档"
 HIST = AI / "历史记录" / "对话"
+V2_CONV = AI / "历史记录" / "v2" / "conversations"
 
 DSH = "../../../专升本备考/DSH-woker/共享配置"
 
@@ -160,12 +161,47 @@ def log_records(subject: str, cfg: dict) -> list[dict]:
     return out
 
 
+def v2_conversation_records(subject: str) -> list[dict]:
+    """从历史 v2 窗口读；没有旧版对话 JSON 时用它保住真实多轮顺序。"""
+    if not V2_CONV.exists():
+        return []
+    out = []
+    for f in sorted(V2_CONV.glob("*.json")):
+        try:
+            data = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if data.get("subject") != subject or data.get("deleted"):
+            continue
+        rounds = []
+        for item in data.get("rounds") or []:
+            q = str(item.get("question") or "").strip()
+            a = str(item.get("answer") or "").strip()
+            if q and a:
+                rounds.append((q, a, clean_time(item.get("time") or item.get("created_at"))))
+        if not rounds:
+            continue
+        out.append(make_conversation(
+            clean_time(data.get("created_at")) or clean_time(data.get("updated_at")),
+            str(data.get("mode") or "").strip(),
+            str(data.get("topic") or "").strip(),
+            rounds,
+            "历史 v2 对话",
+        ))
+    return out
+
+
 def conversation_records(subject: str) -> list[dict]:
     """从对话历史读：一个窗口 = 一个多轮对话，完整保留轮次顺序。"""
     f = HIST / f"{subject}.json"
-    if not f.exists():
-        return []
-    data = json.loads(f.read_text(encoding="utf-8"))
+    data = {}
+    if f.exists():
+        try:
+            data = json.loads(f.read_text(encoding="utf-8"))
+        except ValueError:
+            data = {}
+    if not (data.get("windows") or {}):
+        return v2_conversation_records(subject)
     out = []
     for wid, w in (data.get("windows") or {}).items():
         if not isinstance(w, dict):
@@ -517,6 +553,11 @@ def demote_headings(text: str) -> str:
     return "\n".join(out)
 
 
+def question_brief(text: str, limit: int = 70) -> str:
+    plain = re.sub(r"\s+", " ", str(text or "")).strip()
+    return plain[:limit] + ("…" if len(plain) > limit else "")
+
+
 def build_markdown(label: str, date: str, conversations: list[dict]) -> str:
     # 归属日固定；跨天追问的轮次单独统计，写进标题和每轮标记里
     appended: list[str] = []
@@ -541,7 +582,7 @@ def build_markdown(label: str, date: str, conversations: list[dict]) -> str:
     for idx, conv in enumerate(conversations, 1):
         rounds = conv["rounds"]
         last = next((str(r.get("time") or "") for r in reversed(rounds) if r.get("time")), "")
-        lines.append(f"## {idx}. {brief(conv)}")
+        lines.append(f"#### 对话 {idx} · {brief(conv)}")
         lines.append("")
         lines.append(f"- 首发：{conv['time'] or '未知'}")
         if last and last[:10] != date:
@@ -554,11 +595,14 @@ def build_markdown(label: str, date: str, conversations: list[dict]) -> str:
             mark = ""
             if stamp[:10] and stamp[:10] != date:
                 mark = f"（{stamp[:16]} 追加）"
-            lines.append(f"### 问 {r}{mark}")
+            # 一级目录=轮次；二级目录=该轮问题，回答不混进目录。
+            lines.append(f"## 对话 {idx} · 第 {r}/{len(rounds)} 轮{mark}")
+            lines.append("")
+            lines.append(f"### 问：{question_brief(item['q'])}")
             lines.append("")
             lines.append(fix_math_punctuation(format_math_md(normalize_math(item["q"]))))
             lines.append("")
-            lines.append(f"### 答 {r}{mark}")
+            lines.append(f"#### 答 {r}{mark}")
             lines.append("")
             lines.append(demote_headings(fix_math_punctuation(format_math_md(normalize_math(item["a"])))) or "（无回答记录）")
             lines.append("")
@@ -631,12 +675,13 @@ def md_to_html(md: str) -> tuple[str, list[dict]]:
                 continue
             seq += 1
             hid = f"sec-{seq}"
-            if level == 2:                       # 一级：一个对话体系
+            if level == 2:                       # 一级：轮次
                 toc.append({"id": hid, "text": text, "level": 2})
-                out.append(f'<h2 id="{hid}" class="topic-head">{inline(text)}</h2>')
-            elif level == 3:                     # 二级：问N / 答N
+                out.append(f'<h2 id="{hid}" class="round-head">{inline(text)}</h2>')
+            elif level == 3 and text.startswith("问："):
+                # 二级：该轮问题；答 N 故意不进目录。
                 toc.append({"id": hid, "text": text, "level": 3})
-                out.append(f'<h3 id="{hid}" class="round-head">{inline(text)}</h3>')
+                out.append(f'<h3 id="{hid}" class="question-head">{inline(text)}</h3>')
             else:                                # 正文内部标题，不进目录
                 out.append(f'<h{level} id="{hid}">{inline(text)}</h{level}>')
             i += 1
@@ -682,8 +727,8 @@ def md_to_html(md: str) -> tuple[str, list[dict]]:
 EXTRA_CSS = """
 /* 正文：对话标题高亮，问/答标题弱化
    侧边栏抽屉、左下角开关、公式定界符兼容统一由共享的 notes.css / reader.js 提供 */
-.doc h2.topic-head{border-left:4px solid var(--primary,#425fe8);padding-left:.6em;background:linear-gradient(90deg,rgba(66,95,232,.10),transparent);border-radius:0 8px 8px 0}
-.doc h3.round-head{font-size:.98rem;color:var(--muted,#5b6b82);margin:20px 0 6px;letter-spacing:.02em}
+.doc h2.round-head{border-left:4px solid var(--primary,#425fe8);padding-left:.6em;background:linear-gradient(90deg,rgba(66,95,232,.10),transparent);border-radius:0 8px 8px 0}
+.doc h3.question-head{font-size:.96rem;color:var(--muted,#5b6b82);margin:20px 0 6px;letter-spacing:.02em}
 /* 顶部归属日期信息条 */
 .doc p.arc-dates{margin:0 0 16px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft);font-size:13.5px;color:var(--muted)}
 .doc p.arc-dates strong{color:var(--text);font-weight:700}

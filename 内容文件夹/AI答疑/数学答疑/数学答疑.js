@@ -761,15 +761,38 @@
             renderAnswer(data.answer);
             answerMode.textContent = data.mode || currentMode;
             answerTime.textContent = data.time || "";
+            if (window.TutorTabs && window.TutorTabs.appendTurnTo) {
+                window.TutorTabs.appendTurnTo(
+                    window.TutorTabs.activeId(),
+                    question,
+                    data.answer || "",
+                    window.TutorRenderAnswer ? window.TutorRenderAnswer(data.answer || "") : "",
+                    data.mode || currentMode,
+                    data.time || "",
+                    data.usage,
+                    data.topic || currentTopic
+                );
+            }
             var where = connection.mode === "cloud" ? "已写入云端数学日志" : "已写入本地数学日志";
             answerMeta.textContent = where + " · " + (data.topic || currentTopic) +
                 (data.logged === false ? "（日志写入失败）" : "") +
                 " · " + (data.model || "deepseek-chat");
             showToast("回答完成。");
-            // 新记录可能不属于当前筛选；回到“全部”，避免看起来没保存。
+            historyCategory = "all";
             historyTopic = "all";
             if (historyTopicSelect) historyTopicSelect.value = "all";
-            loadHistory(historyCategory);
+            if (window.MonthHistory && window.MonthHistory.setCategory) {
+                window.MonthHistory.setCategory("all", "all");
+            }
+            if (window.MonthHistory && window.MonthHistory.refresh) window.MonthHistory.refresh();
+            // 云端写入是异步的，回答后延迟再刷，避免读到旧快照。
+            setTimeout(function () {
+                if (window.MonthHistory && window.MonthHistory.refresh) window.MonthHistory.refresh();
+            }, 1200);
+            setTimeout(function () {
+                if (window.MonthHistory && window.MonthHistory.refresh) window.MonthHistory.refresh();
+            }, 3000);
+            loadHistory(historyCategory, historyTopic);
         } catch (error) {
             var message = error && error.message ? error.message : "未知错误";
             if (/401|口令/.test(message)) message += "，请检查访问口令。";
@@ -1050,7 +1073,10 @@
         return staticHistoryPromise;
     }
     async function loadHistory(category, topic) {
-        if (window.__AI_HISTORY_LIGHT__) return;
+        if (window.__AI_HISTORY_LIGHT__) {
+            if (window.MonthHistory && window.MonthHistory.refresh) window.MonthHistory.refresh();
+            return;
+        }
         if (window.ConversationStore && window.ConversationStore.ready) {
             await window.ConversationStore.ready;
         }

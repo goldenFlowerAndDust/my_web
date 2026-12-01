@@ -49,3 +49,15 @@ values ('20253101680', 'YLH', '男', 20, '软件技术三班'),
        ('20353101671', '老十三', '男', 10, '软件技术三班'),
        ('20353101671', '老十四', '男', 18, '物联网一班'),
        ('20253131671', '老十五', '男', 25, '软件技术三班');
+
+select count(*) as 学生总数 from students;
+
+select id,students_id,name,age from students order by id desc LIMIT 5 OFFSET 0;
+select id,students_id,name,age from students order by id desc LIMIT 5 OFFSET 5;
+select id,students_id,name,class_name,age from students where name like '%老%' or class_name like '%软件%';
+
+
+# 以下为测试语法
+
+# 增加：语法 insert into database(字段,字段,...) values(字段,字段,...) ————>最好一一对应。非必填项尽量不要与必填项混加
+insert into students(students_id, name, gender, age, class_name) values('TEST-0001','临时测试','女',18,'测试班');

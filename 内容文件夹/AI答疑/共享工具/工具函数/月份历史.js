@@ -49,11 +49,15 @@
         return false;
     }
     var MODE_TABS = {
-        english: [["all", "全部"], ["单词解释", "单词解释"], ["句子分析", "句子分析"], ["作文", "作文"], ["其他", "其他"]],
+        english: [["all", "全部"], ["单词解释", "单词解释"], ["句子分析", "句子分析"], ["作文", "作文"], ["语法", "语法"], ["其他", "其他"]],
         math: [["all", "全部"], ["题目讲解", "题目讲解"], ["错题诊断", "错题分析"], ["概念公式", "概念公式"], ["其他", "其他"]],
         politics: [["all", "全部"], ["概念辨析", "概念辨析"], ["材料分析", "材料分析"], ["时政热点", "时政热点"], ["其他", "其他"]],
         it: [["all", "全部"], ["基础概念", "基础概念"], ["操作题", "操作题"], ["编程题", "编程题"], ["其他", "其他"]]
     };
+    var MATH_TOPICS = [
+        "极限", "导数与微分", "积分", "三角函数", "矩阵",
+        "向量与空间几何", "微分方程", "无穷级数", "多元函数", "概率统计", "其他"
+    ];
     var state = {
         months: [],
         month: "",
@@ -66,9 +70,73 @@
         topic: "all",
         loading: false,
         remoteMode: false,
+        v2Mode: false,
         remoteWindows: {},
         remoteSummaries: []
     };
+
+    var DELETED_KEY = "aiTutor.historyDeleted.v1";
+
+    function readDeletedHistory() {
+        try {
+            var data = JSON.parse(localStorage.getItem(DELETED_KEY) || "{}");
+            return {
+                windows: Array.isArray(data.windows) ? data.windows : [],
+                rounds: Array.isArray(data.rounds) ? data.rounds : []
+            };
+        } catch (error) {
+            return { windows: [], rounds: [] };
+        }
+    }
+
+    function writeDeletedHistory(data) {
+        try {
+            localStorage.setItem(DELETED_KEY, JSON.stringify({
+                windows: Array.from(new Set(data.windows)).slice(-300),
+                rounds: Array.from(new Set(data.rounds)).slice(-600)
+            }));
+        } catch (error) { /* ignore */ }
+    }
+
+    function markDeletedWindow(id) {
+        if (!id) return;
+        var data = readDeletedHistory();
+        data.windows.push(String(id));
+        writeDeletedHistory(data);
+    }
+
+    function markDeletedRound(id, round) {
+        if (!id) return;
+        var data = readDeletedHistory();
+        data.rounds.push(String(id) + "|" + String(Number(round) || 0));
+        writeDeletedHistory(data);
+    }
+
+    function pruneDeletedWindows(windows) {
+        var deleted = readDeletedHistory();
+        return (windows || []).map(function (item) {
+            if (!item || !item.id) return item;
+            if (deleted.windows.indexOf(String(item.id)) >= 0) return null;
+            var roundKeys = deleted.rounds.filter(function (key) {
+                return key.indexOf(String(item.id) + "|") === 0;
+            });
+            if (!roundKeys.length) return item;
+            var copy = Object.assign({}, item);
+            var messages = Array.isArray(copy.messages) ? copy.messages.slice() : [];
+            roundKeys.map(function (key) { return Number(key.split("|")[1]); })
+                .sort(function (a, b) { return b - a; })
+                .forEach(function (round) {
+                    var start = Math.max(0, Number(round) || 0) * 2;
+                    if (start + 1 < messages.length) messages.splice(start, 2);
+                });
+            copy.messages = messages;
+            copy.rounds = Math.floor(messages.length / 2);
+            if (!copy.rounds) return null;
+            var firstUser = messages.find(function (message) { return message && message.role === "user"; });
+            if (firstUser) copy.title = String(firstUser.content || copy.title || "新对话").slice(0, 120);
+            return copy;
+        }).filter(Boolean);
+    }
 
     function base(relative) {
         return new URL(relative, historyRoot).toString();
@@ -111,8 +179,25 @@
         return "≈RMB " + text;
     }
 
+    function dedupeMessagePairs(messages) {
+        var out = [];
+        var list = Array.isArray(messages) ? messages : [];
+        for (var i = 0; i + 1 < list.length; i += 2) {
+            var user = list[i];
+            var assistant = list[i + 1];
+            if (!user || !assistant || user.role !== "user" || assistant.role !== "assistant") continue;
+            var prevUser = out.length >= 2 ? out[out.length - 2] : null;
+            var prevAssistant = out.length >= 2 ? out[out.length - 1] : null;
+            var same = prevUser && prevAssistant &&
+                String(prevUser.content || "") === String(user.content || "") &&
+                String(prevAssistant.content || "") === String(assistant.content || "");
+            if (!same) out.push(user, assistant);
+        }
+        return out;
+    }
+
     function summarizeRemoteWindow(windowData) {
-        var messages = Array.isArray(windowData.messages) ? windowData.messages : [];
+        var messages = dedupeMessagePairs(windowData.messages);
         var questions = [];
         var roundTokens = [];
         var roundCosts = [];
@@ -141,7 +226,7 @@
         copy.id = windowData.id;
         copy.title = String(windowData.title || questions[0] || "新对话");
         copy.questions = questions;
-        copy.rounds = Math.max(Number(windowData.rounds || 0), Math.floor(messages.length / 2));
+        copy.rounds = Math.floor(messages.length / 2);
         copy.tokens = totalTokens;
         copy.cost_text = remoteMoney(totalCost);
         copy.round_tokens = roundTokens;
@@ -188,12 +273,19 @@
             var item = summarizeRemoteWindow(Object.assign({ id: id }, windows[id] || {}));
             return item;
         }).filter(function (item) { return item.rounds > 0 && isAfterClear(item); });
-        if (!listItems.length) return false;
         state.remoteMode = true;
+        state.v2Mode = false;
         state.remoteWindows = windows;
         state.remoteSummaries = listItems;
         state.monthIndex = null;
         state.chunks = {};
+        if (!listItems.length) {
+            // 云端确实是空：显示空，不回退旧静态历史。
+            var countEl = document.getElementById("month-history-count");
+            if (countEl) countEl.textContent = (state.month || "") + " · 0 个对话";
+            renderEmpty("这个月还没有历史记录。");
+            return true;
+        }
         return renderRemoteMonths();
     }
 
@@ -220,15 +312,18 @@
 
     function loadRemoteHistory(useCache) {
         if (!window.ConversationStore || !window.ConversationStore.remoteDocument) return Promise.resolve(false);
+        var hadCache = false;
         if (useCache) {
             var cached = readCloudCache();
-            if (cached && applyRemoteDocument(cached)) return Promise.resolve(true);
+            if (cached && applyRemoteDocument(cached)) hadCache = true;
         }
+        // 缓存只负责先出画面；必须继续向云端刷新，删除/筛选才不会显示旧数据。
         return window.ConversationStore.remoteDocument().then(function (document) {
-            if (!document || !applyRemoteDocument(document)) return false;
+            if (!document) return hadCache;
+            var applied = applyRemoteDocument(document);
             writeCloudCache(document);
-            return true;
-        }).catch(function () { return false; });
+            return applied;
+        }).catch(function () { return hadCache; });
     }
 
     function escapeHtml(value) {
@@ -441,12 +536,16 @@
             var value = String(item.topic || "").trim();
             if (value) seen[value] = true;
         });
+        // 数学始终展示完整知识枚举；没有记录也允许选，不能退化成只有“全部”。
+        var values = subject === "math"
+            ? MATH_TOPICS.slice()
+            : Object.keys(seen).sort();
         var current = state.topic;
         sel.innerHTML = '<option value="all">全部</option>' +
-            Object.keys(seen).sort().map(function (value) {
+            values.map(function (value) {
                 return '<option value="' + escapeHtml(value) + '">' + escapeHtml(value) + "</option>";
             }).join("");
-        sel.value = seen[current] ? current : "all";
+        sel.value = values.indexOf(current) >= 0 ? current : "all";
         state.topic = sel.value;
     }
 
@@ -468,7 +567,7 @@
 
     function renderSummaries() {
         list.innerHTML = "";
-        var windows = (state.monthIndex && state.monthIndex.windows) || [];
+        var windows = pruneDeletedWindows((state.monthIndex && state.monthIndex.windows) || []);
         windows = windows.filter(function (item) {
             return (!item.subject || String(item.subject) === subject) && isAfterClear(item);
         });
@@ -601,13 +700,45 @@
             var del = card.querySelector(".month-history-delete");
             if (del) del.addEventListener("click", function () {
                 if (!window.confirm("删除这个对话？")) return;
-                callConversationApi({ action: "delete_window", window_id: item.id }).then(refreshNow);
+                markDeletedWindow(item.id);
+                if (window.TutorTabs && window.TutorTabs.removeConversation) {
+                    window.TutorTabs.removeConversation(item.id);
+                }
+                if (window.ConversationStore) {
+                    window.ConversationStore.clearConversation(item.id, subject);
+                }
+                var deleteJob = window.ConversationStore && window.ConversationStore.remoteActionStrict
+                    ? window.ConversationStore.remoteActionStrict({ action: "delete_window", window_id: item.id })
+                    : (window.ConversationStore && window.ConversationStore.remoteAction
+                        ? window.ConversationStore.remoteAction({ action: "delete_window", window_id: item.id })
+                        : callConversationApi({ action: "delete_window", window_id: item.id }));
+                deleteJob.then(refreshNow).catch(function (error) {
+                    window.alert("云端删除失败：" + (error && error.message ? error.message : error));
+                    refreshNow();
+                });
             });
             var delRound = card.querySelector(".month-history-delete-round");
             if (delRound) delRound.addEventListener("click", function () {
                 var index = roundSelect ? Number(roundSelect.value) : Math.max(0, Number(item.rounds || 1) - 1);
                 if (!window.confirm("删除第 " + (index + 1) + " 轮？")) return;
-                callConversationApi({ action: "remove_round", window_id: item.id, round: index }).then(refreshNow);
+                deleteRoundWithFallback(item, index).then(function (ok) {
+                    if (!ok) {
+                        window.alert("云端删除本轮失败，本地未删除，请稍后重试。");
+                        refreshNow();
+                        return;
+                    }
+                    markDeletedRound(item.id, index);
+                    if (window.TutorTabs && window.TutorTabs.removeRound) {
+                        window.TutorTabs.removeRound(item.id, index);
+                    }
+                    if (window.ConversationStore) {
+                        window.ConversationStore.removeRound(item.id, index, subject);
+                    }
+                    refreshNow();
+                }).catch(function (error) {
+                    window.alert("云端删除本轮失败：" + (error && error.message ? error.message : error));
+                    refreshNow();
+                });
             });
             list.appendChild(card);
             if (window.TutorRenderMath) window.TutorRenderMath(card);
@@ -616,6 +747,28 @@
     }
 
     function loadChunk(item) {
+        if (state.v2Mode) {
+            return fetchJson("../历史记录/v2/conversations/" + encodeURIComponent(item.id) + ".json?v=" + Date.now(), 4000)
+                .then(function (data) {
+                    var conversation = data && data.conversation ? data.conversation : data;
+                    var messages = Array.isArray(conversation.messages) ? conversation.messages : [];
+                    if (!messages.length && Array.isArray(conversation.rounds)) {
+                        conversation.rounds.forEach(function (round) {
+                            messages.push({ role: "user", content: round.question || "" });
+                            messages.push({
+                                role: "assistant",
+                                content: round.answer || "",
+                                html: round.answer_html || "",
+                                time: round.time || "",
+                                usage: round.usage || null,
+                                mode: round.mode || "",
+                                topic: round.topic || ""
+                            });
+                        });
+                    }
+                    return { windows: { [item.id]: Object.assign({}, conversation, { messages: messages }) } };
+                });
+        }
         if (state.remoteMode && state.remoteWindows[item.id]) {
             return Promise.resolve({ windows: { [item.id]: state.remoteWindows[item.id] } });
         }
@@ -701,25 +854,122 @@
         });
     }
 
+    function deleteRoundWithFallback(item, round) {
+        var action = window.ConversationStore && window.ConversationStore.remoteActionStrict
+            ? window.ConversationStore.remoteActionStrict
+            : (window.ConversationStore && window.ConversationStore.remoteAction);
+        if (window.ConversationStore &&
+            window.ConversationStore.remoteDocument &&
+            action) {
+            return window.ConversationStore.remoteDocument().then(function (document) {
+                var windowData = document && document.windows && document.windows[item.id];
+                if (!windowData || !Array.isArray(windowData.messages)) {
+                    return false;
+                }
+                // 页面显示按去重后的轮次；删除也必须用同一套 canonical 消息，不能拿原始重复下标删。
+                var messages = dedupeMessagePairs(windowData.messages);
+                var start = Math.max(0, Number(round) || 0) * 2;
+                if (start + 1 >= messages.length) return false;
+                messages = messages.slice(0, start).concat(messages.slice(start + 2));
+                if (!messages.length) {
+                    return action({
+                        action: "delete_window",
+                        window_id: item.id
+                    }).then(function () { return true; });
+                }
+                return action({
+                    action: "upsert",
+                    window_id: item.id,
+                    title: windowData.title || item.title || "历史对话",
+                    mode: windowData.mode || item.mode || "",
+                    topic: windowData.topic || item.topic || "",
+                    language: windowData.language || item.language || "",
+                    language_name: windowData.language_name || item.language_name || "",
+                    messages: messages
+                }).then(function () { return true; });
+            });
+        }
+        return callConversationApi({ action: "remove_round", window_id: item.id, round: round });
+    }
+
     function refreshNow() {
         if (list) init();
+    }
+
+    function v2IndexToItems(index) {
+        var entries = index && index.subjects && Array.isArray(index.subjects[subject])
+            ? index.subjects[subject] : [];
+        return entries.map(function (entry) {
+            var rounds = Array.isArray(entry.rounds) ? entry.rounds : [];
+            return {
+                id: entry.conversation_id,
+                subject: subject,
+                language: entry.language || "",
+                language_name: entry.language_name || "",
+                mode: entry.mode || "",
+                topic: entry.topic || "",
+                title: entry.title || (rounds[0] && rounds[0].question) || "历史对话",
+                created_at: entry.created_at || "",
+                updated_at: entry.updated_at || entry.created_at || "",
+                rounds: Number(entry.round_count || rounds.length || 0),
+                questions: rounds.map(function (round) { return round.question || ""; }),
+                round_tokens: [],
+                round_cost_texts: [],
+                tokens: 0,
+                cost_text: ""
+            };
+        }).filter(function (item) { return item.id && item.rounds > 0; });
+    }
+
+    function initV2() {
+        return fetchJson("../历史记录/v2/index.json?v=" + Date.now(), 2500).then(function (index) {
+            var items = v2IndexToItems(index);
+            if (!items.length) return false;
+            state.remoteMode = true;
+            state.v2Mode = true;
+            state.remoteWindows = {};
+            state.monthIndex = { windows: items };
+            state.chunks = {};
+            var months = {};
+            items.forEach(function (item) {
+                var month = String(item.updated_at || item.created_at || "").slice(0, 7);
+                if (month) months[month] = true;
+            });
+            state.months = Object.keys(months).sort().reverse().map(function (month) {
+                return { month: month };
+            });
+            state.month = state.months.length ? state.months[0].month : "";
+            renderMonths();
+            renderSummaries();
+            return true;
+        }).catch(function () { return false; });
     }
 
     function init() {
         insertToolbar();
         list.innerHTML = '<p class="month-history-loading">正在读取历史索引...</p>';
         list.style.display = "";
-        if (cloudMode()) {
-            loadRemoteHistory(true).then(function (loaded) {
-                if (!loaded) initStatic();
-            });
-            return;
-        }
-        initStatic();
+        initV2().then(function (loaded) {
+            if (loaded) {
+                // index 先出首屏；随后用 Worker 的最新数据校准，保证新问答/删除立刻可见。
+                if (cloudMode()) loadRemoteHistory(false);
+                return;
+            }
+            if (cloudMode()) {
+                var cached = readCloudCache();
+                if (cached) applyRemoteDocument(cached);
+                loadRemoteHistory(true).then(function (ok) {
+                    if (!ok) initStatic();
+                });
+                return;
+            }
+            initStatic();
+        });
     }
 
     function initStatic() {
         state.remoteMode = false;
+        state.v2Mode = false;
         state.remoteWindows = {};
         state.remoteSummaries = [];
         list.innerHTML = '<p class="month-history-loading">正在读取月份索引...</p>';
@@ -779,6 +1029,23 @@
         if (readySubject && readySubject !== subject) return;
         if (cloudMode()) init();
     });
+
+    window.MonthHistory = {
+        setCategory: function (category, topic) {
+            state.category = category || "all";
+            if (topic !== undefined) state.topic = topic || "all";
+            var cats = document.getElementById("month-history-categories");
+            if (cats) {
+                Array.prototype.forEach.call(cats.querySelectorAll("[data-category]"), function (button) {
+                    button.classList.toggle("is-active", button.getAttribute("data-category") === state.category);
+                });
+            }
+            var topicSel = document.getElementById("month-history-topic-select");
+            if (topicSel && topic !== undefined) topicSel.value = state.topic;
+            if (state.monthIndex) renderSummaries();
+        },
+        refresh: refreshNow
+    };
 
     if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", init);

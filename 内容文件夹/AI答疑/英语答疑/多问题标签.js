@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
     "use strict";
 
     var question = document.getElementById("question");
@@ -118,9 +118,9 @@
             var list = raw ? JSON.parse(raw) : null;
             if (Array.isArray(list)) {
                 sessions = list.filter(function (s) { return s && typeof s === "object" && s.id; }).slice(0, MAX).map(function (s) {
-                    s.messages = Array.isArray(s.messages) ? s.messages.filter(function (m) {
+                    s.messages = Array.isArray(s.messages) ? dedupePairs(s.messages.filter(function (m) {
                         return m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string";
-                    }).slice(-MAX_ROUNDS * 2) : [];
+                    })).slice(-MAX_ROUNDS * 2) : [];
                     return s;
                 });
             }
@@ -184,23 +184,55 @@
 
     function historyFor(id) {
         var s = sessions.find(function (item) { return item.id === id; }) || current();
-        return s && Array.isArray(s.messages) ? s.messages.slice(-MAX_ROUNDS * 2) : [];
+        return s && Array.isArray(s.messages) ? dedupePairs(s.messages).slice(-MAX_ROUNDS * 2) : [];
     }
 
-    function appendTurnTo(id, questionText, answerText, answerHtml, answerMode, answerTime, usage) {
+    // 同一个问题/回答连续重复写入时只保留一对；兼容旧云端已重复的窗口。
+    function dedupePairs(messages) {
+        var out = [];
+        if (!Array.isArray(messages)) return out;
+        for (var i = 0; i + 1 < messages.length; i += 2) {
+            var user = messages[i];
+            var assistant = messages[i + 1];
+            if (!user || !assistant || user.role !== "user" || assistant.role !== "assistant") continue;
+            var prevUser = out.length >= 2 ? out[out.length - 2] : null;
+            var prevAssistant = out.length >= 2 ? out[out.length - 1] : null;
+            var same = prevUser && prevAssistant &&
+                String(prevUser.content || "") === String(user.content || "") &&
+                String(prevAssistant.content || "") === String(assistant.content || "");
+            if (same) continue;
+            out.push(user, assistant);
+        }
+        return out;
+    }
+
+    function appendTurnTo(id, questionText, answerText, answerHtml, answerMode, answerTime, usage, answerTopic) {
         var s = sessions.find(function (item) { return item.id === id; });
         if (!s || !questionText || !answerText) return;
-        s.messages = (Array.isArray(s.messages) ? s.messages : []).concat([
-            { role: "user", content: String(questionText) },
-            {
-                role: "assistant",
-                content: String(answerText),
-                html: String(answerHtml || ""),
-                mode: String(answerMode || ""),
-                time: String(answerTime || ""),
-                usage: usage && typeof usage === "object" ? usage : null
-            }
-        ]).slice(-MAX_ROUNDS * 2);
+        if (answerMode) s.mode = String(answerMode);
+        if (answerTopic) s.topic = String(answerTopic);
+        var currentMessages = dedupePairs(Array.isArray(s.messages) ? s.messages : []);
+        var lastUser = currentMessages.length >= 2 ? currentMessages[currentMessages.length - 2] : null;
+        var lastAssistant = currentMessages.length >= 2 ? currentMessages[currentMessages.length - 1] : null;
+        var duplicate = lastUser && lastAssistant &&
+            String(lastUser.content || "") === String(questionText) &&
+            String(lastAssistant.content || "") === String(answerText);
+        if (!duplicate) {
+            s.messages = dedupePairs(currentMessages.concat([
+                { role: "user", content: String(questionText) },
+                {
+                    role: "assistant",
+                    content: String(answerText),
+                    html: String(answerHtml || ""),
+                    mode: String(answerMode || ""),
+                    topic: String(answerTopic || ""),
+                    time: String(answerTime || ""),
+                    usage: usage && typeof usage === "object" ? usage : null
+                }
+            ])).slice(-MAX_ROUNDS * 2);
+        } else {
+            s.messages = currentMessages.slice(-MAX_ROUNDS * 2);
+        }
         save();
         render();
         syncStore();
@@ -343,7 +375,7 @@
         var conversation = window.ConversationStore.list(storeSubject()).find(function (item) { return item.id === id; });
         if (!conversation || !Array.isArray(conversation.messages) || !conversation.messages.length) return false;
         var pairs = Math.max(1, Math.min(Number(roundLimit) || conversation.messages.length / 2, conversation.messages.length / 2));
-        var messages = conversation.messages.slice(0, Math.floor(pairs) * 2);
+        var messages = dedupePairs(conversation.messages).slice(0, Math.floor(pairs) * 2);
         if (sessions.length >= MAX) {
             if (status) status.textContent = "最多同时保留 " + MAX + " 个标签，请先关闭一个。";
             return false;

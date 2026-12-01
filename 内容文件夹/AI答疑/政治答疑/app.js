@@ -136,9 +136,12 @@
 
   function newSession(language) {
     return {
-      id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      id: window.HistoryV2
+        ? window.HistoryV2.createConversationId("politics")
+        : "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       title: "新问题",
       language: language || "politics",
+      mode: "其他",
       question: "",
       answerHtml: emptyAnswerHtml(),
       answerTime: "",
@@ -470,6 +473,65 @@
     loadHistory();
   });
   syncConversationRemote();
+
+  async function directCloudConversationDelete(id) {
+    const profile = currentProfile();
+    if (!id || connection.mode !== "cloud" || !profile || !profile.url) return false;
+    try {
+      const response = await fetch(String(profile.url).replace(/\/+$/, "") + "/api/conversations", {
+        method: "POST",
+        headers: Object.assign(
+          { "Content-Type": "application/json" },
+          profile.token ? { "X-Tutor-Token": profile.token } : {}
+        ),
+        body: JSON.stringify({ subject: "politics", action: "delete_window", window_id: id })
+      });
+      return response.ok;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  async function deleteCloudConversation(id) {
+    if (!id) return false;
+    let ok = false;
+    if (window.ConversationStore && window.ConversationStore.remoteAction) {
+      try {
+        const result = await window.ConversationStore.remoteAction({ action: "delete_window", window_id: id });
+        ok = Boolean(result && result.ok);
+      } catch (error) { ok = false; }
+    }
+    return (await directCloudConversationDelete(id)) || ok;
+  }
+
+  async function deleteCloudRound(id, roundIndex) {
+    if (!id || !window.ConversationStore || !window.ConversationStore.remoteDocument) return false;
+    try {
+      const document = await window.ConversationStore.remoteDocument();
+      const windowData = document && document.windows && document.windows[id];
+      if (!windowData || !Array.isArray(windowData.messages)) return false;
+      const start = Math.max(0, Number(roundIndex) || 0) * 2;
+      if (start + 1 >= windowData.messages.length) return false;
+      const messages = windowData.messages.slice(0, start).concat(windowData.messages.slice(start + 2));
+      if (!messages.length) {
+        await window.ConversationStore.remoteAction({ action: "delete_window", window_id: id });
+      } else {
+        await window.ConversationStore.remoteAction({
+          action: "upsert",
+          window_id: id,
+          title: windowData.title || "历史对话",
+          mode: windowData.mode || "",
+          language: windowData.language || "politics",
+          language_name: windowData.language_name || "",
+          topic: windowData.topic || "",
+          messages
+        });
+      }
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
 
   window.ProgrammingCloseConversation = function (id) {
     closeSession(id);
@@ -935,7 +997,16 @@
   }
 
   async function loadHistory() {
-    if (window.__AI_HISTORY_LIGHT__) return;
+    if (window.__AI_HISTORY_LIGHT__) {
+      if (window.MonthHistory && window.MonthHistory.refresh) {
+        window.MonthHistory.refresh();
+      } else {
+        window.dispatchEvent(new CustomEvent("tutor-history-updated", {
+          detail: { subject: document.body.dataset.historySubject || "politics" }
+        }));
+      }
+      return;
+    }
     if (window.ConversationStore && window.ConversationStore.ready) {
       await window.ConversationStore.ready;
     }
@@ -1108,8 +1179,9 @@
         setStatus("回答完成。本对话 " + Math.floor((session.messages || []).length / 2) + "/" + MAX_ROUNDS + " 轮", "ok");
         askBtn.disabled = false;
         answerEl.scrollIntoView({ behavior: "smooth", block: "start" });
-        // 历史刷新不阻塞回答和按钮恢复。
+        // 历史刷新不阻塞回答和按钮恢复；云端 upsert 异步，再延迟刷一次月份计数。
         loadHistory();
+        setTimeout(function () { if (window.MonthHistory && window.MonthHistory.refresh) window.MonthHistory.refresh(); }, 1200);
       }
     } catch (error) {
       const info = classifyError(error.message);
@@ -1379,16 +1451,17 @@
     }
   });
 
-  historyList.addEventListener("click", (event) => {
+  historyList.addEventListener("click", async (event) => {
     const deleteButton = event.target.closest("[data-delete-conversation]");
     if (!deleteButton) return;
     const id = deleteButton.getAttribute("data-delete-conversation");
     if (!id || !window.confirm("删除这个对话？删除后不可恢复。")) return;
+    await deleteCloudConversation(id);
     if (window.ProgrammingCloseConversation) window.ProgrammingCloseConversation(id);
     loadHistory();
   });
 
-  historyList.addEventListener("click", (event) => {
+  historyList.addEventListener("click", async (event) => {
     const resumeButton = event.target.closest("[data-resume-conversation]");
     if (resumeButton) {
       const card = resumeButton.closest(".history-conversation");
@@ -1412,6 +1485,7 @@
       if (!record || !record.conversation_id) return;
       const round = Number(record.round || (select ? select.selectedIndex + 1 : 1));
       if (!window.confirm("删除第 " + round + " 轮？删除后不可恢复。")) return;
+      await deleteCloudRound(record.conversation_id, round - 1);
       let removed = false;
       if (window.ProgrammingRemoveRound) {
         removed = window.ProgrammingRemoveRound(record.conversation_id, round - 1);
