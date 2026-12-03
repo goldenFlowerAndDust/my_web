@@ -2,14 +2,14 @@
   "version": 1,
   "subject": "math",
   "subject_label": "数学",
-  "updated_at": "2026-12-03 00:10:35",
+  "updated_at": "2026-12-03 12:24:13",
   "max_rounds": 8,
   "windows": {
     "tmx3ynv0gyphz": {
       "id": "tmx3ynv0gyphz",
       "title": "明白了，分部积分先求：u、v、dv、du是吧！然后代入即可",
-      "created_at": "2026-12-01 08:32:05",
-      "updated_at": "2026-12-01 10:30:46",
+      "created_at": "2026-12-03 00:10:37",
+      "updated_at": "2026-12-03 00:10:37",
       "mode": "题目讲解",
       "language": "",
       "language_name": "",
@@ -136,8 +136,8 @@
     "tmx40nz0rs25j": {
       "id": "tmx40nz0rs25j",
       "title": "这道题确实阴间啊！其实只要凑出：1+u的形式，后面就简单了。其实只要指数的分母不是0，就可以直接代入1，求解。",
-      "created_at": "2026-12-01 09:27:52",
-      "updated_at": "2026-12-01 11:06:00",
+      "created_at": "2026-12-03 00:10:39",
+      "updated_at": "2026-12-03 00:10:39",
       "mode": "题目讲解",
       "language": "",
       "language_name": "",
@@ -283,8 +283,8 @@
     "tmx42y6f105u0": {
       "id": "tmx42y6f105u0",
       "title": "直接用幂函数确实省了不少时间，专升本说实话，最怕遇到的就是证明，证明连续之类的，如果只是计算，会不会太过简单了，专升本会这么容易吗？",
-      "created_at": "2026-12-01 10:42:52",
-      "updated_at": "2026-12-01 11:03:14",
+      "created_at": "2026-12-03 00:10:43",
+      "updated_at": "2026-12-03 00:10:43",
       "mode": "题目讲解",
       "language": "",
       "language_name": "",
@@ -385,6 +385,77 @@
             "total_tokens": 5743,
             "prompt_cache_hit_tokens": 3584,
             "prompt_cache_miss_tokens": 1242
+          }
+        }
+      ]
+    },
+    "tmx703vr2i6dq": {
+      "id": "tmx703vr2i6dq",
+      "title": "教材是全程凑：\\frac{sinx}{x}，没用到变形。凑的我火都来了，最后还是先变形，虽然最后的等式错误了，但是思路是对的，比教材简单多了，当然用等价替换 更加简单",
+      "created_at": "2026-12-03 11:43:20",
+      "updated_at": "2026-12-03 11:48:32",
+      "mode": "错题诊断",
+      "language": "",
+      "language_name": "",
+      "topic": "极限",
+      "max_rounds": 8,
+      "rounds": 3,
+      "messages": [
+        {
+          "role": "user",
+          "content": "$\\lim_{x \\to 0} \\frac{tan6x}{sin2x}$ 求极限 $\\newline$ 教材是凑出$，\\frac{sinx}{x}=1$。我采取变形$。\\frac{tanx}{x}=1$。即原式$=\\lim_{x \\to 0}\\frac{tan6x}{6x} \\cdot \\frac{6x}{sin2x}=lim_{x \\to 0} \\frac{6}{2} \\cdot \\frac{x}{sinx}$ 后面怎么解呀！",
+          "time": "2026-12-03 11:48:32"
+        },
+        {
+          "role": "assistant",
+          "content": "## 错题诊断：$\\lim_{x \\to 0}\\dfrac{\\tan 6x}{\\sin 2x}$\n\n### 一、复述你的解法\n\n你的思路是：先把原式拆成\n\n$$\n\\frac{\\tan 6x}{\\sin 2x}=\\frac{\\tan 6x}{6x}\\cdot\\frac{6x}{\\sin 2x}\n$$\n\n然后利用 $\\lim_{x\\to 0}\\dfrac{\\tan 6x}{6x}=1$，把剩下的部分写成\n\n$$\n\\lim_{x\\to 0}\\frac{6x}{\\sin 2x}=\\lim_{x\\to 0}\\frac{6}{2}\\cdot\\frac{x}{\\sin x}\n$$\n\n到这里你问“后面怎么解”。**这个拆分本身是对的，方向也没错**，问题出在最后一步的系数和变量对应上。\n\n### 二、第一处真正的错误\n\n错误在\n\n$$\n\\frac{6x}{\\sin 2x}=\\frac{6}{2}\\cdot\\frac{x}{\\sin x}\n$$\n\n这一步**不成立**。正确的关系是：令 $u=2x$，则 $x=\\dfrac{u}{2}$，于是\n\n$$\n\\frac{6x}{\\sin 2x}=\\frac{6\\cdot \\frac{u}{2}}{\\sin u}=\\frac{3u}{\\sin u}=3\\cdot\\frac{u}{\\sin u}\n$$\n\n也就是说，\n\n$$\n\\frac{6x}{\\sin 2x}=3\\cdot\\frac{2x}{\\sin 2x}\n$$\n\n而不是 $\\dfrac{6}{2}\\cdot\\dfrac{x}{\\sin x}$。你把分母的 $\\sin 2x$ 直接“换成”了 $\\sin x$，但分子仍是 $6x$，**分子分母的自变量没有同步**，这是典型的“只改一半”的错误。\n\n### 三、正确解法\n\n**方法一：凑标准极限（推荐，和教材一致）**\n\n$$\n\\lim_{x\\to 0}\\frac{\\tan 6x}{\\sin 2x}\n=\\lim_{x\\to 0}\\left(\\frac{\\tan 6x}{6x}\\cdot\\frac{6x}{\\sin 2x}\\right)\n$$\n\n第一因子：$\\lim_{x\\to 0}\\dfrac{\\tan 6x}{6x}=1$（因为 $6x\\to 0$，用 $\\dfrac{\\tan u}{u}\\to 1$）。\n\n第二因子：凑 $\\dfrac{\\sin 2x}{2x}\\to 1$：\n\n$$\n\\frac{6x}{\\sin 2x}=\\frac{6x}{2x}\\cdot\\frac{2x}{\\sin 2x}=3\\cdot\\frac{2x}{\\sin 2x}\n$$\n\n所以\n\n$$\n\\lim_{x\\to 0}\\frac{6x}{\\sin 2x}=3\\cdot 1=3\n$$\n\n于是\n\n$$\n\\lim_{x\\to 0}\\frac{\\tan 6x}{\\sin 2x}=1\\cdot 3=3\n$$\n\n**方法二：等价无穷小（更快，但要知道依据）**\n\n当 $x\\to 0$ 时，$\\tan 6x\\sim 6x$，$\\sin 2x\\sim 2x$，且分母 $2x\\ne 0$（$x\\ne 0$ 时），所以\n\n$$\n\\frac{\\tan 6x}{\\sin 2x}\\sim\\frac{6x}{2x}=3\n$$\n\n故极限为 $3$。\n\n> 注意：等价无穷小替换在**乘除因子**中可以直接用；这里是整体相除，属于合法情形。\n\n**最终答案：**\n\n$$\n\\boxed{3}\n$$\n\n### 四、检验\n\n取 $x=0.001$：$\\tan 0.006\\approx 0.006000072$，$\\sin 0.002\\approx 0.001999999$，比值约 $3.00004$，与 $3$ 吻合。量纲上分子分母都是一次无穷小，比值应为常数，合理。\n\n### 五、你错法的关键差异\n\n你的写法 $\\dfrac{6}{2}\\cdot\\dfrac{x}{\\sin x}$ 中，$\\dfrac{x}{\\sin x}\\to 1$，会得到 $3\\cdot 1=3$，**数值碰巧也是 3**，所以你可能觉得“没错”。但这是**巧合**：你实际上算的是 $\\dfrac{6x}{\\sin x}$ 的极限（等于 6），再乘 $\\dfrac12$ 得 3，中间变量已经不对应原式了。考试中若换成 $\\dfrac{\\tan 6x}{\\sin 3x}$，同样错误会得到 $\\dfrac{6}{3}\\cdot 1=2$，而正确答案是 $\\dfrac{6}{3}=2$ 也碰巧对；但换成 $\\dfrac{\\tan 4x}{\\sin 6x}$，错误写法会得 $\\dfrac{4}{6}\\cdot 1=\\dfrac23$，正确答案是 $\\dfrac{4}{6}=\\dfrac23$，仍然碰巧对——因为只要分子分母都凑成“同一次数”，系数比恰好一致。**真正的风险**在于：你写的 $\\dfrac{x}{\\sin x}$ 中 $x$ 与 $\\sin x$ 的变量不匹配，一旦分子不是 $6x$ 而是 $6x^2$ 或分母是 $\\sin 2x^2$，就会出错。\n\n### 六、同类变式（请自己练）\n\n求 $\\lim_{x\\to 0}\\dfrac{\\tan 3x}{\\sin 5x}$。\n\n正确做法：$\\dfrac{\\tan 3x}{3x}\\cdot\\dfrac{5x}{\\sin 5x}\\cdot\\dfrac{3x}{5x}\\to 1\\cdot 1\\cdot\\dfrac35=\\dfrac35$。\n\n**最容易错的一步：** 把 $\\dfrac{6x}{\\sin 2x}$ 写成 $\\dfrac{6}{2}\\cdot\\dfrac{x}{\\sin x}$，分子分母的自变量没有同步替换。记住口诀：**凑极限时，分子分母必须凑成同一个“整体变量”**，如都凑成 $2x$ 或都凑成 $6x$，不能一个用 $x$、一个用 $2x$。",
+          "html": "<h2>错题诊断：$\\lim_{x \\to 0}\\dfrac{\\tan 6x}{\\sin 2x}$</h2>\n<h3>一、复述你的解法</h3>\n<p>你的思路是：先把原式拆成</p>\n<div class=\"math-display\">$$\n\\frac{\\tan 6x}{\\sin 2x}=\\frac{\\tan 6x}{6x}\\cdot\\frac{6x}{\\sin 2x}\n$$</div>\n<p>然后利用 $\\lim_{x\\to 0}\\dfrac{\\tan 6x}{6x}=1$，把剩下的部分写成</p>\n<div class=\"math-display\">$$\n\\lim_{x\\to 0}\\frac{6x}{\\sin 2x}=\\lim_{x\\to 0}\\frac{6}{2}\\cdot\\frac{x}{\\sin x}\n$$</div>\n<p>到这里你问“后面怎么解”。<strong>这个拆分本身是对的，方向也没错</strong>，问题出在最后一步的系数和变量对应上。</p>\n<h3>二、第一处真正的错误</h3>\n<p>错误在</p>\n<div class=\"math-display\">$$\n\\frac{6x}{\\sin 2x}=\\frac{6}{2}\\cdot\\frac{x}{\\sin x}\n$$</div>\n<p>这一步<strong>不成立</strong>。正确的关系是：令 $u=2x$，则 $x=\\dfrac{u}{2}$，于是</p>\n<div class=\"math-display\">$$\n\\frac{6x}{\\sin 2x}=\\frac{6\\cdot \\frac{u}{2}}{\\sin u}=\\frac{3u}{\\sin u}=3\\cdot\\frac{u}{\\sin u}\n$$</div>\n<p>也就是说，</p>\n<div class=\"math-display\">$$\n\\frac{6x}{\\sin 2x}=3\\cdot\\frac{2x}{\\sin 2x}\n$$</div>\n<p>而不是 $\\dfrac{6}{2}\\cdot\\dfrac{x}{\\sin x}$。你把分母的 $\\sin 2x$ 直接“换成”了 $\\sin x$，但分子仍是 $6x$，<strong>分子分母的自变量没有同步</strong>，这是典型的“只改一半”的错误。</p>\n<h3>三、正确解法</h3>\n<p><strong>方法一：凑标准极限（推荐，和教材一致）</strong></p>\n<div class=\"math-display\">$$\n\\lim_{x\\to 0}\\frac{\\tan 6x}{\\sin 2x}\n=\\lim_{x\\to 0}\\left(\\frac{\\tan 6x}{6x}\\cdot\\frac{6x}{\\sin 2x}\\right)\n$$</div>\n<p>第一因子：$\\lim_{x\\to 0}\\dfrac{\\tan 6x}{6x}=1$（因为 $6x\\to 0$，用 $\\dfrac{\\tan u}{u}\\to 1$）。</p>\n<p>第二因子：凑 $\\dfrac{\\sin 2x}{2x}\\to 1$：</p>\n<div class=\"math-display\">$$\n\\frac{6x}{\\sin 2x}=\\frac{6x}{2x}\\cdot\\frac{2x}{\\sin 2x}=3\\cdot\\frac{2x}{\\sin 2x}\n$$</div>\n<p>所以</p>\n<div class=\"math-display\">$$\n\\lim_{x\\to 0}\\frac{6x}{\\sin 2x}=3\\cdot 1=3\n$$</div>\n<p>于是</p>\n<div class=\"math-display\">$$\n\\lim_{x\\to 0}\\frac{\\tan 6x}{\\sin 2x}=1\\cdot 3=3\n$$</div>\n<p><strong>方法二：等价无穷小（更快，但要知道依据）</strong></p>\n<p>当 $x\\to 0$ 时，$\\tan 6x\\sim 6x$，$\\sin 2x\\sim 2x$，且分母 $2x\\ne 0$（$x\\ne 0$ 时），所以</p>\n<div class=\"math-display\">$$\n\\frac{\\tan 6x}{\\sin 2x}\\sim\\frac{6x}{2x}=3\n$$</div>\n<p>故极限为 $3$。</p>\n<blockquote>注意：等价无穷小替换在<strong>乘除因子</strong>中可以直接用；这里是整体相除，属于合法情形。</blockquote>\n<p><strong>最终答案：</strong></p>\n<div class=\"math-display\">$$\n\\boxed{3}\n$$</div>\n<h3>四、检验</h3>\n<p>取 $x=0.001$：$\\tan 0.006\\approx 0.006000072$，$\\sin 0.002\\approx 0.001999999$，比值约 $3.00004$，与 $3$ 吻合。量纲上分子分母都是一次无穷小，比值应为常数，合理。</p>\n<h3>五、你错法的关键差异</h3>\n<p>你的写法 $\\dfrac{6}{2}\\cdot\\dfrac{x}{\\sin x}$ 中，$\\dfrac{x}{\\sin x}\\to 1$，会得到 $3\\cdot 1=3$，<strong>数值碰巧也是 3</strong>，所以你可能觉得“没错”。但这是<strong>巧合</strong>：你实际上算的是 $\\dfrac{6x}{\\sin x}$ 的极限（等于 6），再乘 $\\dfrac12$ 得 3，中间变量已经不对应原式了。考试中若换成 $\\dfrac{\\tan 6x}{\\sin 3x}$，同样错误会得到 $\\dfrac{6}{3}\\cdot 1=2$，而正确答案是 $\\dfrac{6}{3}=2$ 也碰巧对；但换成 $\\dfrac{\\tan 4x}{\\sin 6x}$，错误写法会得 $\\dfrac{4}{6}\\cdot 1=\\dfrac23$，正确答案是 $\\dfrac{4}{6}=\\dfrac23$，仍然碰巧对——因为只要分子分母都凑成“同一次数”，系数比恰好一致。<strong>真正的风险</strong>在于：你写的 $\\dfrac{x}{\\sin x}$ 中 $x$ 与 $\\sin x$ 的变量不匹配，一旦分子不是 $6x$ 而是 $6x^2$ 或分母是 $\\sin 2x^2$，就会出错。</p>\n<h3>六、同类变式（请自己练）</h3>\n<p>求 $\\lim_{x\\to 0}\\dfrac{\\tan 3x}{\\sin 5x}$。</p>\n<p>正确做法：$\\dfrac{\\tan 3x}{3x}\\cdot\\dfrac{5x}{\\sin 5x}\\cdot\\dfrac{3x}{5x}\\to 1\\cdot 1\\cdot\\dfrac35=\\dfrac35$。</p>\n<p><strong>最容易错的一步：</strong> 把 $\\dfrac{6x}{\\sin 2x}$ 写成 $\\dfrac{6}{2}\\cdot\\dfrac{x}{\\sin x}$，分子分母的自变量没有同步替换。记住口诀：<strong>凑极限时，分子分母必须凑成同一个“整体变量”</strong>，如都凑成 $2x$ 或都凑成 $6x$，不能一个用 $x$、一个用 $2x$。</p>",
+          "mode": "错题诊断",
+          "time": "2026-12-03 11:43:18",
+          "usage": {
+            "prompt_tokens": 686,
+            "completion_tokens": 1330,
+            "total_tokens": 2016,
+            "prompt_cache_hit_tokens": 384,
+            "prompt_cache_miss_tokens": 302
+          }
+        },
+        {
+          "role": "user",
+          "content": "$\\frac{x}{sinx}$也等于1是吗？",
+          "time": "2026-12-03 11:48:32"
+        },
+        {
+          "role": "assistant",
+          "content": "## 错题诊断：$\\dfrac{x}{\\sin x}$ 是否等于 1\n\n### 一、先给结论\n\n**是的，$\\displaystyle\\lim_{x\\to 0}\\frac{x}{\\sin x}=1$**，但要注意：这是**极限等于 1**，不是“$\\dfrac{x}{\\sin x}$ 这个函数恒等于 1”。你上一题里写 $\\dfrac{x}{\\sin x}$ 本身没有错，错的是它和 $\\dfrac{6x}{\\sin 2x}$ 之间的**系数对应**。\n\n### 二、依据\n\n由标准极限 $\\displaystyle\\lim_{x\\to 0}\\frac{\\sin x}{x}=1$，且当 $x\\to 0$ 时 $\\sin x\\ne 0$（在 $x\\ne 0$ 的足够小邻域内），取倒数得\n\n$$\n\\lim_{x\\to 0}\\frac{x}{\\sin x}=\\frac{1}{\\displaystyle\\lim_{x\\to 0}\\frac{\\sin x}{x}}=\\frac{1}{1}=1\n$$\n\n所以 $\\dfrac{x}{\\sin x}\\to 1$ 是对的。\n\n### 三、回到你上一题：错在哪里\n\n你写的是\n\n$$\n\\frac{6x}{\\sin 2x}=\\frac{6}{2}\\cdot\\frac{x}{\\sin x}\n$$\n\n右边 $\\dfrac{x}{\\sin x}\\to 1$，所以右边趋于 $\\dfrac{6}{2}\\cdot 1=3$。**数值上碰巧等于正确答案 3**，但等式本身**不成立**。验证一下：取 $x=0.1$，\n\n$$\n\\frac{6x}{\\sin 2x}=\\frac{0.6}{\\sin 0.2}\\approx\\frac{0.6}{0.19867}\\approx 3.0201\n$$\n\n$$\n\\frac{6}{2}\\cdot\\frac{x}{\\sin x}=3\\cdot\\frac{0.1}{\\sin 0.1}\\approx 3\\cdot\\frac{0.1}{0.09983}\\approx 3.0050\n$$\n\n两者不相等。所以这是**恒等变形错误**，只是极限值恰好相同。\n\n### 四、正确的同步凑法\n\n$$\n\\frac{6x}{\\sin 2x}=\\frac{6x}{2x}\\cdot\\frac{2x}{\\sin 2x}=3\\cdot\\frac{2x}{\\sin 2x}\n$$\n\n这里 $\\dfrac{2x}{\\sin 2x}\\to 1$（因为 $2x\\to 0$，套用 $\\dfrac{u}{\\sin u}\\to 1$），所以极限为 $3$。\n\n**关键差异：** 你写的 $\\dfrac{x}{\\sin x}$ 中，分子是 $x$、分母是 $\\sin x$，变量是 $x$；而原式分母是 $\\sin 2x$，变量是 $2x$。要凑成 $\\dfrac{u}{\\sin u}$ 的形式，必须令 $u=2x$，分子也同步变成 $2x$，不能只把分母的 $2x$ 改成 $x$ 而分子不动。\n\n### 五、同类型变式\n\n求 $\\displaystyle\\lim_{x\\to 0}\\frac{5x}{\\sin 4x}$。\n\n正确：$\\dfrac{5x}{\\sin 4x}=\\dfrac{5}{4}\\cdot\\dfrac{4x}{\\sin 4x}\\to\\dfrac{5}{4}\\cdot 1=\\dfrac{5}{4}$。\n\n错误写法（模仿你上一题）：$\\dfrac{5}{4}\\cdot\\dfrac{x}{\\sin x}\\to\\dfrac{5}{4}$，**又碰巧对**。但若改成 $\\displaystyle\\lim_{x\\to 0}\\frac{5x^2}{\\sin 4x}$，错误写法会得 $\\dfrac{5}{4}\\cdot\\dfrac{x^2}{\\sin x}$，这个极限是 $0$，而正确答案是 $\\dfrac{5x^2}{4x}\\cdot\\dfrac{4x}{\\sin 4x}\\to 0$，也碰巧对……真正会暴露问题的是**加减结构**，例如 $\\displaystyle\\lim_{x\\to 0}\\frac{\\sin 2x - \\sin x}{x}$，此时必须老老实实同步凑，不能随意换变量。\n\n**最容易错的一步：** 把“极限等于 1”误当成“可以随意把 $\\sin 2x$ 换成 $\\sin x$ 或把 $2x$ 换成 $x$”。等价无穷小替换只对**整个乘除因子**成立，且替换时**变量要整体同步**，不能只改分子或只改分母。",
+          "html": "<h2>错题诊断：$\\dfrac{x}{\\sin x}$ 是否等于 1</h2>\n<h3>一、先给结论</h3>\n<p><strong>是的，$\\displaystyle\\lim_{x\\to 0}\\frac{x}{\\sin x}=1$</strong>，但要注意：这是<strong>极限等于 1</strong>，不是“$\\dfrac{x}{\\sin x}$ 这个函数恒等于 1”。你上一题里写 $\\dfrac{x}{\\sin x}$ 本身没有错，错的是它和 $\\dfrac{6x}{\\sin 2x}$ 之间的<strong>系数对应</strong>。</p>\n<h3>二、依据</h3>\n<p>由标准极限 $\\displaystyle\\lim_{x\\to 0}\\frac{\\sin x}{x}=1$，且当 $x\\to 0$ 时 $\\sin x\\ne 0$（在 $x\\ne 0$ 的足够小邻域内），取倒数得</p>\n<div class=\"math-display\">$$\n\\lim_{x\\to 0}\\frac{x}{\\sin x}=\\frac{1}{\\displaystyle\\lim_{x\\to 0}\\frac{\\sin x}{x}}=\\frac{1}{1}=1\n$$</div>\n<p>所以 $\\dfrac{x}{\\sin x}\\to 1$ 是对的。</p>\n<h3>三、回到你上一题：错在哪里</h3>\n<p>你写的是</p>\n<div class=\"math-display\">$$\n\\frac{6x}{\\sin 2x}=\\frac{6}{2}\\cdot\\frac{x}{\\sin x}\n$$</div>\n<p>右边 $\\dfrac{x}{\\sin x}\\to 1$，所以右边趋于 $\\dfrac{6}{2}\\cdot 1=3$。<strong>数值上碰巧等于正确答案 3</strong>，但等式本身<strong>不成立</strong>。验证一下：取 $x=0.1$，</p>\n<div class=\"math-display\">$$\n\\frac{6x}{\\sin 2x}=\\frac{0.6}{\\sin 0.2}\\approx\\frac{0.6}{0.19867}\\approx 3.0201\n$$</div>\n<div class=\"math-display\">$$\n\\frac{6}{2}\\cdot\\frac{x}{\\sin x}=3\\cdot\\frac{0.1}{\\sin 0.1}\\approx 3\\cdot\\frac{0.1}{0.09983}\\approx 3.0050\n$$</div>\n<p>两者不相等。所以这是<strong>恒等变形错误</strong>，只是极限值恰好相同。</p>\n<h3>四、正确的同步凑法</h3>\n<div class=\"math-display\">$$\n\\frac{6x}{\\sin 2x}=\\frac{6x}{2x}\\cdot\\frac{2x}{\\sin 2x}=3\\cdot\\frac{2x}{\\sin 2x}\n$$</div>\n<p>这里 $\\dfrac{2x}{\\sin 2x}\\to 1$（因为 $2x\\to 0$，套用 $\\dfrac{u}{\\sin u}\\to 1$），所以极限为 $3$。</p>\n<p><strong>关键差异：</strong> 你写的 $\\dfrac{x}{\\sin x}$ 中，分子是 $x$、分母是 $\\sin x$，变量是 $x$；而原式分母是 $\\sin 2x$，变量是 $2x$。要凑成 $\\dfrac{u}{\\sin u}$ 的形式，必须令 $u=2x$，分子也同步变成 $2x$，不能只把分母的 $2x$ 改成 $x$ 而分子不动。</p>\n<h3>五、同类型变式</h3>\n<p>求 $\\displaystyle\\lim_{x\\to 0}\\frac{5x}{\\sin 4x}$。</p>\n<p>正确：$\\dfrac{5x}{\\sin 4x}=\\dfrac{5}{4}\\cdot\\dfrac{4x}{\\sin 4x}\\to\\dfrac{5}{4}\\cdot 1=\\dfrac{5}{4}$。</p>\n<p>错误写法（模仿你上一题）：$\\dfrac{5}{4}\\cdot\\dfrac{x}{\\sin x}\\to\\dfrac{5}{4}$，<strong>又碰巧对</strong>。但若改成 $\\displaystyle\\lim_{x\\to 0}\\frac{5x^2}{\\sin 4x}$，错误写法会得 $\\dfrac{5}{4}\\cdot\\dfrac{x^2}{\\sin x}$，这个极限是 $0$，而正确答案是 $\\dfrac{5x^2}{4x}\\cdot\\dfrac{4x}{\\sin 4x}\\to 0$，也碰巧对……真正会暴露问题的是<strong>加减结构</strong>，例如 $\\displaystyle\\lim_{x\\to 0}\\frac{\\sin 2x - \\sin x}{x}$，此时必须老老实实同步凑，不能随意换变量。</p>\n<p><strong>最容易错的一步：</strong> 把“极限等于 1”误当成“可以随意把 $\\sin 2x$ 换成 $\\sin x$ 或把 $2x$ 换成 $x$”。等价无穷小替换只对<strong>整个乘除因子</strong>成立，且替换时<strong>变量要整体同步</strong>，不能只改分子或只改分母。</p>",
+          "mode": "错题诊断",
+          "time": "2026-12-03 11:45:38",
+          "usage": {
+            "prompt_tokens": 2030,
+            "completion_tokens": 1001,
+            "total_tokens": 3031,
+            "prompt_cache_hit_tokens": 384,
+            "prompt_cache_miss_tokens": 1646
+          }
+        },
+        {
+          "role": "user",
+          "content": "教材是全程凑$：\\frac{sinx}{x}$，没用到变形。凑的我火都来了，最后还是先变形，虽然最后的等式错误了，但是思路是对的，比教材简单多了，当然用等价替换 更加简单",
+          "time": "2026-12-03 11:48:32"
+        },
+        {
+          "role": "assistant",
+          "content": "## 错题诊断：关于“凑 $\\frac{\\sin x}{x}$”与“先变形”的取舍\n\n### 一、复述你的做法与心态\n\n你的做法是：不全程硬凑 $\\dfrac{\\sin x}{x}$，而是先把原式拆成\n\n$$\n\\frac{\\tan 6x}{\\sin 2x}=\\frac{\\tan 6x}{6x}\\cdot\\frac{6x}{\\sin 2x}\n$$\n\n再利用 $\\dfrac{\\tan u}{u}\\to 1$，最后一步写成 $\\dfrac{6}{2}\\cdot\\dfrac{x}{\\sin x}$，等式错了但极限值碰巧对。你觉得教材全程凑 $\\dfrac{\\sin x}{x}$ 太繁琐，自己的变形思路更简洁，等价无穷小替换更简单。\n\n### 二、先肯定：你的思路方向是对的\n\n**“先拆成标准形式再算”是正确策略**，而且用 $\\dfrac{\\tan u}{u}\\to 1$ 也没问题——它本身就是由 $\\dfrac{\\sin u}{u}\\to 1$ 推出来的标准极限，教材允许直接用。你比教材“少绕一步”，这是好事，不是投机。\n\n但“思路对”不等于“过程对”。考试按步骤给分，**恒等变形写错是要扣分的**，哪怕最后数值碰巧对。所以下面把“为什么错”和“怎样写才既简单又严谨”讲清楚。\n\n### 三、第一处真正的错误（再定位一次）\n\n$$\n\\frac{6x}{\\sin 2x}\\neq\\frac{6}{2}\\cdot\\frac{x}{\\sin x}\n$$\n\n错因是**变量没有整体同步**：分母是 $\\sin 2x$，对应变量是 $2x$；你把它换成了 $\\sin x$，对应变量是 $x$，但分子仍是 $6x$。正确写法只有一种：\n\n$$\n\\frac{6x}{\\sin 2x}=\\frac{6x}{2x}\\cdot\\frac{2x}{\\sin 2x}=3\\cdot\\frac{2x}{\\sin 2x}\n$$\n\n这样分子分母的“整体变量”都是 $2x$，才能套 $\\dfrac{u}{\\sin u}\\to 1$。\n\n### 四、正确且简洁的完整写法（推荐你考试就用这个）\n\n$$\n\\lim_{x\\to 0}\\frac{\\tan 6x}{\\sin 2x}\n=\\lim_{x\\to 0}\\left(\\frac{\\tan 6x}{6x}\\cdot\\frac{6x}{2x}\\cdot\\frac{2x}{\\sin 2x}\\right)\n=1\\cdot 3\\cdot 1=3\n$$\n\n三个因子分别对应：$\\dfrac{\\tan 6x}{6x}\\to 1$，$\\dfrac{6x}{2x}=3$（恒等），$\\dfrac{2x}{\\sin 2x}\\to 1$。**每一步都是等式，没有“碰巧”**，比教材全程凑 $\\dfrac{\\sin x}{x}$ 少绕弯，又完全严谨。\n\n### 五、关于“教材全程凑 $\\frac{\\sin x}{x}$”\n\n教材那样写是为了**只用一个标准极限**，教学上统一。但考试中你完全可以用 $\\dfrac{\\tan u}{u}\\to 1$、$\\dfrac{1-\\cos u}{u^2}\\to\\dfrac12$ 等**等价标准极限**，只要写清依据（“由标准极限 $\\lim_{u\\to 0}\\frac{\\tan u}{u}=1$”），阅卷是认的。**不必为了迎合教材而多绕步骤**，但**必须保证每一步是恒等变形或合法极限运算**。\n\n### 六、等价无穷小替换：可以用，但要说清边界\n\n$x\\to 0$ 时 $\\tan 6x\\sim 6x$，$\\sin 2x\\sim 2x$，所以\n\n$$\n\\frac{\\tan 6x}{\\sin 2x}\\sim\\frac{6x}{2x}=3\n$$\n\n这是**乘除因子整体替换**，合法。但要注意两条边界：\n\n1. **加减结构中不能随意替换**。例如 $\\dfrac{\\tan 6x-\\sin 2x}{x}$，不能直接把分子换成 $6x-2x=4x$ 就完事（虽然此题结果也对，但一般情形会错，如 $\\dfrac{\\sin x-x}{x^3}$ 替换后得 $0$，实际是 $-\\dfrac16$）。\n2. **替换后要保证分母不为零**（$x\\ne 0$ 的邻域内 $2x\\ne 0$，满足）。\n\n### 七、同类型变式（练“同步凑”）\n\n求 $\\displaystyle\\lim_{x\\to 0}\\frac{\\tan 4x}{\\sin 6x}$。\n\n正确写法：\n\n$$\n\\frac{\\tan 4x}{\\sin 6x}=\\frac{\\tan 4x}{4x}\\cdot\\frac{4x}{6x}\\cdot\\frac{6x}{\\sin 6x}\\to 1\\cdot\\frac{4}{6}\\cdot 1=\\frac23\n$$\n\n如果你写成 $\\dfrac{4}{6}\\cdot\\dfrac{x}{\\sin x}$，数值也是 $\\dfrac23$，**又是碰巧**——但请你自己用 $x=0.1$ 代进去验证，两个式子并不相等。**碰巧对不等于对**，这是本题最需要警惕的地方。\n\n### 八、给你的练习建议\n\n1. 每写一个“凑”的等式，**回头检查分子分母的变量是否同一个整体**（都含 $2x$，或都含 $6x$）。\n2. 用具体数值（如 $x=0.1$）代入检验你写的恒等式，**等式两边应相等**；若不等，说明变形错了，哪怕极限值对。\n3. 等价无穷小替换只对**乘除因子**用；遇到加减，先通分、因式分解或泰勒展开，不要硬换。\n\n**最容易错的一步：** 把“极限值碰巧相等”当成“变形正确”。考试中恒等变形写错，即使答案对，过程分也会丢；养成“每步等式代数值验算”的习惯，比追求步骤少更重要。",
+          "html": "<h2>错题诊断：关于“凑 $\\frac{\\sin x}{x}$”与“先变形”的取舍</h2>\n<h3>一、复述你的做法与心态</h3>\n<p>你的做法是：不全程硬凑 $\\dfrac{\\sin x}{x}$，而是先把原式拆成</p>\n<div class=\"math-display\">$$\n\\frac{\\tan 6x}{\\sin 2x}=\\frac{\\tan 6x}{6x}\\cdot\\frac{6x}{\\sin 2x}\n$$</div>\n<p>再利用 $\\dfrac{\\tan u}{u}\\to 1$，最后一步写成 $\\dfrac{6}{2}\\cdot\\dfrac{x}{\\sin x}$，等式错了但极限值碰巧对。你觉得教材全程凑 $\\dfrac{\\sin x}{x}$ 太繁琐，自己的变形思路更简洁，等价无穷小替换更简单。</p>\n<h3>二、先肯定：你的思路方向是对的</h3>\n<p><strong>“先拆成标准形式再算”是正确策略</strong>，而且用 $\\dfrac{\\tan u}{u}\\to 1$ 也没问题——它本身就是由 $\\dfrac{\\sin u}{u}\\to 1$ 推出来的标准极限，教材允许直接用。你比教材“少绕一步”，这是好事，不是投机。</p>\n<p>但“思路对”不等于“过程对”。考试按步骤给分，<strong>恒等变形写错是要扣分的</strong>，哪怕最后数值碰巧对。所以下面把“为什么错”和“怎样写才既简单又严谨”讲清楚。</p>\n<h3>三、第一处真正的错误（再定位一次）</h3>\n<div class=\"math-display\">$$\n\\frac{6x}{\\sin 2x}\\neq\\frac{6}{2}\\cdot\\frac{x}{\\sin x}\n$$</div>\n<p>错因是<strong>变量没有整体同步</strong>：分母是 $\\sin 2x$，对应变量是 $2x$；你把它换成了 $\\sin x$，对应变量是 $x$，但分子仍是 $6x$。正确写法只有一种：</p>\n<div class=\"math-display\">$$\n\\frac{6x}{\\sin 2x}=\\frac{6x}{2x}\\cdot\\frac{2x}{\\sin 2x}=3\\cdot\\frac{2x}{\\sin 2x}\n$$</div>\n<p>这样分子分母的“整体变量”都是 $2x$，才能套 $\\dfrac{u}{\\sin u}\\to 1$。</p>\n<h3>四、正确且简洁的完整写法（推荐你考试就用这个）</h3>\n<div class=\"math-display\">$$\n\\lim_{x\\to 0}\\frac{\\tan 6x}{\\sin 2x}\n=\\lim_{x\\to 0}\\left(\\frac{\\tan 6x}{6x}\\cdot\\frac{6x}{2x}\\cdot\\frac{2x}{\\sin 2x}\\right)\n=1\\cdot 3\\cdot 1=3\n$$</div>\n<p>三个因子分别对应：$\\dfrac{\\tan 6x}{6x}\\to 1$，$\\dfrac{6x}{2x}=3$（恒等），$\\dfrac{2x}{\\sin 2x}\\to 1$。<strong>每一步都是等式，没有“碰巧”</strong>，比教材全程凑 $\\dfrac{\\sin x}{x}$ 少绕弯，又完全严谨。</p>\n<h3>五、关于“教材全程凑 $\\frac{\\sin x}{x}$”</h3>\n<p>教材那样写是为了<strong>只用一个标准极限</strong>，教学上统一。但考试中你完全可以用 $\\dfrac{\\tan u}{u}\\to 1$、$\\dfrac{1-\\cos u}{u^2}\\to\\dfrac12$ 等<strong>等价标准极限</strong>，只要写清依据（“由标准极限 $\\lim_{u\\to 0}\\frac{\\tan u}{u}=1$”），阅卷是认的。<strong>不必为了迎合教材而多绕步骤</strong>，但<strong>必须保证每一步是恒等变形或合法极限运算</strong>。</p>\n<h3>六、等价无穷小替换：可以用，但要说清边界</h3>\n<p>$x\\to 0$ 时 $\\tan 6x\\sim 6x$，$\\sin 2x\\sim 2x$，所以</p>\n<div class=\"math-display\">$$\n\\frac{\\tan 6x}{\\sin 2x}\\sim\\frac{6x}{2x}=3\n$$</div>\n<p>这是<strong>乘除因子整体替换</strong>，合法。但要注意两条边界：</p>\n<ol>\n<li><strong>加减结构中不能随意替换</strong>。例如 $\\dfrac{\\tan 6x-\\sin 2x}{x}$，不能直接把分子换成 $6x-2x=4x$ 就完事（虽然此题结果也对，但一般情形会错，如 $\\dfrac{\\sin x-x}{x^3}$ 替换后得 $0$，实际是 $-\\dfrac16$）。</li>\n<li><strong>替换后要保证分母不为零</strong>（$x\\ne 0$ 的邻域内 $2x\\ne 0$，满足）。</li>\n</ol>\n<h3>七、同类型变式（练“同步凑”）</h3>\n<p>求 $\\displaystyle\\lim_{x\\to 0}\\frac{\\tan 4x}{\\sin 6x}$。</p>\n<p>正确写法：</p>\n<div class=\"math-display\">$$\n\\frac{\\tan 4x}{\\sin 6x}=\\frac{\\tan 4x}{4x}\\cdot\\frac{4x}{6x}\\cdot\\frac{6x}{\\sin 6x}\\to 1\\cdot\\frac{4}{6}\\cdot 1=\\frac23\n$$</div>\n<p>如果你写成 $\\dfrac{4}{6}\\cdot\\dfrac{x}{\\sin x}$，数值也是 $\\dfrac23$，<strong>又是碰巧</strong>——但请你自己用 $x=0.1$ 代进去验证，两个式子并不相等。<strong>碰巧对不等于对</strong>，这是本题最需要警惕的地方。</p>\n<h3>八、给你的练习建议</h3>\n<ol>\n<li>每写一个“凑”的等式，<strong>回头检查分子分母的变量是否同一个整体</strong>（都含 $2x$，或都含 $6x$）。</li>\n<li>用具体数值（如 $x=0.1$）代入检验你写的恒等式，<strong>等式两边应相等</strong>；若不等，说明变形错了，哪怕极限值对。</li>\n<li>等价无穷小替换只对<strong>乘除因子</strong>用；遇到加减，先通分、因式分解或泰勒展开，不要硬换。</li>\n</ol>\n<p><strong>最容易错的一步：</strong> 把“极限值碰巧相等”当成“变形正确”。考试中恒等变形写错，即使答案对，过程分也会丢；养成“每步等式代数值验算”的习惯，比追求步骤少更重要。</p>",
+          "mode": "错题诊断",
+          "time": "2026-12-03 11:48:30",
+          "usage": {
+            "prompt_tokens": 3085,
+            "completion_tokens": 1342,
+            "total_tokens": 4427,
+            "prompt_cache_hit_tokens": 1920,
+            "prompt_cache_miss_tokens": 1165
           }
         }
       ]
