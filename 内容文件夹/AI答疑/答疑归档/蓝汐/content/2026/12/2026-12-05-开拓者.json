@@ -1,0 +1,20 @@
+{
+ "date": "2026-12-05",
+ "asker": "开拓者",
+ "source": "fish-api",
+ "items": [
+  {
+   "id": "Q-20261205-211518-2ec8",
+   "subject": "编程",
+   "asker": "开拓者",
+   "askedAt": "2026-12-05T21:15:18+08:00",
+   "question": "node.js 使用连接池查询时通常用哪个方法获取连接？是 pool.createConnection(callback) 吗？",
+   "answerMarkdown": "## Node.js 连接池：怎么取连接\n\n### 结论\n\n**不是 `pool.createConnection()`。** `createConnection` 是「新建一条独立连接」，它不经过池。\n\n从池里取连接，各库的写法如下。\n\n### mysql / mysql2（回调式）\n\n```javascript\nconst mysql = require('mysql2')\n\nconst pool = mysql.createPool({\n  host: '127.0.0.1', user: 'root', password: '***', database: 'demo', connectionLimit: 10,\n})\n\npool.getConnection((err, conn) => {\n  if (err) throw err\n  conn.query('SELECT 1 AS ok', (e, rows) => {\n    conn.release()          // 一定要还回去\n    if (e) throw e\n    console.log(rows)\n  })\n})\n```\n\n### mysql2/promise\n\n```javascript\nimport mysql from 'mysql2/promise'\n\nconst pool = mysql.createPool({ /* 同上 */ })\n\nconst conn = await pool.getConnection()\ntry {\n  const [rows] = await conn.query('SELECT 1 AS ok')\n  console.log(rows)\n} finally {\n  conn.release()            // finally 里还，抛错也不漏\n}\n```\n\n### 更省事的写法：直接用 pool.query\n\n```javascript\nconst [rows] = await pool.query('SELECT * FROM user WHERE id = ?', [1])\n// 池自己借、自己还，不用手动 release\n```\n\n### pg（PostgreSQL）不同名\n\n```javascript\nconst { Pool } = require('pg')\nconst pool = new Pool()\n\nconst client = await pool.connect()   // 注意是 connect\ntry {\n  const res = await client.query('SELECT 1 AS ok')\n  console.log(res.rows)\n} finally {\n  client.release()\n}\n```\n\n### 对比表\n\n| 库 | 从池取连接 | 归还 |\n| --- | --- | --- |\n| mysql / mysql2 | `pool.getConnection(cb)` | `connection.release()` |\n| mysql2/promise | `await pool.getConnection()` | `await conn.release()` |\n| pg | `await pool.connect()` | `client.release()` |\n| 任意（单条 SQL） | 直接 `pool.query()` | 池自动处理 |\n\n### 最容易错的点\n\n**取了连接却忘了 `release()`**。池的容量是固定的（比如 `connectionLimit: 10`），漏还几次之后，池里没有可用连接，后续所有请求都会卡在等待上——现象像「数据库连不上」，其实是自己把池借空了。\n\n用 `try / finally` 包起来，是这条规矩最省心的写法。\n\n\n\n---",
+   "image": "media/2026/12/Q-20261205-211518-2ec8.png",
+   "source": "fish-api",
+   "channel": "legacy-fish",
+   "sourceFile": "D:\\大肥鱼\\MyDSH\\大肥鱼\\开拓者\\答疑\\2026年12月05日\\编程\\Q-20261205-211518-2ec8.md",
+   "status": "archived"
+  }
+ ]
+}

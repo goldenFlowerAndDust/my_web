@@ -270,7 +270,7 @@
       ${appendLine}
       <span class="card-meta">
         <span>${words}</span>
-        <span>${esc(updated)}</span>
+        <span>更新时间 ${esc(updated)}</span>
       </span>`;
     return card;
   };
