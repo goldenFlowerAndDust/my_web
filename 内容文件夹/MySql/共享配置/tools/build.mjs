@@ -13,13 +13,24 @@ const SITE_HOME = CFG.siteHome || path
   .relative(OUT, path.resolve(ROOT, "..", "..", "index.html"))
   .split(path.sep)
   .join("/");
-const BUILD_ID = String(Date.now());
+/* 版本号取内容指纹，不用时间戳：内容没变，生成物就完全一致，配合 writeIfChanged 保住原 mtime */
+let BUILD_ID = String(Date.now());
 
 const escapeHtml = (value) => String(value ?? "")
   .replace(/&/g, "&amp;")
   .replace(/</g, "&lt;")
   .replace(/>/g, "&gt;")
   .replace(/"/g, "&quot;");
+
+/* 内容没变就不写：保住生成物原 mtime，连续构建不刷新时间 */
+const writeIfChanged = (target, content) => {
+  try {
+    if (fs.existsSync(target) && fs.readFileSync(target, "utf8") === content) return false;
+  } catch { /* 读不到就当要写 */ }
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.writeFileSync(target, content, "utf8");
+  return true;
+};
 
 const SQL_KEYWORDS = new Set(`
 select from where group by having order limit offset insert into values update set delete
@@ -158,6 +169,9 @@ const docs = walk(ROOT)
       lines: sql.replace(/\r\n/g, "\n").split("\n").length,
       chars: sql.replace(/\s/g, "").length,
       updated: stat.mtime.toISOString().slice(0, 10),
+      mtime: stat.mtime.toISOString(),
+      birthtime: stat.birthtime ? stat.birthtime.toISOString() : "",
+      hash: crypto.createHash("sha256").update(sql, "utf8").digest("hex"),
       raw: sql,
       id: crypto.createHash("sha1").update(source, "utf8").digest("hex").slice(0, 10),
     };
@@ -175,6 +189,28 @@ const docs = walk(ROOT)
   });
 
 docs.forEach((doc, index) => { doc.order = index; });
+
+/* 双时间：createdAt 第一次创建，updatedAt 最后一次内容变化。
+   清单持久化，构建本身不刷新创建时间。 */
+const timesPath = path.join(OUT, "_meta", "file-times.json");
+let times = {};
+try { times = JSON.parse(fs.readFileSync(timesPath, "utf8")); } catch { times = {}; }
+for (const doc of docs) {
+  const old = times[doc.source] || {};
+  const birth = doc.birthtime && !doc.birthtime.startsWith("1970") ? doc.birthtime : doc.mtime;
+  doc.createdAt = old.createdAt || birth;
+  doc.updatedAt = old.hash && old.hash === doc.hash ? (old.updatedAt || doc.mtime) : doc.mtime;
+  // 复制/移动过的文件，birthtime 可能晚于 mtime；不让“更新时间”早于“创建时间”
+  if (doc.updatedAt < doc.createdAt) doc.updatedAt = doc.createdAt;
+  doc.created = doc.createdAt.slice(0, 10);
+  doc.updated = doc.updatedAt.slice(0, 10);
+  doc.updatedFull = doc.updatedAt.slice(0, 16).replace("T", " ");
+  times[doc.source] = { createdAt: doc.createdAt, updatedAt: doc.updatedAt, hash: doc.hash };
+}
+writeIfChanged(timesPath, JSON.stringify(times, null, 2) + "\n");
+
+/* 内容指纹：docs 的 hash 汇总，代替时间戳 */
+BUILD_ID = crypto.createHash("sha1").update(docs.map((doc) => doc.hash).join("|")).digest("hex").slice(0, 10);
 
 const nowText = () => {
   const d = new Date();
@@ -217,8 +253,8 @@ const renderDoc = (doc, prev, next) => `${sourceComment(doc.source)}${htmlHead(`
   <a class="topbar-back" href="index.html?v=${BUILD_ID}">← 目录</a>
   <span class="topbar-title">${escapeHtml(doc.title)}</span>
   <div class="topbar-actions">
-    <a class="icon-btn" href="${HOME}" title="返回 MySQL 博客">← 博客</a>
-    <a class="icon-btn" href="${SITE_HOME}" title="返回网站主页">⌂ 主页</a>
+    <a class="icon-btn" href="../../../${HOME}" title="返回 MySQL 博客">← 博客</a>
+    <a class="icon-btn" href="../../../${SITE_HOME}" title="返回网站主页">⌂ 主页</a>
     ${themeButton}
   </div>
 </nav>
@@ -230,7 +266,8 @@ const renderDoc = (doc, prev, next) => `${sourceComment(doc.source)}${htmlHead(`
       <div class="doc-meta">
         <span>来源：${escapeHtml(doc.source)}</span>
         <span>${doc.lines} 行</span>
-        <span>更新 ${doc.updated}</span>
+        <span>创建 ${doc.created}</span>
+        <span>更新 ${doc.updatedFull}${doc.created !== doc.updated ? " · 已更新" : ""}</span>
       </div>
     </div>
   </header>
@@ -265,7 +302,9 @@ if (location.search.includes("embed=1")) {
 }
 </script>
 </body>
-</html>`;
+</html>`.replace(/href="\.\.\/共享配置\//g, 'href="../../../../共享配置/')
+  .replace(/src="\.\.\/共享配置\//g, 'src="../../../../共享配置/')
+  .replace(/href="index\.html\?v=/g, 'href="../../../index.html?v=');
 
 const renderIndex = (docs, generatedAt) => {
   const areaCount = new Set(docs.map((doc) => doc.area)).size;
@@ -285,7 +324,7 @@ const renderIndex = (docs, generatedAt) => {
       <div class="stat"><strong>${docs.length}</strong><span>篇 SQL</span></div>
       <div class="stat"><strong>${areaCount}</strong><span>个分类</span></div>
       <div class="stat"><strong>${noteCount}</strong><span>篇笔记</span></div>
-      <div class="stat"><strong>${generatedAt}</strong><span>最近构建</span></div>
+      <div class="stat"><strong>${BUILD_ID}</strong><span>内容版本</span></div>
     </div>
   </header>
 
@@ -294,6 +333,10 @@ const renderIndex = (docs, generatedAt) => {
     <div class="chips" id="chips"></div>
     <div class="date-filter" id="dateFilter">
       <span>日期</span>
+      <select id="date-mode" aria-label="日期模式">
+        <option value="created">初始日期</option>
+        <option value="updated">修改日期</option>
+      </select>
       <input id="filter-year" type="number" min="2000" max="2100" placeholder="年" aria-label="筛选年份" list="filter-year-options">
       <datalist id="filter-year-options"></datalist>
       <select id="filter-month" aria-label="筛选月份">
@@ -342,8 +385,8 @@ const renderView = (docs, generatedAt) => {
   <a class="topbar-back" href="index.html?v=${BUILD_ID}">← 目录</a>
   <span class="topbar-title" id="bar-title">MySQL 笔记</span>
   <div class="topbar-actions">
-    <a class="icon-btn" href="${HOME}" title="返回 MySQL 博客">← 博客</a>
-    <a class="icon-btn" href="${SITE_HOME}" title="返回网站主页">⌂ 主页</a>
+    <a class="icon-btn" href="../../../${HOME}" title="返回 MySQL 博客">← 博客</a>
+    <a class="icon-btn" href="../../../${SITE_HOME}" title="返回网站主页">⌂ 主页</a>
     ${themeButton}
   </div>
 </nav>
@@ -366,30 +409,33 @@ ${themeScript}
 
 const generatedAt = nowText();
 fs.mkdirSync(OUT, { recursive: true });
+/* 只清根目录的旧平铺生成物；日期子目录交给 writeIfChanged 判断 */
 for (const name of fs.readdirSync(OUT)) {
   if (/^(?:data\.js|data\.json|index\.html|view\.html|doc-[a-f0-9]+\.html)$/i.test(name)) fs.unlinkSync(path.join(OUT, name));
 }
 
-const pages = docs.map((doc) => ({ ...doc, file: `doc-${doc.id}.html` }));
+const pages = docs.map((doc) => {
+  const [cy, cm, cd] = doc.created.split("-");
+  const dateDir = `${cy}/${cm}/${cd}`;
+  return { ...doc, dateDir, file: `${dateDir}/doc-${doc.id}.html` };
+});
 pages.forEach((doc, index) => {
-  fs.writeFileSync(path.join(OUT, `doc-${doc.id}.html`), renderDoc(doc, pages[index - 1], pages[index + 1]), "utf8");
+  writeIfChanged(path.join(OUT, doc.file), renderDoc(doc, pages[index - 1], pages[index + 1]));
 });
 const indexData = {
   sourceRoot: SOURCE_ROOT,
   generatedFrom: "共享配置/配置.json",
   name: CFG.name,
-  generatedAt,
   buildId: BUILD_ID,
-  docs: pages.map(({ raw, ...doc }) => doc),
+  docs: pages.map(({ raw, mtime, birthtime, hash, ...doc }) => doc),
 };
-fs.writeFileSync(path.join(OUT, "data.json"), JSON.stringify(indexData, null, 2), "utf8");
-fs.writeFileSync(
+writeIfChanged(path.join(OUT, "data.json"), JSON.stringify(indexData, null, 2));
+writeIfChanged(
   path.join(OUT, "data.js"),
-  "// source: 共享配置/配置.json\n// source-root: MySql\nwindow.MYSQL_INDEX = " + JSON.stringify(indexData) + ";\n",
-  "utf8"
+  "// source: 共享配置/配置.json\n// source-root: MySql\nwindow.MYSQL_INDEX = " + JSON.stringify(indexData) + ";\n"
 );
-fs.writeFileSync(path.join(OUT, "index.html"), renderIndex(pages, generatedAt), "utf8");
-fs.writeFileSync(path.join(OUT, "view.html"), renderView(pages, generatedAt), "utf8");
+writeIfChanged(path.join(OUT, "index.html"), renderIndex(pages, generatedAt));
+writeIfChanged(path.join(OUT, "view.html"), renderView(pages, generatedAt));
 
 console.log(JSON.stringify({
   ok: true,

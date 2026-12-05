@@ -24,6 +24,18 @@ const SITE_HOME = path
   .join("/");
 /* 每次构建的唯一标记：给 data.js 加查询串，防止浏览器拿旧的索引数据 */
 const BUILD_ID = String(Date.now());
+
+/* 内容没变就不写，保留原文件时间。 */
+const writeIfChanged = (file, text) => {
+  try {
+    if (fs.existsSync(file) && fs.readFileSync(file, "utf8") === text) return false;
+  } catch {
+    /* 读失败就按需要写 */
+  }
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, text, "utf8");
+  return true;
+};
 const ASSET_VERSION = (() => {
   const files = [
     path.join(SHARED_DIR, "css", "notes.css"),
@@ -657,6 +669,9 @@ const collectSubject = (subject) => {
       toc: rendered.toc,
       chars: rawText.replace(/\s/g, "").length,
       updated: stat.mtime.toISOString().slice(0, 10),
+      birthtime: stat.birthtime.toISOString(),
+      mtime: stat.mtime.toISOString(),
+      hash: crypto.createHash("sha1").update(rawText, "utf8").digest("hex"),
       kind: isSql ? "SQL" : "笔记",
       order: 0,
     };
@@ -742,6 +757,10 @@ const buildIndex = (subject, docs, generatedAt) => `${head(`${subject.name} · D
     </label>
     <div class="date-filter" id="dateFilter">
       <span>日期</span>
+      <select id="filter-date-mode" aria-label="日期类型">
+        <option value="updated">修改日期</option>
+        <option value="created">初始日期</option>
+      </select>
       <input id="filter-year" type="number" min="2000" max="2100" placeholder="年" aria-label="筛选年份" list="filter-year-options">
       <datalist id="filter-year-options"></datalist>
       <select id="filter-month" aria-label="筛选月份">
@@ -881,6 +900,23 @@ const subject = SUBJECTS[0];
 const docs = collectSubject(subject);
 docs.forEach((doc, index) => { doc.order = index; });
 
+/* 双时间：createdAt 第一次创建，updatedAt 最后一次内容变化。
+   清单持久化，构建本身不刷新创建时间。 */
+const timesPath = path.join(OUTPUT_DIR, "_meta", "file-times.json");
+let times = {};
+try { times = JSON.parse(fs.readFileSync(timesPath, "utf8")); } catch { times = {}; }
+for (const doc of docs) {
+  const old = times[doc.source] || {};
+  const birth = doc.birthtime && !doc.birthtime.startsWith("1970") ? doc.birthtime : doc.mtime;
+  doc.createdAt = old.createdAt || birth;
+  doc.updatedAt = old.hash && old.hash === doc.hash ? (old.updatedAt || doc.mtime) : doc.mtime;
+  doc.created = doc.createdAt.slice(0, 10);
+  doc.updated = doc.updatedAt.slice(0, 10);
+  times[doc.source] = { createdAt: doc.createdAt, updatedAt: doc.updatedAt, hash: doc.hash };
+}
+fs.mkdirSync(path.dirname(timesPath), { recursive: true });
+writeIfChanged(timesPath, JSON.stringify(times, null, 2) + "\n");
+
 /* 每篇正文单独成文件，文件名用 slug 的短哈希，新增/改名不互相覆盖 */
 const docId = (slug) => crypto.createHash("sha1").update(slug, "utf8").digest("hex").slice(0, 10);
 const withSource = (html, source) => `<!-- source: ${source} -->\n<!-- source-root: node.js -->\n${html}`;
@@ -888,8 +924,10 @@ const sourceComment = (source) => `<!-- source: ${source} -->\n<!-- source-root:
 
 const indexDocs = docs.map((doc) => {
   const id = docId(doc.slug);
-  const htmlFile = `doc-${id}.html`;
-  const contentFile = `content/${id}.js`;
+  const [cy, cm, cd] = doc.created.split("-");
+  const dateDir = `${cy}/${cm}/${cd}`;
+  const htmlFile = `${dateDir}/doc-${id}.html`;
+  const contentFile = `content/${dateDir}/${id}.js`;
   const payload = {
     slug: doc.slug,
     source: doc.source,
@@ -900,22 +938,24 @@ const indexDocs = docs.map((doc) => {
     html: doc.html,
     toc: doc.toc,
     chars: doc.chars,
-    updated: doc.updated,
+    created: doc.created,
+    updated: doc.updatedAt.slice(0, 16).replace("T", " "),
   };
-  fs.writeFileSync(
-    path.join(contentDir, `${id}.js`),
-    `// source: ${doc.source}\n// source-root: node.js\nwindow.__DSH_DOC = ${JSON.stringify(payload)};\n`,
-    "utf8"
+  writeIfChanged(
+    path.join(contentDir, dateDir, `${id}.js`),
+    `// source: ${doc.source}\n// source-root: node.js\nwindow.__DSH_DOC = ${JSON.stringify(payload)};\n`
   );
 
+  const assetPrefix = "../../../"; // 到 html 根（3 层）
+const assetRoot = "../../../../";   // 到 node.js 根（4 层）
   const page = `${sourceComment(doc.source)}${head(`${doc.title} · Node.js 笔记`)}
 <body class="reader-page">
 <header class="topbar">
-  <a class="topbar-back" href="index.html?v=${BUILD_ID}">← 目录</a>
+  <a class="topbar-back" href="${assetPrefix}index.html?v=${BUILD_ID}">← 目录</a>
   <span class="topbar-title">Node.js 笔记</span>
   <div class="topbar-actions">
-    <a class="icon-btn" href="${subject.home}" title="返回 Node.js 博客">← 博客</a>
-    <a class="icon-btn" href="${subject.siteHome}" title="返回网站主页">⌂ 主页</a>
+    <a class="icon-btn" href="${assetPrefix}${subject.home}" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="${assetPrefix}${subject.siteHome}" title="返回网站主页">⌂ 主页</a>
   </div>
 </header>
 <main class="reader-shell reader-single">
@@ -923,21 +963,21 @@ const indexDocs = docs.map((doc) => {
     <header class="doc-head">
       <span class="card-tag">${escapeHtml(doc.category)}</span>
       <h1>${escapeHtml(doc.title)}</h1>
-      <div class="doc-meta">数据来源：${escapeHtml(doc.source)} · 更新于 ${doc.updated}</div>
+      <div class="doc-meta">数据来源：${escapeHtml(doc.source)} · 创建 ${doc.created} · 更新于 ${doc.updatedAt.slice(0, 16).replace("T", " ")}</div>
     </header>
     <article class="doc">${doc.html}</article>
   </div>
 </main>
 <footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：${escapeHtml(doc.source)}</span></footer>
-<script src="../共享配置/vendor/katex/katex.min.js?v=${ASSET_VERSION}"></script>
-<script src="../共享配置/vendor/katex/auto-render.min.js?v=${ASSET_VERSION}"></script>
+<script src="${assetRoot}共享配置/vendor/katex/katex.min.js?v=${ASSET_VERSION}"></script>
+<script src="${assetRoot}共享配置/vendor/katex/auto-render.min.js?v=${ASSET_VERSION}"></script>
 <script>
 try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
 </script>
 </body>
 </html>
-`;
-  fs.writeFileSync(path.join(OUTPUT_DIR, htmlFile), page, "utf8");
+`.replace(/href="\.\.\/共享配置\//g, `href="${assetRoot}共享配置/`).replace(/src="\.\.\/共享配置\//g, `src="${assetRoot}共享配置/`);
+  writeIfChanged(path.join(OUTPUT_DIR, htmlFile), page);
 
   return {
     slug: doc.slug,
@@ -949,7 +989,8 @@ try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",di
     summary: doc.summary,
     headings: doc.toc.map((item) => item.text).join(" "),
     chars: doc.chars,
-    updated: doc.updated,
+    created: doc.created,
+    updated: doc.updatedAt.slice(0, 16).replace("T", " "),
     kind: doc.kind,
     file: contentFile,
     htmlFile,

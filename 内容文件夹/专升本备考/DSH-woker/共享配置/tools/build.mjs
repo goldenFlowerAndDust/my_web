@@ -27,7 +27,7 @@ const SITE_HOME = path
   .split(path.sep)
   .join("/");
 /* 每次构建的唯一标记：给 data.js 加查询串，防止浏览器拿旧的索引数据 */
-const BUILD_ID = String(Date.now());
+let BUILD_ID = String(Date.now());
 const ASSET_VERSION = (() => {
   const files = [
     path.join(SHARED_DIR, "css", "notes.css"),
@@ -678,6 +678,9 @@ const collectSubject = (subject) => {
       toc: rendered.toc,
       chars: rawText.replace(/\s/g, "").length,
       updated: stat.mtime.toISOString().slice(0, 10),
+      mtime: stat.mtime.toISOString(),
+      birthtime: stat.birthtime ? stat.birthtime.toISOString() : "",
+      hash: crypto.createHash("sha256").update(rawText, "utf8").digest("hex"),
       kind: isSql ? "SQL" : "笔记",
       order: 0,
     };
@@ -728,7 +731,7 @@ const head = (title, extra = "") => `<!DOCTYPE html>
 <link rel="stylesheet" href="../共享配置/css/notes.css?v=${ASSET_VERSION}">
 ${extra}</head>`;
 
-const buildIndex = (subject, docs, generatedAt) => `${head(`${subject.name} · DSH 笔记`)}
+const buildIndex = (subject, docs, version) => `${head(`${subject.name} · DSH 笔记`)}
 <body class="index-page">
 <div class="index-shell">
   <header class="hero">
@@ -743,7 +746,7 @@ ${subject.areas
     <p id="hero-desc">${subject.description}</p>
     <div class="hero-stats" id="hero-stats">
       <div class="stat"><strong>${docs.length}</strong><span>篇笔记</span></div>
-      <div class="stat"><strong>${generatedAt}</strong><span>最近构建</span></div>
+      <div class="stat"><strong>${version}</strong><span>内容版本</span></div>
     </div>
   </header>
 
@@ -826,7 +829,7 @@ ${subject.areas
 <button class="back-top" type="button" aria-label="返回顶部">↑</button>
 <footer class="page-footer">
   <span>专升本 · 笔记站</span>
-  <span>生成于 ${generatedAt}</span>
+  <span>生成版本 ${version}</span>
 </footer>
 
 <script src="./data.js?v=${BUILD_ID}"></script>
@@ -844,7 +847,7 @@ const buildView = (subject) => `${head(`阅读 · ${subject.name} · DSH 笔记`
   <div class="topbar-actions">
     <a class="icon-btn" href="index.html?v=${BUILD_ID}" title="返回笔记目录">← 目录</a>
     <a class="icon-btn" id="subject-home" href="${subject.siteHome}" title="返回科目主页" hidden>← 科目主页</a>
-    <a class="icon-btn" href="${subject.siteHome}" title="返回网站主页">⌂ 主页</a>
+    <a class="icon-btn" href="../../../${subject.siteHome}" title="返回网站主页">⌂ 主页</a>
     <button class="icon-btn" id="toc-toggle" type="button" aria-label="展开页内目录">页内</button>
     <button class="icon-btn" id="font" type="button" aria-label="切换字号">AM</button>
     <button class="icon-btn" id="print" type="button" aria-label="打印">打印</button>
@@ -887,6 +890,16 @@ const buildView = (subject) => `${head(`阅读 · ${subject.name} · DSH 笔记`
    4. 主流程
    -------------------------------------------------------------------------- */
 
+/* 内容没变就不写：保住生成物原 mtime，连续构建不刷新时间 */
+const writeIfChanged = (target, content) => {
+  try {
+    if (fs.existsSync(target) && fs.readFileSync(target, "utf8") === content) return false;
+  } catch { /* 读不到就当要写 */ }
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.writeFileSync(target, content, "utf8");
+  return true;
+};
+
 const generatedAt = now();
 fs.mkdirSync(OUTPUT_DIR, { recursive: true });
 const contentDir = path.join(OUTPUT_DIR, "content");
@@ -906,6 +919,27 @@ const subject = SUBJECTS[0];
 const docs = collectSubject(subject);
 docs.forEach((doc, index) => { doc.order = index; });
 
+/* 双时间：createdAt 第一次创建，updatedAt 最后一次内容变化。
+   清单持久化，构建本身不刷新创建时间。 */
+const timesPath = path.join(OUTPUT_DIR, "_meta", "file-times.json");
+let times = {};
+try { times = JSON.parse(fs.readFileSync(timesPath, "utf8")); } catch { times = {}; }
+for (const doc of docs) {
+  const old = times[doc.source] || {};
+  const birth = doc.birthtime && !doc.birthtime.startsWith("1970") ? doc.birthtime : doc.mtime;
+  doc.createdAt = old.createdAt || birth;
+  doc.updatedAt = old.hash && old.hash === doc.hash ? (old.updatedAt || doc.mtime) : doc.mtime;
+  if (doc.updatedAt < doc.createdAt) doc.updatedAt = doc.createdAt;
+  doc.created = doc.createdAt.slice(0, 10);
+  doc.updated = doc.updatedAt.slice(0, 10);
+  doc.updatedFull = doc.updatedAt.slice(0, 16).replace("T", " ");
+  times[doc.source] = { createdAt: doc.createdAt, updatedAt: doc.updatedAt, hash: doc.hash };
+}
+writeIfChanged(timesPath, JSON.stringify(times, null, 2) + "\n");
+
+/* 版本号取内容指纹，不用时间戳：内容没变，生成物就完全一致 */
+BUILD_ID = crypto.createHash("sha1").update(docs.map((doc) => doc.hash).join("|")).digest("hex").slice(0, 10);
+
 /* 每篇正文单独成文件，文件名用 slug 的短哈希，新增/改名不互相覆盖 */
 const docId = (slug) => crypto.createHash("sha1").update(slug, "utf8").digest("hex").slice(0, 10);
 const withSource = (html, source) => `<!-- source: ${source} -->\n<!-- source-root: 专升本备考/DSH-woker -->\n${html}`;
@@ -913,8 +947,10 @@ const sourceComment = (source) => `<!-- source: ${source} -->\n<!-- source-root:
 
 const indexDocs = docs.map((doc) => {
   const id = docId(doc.slug);
-  const htmlFile = `doc-${id}.html`;
-  const contentFile = `content/${id}.js`;
+  const [cy, cm, cd] = doc.created.split("-");
+  const dateDir = `${cy}/${cm}/${cd}`;
+  const htmlFile = `${dateDir}/doc-${id}.html`;
+  const contentFile = `content/${dateDir}/${id}.js`;
   const payload = {
     slug: doc.slug,
     source: doc.source,
@@ -925,12 +961,13 @@ const indexDocs = docs.map((doc) => {
     html: doc.html,
     toc: doc.toc,
     chars: doc.chars,
+    created: doc.created,
     updated: doc.updated,
+    updatedFull: doc.updatedFull,
   };
-  fs.writeFileSync(
-    path.join(contentDir, `${id}.js`),
-    `// source: ${doc.source}\n// source-root: 专升本备考/DSH-woker\nwindow.__DSH_DOC = ${JSON.stringify(payload)};\n`,
-    "utf8"
+  writeIfChanged(
+    path.join(OUTPUT_DIR, contentFile),
+    `// source: ${doc.source}\n// source-root: 专升本备考/DSH-woker\nwindow.__DSH_DOC = ${JSON.stringify(payload)};\n`
   );
 
   const page = `${sourceComment(doc.source)}${head(`${doc.title} · 专升本 笔记`)}
@@ -939,8 +976,8 @@ const indexDocs = docs.map((doc) => {
   <a class="topbar-back" href="index.html?v=${BUILD_ID}">← 目录</a>
   <span class="topbar-title">专升本 笔记</span>
   <div class="topbar-actions">
-    <a class="icon-btn" href="${areaHome(doc.area)}" title="返回${doc.area}主页">← ${doc.area}主页</a>
-    <a class="icon-btn" href="${subject.siteHome}" title="返回网站主页">⌂ 主页</a>
+    <a class="icon-btn" href="../../../${areaHome(doc.area)}" title="返回${doc.area}主页">← ${doc.area}主页</a>
+    <a class="icon-btn" href="../../../${subject.siteHome}" title="返回网站主页">⌂ 主页</a>
   </div>
 </header>
 <main class="reader-shell reader-single">
@@ -948,7 +985,7 @@ const indexDocs = docs.map((doc) => {
     <header class="doc-head">
       <span class="card-tag">${escapeHtml(doc.category)}</span>
       <h1>${escapeHtml(doc.title)}</h1>
-      <div class="doc-meta">数据来源：${escapeHtml(doc.source)} · 更新于 ${doc.updated}</div>
+      <div class="doc-meta">数据来源：${escapeHtml(doc.source)} · 创建 ${doc.created} · 更新于 ${doc.updatedFull}${doc.created !== doc.updated ? " · 已更新" : ""}</div>
     </header>
     <article class="doc">${doc.html}</article>
   </div>
@@ -961,8 +998,10 @@ try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",di
 </script>
 </body>
 </html>
-`;
-  fs.writeFileSync(path.join(OUTPUT_DIR, htmlFile), page, "utf8");
+`.replace(/href="\.\.\/共享配置\//g, 'href="../../../../共享配置/')
+  .replace(/src="\.\.\/共享配置\//g, 'src="../../../../共享配置/')
+  .replace(/href="index\.html\?v=/g, 'href="../../../index.html?v=');
+  writeIfChanged(path.join(OUTPUT_DIR, htmlFile), page);
 
   return {
     slug: doc.slug,
@@ -974,7 +1013,9 @@ try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",di
     summary: doc.summary,
     headings: doc.toc.map((item) => item.text).join(" "),
     chars: doc.chars,
+    created: doc.created,
     updated: doc.updated,
+    updatedFull: doc.updatedFull,
     kind: doc.kind,
     file: contentFile,
     htmlFile,
@@ -992,14 +1033,13 @@ const data = {
     AREAS.map((area) => [area.name, { label: area.label, home: area.home }])
   ),
   areas: AREAS.map((area) => area.name),
-  generatedAt,
   buildId: BUILD_ID,
   docs: indexDocs,
 };
-fs.writeFileSync(path.join(OUTPUT_DIR, "data.json"), JSON.stringify(data, null, 2), "utf8");
-fs.writeFileSync(path.join(OUTPUT_DIR, "data.js"), "// source: 共享配置/配置.json\n// source-root: 专升本备考/DSH-woker\nwindow.DSH_INDEX = " + JSON.stringify(data) + ";\n", "utf8");
-fs.writeFileSync(path.join(OUTPUT_DIR, "index.html"), withSource(buildIndex(subject, docs, generatedAt), "共享配置/配置.json"), "utf8");
+writeIfChanged(path.join(OUTPUT_DIR, "data.json"), JSON.stringify(data, null, 2));
+writeIfChanged(path.join(OUTPUT_DIR, "data.js"), "// source: 共享配置/配置.json\n// source-root: 专升本备考/DSH-woker\nwindow.DSH_INDEX = " + JSON.stringify(data) + ";\n");
+writeIfChanged(path.join(OUTPUT_DIR, "index.html"), withSource(buildIndex(subject, docs, BUILD_ID), "共享配置/配置.json"));
 const viewHtml = buildView(subject).replace("</head>", `<script>if (!location.hash.startsWith("#doc=")) location.replace("index.html?v=${BUILD_ID}");</script></head>`);
-fs.writeFileSync(path.join(OUTPUT_DIR, "view.html"), withSource(viewHtml, "共享配置/配置.json"), "utf8");
+writeIfChanged(path.join(OUTPUT_DIR, "view.html"), withSource(viewHtml, "共享配置/配置.json"));
 
 console.log(`✓ 专升本：${docs.length} 篇，输出 ${path.relative(ROOT, OUTPUT_DIR)}/，索引 ${(fs.statSync(path.join(OUTPUT_DIR, "data.js")).size / 1024).toFixed(1)} KB`);

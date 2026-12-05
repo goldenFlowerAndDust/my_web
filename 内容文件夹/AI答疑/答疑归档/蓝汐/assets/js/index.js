@@ -33,6 +33,7 @@
   const resultEl = document.getElementById("resultInfo");
   const todayBtn = document.getElementById("todayBanner");
   /* 日期控件：新模板里写死在 HTML 里；旧页面（答疑归档）没有，就由脚本自己造 */
+  let dateModeEl = document.getElementById("filter-date-mode");
   let yearEl = document.getElementById("filter-year");
   let monthEl = document.getElementById("filter-month");
   let dayBtn = document.getElementById("filter-day");
@@ -92,6 +93,7 @@
   const docShort = (doc) => doc.short || docCategory(doc).split("——")[0];
   const docTag = (doc) => docArea(doc) + (doc.kind === "SQL" ? " · SQL" : "");
   const dateOf = (doc) => String(doc.updated || "").slice(0, 10);
+  const createdOf = (doc) => String(doc.created || doc.updated || "").slice(0, 10);
   const hasArea = DATA.docs.some((doc) => Boolean(doc.area));
 
   const todayKey = () => {
@@ -130,7 +132,7 @@
   let activeArea = "全部";     // 顶层分类
   let activeGroup = "";        // 内层文件夹（空 = 全部分组）
   let activeType = "all";      // all / 笔记 / SQL
-  const dateFilter = { year: "", month: "", day: "" };
+  const dateFilter = { mode: "updated", year: "", month: "", day: "" };
   let activeSort = "default";  // default / updated / title
   let queryTerms = [];
   let areaNodes = [];
@@ -210,7 +212,7 @@
     return true;
   };
 
-  const matchesDate = (card) => dateMatches(card.dataset.updated);
+  const matchesDate = (card) => dateMatches(dateFilter.mode === "created" ? card.dataset.created : card.dataset.updated);
 
   const matchesCard = (card) => {
     if (activeArea !== "全部" && card.dataset.area !== activeArea) return false;
@@ -230,11 +232,13 @@
     const area = docArea(doc);
     const category = docCategory(doc);
     const kind = doc.kind || "";
+    const created = createdOf(doc);
     const updated = dateOf(doc);
 
     card.dataset.area = area;
     card.dataset.category = category;
     card.dataset.kind = kind;
+    card.dataset.created = created;
     card.dataset.updated = updated;
     card.dataset.title = String(doc.title || "").toLocaleLowerCase("zh-CN");
     card.dataset.path = String(doc.source || "").toLocaleLowerCase("zh-CN");
@@ -270,6 +274,7 @@
       ${appendLine}
       <span class="card-meta">
         <span>${words}</span>
+        <span>创建 ${esc(created)}</span>
         <span>更新时间 ${esc(updated)}</span>
       </span>`;
     return card;
@@ -481,6 +486,7 @@
     wrap.id = "dateFilter";
     wrap.innerHTML = [
       "<span>日期</span>",
+      '<select id="filter-date-mode" aria-label="日期类型"><option value="updated">修改日期</option><option value="created">初始日期</option></select>',
       '<input id="filter-year" type="number" min="2000" max="2100" placeholder="年" aria-label="筛选年份" list="filter-year-options">',
       '<datalist id="filter-year-options"></datalist>',
       '<select id="filter-month" aria-label="筛选月份"><option value="">全部月</option>',
@@ -496,6 +502,7 @@
     ].join("");
 
     toolbarEl.insertBefore(wrap, chipsEl || null);
+    dateModeEl = document.getElementById("filter-date-mode");
     yearEl = document.getElementById("filter-year");
     monthEl = document.getElementById("filter-month");
     dayBtn = document.getElementById("filter-day");
@@ -505,6 +512,19 @@
   };
 
   ensureDateControls();
+
+  if (dateModeEl) {
+    dateModeEl.addEventListener("change", () => {
+      dateFilter.mode = dateModeEl.value === "created" ? "created" : "updated";
+      dateFilter.year = "";
+      dateFilter.month = "";
+      dateFilter.day = "";
+      if (yearEl) yearEl.value = "";
+      if (monthEl) monthEl.value = "";
+      updateDateDays();
+      applyFilter();
+    });
+  }
 
   /* 类型筛选只有真的存在多种类型（如笔记 + SQL）时才有意义 */
   if (typeEl) {
@@ -521,7 +541,7 @@
 
   /* ---------- 年 / 月 / 日筛选 ---------- */
   const yearOptions = [...new Set(
-    DATA.docs.map((doc) => dateOf(doc).slice(0, 4)).filter(Boolean)
+    DATA.docs.flatMap((doc) => [createdOf(doc).slice(0, 4), dateOf(doc).slice(0, 4)]).filter(Boolean)
   )].sort().reverse();
 
   if (yearListEl) {
@@ -545,7 +565,7 @@
     dateFilter.month = month;
     const days = [...new Set(
       DATA.docs
-        .map((doc) => dateOf(doc))
+        .map((doc) => dateFilter.mode === "created" ? createdOf(doc) : dateOf(doc))
         .filter((date) => date && (!year || date.slice(0, 4) === year) && (!month || date.slice(5, 7) === month))
         .map((date) => date.slice(8, 10))
     )].sort();

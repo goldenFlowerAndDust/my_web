@@ -871,6 +871,18 @@ def now_text() -> str:
     return datetime.now().strftime("%Y-%m-%d %H:%M")
 
 
+def write_if_changed(path: Path, text: str) -> bool:
+    """内容没变就不写，保留原文件的创建/修改时间。"""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        if path.exists() and path.read_text(encoding="utf-8") == text:
+            return False
+    except OSError:
+        pass
+    path.write_text(text, encoding="utf-8")
+    return True
+
+
 def archive_subject(subject: str, cfg: dict) -> dict:
     root = BASE / cfg["dir"]
     root.mkdir(parents=True, exist_ok=True)
@@ -878,6 +890,12 @@ def archive_subject(subject: str, cfg: dict) -> dict:
 
     content_dir = root / "content"
     content_dir.mkdir(exist_ok=True)
+    old_docs = {}
+    try:
+        old_index = json.loads((root / "data.json").read_text(encoding="utf-8"))
+        old_docs = {str(d.get("slug") or ""): d for d in old_index.get("docs", []) if isinstance(d, dict)}
+    except (OSError, ValueError):
+        old_docs = {}
 
     docs = []
     keep = set()
@@ -890,11 +908,14 @@ def archive_subject(subject: str, cfg: dict) -> dict:
 
         md_text = build_markdown(cfg["label"], date, by_date[date])
         md_path = day_dir / f"{date}.md"   # 完整日期，文件夹和文件都能一眼对上
-        md_path.write_text(md_text, encoding="utf-8")
+        md_changed = write_if_changed(md_path, md_text)
         md_keep.add(md_path)
 
-        body_html, toc = md_to_html(md_text)
         slug = f"{y}/{m}/{d}"
+        old_doc = old_docs.get(slug, {})
+        updated = now_text() if md_changed else str(old_doc.get("updated") or date)
+
+        body_html, toc = md_to_html(md_text)
 
         topics = sorted({(c.get("topic") or c.get("mode") or "未分类") for c in by_date[date]})
         first_q = (by_date[date][0].get("first_q") or "") if by_date[date] else ""
@@ -929,17 +950,15 @@ def archive_subject(subject: str, cfg: dict) -> dict:
             "html": banner + body_html,
             "toc": toc,
             "chars": len(re.sub(r"\s+", "", md_text)),
-            "updated": date,
+            "updated": updated,
             "topics": topics,
             "count": len(by_date[date]),
         }
         js_dir = content_dir / y / m
         js_dir.mkdir(parents=True, exist_ok=True)
         js_path = js_dir / f"{date}.js"
-        js_path.write_text(
-            "window.__DSH_DOC = " + js_safe(json.dumps(payload, ensure_ascii=False)) + ";\n",
-            encoding="utf-8",
-        )
+        js_text = "window.__DSH_DOC = " + js_safe(json.dumps(payload, ensure_ascii=False)) + ";\n"
+        write_if_changed(js_path, js_text)
         keep.add(js_path)
         docs.append({
             "slug": slug,
@@ -947,7 +966,7 @@ def archive_subject(subject: str, cfg: dict) -> dict:
             "category": payload["category"],
             "summary": summary,
             "chars": payload["chars"],
-            "updated": date,
+            "updated": updated,
             "file": f"content/{y}/{m}/{date}.js",
             "append": append_note,
         })
@@ -983,11 +1002,12 @@ def archive_subject(subject: str, cfg: dict) -> dict:
         "generatedAt": generated_at,
         "docs": docs,
     }
-    (root / "data.js").write_text(
-        "window.DSH_INDEX = " + js_safe(json.dumps(index_data, ensure_ascii=False)) + ";\n", encoding="utf-8")
-    (root / "data.json").write_text(json.dumps(index_data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    (root / "index.html").write_text(build_index(cfg, len(docs), generated_at), encoding="utf-8")
-    (root / "view.html").write_text(build_view(cfg), encoding="utf-8")
+    write_if_changed(
+        root / "data.js",
+        "window.DSH_INDEX = " + js_safe(json.dumps(index_data, ensure_ascii=False)) + ";\n")
+    write_if_changed(root / "data.json", json.dumps(index_data, ensure_ascii=False, indent=1) + "\n")
+    write_if_changed(root / "index.html", build_index(cfg, len(docs), generated_at))
+    write_if_changed(root / "view.html", build_view(cfg))
     return {"subject": subject, "days": len(docs), "removed": removed,
             "records": sum(len(v) for v in by_date.values())}
 

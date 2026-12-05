@@ -1,0 +1,83 @@
+<!-- source: 笔记/回顾数据库/创建-回顾数据库.sql -->
+<!-- source-root: MySql -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>创建-回顾数据库 · MySQL 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/css/mysql-notes.css?v=0ec48a3a09">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("programmingTutor.theme")||"dark"}catch(e){}</script>
+</head>
+<body class="doc-page">
+<script>if (location.search.includes("embed=1")) document.body.classList.add("is-embed");</script>
+<nav class="topbar">
+  <a class="topbar-back" href="../../../index.html?v=0ec48a3a09">← 目录</a>
+  <span class="topbar-title">创建-回顾数据库</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/MySQL博客.html" title="返回 MySQL 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+    <button class="icon-btn" type="button" data-theme-toggle>亮色</button>
+  </div>
+</nav>
+<main class="doc-page">
+  <header class="doc-head">
+    <div>
+      <span class="hero-kicker">笔记 · 回顾数据库</span>
+      <h1>创建-回顾数据库</h1>
+      <div class="doc-meta">
+        <span>来源：笔记/回顾数据库/创建-回顾数据库.sql</span>
+        <span>2 行</span>
+        <span>创建 2026-11-17</span>
+        <span>更新 2026-11-17 07:22</span>
+      </div>
+    </div>
+  </header>
+  <section class="sql-card">
+    <div class="sql-toolbar">
+      <span class="sql-file">笔记/回顾数据库/创建-回顾数据库.sql</span>
+      <button class="copy-btn" type="button" id="copy-sql">复制 SQL</button>
+    </div>
+    <pre class="sql-code" id="sql-code"><div class="sql-line"><span class="ln">1</span><code><span class="sql-comment">-- 回顾数据库</span></code></div>
+<div class="sql-line"><span class="ln">2</span><code><span class="sql-keyword">create</span> <span class="sql-keyword">DataBase</span> <span class="sql-keyword">if</span> <span class="sql-keyword">not</span> <span class="sql-keyword">EXISTS</span> <span class="sql-string">`回顾数据库`</span>;</code></div></pre>
+    <textarea id="sql-raw" hidden>-- 回顾数据库
+create DataBase if not EXISTS `回顾数据库`;</textarea>
+  </section>
+  <footer class="doc-foot">
+    <span><a href="doc-90df1a5496.html?v=0ec48a3a09">← 数据库注意事项</a></span>
+    <span><a href="doc-c7352b6bd1.html?v=0ec48a3a09">回顾创建表 →</a></span>
+  </footer>
+</main>
+<script>
+(() => {
+  const root = document.documentElement, KEY = "programmingTutor.theme";
+  const apply = (theme) => {
+    root.dataset.theme = theme === "light" ? "light" : "dark";
+    document.querySelectorAll("[data-theme-toggle]").forEach((b) => { b.textContent = root.dataset.theme === "dark" ? "亮色" : "暗色"; });
+  };
+  apply(localStorage.getItem(KEY) || root.dataset.theme || "dark");
+  document.querySelectorAll("[data-theme-toggle]").forEach((b) => b.addEventListener("click", () => {
+    const next = root.dataset.theme === "dark" ? "light" : "dark";
+    localStorage.setItem(KEY, next); apply(next);
+  }));
+})();
+</script>
+<script>
+document.getElementById("copy-sql")?.addEventListener("click", async () => {
+  const raw = document.getElementById("sql-raw").value;
+  try { await navigator.clipboard.writeText(raw); document.getElementById("copy-sql").textContent = "已复制"; setTimeout(() => document.getElementById("copy-sql").textContent = "复制 SQL", 1300); }
+  catch (e) { document.getElementById("copy-sql").textContent = "复制失败"; }
+});
+if (location.search.includes("embed=1")) {
+  document.querySelectorAll(".doc-foot a").forEach((a) => {
+    try {
+      const url = new URL(a.href, location.href);
+      url.searchParams.set("embed", "1");
+      a.href = url.href;
+    } catch (e) { /* file:// 下新旧浏览器都可忽略 */ }
+  });
+}
+</script>
+</body>
+</html>

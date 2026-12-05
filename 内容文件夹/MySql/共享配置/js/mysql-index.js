@@ -25,8 +25,10 @@
   const yearListEl = document.getElementById("filter-year-options");
   const latestEl = document.getElementById("latestLink");
   const resetEl = document.getElementById("resetFilters");
+  const modeEl = document.getElementById("date-mode");
 
   let activeArea = "全部";
+  let dateMode = "created";
   const dateFilter = { year: "", month: "", day: "" };
 
   const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({
@@ -37,7 +39,12 @@
     "'": "&#39;",
   }[ch]));
 
-  const dateOf = (doc) => String(doc.updated || "").slice(0, 10);
+  /* 双时间：初始日期用 createdAt，修改日期用 updatedAt；两者都有时按模式取 */
+  const dateOf = (doc) => String(
+    dateMode === "updated"
+      ? (doc.updated || doc.created || "")
+      : (doc.created || doc.updated || "")
+  ).slice(0, 10);
   const version = DATA.buildId ? "?v=" + encodeURIComponent(DATA.buildId) : "";
   const viewHref = (slug) => "view.html" + version + "#doc=" + encodeURIComponent(slug);
 
@@ -134,6 +141,14 @@
     });
   }
 
+  if (modeEl) {
+    modeEl.addEventListener("change", () => {
+      dateMode = modeEl.value === "updated" ? "updated" : "created";
+      updateDateDays();
+      render();
+    });
+  }
+
   if (dayBtn && dayPopover) {
     dayBtn.addEventListener("click", (event) => {
       event.stopPropagation();
@@ -177,11 +192,16 @@
       const card = document.createElement("a");
       card.className = "card";
       card.href = viewHref(doc.slug);
+      const createdAt = String(doc.created || "").slice(0, 10);
+      const updatedAt = String(doc.updated || "").slice(0, 10);
+      const changed = createdAt && updatedAt && createdAt !== updatedAt;
       card.innerHTML =
         '<span class="card-tag">' + esc(doc.area) + '</span>' +
         '<h3>' + esc(doc.title) + '</h3>' +
         '<p>' + esc(doc.summary) + '</p>' +
-        '<span class="card-meta"><span>' + esc(doc.source) + '</span><span>' + doc.lines + ' 行</span></span>';
+        '<span class="card-meta"><span>' + esc(doc.source) + '</span><span>' + doc.lines + ' 行</span></span>' +
+        '<span class="card-meta card-dates"><span>创建 ' + esc(createdAt || "—") + '</span>' +
+        (changed ? '<span class="is-updated">更新 ' + esc(updatedAt) + '</span>' : '') + '</span>';
       grid.appendChild(card);
     });
     return grid;

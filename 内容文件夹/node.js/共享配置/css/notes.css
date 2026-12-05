@@ -697,6 +697,8 @@ html[data-theme="dark"] .today-banner {
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
 }
+/* 没有页内目录时（.toc 被 reader.js 隐藏），正文跨满整行，别挤在 248px 那一列 */
+.toc[hidden] + .doc-wrap { grid-column: 1 / -1; }
 
 .doc-head { padding-bottom: 16px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
 .doc-head h1 {
