@@ -86,7 +86,7 @@
   const docCategory = (doc) => doc.category || "未分类";
   const docArea = (doc) => doc.area || "未分类";
   const docShort = (doc) => doc.short || docCategory(doc).split("——")[0];
-  const docTag = (doc) => docArea(doc) + (doc.kind === "SQL" ? " · SQL" : "");
+  const docTag = (doc) => docArea(doc);   // 文件类型改由 card-kind 徽标显示
   const dateOf = (doc) => String(doc.updated || "").slice(0, 10);
 
   const todayKey = () => {
@@ -109,7 +109,7 @@
       [String(DATA.docs.length), "篇笔记"],
       [String(areaNames.length), "个分类"],
       [chars >= 10000 ? (chars / 10000).toFixed(1) + " 万" : String(chars), "总字数"],
-      [DATA.generatedAt || "—", "最近构建"],
+      [DATA.buildId || "—", "内容版本"],
     ];
     statsEl.innerHTML = items
       .map(([value, label]) => `<div class="stat"><strong>${value}</strong><span>${label}</span></div>`)
@@ -124,7 +124,10 @@
   /* ---------- 状态 ---------- */
   let activeArea = "全部";     // 顶层分类
   let activeGroup = "";        // 内层文件夹（空 = 全部分组）
-  let activeType = "all";      // all / 笔记 / SQL
+  let activeType = "all";
+  let typeMode = "strict";            // strict=只显示该类型；group=显示含该类型的整组
+  const typeModeEl = document.getElementById("typeMode");
+  let typeGroupCategories = new Set();      // all / 笔记 / SQL
   const dateFilter = { year: "", month: "", day: "" };
   let activeSort = "default";  // default / updated / title
   let queryTerms = [];
@@ -210,7 +213,11 @@
   const matchesCard = (card) => {
     if (activeArea !== "全部" && card.dataset.area !== activeArea) return false;
     if (activeGroup && card.dataset.category !== activeGroup) return false;
-    if (activeType !== "all" && card.dataset.kind !== activeType) return false;
+    if (activeType !== "all") {
+      if (typeMode === "group") {
+        if (!typeGroupCategories.has(card.dataset.category)) return false;
+      } else if (card.dataset.kind !== activeType) return false;
+    }
     if (!matchesDate(card)) return false;
     return matchesQuery(card);
   };
@@ -253,8 +260,15 @@
     const appendLine = doc.append
       ? `<span class="card-append">↳ ${doc.append}</span>`
       : "";
+    const kindClass = { "笔记": "note", "SQL": "sql", "JS": "js", "MJS": "mjs", "CJS": "cjs" }[kind] || "note";
+    const kindBadge = kind
+      ? `<span class="card-kind kind-${kindClass}">${esc(kind)}</span>`
+      : "";
     card.innerHTML = `
-      <span class="card-tag">${esc(docTag(doc))}</span>
+      <span class="card-head">
+        <span class="card-tag">${esc(docTag(doc))}</span>
+        ${kindBadge}
+      </span>
       <h3>${esc(doc.title)}</h3>
       <p>${esc(doc.summary || "（暂无摘要）")}</p>
       ${appendLine}
@@ -287,6 +301,15 @@
   /* ---------- 筛选 ---------- */
   const applyFilter = () => {
     queryTerms = parseQuery(searchEl ? searchEl.value : "");
+    /* 包含组模式：先找出含该类型文件的分类，再显示这些分类的全部文件 */
+    typeGroupCategories = new Set();
+    if (activeType !== "all" && typeMode === "group") {
+      areaNodes.forEach((areaEl) => {
+        areaEl.querySelectorAll(".card").forEach((card) => {
+          if (card.dataset.kind === activeType) typeGroupCategories.add(card.dataset.category);
+        });
+      });
+    }
     let visible = 0;
 
     areaNodes.forEach((areaEl) => {
@@ -315,7 +338,8 @@
         Boolean(activeGroup) ||
         activeType !== "all" ||
         Boolean(dateFilter.year || dateFilter.month || dateFilter.day);
-      resultEl.textContent = filtering ? `找到 ${visible} 篇` : `共 ${DATA.docs.length} 篇`;
+      const typeNote = activeType !== "all" && typeMode === "group" ? `（显示含 ${activeType} 的整组）` : "";
+      resultEl.textContent = filtering ? `找到 ${visible} 篇${typeNote}` : `共 ${DATA.docs.length} 篇`;
     }
 
     if (emptyEl) emptyEl.classList.toggle("is-visible", visible === 0);
@@ -455,6 +479,12 @@
   if (typeEl) {
     typeEl.addEventListener("change", () => {
       activeType = typeEl.value;
+      applyFilter();
+    });
+  }
+  if (typeModeEl) {
+    typeModeEl.addEventListener("change", () => {
+      typeMode = typeModeEl.value === "group" ? "group" : "strict";
       applyFilter();
     });
   }

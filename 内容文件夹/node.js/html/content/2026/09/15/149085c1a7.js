@@ -1,0 +1,3 @@
+// source: 课堂/第二节课/main.js
+// source-root: node.js
+window.__DSH_DOC = {"slug":"课堂/第二节课/main","source":"课堂/第二节课/main.js","title":"main","area":"课堂","category":"第二节课","short":"第二节课","html":"<pre class=\"node-sql\"><code><span class=\"sql-keyword\">let</span> <span class=\"sql-ident\">price</span> <span class=\"sql-operator\">=</span> <span class=\"sql-function\">require</span>(<span class=\"sql-string\">'./price'</span>)\n\n<span class=\"sql-function\">console</span>.<span class=\"sql-ident\">log</span>(<span class=\"sql-ident\">price</span>.<span class=\"sql-ident\">sumprice</span>(<span class=\"sql-number\">50</span>,<span class=\"sql-number\">30</span>))</code></pre>","toc":[],"chars":61,"created":"2026-09-15","updated":"2026-09-15 13:25"};

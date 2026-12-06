@@ -23,7 +23,7 @@ const SITE_HOME = path
   .split(path.sep)
   .join("/");
 /* 每次构建的唯一标记：给 data.js 加查询串，防止浏览器拿旧的索引数据 */
-const BUILD_ID = String(Date.now());
+let BUILD_ID = String(Date.now());
 
 /* 内容没变就不写，保留原文件时间。 */
 const writeIfChanged = (file, text) => {
@@ -481,7 +481,7 @@ const walk = (dir, base = dir, list = []) => {
     if (entry.isDirectory()) {
       if (EXCLUDES.has(entry.name)) continue;
       walk(full, base, list);
-    } else if (/\.(md|sql)$/i.test(entry.name) && !EXCLUDES.has(entry.name)) {
+    } else if (/\.(md|sql|js|mjs|cjs)$/i.test(entry.name) && !EXCLUDES.has(entry.name)) {
       list.push(path.relative(base, full));
     }
   }
@@ -625,6 +625,63 @@ const renderSql = (sql) => {
   const state = { block: false };
   return `<pre class="node-sql"><code>${sql.replace(/\r\n/g, "\n").split("\n").map((line) => sqlLine(line, state)).join("\n")}</code></pre>`;
 };
+/* JS/TS 高亮：复用 SQL 那套 CSS 类名（sql-*），样式一致，不另加 CSS */
+const JS_KEYWORDS = new Set("const let var function return if else for while do switch case break continue class extends new this super try catch finally throw typeof instanceof in of delete void yield async await import export from default static get set null undefined true false".split(/\s+/));
+const JS_BUILTINS = new Set("console require module exports process JSON Math Promise Array Object String Number Boolean Date RegExp Map Set WeakMap WeakSet Symbol fetch setTimeout setInterval clearTimeout clearInterval Buffer global __dirname __filename".split(/\s+/));
+const jsLine = (line, state) => {
+  let out = "";
+  let i = 0;
+  while (i < line.length) {
+    if (state.block) {
+      const end = line.indexOf("*/", i);
+      if (end < 0) return out + `<span class="sql-comment">${escapeSql(line.slice(i))}</span>`;
+      out += `<span class="sql-comment">${escapeSql(line.slice(i, end + 2))}</span>`;
+      i = end + 2; state.block = false; continue;
+    }
+    if (line.startsWith("/*", i)) { state.block = true; continue; }
+    if (line.startsWith("//", i)) return out + `<span class="sql-comment">${escapeSql(line.slice(i))}</span>`;
+    const ch = line[i];
+    if (ch === "'" || ch === '"' || ch === "`") {
+      let j = i + 1;
+      while (j < line.length) {
+        if (line[j] === "\\" && j + 1 < line.length) { j += 2; continue; }
+        if (line[j] === ch) { j += 1; break; }
+        j += 1;
+      }
+      out += `<span class="sql-string">${escapeSql(line.slice(i, j))}</span>`; i = j; continue;
+    }
+    if (/\d/.test(ch)) {
+      const m = line.slice(i).match(/^\d+(?:\.\d+)?/);
+      out += `<span class="sql-number">${escapeSql(m[0])}</span>`; i += m[0].length; continue;
+    }
+    if (/[A-Za-z_$]/.test(ch)) {
+      const m = line.slice(i).match(/^[A-Za-z_$][A-Za-z0-9_$]*/);
+      const word = m[0];
+      if (JS_KEYWORDS.has(word)) out += `<span class="sql-keyword">${escapeSql(word)}</span>`;
+      else if (JS_BUILTINS.has(word)) out += `<span class="sql-function">${escapeSql(word)}</span>`;
+      else out += `<span class="sql-ident">${escapeSql(word)}</span>`;
+      i += word.length; continue;
+    }
+    if (/[=<>!+\-*/%|&^~?:]/.test(ch)) { out += `<span class="sql-operator">${escapeSql(ch)}</span>`; i += 1; continue; }
+    out += escapeSql(ch); i += 1;
+  }
+  return out;
+};
+const renderJs = (code) => {
+  const state = { block: false };
+  return `<pre class="node-sql"><code>${code.replace(/\r\n/g, "\n").split("\n").map((line) => jsLine(line, state)).join("\n")}</code></pre>`;
+};
+const jsSummary = (code) => {
+  const lines = code.replace(/\r\n/g, "\n").split("\n").map((x) => x.trim()).filter(Boolean);
+  for (const line of lines) {
+    if (line.startsWith("//")) {
+      const text = line.replace(/^\/\/\s?/, "").trim();
+      if (text.length >= 4) return text.length > 96 ? text.slice(0, 96) + "…" : text;
+    }
+  }
+  return lines.find((line) => line && !line.startsWith("/*") && !line.startsWith("*")) || "JS 文件";
+};
+
 const sqlSummary = (sql) => {
   const lines = sql.replace(/\r\n/g, "\n").split("\n").map((x) => x.trim()).filter(Boolean);
   for (const line of lines) {
@@ -648,11 +705,14 @@ const collectSubject = (subject) => {
     const full = path.join(dir, relative);
     const rawText = fs.readFileSync(full, "utf8");
     const isSql = /\.sql$/i.test(relative);
+    const isCode = /\.(js|mjs|cjs)$/i.test(relative);
     const { area, category, short } = describePath(relative);
-    const slug = relative.replace(/\\/g, "/").replace(/\.(md|sql)$/i, "");
+    const slug = relative.replace(/\\/g, "/").replace(/\.(md|sql|js|mjs|cjs)$/i, "");
     const stat = fs.statSync(full);
     const rendered = isSql
       ? { html: renderSql(rawText), toc: [], title: path.basename(relative, ".sql"), summary: sqlSummary(rawText) }
+      : isCode
+        ? { html: renderJs(rawText), toc: [], title: path.basename(relative).replace(/\.(js|mjs|cjs)$/i, ""), summary: jsSummary(rawText) }
       : (() => { const r = renderMarkdown(rawText); return { ...r, summary: summarize(rawText) }; })();
 
     return {
@@ -663,7 +723,7 @@ const collectSubject = (subject) => {
       category,
       short,
       summary: rendered.summary,
-      html: isSql
+      html: isSql || isCode
         ? rendered.html
         : rebaseHtml(highlightCodeComments(rendered.html), path.dirname(full)),
       toc: rendered.toc,
@@ -672,7 +732,7 @@ const collectSubject = (subject) => {
       birthtime: stat.birthtime.toISOString(),
       mtime: stat.mtime.toISOString(),
       hash: crypto.createHash("sha1").update(rawText, "utf8").digest("hex"),
-      kind: isSql ? "SQL" : "笔记",
+      kind: isSql ? "SQL" : isCode ? (/\.cjs$/i.test(relative) ? "CJS" : /\.mjs$/i.test(relative) ? "MJS" : "JS") : "笔记",
       order: 0,
     };
   });
@@ -720,7 +780,7 @@ const head = (title, extra = "") => `<!DOCTYPE html>
 <link rel="stylesheet" href="../共享配置/css/notes.css?v=${ASSET_VERSION}">
 ${extra}</head>`;
 
-const buildIndex = (subject, docs, generatedAt) => `${head(`${subject.name} · DSH 笔记`)}
+const buildIndex = (subject, docs, version) => `${head(`${subject.name} · DSH 笔记`)}
 <body class="index-page">
 <div class="index-shell">
   <header class="hero">
@@ -733,7 +793,7 @@ const buildIndex = (subject, docs, generatedAt) => `${head(`${subject.name} · D
     <p id="hero-desc">${subject.description}</p>
     <div class="hero-stats" id="hero-stats">
       <div class="stat"><strong>${docs.length}</strong><span>篇笔记</span></div>
-      <div class="stat"><strong>${generatedAt}</strong><span>最近构建</span></div>
+      <div class="stat"><strong>${version}</strong><span>内容版本</span></div>
     </div>
   </header>
 
@@ -753,7 +813,14 @@ const buildIndex = (subject, docs, generatedAt) => `${head(`${subject.name} · D
         <option value="all">全部</option>
         <option value="笔记">笔记</option>
         <option value="SQL">SQL</option>
+          <option value="JS">JS</option>
+          <option value="MJS">MJS</option>
+          <option value="CJS">CJS</option>
       </select>
+        <select id="typeMode" title="严格只显示该类型文件；包含组显示含该类型文件的整组">
+          <option value="strict">严格筛选</option>
+          <option value="group">包含组</option>
+        </select>
     </label>
     <div class="date-filter" id="dateFilter">
       <span>日期</span>
@@ -820,7 +887,7 @@ const buildIndex = (subject, docs, generatedAt) => `${head(`${subject.name} · D
 <button class="back-top" type="button" aria-label="返回顶部">↑</button>
 <footer class="page-footer">
   <span>Node.js · ${subject.name}</span>
-  <span>生成于 ${generatedAt}</span>
+  <span>生成版本 ${version}</span>
 </footer>
 
 <script src="./data.js?v=${BUILD_ID}"></script>
@@ -899,6 +966,8 @@ for (const name of fs.readdirSync(OUTPUT_DIR)) {
 const subject = SUBJECTS[0];
 const docs = collectSubject(subject);
 docs.forEach((doc, index) => { doc.order = index; });
+/* 版本号取内容指纹，不用时间戳：内容没变，生成物就完全一致 */
+BUILD_ID = crypto.createHash("sha1").update(docs.map((d) => d.hash).join("|")).digest("hex").slice(0, 10);
 
 /* 双时间：createdAt 第一次创建，updatedAt 最后一次内容变化。
    清单持久化，构建本身不刷新创建时间。 */
@@ -1003,13 +1072,12 @@ const data = {
   subject: "node",
   subjectName: CFG.name || "Node.js",
   description: CFG.description,
-  generatedAt,
   buildId: BUILD_ID,
   docs: indexDocs,
 };
 fs.writeFileSync(path.join(OUTPUT_DIR, "data.json"), JSON.stringify(data, null, 2), "utf8");
 fs.writeFileSync(path.join(OUTPUT_DIR, "data.js"), "// source: 共享配置/配置.json\n// source-root: node.js\nwindow.DSH_INDEX = " + JSON.stringify(data) + ";\n", "utf8");
-fs.writeFileSync(path.join(OUTPUT_DIR, "index.html"), withSource(buildIndex(subject, docs, generatedAt), "共享配置/配置.json"), "utf8");
+fs.writeFileSync(path.join(OUTPUT_DIR, "index.html"), withSource(buildIndex(subject, docs, BUILD_ID), "共享配置/配置.json"), "utf8");
 const viewHtml = buildView(subject).replace("</head>", `<script>if (!location.hash.startsWith("#doc=")) location.replace("index.html?v=${BUILD_ID}");</script></head>`);
 fs.writeFileSync(path.join(OUTPUT_DIR, "view.html"), withSource(viewHtml, "共享配置/配置.json"), "utf8");
 

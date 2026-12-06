@@ -1,0 +1,90 @@
+<!-- source: 课堂/第十一节课——express/项目文件/node.js -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>node · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1796552020094">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1796552020094">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" href="../../../index.html?v=06a173914c">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">第十一节课——express</span>
+      <h1>node</h1>
+      <div class="doc-meta">数据来源：课堂/第十一节课——express/项目文件/node.js · 创建 2026-11-17 · 更新于 2026-11-17 09:10</div>
+    </header>
+    <article class="doc"><pre class="node-sql"><code><span class="sql-comment">// ============================================================</span>
+<span class="sql-comment">// node.js —— Express 服务器：托管前端文件 + 提供学生查询接口</span>
+<span class="sql-comment">// 运行：node node.js</span>
+<span class="sql-comment">// ============================================================</span>
+
+<span class="sql-comment">// 引入 express 框架，用于创建 Web 服务、定义路由</span>
+<span class="sql-keyword">const</span> <span class="sql-ident">express</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">'express'</span>)
+
+<span class="sql-comment">// 引入 Node 内置的 path 模块，用来安全地拼接路径</span>
+<span class="sql-keyword">const</span> <span class="sql-ident">path</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">'path'</span>)
+
+<span class="sql-comment">// 调用 express() 创建一个应用实例，后面所有路由都挂在它身上</span>
+<span class="sql-keyword">const</span> <span class="sql-ident">app</span> <span class="sql-operator">=</span> <span class="sql-ident">express</span>()
+
+<span class="sql-comment">// 把“当前文件所在目录”作为静态资源根目录</span>
+<span class="sql-comment">// 这样浏览器请求 /index.html、/style.css、/JS.js 时，express 会自动返回对应文件</span>
+<span class="sql-ident">app</span>.<span class="sql-ident">use</span>(<span class="sql-ident">express</span>.<span class="sql-keyword">static</span>(<span class="sql-ident">path</span>.<span class="sql-ident">join</span>(<span class="sql-function">__dirname</span>)))
+
+<span class="sql-comment">// 定义一个 GET 接口：浏览器请求 /api/students 时执行这个函数</span>
+<span class="sql-comment">// async 表示里面可以用 await（Express 支持 async 处理函数）</span>
+<span class="sql-ident">app</span>.<span class="sql-keyword">get</span>(<span class="sql-string">'/api/students'</span>, <span class="sql-keyword">async</span> (<span class="sql-ident">req</span>, <span class="sql-ident">res</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+    <span class="sql-comment">// 引入数据库连接：require 拿到的是 Promise，await 之后是连接对象</span>
+    <span class="sql-comment">// require 有缓存，这里不会每次都新建连接</span>
+    <span class="sql-keyword">const</span> <span class="sql-ident">conn</span> <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-function">require</span>(<span class="sql-string">'./sql.js'</span>)
+
+    <span class="sql-comment">// 从 URL 的查询串里取 kw 参数，例如 /api/students?kw=张</span>
+    <span class="sql-comment">// 没传就是 undefined，用 || '' 兜底成空字符串</span>
+    <span class="sql-keyword">const</span> <span class="sql-ident">kw</span> <span class="sql-operator">=</span> <span class="sql-ident">req</span>.<span class="sql-ident">query</span>.<span class="sql-ident">kw</span> <span class="sql-operator">|</span><span class="sql-operator">|</span> <span class="sql-string">''</span>
+
+    <span class="sql-keyword">try</span> {
+        <span class="sql-comment">// 执行 SQL 查询，返回 [rows, fields] 两个元素</span>
+        <span class="sql-comment">// 用 ? 占位符，值放在第二个参数的数组里，驱动会负责转义，防止 SQL 注入</span>
+        <span class="sql-keyword">const</span> [<span class="sql-ident">rows</span>] <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">conn</span>.<span class="sql-ident">query</span>(
+            <span class="sql-comment">// 语法：select 字段 from 表格 where【条件】 字段 like ?</span>
+            <span class="sql-string">'SELECT `学号`, `姓名`, `性别` FROM students WHERE `性别` LIKE ?'</span>,
+            [<span class="sql-string">`%${kw}%`</span>]                 <span class="sql-comment">// 前后加 % 表示“包含”匹配</span>
+        )
+
+        <span class="sql-comment">// 把查询结果（对象数组）转成 JSON 发回浏览器</span>
+        <span class="sql-comment">// 内部会自动设置 Content-Type: application/json 并 JSON.stringify</span>
+        <span class="sql-ident">res</span>.<span class="sql-ident">json</span>(<span class="sql-ident">rows</span>) <span class="sql-comment">// 类似 http原生 res.end()不过：自动writeHead、</span>
+    } <span class="sql-keyword">catch</span> (<span class="sql-ident">e</span>) {
+        <span class="sql-comment">// 查询出错时，返回 500 状态码和错误信息，方便前端显示</span>
+        <span class="sql-ident">res</span>.<span class="sql-ident">status</span>(<span class="sql-number">500</span>).<span class="sql-ident">json</span>({ <span class="sql-ident">error</span><span class="sql-operator">:</span> <span class="sql-ident">e</span>.<span class="sql-ident">message</span> })
+    }
+})
+
+<span class="sql-comment">// 启动服务器，监听 3000 端口</span>
+<span class="sql-comment">// 启动成功后打印地址，方便直接点开</span>
+<span class="sql-ident">app</span>.<span class="sql-ident">listen</span>(<span class="sql-number">3000</span>, () <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">'http://localhost:3000'</span>))
+</code></pre></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：课堂/第十一节课——express/项目文件/node.js</span></footer>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1796552020094"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1796552020094"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>

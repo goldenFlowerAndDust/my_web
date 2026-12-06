@@ -8,12 +8,12 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="theme-color" content="#425fe8">
 <title>第四次作业 · 问题记录 · Node.js 笔记</title>
-<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1796496894586">
-<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1796496894586">
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1796552020094">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1796552020094">
 </head>
 <body class="reader-page">
 <header class="topbar">
-  <a class="topbar-back" href="../../../index.html?v=1796496898174">← 目录</a>
+  <a class="topbar-back" href="../../../index.html?v=06a173914c">← 目录</a>
   <span class="topbar-title">Node.js 笔记</span>
   <div class="topbar-actions">
     <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
@@ -25,9 +25,11 @@
     <header class="doc-head">
       <span class="card-tag">第四次作业</span>
       <h1>第四次作业 · 问题记录</h1>
-      <div class="doc-meta">数据来源：作业/第四次作业/问题记录.md · 创建 2026-12-05 · 更新于 2026-12-05 15:09</div>
+      <div class="doc-meta">数据来源：作业/第四次作业/问题记录.md · 创建 2026-12-05 · 更新于 2026-12-06 09:53</div>
     </header>
-    <article class="doc"><blockquote><p>项目根：<code>D:\GitHub\my_web\内容文件夹\node.js\作业\第四次作业</code><br>记录规则：这个项目以后每次提问都追加到本文件；写清「问题 → 怎么会这样 → 解决办法」。<br>代码文件默认只分析、不修改；除非明确要求改代码。<br>系统知识总览：<a href="view.html?v=1796496898174#doc=%E4%BD%9C%E4%B8%9A%2F%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A%2F%E4%BB%8E%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A%E5%BC%80%E5%A7%8B-MySQL%E8%BF%9E%E6%8E%A5%E6%B1%A0%E7%9F%A5%E8%AF%86%E6%80%BB%E8%A7%88">从第四次作业开始-MySQL连接池知识总览.md</a></p></blockquote>
+    <article class="doc"><blockquote><p>项目根：<code>D:\GitHub\my_web\内容文件夹\node.js\作业\第四次作业</code><br>记录规则：这个项目以后每次提问都追加到本文件；写清「问题 → 怎么会这样 → 解决办法」。<br>代码文件默认只分析、不修改；除非明确要求改代码。<br>文档分工：</p>
+<ul><li>本文件：问题流水账，记录现象、根因、排查过程；</li><li><a href="view.html?v=1796552020146#doc=%E4%BD%9C%E4%B8%9A%2F%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A%2F%E4%BB%8E%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A%E5%BC%80%E5%A7%8B-MySQL%E8%BF%9E%E6%8E%A5%E6%B1%A0%E7%9F%A5%E8%AF%86%E6%80%BB%E8%A7%88">从第四次作业开始-MySQL连接池知识总览.md</a>：连接池、连接生命周期、ESM/async 基础；</li><li><a href="view.html?v=1796552020146#doc=%E4%BD%9C%E4%B8%9A%2F%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A%2FMySQL%E5%8F%82%E6%95%B0%E5%8C%96%E6%9F%A5%E8%AF%A2%E4%B8%8ESQL%E6%B3%A8%E5%85%A5">MySQL参数化查询与SQL注入.md</a>：SQL 注入、<code>?</code> / <code>:name</code>、execute/query。</li></ul>
+<p>更新规则：这个项目每次提问，按主题更新对应知识文档 + 本文件；本文件记过程，知识文档记概念和正确写法。</p></blockquote>
 <hr>
 <h2 id="sec-1">2026-12-05 · 连接池练习运行报错</h2>
 <h3 id="sec-2">问题</h3>
@@ -1668,12 +1670,2191 @@ await pool.end()</code></pre>
 <blockquote><p><code>release()</code> 还的是“池里的位置”，连接不关；<code>end()</code> 才是关连接。<br>“删不干净”通常是：release 本来就不删、end 没 await、连接还借在外面、或者看到的是别的进程。</p></blockquote>
 <h3 id="sec-185">状态</h3>
 <p>只分析，未修改代码文件。</p>
-<p>更新：2026-12-05</p></article>
+<p>更新：2026-12-05</p>
+<hr>
+<h2 id="sec-186">2026-12-06 · 插入数据时防止 SQL 注入的语法</h2>
+<h3 id="sec-187">问题</h3>
+<p>Node.js 用 <code>mysql</code> / <code>mysql2</code> 向表里插入数据时，哪种写法能防 SQL 注入？</p>
+<h3 id="sec-188">结论</h3>
+<blockquote><p><strong>用占位符 <code>?</code>，把值放在数组里，交给驱动处理。</strong></p></blockquote>
+<pre><code class="language-js">const sql = `
+  INSERT INTO students (sno, name, gender, age, class_name)
+  VALUES (?, ?, ?, ?, ?)
+`
+
+const values = [sno, name, gender, age, className]
+
+const [result] = await pool.execute(sql, values)</code></pre>
+<p>不要用字符串拼接：</p>
+<pre><code class="language-js"><span class="code-comment">// 危险</span>
+const sql = `INSERT INTO students (name) VALUES ('\${name}')`</code></pre>
+<h3 id="sec-189">1. 两种安全写法</h3>
+<h4>mysql2/promise：execute（预处理）</h4>
+<pre><code class="language-js">const [result] = await pool.execute(
+  'INSERT INTO students (sno, name, gender, age, class_name) VALUES (?, ?, ?, ?, ?)',
+  [sno, name, gender, age, className]
+)
+
+console.log(result.insertId)
+console.log(result.affectedRows)</code></pre>
+<h4>mysql2/promise：query（占位符转义）</h4>
+<pre><code class="language-js">const [result] = await pool.query(
+  'INSERT INTO students (sno, name, gender, age, class_name) VALUES (?, ?, ?, ?, ?)',
+  [sno, name, gender, age, className]
+)</code></pre>
+<p><code>query</code> 也会把 <code>?</code> 的值转义，不是字符串拼接。</p>
+<h4>mysql 回调版</h4>
+<pre><code class="language-js">connection.query(
+  'INSERT INTO students (sno, name, gender, age, class_name) VALUES (?, ?, ?, ?, ?)',
+  [sno, name, gender, age, className],
+  (err, result) =&gt; {
+    if (err) throw err
+    console.log(result.insertId)
+  }
+)</code></pre>
+<h3 id="sec-190">2. 为什么能防</h3>
+<p>拼接：</p>
+<pre><code class="language-js">const name = &quot;张三'); DROP TABLE students; --&quot;
+const sql = `INSERT INTO students (name) VALUES ('\${name}')`</code></pre>
+<p>SQL 变成：</p>
+<pre><code class="language-sql">INSERT INTO students (name) VALUES ('张三'); DROP TABLE students; --')</code></pre>
+<p>输入被当成 SQL 结构。</p>
+<p>占位符：</p>
+<pre><code class="language-js">pool.execute(
+  'INSERT INTO students (name) VALUES (?)',
+  [name]
+)</code></pre>
+<p>驱动把 <code>name</code> 当成<strong>值</strong>处理，引号、分号、注释都不会变成 SQL 语法。</p>
+<h3 id="sec-191">3. <code>?</code> 不要加引号</h3>
+<p>错误：</p>
+<pre><code class="language-js">'INSERT INTO students (name) VALUES (&quot;?&quot;)'</code></pre>
+<p>这样 <code>?</code> 只会被当成普通字符串，不会替换。</p>
+<p>正确：</p>
+<pre><code class="language-js">'INSERT INTO students (name) VALUES (?)'</code></pre>
+<h3 id="sec-192">4. 表名/字段名不能直接 <code>?</code></h3>
+<pre><code class="language-js"><span class="code-comment">// 不行</span>
+pool.execute('INSERT INTO ? (name) VALUES (?)', [table, name])</code></pre>
+<p>标识符（表名、字段名）不能用值占位符。</p>
+<p>处理：</p>
+<ul><li>尽量写死；</li><li>或白名单校验：</li></ul>
+<pre><code class="language-js">const allowedTables = new Set(['students', 'classes'])
+if (!allowedTables.has(table)) throw new Error('非法表名')</code></pre>
+<ul><li>或用 <code>escapeId</code> / <code>??</code>，但仍建议白名单。</li></ul>
+<h3 id="sec-193">5. 批量插入</h3>
+<pre><code class="language-js">const rows = [
+  ['2026001', '张三'],
+  ['2026002', '李四'],
+]
+
+await pool.query(
+  'INSERT INTO students (sno, name) VALUES ?',
+  [rows]
+)</code></pre>
+<p>批量占位符用 <code>?</code> 包住整个二维数组，具体写法按 mysql2 版本文档确认。</p>
+<h3 id="sec-194">6. 还要配合</h3>
+<ul><li>参数化查询是主防线；</li><li>数据库账号最小权限；</li><li>输入类型/长度校验；</li><li>不把表名、排序字段直接交给用户；</li><li>ORM/查询构造器也要确认它是参数化，而不是拼字符串。</li></ul>
+<h3 id="sec-195">一句话</h3>
+<blockquote><p><strong>插入用 <code>?</code> 占位符 + 值数组，<code>execute</code> 或 <code>query</code> 都可以；不要拼字符串，不要给 <code>?</code> 加引号，表名字段名用白名单。</strong></p></blockquote>
+<h3 id="sec-196">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-197">2026-12-06 · 参数必须是数组吗？</h2>
+<h3 id="sec-198">问题</h3>
+<p><code>?</code> 占位符传值时，一定要用数组吗？</p>
+<h3 id="sec-199">结论</h3>
+<p>分情况：</p>
+<ul><li><code>execute()</code> + 位置占位符 <code>?</code>：<strong>必须是数组</strong>；</li><li><code>query()</code> + 位置占位符 <code>?</code>：数组最稳；单个值有时能自动包成数组，但不要依赖；</li><li>命名占位符 <code>:name</code>：用对象，并开启 <code>namedPlaceholders: true</code>；</li><li>没有占位符：可以不传第二个参数。</li></ul>
+<h3 id="sec-200">1. execute 必须是数组</h3>
+<pre><code class="language-js">await pool.execute(
+  'INSERT INTO students (name, age) VALUES (?, ?)',
+  [name, age]
+)</code></pre>
+<p>如果只传一个值：</p>
+<pre><code class="language-js">await pool.execute('SELECT ? AS v', 'abc')</code></pre>
+<p>会报：</p>
+<pre><code class="language-text">Bind parameters must be array if namedPlaceholders parameter is not enabled</code></pre>
+<p>正确：</p>
+<pre><code class="language-js">await pool.execute('SELECT ? AS v', ['abc'])</code></pre>
+<h3 id="sec-201">2. query 单个值可能能跑，但不要依赖</h3>
+<p>mysql2 的 <code>query</code> 内部会做格式化，单个值有时会被自动包成数组：</p>
+<pre><code class="language-js">await pool.query('SELECT ? AS v', 'abc') <span class="code-comment">// 可能能跑</span></code></pre>
+<p>但为了统一、可读、可维护，仍然建议：</p>
+<pre><code class="language-js">await pool.query('SELECT ? AS v', ['abc'])</code></pre>
+<p>多列必须数组：</p>
+<pre><code class="language-js">await pool.query(
+  'INSERT INTO students (name, age) VALUES (?, ?)',
+  [name, age]
+)</code></pre>
+<h3 id="sec-202">3. 命名占位符用对象</h3>
+<p>开启：</p>
+<pre><code class="language-js">const pool = mysql2.createPool({
+  <span class="code-comment">// ...</span>
+  namedPlaceholders: true,
+})</code></pre>
+<p>SQL：</p>
+<pre><code class="language-js">await pool.execute(
+  'INSERT INTO students (name, age) VALUES (:name, :age)',
+  {name, age}
+)</code></pre>
+<p>注意：</p>
+<ul><li>位置占位符 <code>?</code> 配数组；</li><li>命名占位符 <code>:name</code> 配对象；</li><li>两种不要混着用。</li></ul>
+<h3 id="sec-203">4. 没有占位符</h3>
+<pre><code class="language-js">await pool.query('SELECT * FROM students')</code></pre>
+<p>不需要第二个参数。</p>
+<h3 id="sec-204">5. 批量插入</h3>
+<pre><code class="language-js">const rows = [
+  ['2026001', '张三'],
+  ['2026002', '李四'],
+]
+
+await pool.query(
+  'INSERT INTO students (sno, name) VALUES ?',
+  [rows]
+)</code></pre>
+<p>这里传的是“数组里面再套数组”，因为 <code>VALUES ?</code> 要展开多行。</p>
+<h3 id="sec-205">一句话</h3>
+<blockquote><p><strong><code>?</code> 配数组，<code>:name</code> 配对象；<code>execute</code> 的位置参数必须数组，<code>query</code> 虽然有时能收单个值，也建议统一用数组。</strong></p></blockquote>
+<h3 id="sec-206">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-207">2026-12-06 · 占位符与值的对应关系</h2>
+<h3 id="sec-208">确认</h3>
+<p>理解基本正确：</p>
+<ul><li><code>?</code> 位置占位符：值用数组，<strong>顺序对应</strong>；</li><li><code>:变量</code> 命名占位符：值用对象，<strong>键名对应</strong>；</li><li>命名占位符要开启 <code>namedPlaceholders: true</code>。</li></ul>
+<h3 id="sec-209">? 配数组</h3>
+<pre><code class="language-js">await pool.execute(
+  'INSERT INTO students (sno, name, age) VALUES (?, ?, ?)',
+  [sno, name, age]
+)</code></pre>
+<p>顺序必须对应：</p>
+<pre><code class="language-text">第 1 个 ? ← sno
+第 2 个 ? ← name
+第 3 个 ? ← age</code></pre>
+<p><code>execute</code> 要求数组；<code>query</code> 单个值可能能跑，但建议统一数组。</p>
+<h3 id="sec-210">:name 配对象</h3>
+<pre><code class="language-js">const pool = mysql2.createPool({
+  <span class="code-comment">// ...</span>
+  namedPlaceholders: true,
+})</code></pre>
+<pre><code class="language-js">await pool.execute(
+  'INSERT INTO students (sno, name, age) VALUES (:sno, :name, :age)',
+  { sno, name, age }
+)</code></pre>
+<p>键名对应：</p>
+<pre><code class="language-text">:sno  ← object.sno
+:name ← object.name
+:age  ← object.age</code></pre>
+<p>对象属性顺序无所谓，名字必须对上。</p>
+<h3 id="sec-211">不要混用</h3>
+<pre><code class="language-js"><span class="code-comment">// 错：? 配对象</span>
+pool.execute('... VALUES (?)', { name: '张三' })
+
+<span class="code-comment">// 错：:name 配数组</span>
+pool.execute('... VALUES (:name)', ['张三'])</code></pre>
+<h3 id="sec-212">一句话</h3>
+<blockquote><p><strong><code>?</code> 看顺序，数组；<code>:name</code> 看键名，对象；命名占位符要先开 <code>namedPlaceholders</code>。</strong></p></blockquote>
+<h3 id="sec-213">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-214">2026-12-06 · 文档分工与同步规则（按主题拆）</h2>
+<h3 id="sec-215">问题</h3>
+<p>以后这个项目的问题，怎么记录？多个 md 怎么区分？</p>
+<h3 id="sec-216">结论</h3>
+<p>这个项目固定三份：</p>
+<table><thead><tr><th>文件</th><th>作用</th><th>写什么</th></tr></thead><tbody><tr><td><code>问题记录.md</code></td><td>问题流水账</td><td>现象、报错、根因、排查过程、是否改代码</td></tr><tr><td><code>从第四次作业开始-MySQL连接池知识总览.md</code></td><td>连接池知识</td><td>池、连接生命周期、ESM/async 基础</td></tr><tr><td><code>MySQL参数化查询与SQL注入.md</code></td><td>查询安全知识</td><td>SQL 注入、<code>?</code> / <code>:name</code>、execute/query</td></tr></tbody></table>
+<p>规则：</p>
+<ul><li>这个项目每次提问，按主题更新对应知识文档 + <code>问题记录.md</code>；</li><li>连接池问题 → 连接池总览；</li><li>SQL 注入/占位符问题 → 参数化查询文档；</li><li>所有问题都要在 <code>问题记录.md</code> 留排查过程；</li><li>一个主题一个 md，不要把 SQL 注入塞进连接池文档。</li></ul>
+<h3 id="sec-217">状态</h3>
+<p>只更新文档，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-218">2026-12-06 · 插入数据第二次报 Duplicate entry</h2>
+<h3 id="sec-219">现象</h3>
+<p>第一次运行 <code>真正作业题目.mjs</code> 没有报错；再运行一次，控制台出现：</p>
+<pre><code class="language-text">Duplicate entry '2026010' for key 'students.students_id'</code></pre>
+<h3 id="sec-220">怎么会这样</h3>
+<p>插入语句：</p>
+<pre><code class="language-js">const [newline] = await conn.query(
+  'INSERT into students(students_id,name,gender,age,class_name) values(&quot;2026010&quot;,&quot;疯子&quot;,&quot;男&quot;,50,&quot;数控三班&quot;)'
+)</code></pre>
+<ul><li><code>students_id</code> 是唯一键；</li><li>第一次运行已经把 <code>2026010</code> 插进去了；</li><li>第二次再插同一个值，就违反唯一约束；</li><li>报 <code>ER_DUP_ENTRY</code>。</li></ul>
+<p>这不是连接错误，也不是 SQL 语法错误，是<strong>数据已经存在</strong>。</p>
+<h3 id="sec-221">这次插入本身也不安全</h3>
+<p>这条 SQL 是拼字符串：</p>
+<pre><code class="language-js">&quot;... values(\&quot;2026010\&quot;,\&quot;疯子\&quot;,...)&quot;</code></pre>
+<p>它只是“把值写死”，不是参数化。</p>
+<p>防注入应该：</p>
+<pre><code class="language-js">const [result] = await conn.execute(
+  'INSERT INTO students (students_id, name, gender, age, class_name) VALUES (?, ?, ?, ?, ?)',
+  ['2026010', '疯子', '男', 50, '数控三班']
+)</code></pre>
+<h3 id="sec-222">怎么解决重复</h3>
+<h4>换一个唯一值</h4>
+<pre><code class="language-js">const studentsId = `2026\${Date.now()}`</code></pre>
+<h4>先删除测试数据</h4>
+<pre><code class="language-sql">DELETE FROM students WHERE students_id = '2026010';</code></pre>
+<h4>允许重复时更新</h4>
+<pre><code class="language-sql">INSERT INTO students (students_id, name, gender, age, class_name)
+VALUES (?, ?, ?, ?, ?)
+ON DUPLICATE KEY UPDATE
+  name = VALUES(name),
+  age = VALUES(age)</code></pre>
+<h4>忽略重复（不推荐当常规逻辑）</h4>
+<pre><code class="language-sql">INSERT IGNORE INTO students (...) VALUES (...)</code></pre>
+<h3 id="sec-223">状态</h3>
+<p>只分析，未修改代码和数据库数据。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-224">2026-12-06 · 代码能跑但 IDE 爆红</h2>
+<h3 id="sec-225">现象</h3>
+<p><code>真正作业题目.mjs</code> 当前代码运行正常：</p>
+<pre><code class="language-text">node 真正作业题目.mjs</code></pre>
+<p>能输出 rows、ages，也能插入。</p>
+<p>但 WebStorm 有红色/黄色提示。</p>
+<h3 id="sec-226">怎么会这样</h3>
+<p>先确认：<strong>这不是运行错误</strong>。</p>
+<p>我实际跑过当前文件，能正常执行。IDE 红/黄主要是类型和代码检查。</p>
+<p>常见来源：</p>
+<h4>1. <code>conn.query</code> 未解析</h4>
+<pre><code class="language-js">const [rows] = await conn.query('SELECT * FROM students')</code></pre>
+<p><code>query</code> 来自 <code>QueryableBase</code> 泛型 mixin，WebStorm 解析不到，显示：</p>
+<pre><code class="language-text">未解析的函数或方法 query()</code></pre>
+<p>这是弱警告，不是运行错。</p>
+<h4>2. <code>pool.end()</code> 被认成非 Promise</h4>
+<pre><code class="language-js">await pool.end()</code></pre>
+<p>WebStorm 可能按回调版 <code>mysql2.Pool</code> 推断：</p>
+<pre><code class="language-text">Pool.end(callback?): void</code></pre>
+<p>于是提示“非 Promise 类型的值 await”。</p>
+<p>运行时 <code>pool.end()</code> 返回 Promise。</p>
+<h4>3. <code>newline</code> 声明未使用</h4>
+<pre><code class="language-js">const [newline] = await conn.query('INSERT ...')</code></pre>
+<p><code>newline</code> 后面没用到，WebStorm 提示“声明但从未使用”。</p>
+<p>这不是错误，只是代码检查。</p>
+<h4>4. SQL 字符串被数据库工具检查</h4>
+<p>如果 WebStorm 配置了 MySQL 数据源，可能对字符串里的 SQL 做检查，把表/字段标红。</p>
+<p>那不是 JS 运行错误。</p>
+<h3 id="sec-227">怎么处理</h3>
+<h4>确认是不是运行错误</h4>
+<pre><code class="language-powershell">node 真正作业题目.mjs</code></pre>
+<p>能正常输出，就不是 JS 运行错误。</p>
+<h4><code>conn.query</code> 弱警告</h4>
+<pre><code class="language-js"><span class="code-comment">// noinspection JSUnresolvedFunction</span>
+const [rows] = await conn.query('SELECT * FROM students')</code></pre>
+<p>或者普通查询直接用：</p>
+<pre><code class="language-js">const [rows] = await pool.query('SELECT * FROM students')</code></pre>
+<h4><code>newline</code> 未使用</h4>
+<p>不需要插入结果就去掉变量：</p>
+<pre><code class="language-js">await conn.query('INSERT ...')</code></pre>
+<p>需要结果就使用：</p>
+<pre><code class="language-js">const [result] = await conn.query('INSERT ...')
+console.log(result.insertId)</code></pre>
+<h4><code>pool.end()</code> 非 Promise</h4>
+<p>确认模块里是：</p>
+<pre><code class="language-js"><span class="code-comment">/** @type {import('mysql2/promise').Pool} */</span>
+const connection = ...
+export default connection</code></pre>
+<p>然后重启 WebStorm 的 TS/JS 服务；运行时继续 <code>await pool.end()</code>。</p>
+<h3 id="sec-228">一句话</h3>
+<blockquote><p>代码能跑，IDE 红不等于运行错；<code>conn.query</code> 的 mixin、<code>pool.end()</code> 的回调版类型、未使用变量，都会造成提示。先看 <code>node</code> 输出，再决定是否消警告。</p></blockquote>
+<h3 id="sec-229">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-230">2026-12-06 · 插入语句里的双引号被当成列名</h2>
+<h3 id="sec-231">现象</h3>
+<p>WebStorm 对第 12 行报：</p>
+<pre><code class="language-text">无法解析列 '2027018'
+无法解析列 '疯子'
+无法解析列 '男'
+无法解析列 '数控三班'</code></pre>
+<p>同时还有：</p>
+<pre><code class="language-text">未使用的常量 newline
+未解析的函数或方法 query()</code></pre>
+<h3 id="sec-232">怎么会这样</h3>
+<p>第 12 行是：</p>
+<pre><code class="language-js">const [newline] = await conn.query(
+  'INSERT into students(students_id,name,gender,age,class_name) values(&quot;2027018&quot;,&quot;疯子&quot;,&quot;男&quot;,50,&quot;数控三班&quot;)'
+)</code></pre>
+<p>值用了<strong>双引号</strong>：</p>
+<pre><code class="language-sql">values(&quot;2027018&quot;,&quot;疯子&quot;,&quot;男&quot;,50,&quot;数控三班&quot;)</code></pre>
+<p>在部分 SQL 方言/模式下，双引号表示<strong>标识符</strong>（列名/表名），不是字符串。</p>
+<p>所以 WebStorm 把：</p>
+<pre><code class="language-text">&quot;2027018&quot;
+&quot;疯子&quot;
+&quot;男&quot;
+&quot;数控三班&quot;</code></pre>
+<p>当成了列名，报“无法解析列”。</p>
+<p>MySQL 默认模式通常把双引号当字符串，但如果启用了 <code>ANSI_QUOTES</code>，运行时也会报：</p>
+<pre><code class="language-text">Unknown column '2027018' in 'field list'</code></pre>
+<p>所以这不仅是 IDE 提示，也是可移植性问题。</p>
+<h3 id="sec-233">正确写法</h3>
+<h4>用单引号（能跑，但仍不防注入）</h4>
+<pre><code class="language-js">await conn.query(
+  &quot;INSERT INTO students (students_id, name, gender, age, class_name) VALUES ('2027018', '疯子', '男', 50, '数控三班')&quot;
+)</code></pre>
+<h4>用占位符（推荐）</h4>
+<pre><code class="language-js">const [result] = await conn.query(
+  'INSERT INTO students (students_id, name, gender, age, class_name) VALUES (?, ?, ?, ?, ?)',
+  ['2027018', '疯子', '男', 50, '数控三班']
+)
+
+console.log(result.insertId)</code></pre>
+<p>这样：</p>
+<ul><li>不再有“无法解析列”；</li><li>值由驱动处理；</li><li>防 SQL 注入；</li><li><code>newline</code> 改成 <code>result</code> 并被使用，未使用警告也消失。</li></ul>
+<h3 id="sec-234">剩下的 <code>query()</code> 提示</h3>
+<p><code>conn.query</code> 的“未解析的函数或方法”是 <code>mysql2</code> 的 mixin 类型问题，不是运行错。</p>
+<p>可以：</p>
+<pre><code class="language-js"><span class="code-comment">// noinspection JSUnresolvedFunction</span>
+const [rows] = await conn.query('SELECT * FROM students')</code></pre>
+<p>或者普通查询直接用 <code>pool.query()</code>。</p>
+<h3 id="sec-235">一句话</h3>
+<blockquote><p>双引号在 SQL 里可能是标识符；字符串用单引号，值最好用 <code>?</code> 参数化。IDE 的“无法解析列”就是这么来的。</p></blockquote>
+<h3 id="sec-236">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-237">2026-12-06 · 引号约定：JS 双引号、SQL 单引号、字段反引号</h2>
+<h3 id="sec-238">结论</h3>
+<p>可以这样分工：</p>
+<ul><li>JS 外层字符串：用双引号包整条 SQL；</li><li>SQL 字符串值：用单引号；</li><li>SQL 字段名/表名：反引号或裸写；</li><li>最稳：值用 <code>?</code> 占位。</li></ul>
+<h3 id="sec-239">例子</h3>
+<pre><code class="language-js">const sql = &quot;INSERT INTO students (name) VALUES ('张三')&quot;</code></pre>
+<p>或者参数化：</p>
+<pre><code class="language-js">const sql = &quot;INSERT INTO students (students_id, name) VALUES (?, ?)&quot;
+
+await conn.query(sql, ['2027018', '张三'])</code></pre>
+<h3 id="sec-240">注意</h3>
+<ul><li>“字段用单引号”不准确；</li><li>单引号包的是<strong>字段值</strong>；</li><li>字段名用单引号会变成字符串，不是列名。</li></ul>
+<p>正确：</p>
+<pre><code class="language-sql">SELECT `name`, `age` FROM `students`</code></pre>
+<p>错误：</p>
+<pre><code class="language-sql">SELECT 'name', 'age' FROM students</code></pre>
+<h3 id="sec-241">一句话</h3>
+<blockquote><p>JS 外层双引号，SQL 值单引号，字段名反引号/裸写；值最好 <code>?</code>。</p></blockquote>
+<h3 id="sec-242">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-243">2026-12-06 · 怎么查看插入结果</h2>
+<h3 id="sec-244">问题</h3>
+<p>插入后怎么看到插入的那一行？</p>
+<h3 id="sec-245">结论</h3>
+<p>INSERT 返回 <code>ResultSetHeader</code>，不是数据行：</p>
+<pre><code class="language-js">const [result] = await conn.execute(
+  'INSERT INTO students (students_id, name, gender, age, class_name) VALUES (?, ?, ?, ?, ?)',
+  ['2027018', '疯子', '男', 50, '数控三班']
+)
+
+console.log(result)</code></pre>
+<p>常见字段：</p>
+<pre><code class="language-text">affectedRows  影响行数
+insertId      自增主键 id
+changedRows   更新行数
+warningStatus 警告状态</code></pre>
+<p>要看到整行，INSERT 后再 SELECT：</p>
+<pre><code class="language-js">const [rows] = await conn.query(
+  'SELECT * FROM students WHERE id = ?',
+  [result.insertId]
+)
+
+console.log(rows)</code></pre>
+<p>或按业务唯一键：</p>
+<pre><code class="language-js">const [rows] = await conn.query(
+  'SELECT * FROM students WHERE students_id = ?',
+  ['2027018']
+)</code></pre>
+<h3 id="sec-246">为什么之前的 rows 看不到新行</h3>
+<p>当前代码先：</p>
+<pre><code class="language-js">const [rows] = await conn.query('SELECT * FROM students')</code></pre>
+<p>再 INSERT。</p>
+<p><code>rows</code> 是 INSERT <strong>之前</strong>的快照，不会自动包含新行。</p>
+<p>必须在 INSERT 之后重新查询。</p>
+<h3 id="sec-247">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-248">2026-12-06 · promise 版 query 没有 callback</h2>
+<h3 id="sec-249">结论</h3>
+<p>对，<code>mysql2/promise</code> 的 <code>query</code> / <code>execute</code> 是 Promise API，<strong>没有 callback 参数</strong>。</p>
+<pre><code class="language-js">const [rows] = await pool.query('SELECT * FROM students')</code></pre>
+<pre><code class="language-js">const [result] = await conn.execute(
+  'INSERT INTO students (students_id, name) VALUES (?, ?)',
+  ['2027018', '张三']
+)</code></pre>
+<h3 id="sec-250">回调版是另一个入口</h3>
+<pre><code class="language-js">const mysql = require('mysql2')
+
+connection.query(
+  'SELECT * FROM students',
+  (err, rows) =&gt; {
+    if (err) throw err
+    console.log(rows)
+  }
+)</code></pre>
+<h3 id="sec-251">不要混用</h3>
+<pre><code class="language-js"><span class="code-comment">// 错：promise 版传 callback</span>
+await pool.query('SELECT * FROM students', (err, rows) =&gt; {})</code></pre>
+<p>promise 版用：</p>
+<pre><code class="language-js">try {
+  const [rows] = await pool.query('SELECT * FROM students')
+  console.log(rows)
+} catch (err) {
+  console.error(err.message)
+}</code></pre>
+<h3 id="sec-252">一句话</h3>
+<blockquote><p><code>mysql2/promise</code>：await，没有 callback；<code>mysql2</code>：callback 风格。别把两种 API 混着写。</p></blockquote>
+<h3 id="sec-253">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-254">2026-12-06 · 占位符能否一次插入多组数据</h2>
+<h3 id="sec-255">问题</h3>
+<p>占位符能不能像原 SQL 一样，用英文逗号一次插多组：</p>
+<pre><code class="language-sql">VALUES (?, ?, ?), (?, ?, ?), (?, ?, ?)</code></pre>
+<h3 id="sec-256">结论</h3>
+<p>可以。</p>
+<p>有两种写法：</p>
+<ol><li>显式写多组 <code>(?, ?, ?)</code>，值放<strong>一维数组</strong>；</li><li><code>VALUES ?</code> 配<strong>二维数组</strong>，通常用 <code>query</code>。</li></ol>
+<h3 id="sec-257">写法一：显式多组（execute/query 都行）</h3>
+<pre><code class="language-js">const sql = `
+  INSERT INTO students (students_id, name, gender, age, class_name)
+  VALUES (?, ?, ?, ?, ?), (?, ?, ?, ?, ?)
+`
+
+const values = [
+  '2027018', '张三', '男', 20, '软件三班',
+  '2027019', '李四', '女', 21, '软件二班',
+]
+
+await pool.execute(sql, values)</code></pre>
+<p>注意：</p>
+<ul><li>每组 5 个 <code>?</code>；</li><li>值按顺序铺平成一维数组；</li><li>组数要和 <code>?</code> 的组数一致。</li></ul>
+<h3 id="sec-258">写法二：VALUES ?（通常 query）</h3>
+<pre><code class="language-js">const rows = [
+  ['2027018', '张三', '男', 20, '软件三班'],
+  ['2027019', '李四', '女', 21, '软件二班'],
+]
+
+await pool.query(
+  'INSERT INTO students (students_id, name, gender, age, class_name) VALUES ?',
+  [rows]
+)</code></pre>
+<ul><li><code>VALUES ?</code> 配二维数组；</li><li>常用 <code>query</code>；</li><li><code>execute</code> 不展开二维数组。</li></ul>
+<h3 id="sec-259">动态生成组数</h3>
+<pre><code class="language-js">const rows = [
+  ['2027018', '张三'],
+  ['2027019', '李四'],
+]
+
+const placeholders = rows.map(() =&gt; '(?, ?)').join(', ')
+const sql = `INSERT INTO students (students_id, name) VALUES \${placeholders}`
+const values = rows.flat()
+
+await pool.query(sql, values)</code></pre>
+<p><code>values</code> 是 <code>rows.flat()</code>，一维数组。</p>
+<h3 id="sec-260">注意</h3>
+<ul><li>多行 INSERT 是一条语句，通常原子；</li><li>有一个唯一键冲突，整条可能失败；</li><li><code>affectedRows</code> 是插入行数；</li><li><code>insertId</code> 通常是第一行的自增 id；</li><li>组数别无限大，分批插；</li><li>占位符组数由代码生成，不要让用户输入决定 SQL 结构。</li></ul>
+<h3 id="sec-261">一句话</h3>
+<blockquote><p>可以：显式多组 <code>(?, ?), (?, ?)</code> 配一维数组；或 <code>VALUES ?</code> 配二维数组，通常用 <code>query</code>。</p></blockquote>
+<h3 id="sec-262">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-263">2026-12-06 · affectedRows、insertId 与查看插入整行</h2>
+<h3 id="sec-264">affectedRows 是什么</h3>
+<p><code>affectedRows</code> 是<strong>受影响行数</strong>，不只是“修改行数”：</p>
+<table><thead><tr><th>操作</th><th>affectedRows</th></tr></thead><tbody><tr><td>INSERT</td><td>插入了几行</td></tr><tr><td>UPDATE</td><td>受影响的行数</td></tr><tr><td>DELETE</td><td>删除了几行</td></tr></tbody></table>
+<p><code>changedRows</code> 才是真正发生变化（值不同）的行数，主要用于 UPDATE。</p>
+<h3 id="sec-265">insertId 是什么</h3>
+<p><code>insertId</code> 是 INSERT 后由数据库生成的<strong>自增主键值</strong>。</p>
+<p>表结构：</p>
+<pre><code class="language-sql">id INT AUTO_INCREMENT PRIMARY KEY</code></pre>
+<p>插入后：</p>
+<pre><code class="language-js">const [result] = await conn.execute(...)
+console.log(result.insertId) <span class="code-comment">// 新行的 id</span></code></pre>
+<p>注意：</p>
+<ul><li>如果表没有自增主键，<code>insertId</code> 通常是 0；</li><li>多行 INSERT 时，<code>insertId</code> 通常是第一行的自增 id；</li><li>不要假设后续行一定连续（受 <code>auto_increment_increment</code> 影响）；</li><li>它不是整行数据，只是一个 id。</li></ul>
+<h3 id="sec-266">想显示完整插入内容，只能 SELECT 吗</h3>
+<p>在 MySQL 里，<strong>基本是的</strong>：</p>
+<blockquote><p><code>INSERT</code> 的返回值只有 <code>ResultSetHeader</code>，没有整行数据；要整行就 INSERT 后再 SELECT。</p></blockquote>
+<p>MySQL 8.0 不支持 PostgreSQL 那种：</p>
+<pre><code class="language-sql">INSERT ... RETURNING *</code></pre>
+<p>MariaDB 有 <code>INSERT ... RETURNING</code>，但当前项目是 MySQL80，不适用。</p>
+<h3 id="sec-267">推荐查法</h3>
+<h4>有自增 id</h4>
+<pre><code class="language-js">const [result] = await conn.execute(
+  'INSERT INTO students (students_id, name, gender, age, class_name) VALUES (?, ?, ?, ?, ?)',
+  ['2027018', '疯子', '男', 50, '数控三班']
+)
+
+const [rows] = await conn.query(
+  'SELECT * FROM students WHERE id = ?',
+  [result.insertId]
+)
+
+console.log(rows[0])</code></pre>
+<h4>有业务唯一键</h4>
+<pre><code class="language-js">const [rows] = await conn.query(
+  'SELECT * FROM students WHERE students_id = ?',
+  ['2027018']
+)
+
+console.log(rows[0])</code></pre>
+<h4>多行插入</h4>
+<pre><code class="language-js">const ids = ['2027018', '2027019']
+const placeholders = ids.map(() =&gt; '?').join(',')
+
+const [rows] = await conn.query(
+  `SELECT * FROM students WHERE students_id IN (\${placeholders})`,
+  ids
+)
+
+console.log(rows)</code></pre>
+<h3 id="sec-268">为什么不用 LAST_INSERT_ID()</h3>
+<p><code>SELECT LAST_INSERT_ID()</code> 是<strong>连接级</strong>的：</p>
+<ul><li>如果 INSERT 和 SELECT 用了池里不同连接，结果不可靠；</li><li>事务里必须同一根连接。</li></ul>
+<p><code>result.insertId</code> 更直接。</p>
+<h3 id="sec-269">一句话</h3>
+<blockquote><p><code>affectedRows</code> 是受影响行数；<code>insertId</code> 是自增主键。MySQL 不返回整行，想显示完整内容就 INSERT 后按 id/唯一键 SELECT。</p></blockquote>
+<h3 id="sec-270">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-271">2026-12-06 · WHERE 后面不能直接写 JS 变量</h2>
+<h3 id="sec-272">现象</h3>
+<pre><code class="language-js">const insertID = result.insertId
+const [refer_newline] = conn.query(&quot;SELECT * FROM students WHERE id = insertID&quot;)</code></pre>
+<p>报：</p>
+<pre><code class="language-text">ER_BAD_FIELD_ERROR
+Unknown column 'insertID' in 'where clause'</code></pre>
+<h3 id="sec-273">怎么会这样</h3>
+<p>SQL 字符串里的 <code>insertID</code> 只是普通文本，不是 JS 变量。</p>
+<p>MySQL 收到的是：</p>
+<pre><code class="language-sql">SELECT * FROM students WHERE id = insertID</code></pre>
+<p>它以为 <code>insertID</code> 是一个<strong>列名</strong>，但表里没有这个列，所以：</p>
+<pre><code class="language-text">Unknown column 'insertID'</code></pre>
+<p>另外还有两个问题：</p>
+<ol><li><code>conn.query(...)</code> 返回 Promise，没有 <code>await</code>；</li><li>没有 <code>await</code> 时，<code>[refer_newline]</code> 解构的是 Promise，不是查询结果。</li></ol>
+<h3 id="sec-274">正确写法</h3>
+<p>用 <code>?</code> 占位符，值放数组：</p>
+<pre><code class="language-js">const insertID = result.insertId
+
+const [rows] = await conn.query(
+  'SELECT * FROM students WHERE id = ?',
+  [insertID]
+)
+
+console.log(rows)</code></pre>
+<p>如果按业务唯一键查：</p>
+<pre><code class="language-js">const [rows] = await conn.query(
+  'SELECT * FROM students WHERE students_id = ?',
+  ['20263101666']
+)
+
+console.log(rows)</code></pre>
+<h3 id="sec-275">不推荐：模板字符串拼</h3>
+<pre><code class="language-js">conn.query(`SELECT * FROM students WHERE id = \${insertID}`)</code></pre>
+<p>能跑，但又回到拼 SQL，失去参数化，不推荐。</p>
+<h3 id="sec-276">额外注意：INSERT IGNORE 的 insertId</h3>
+<p>当前插入用了：</p>
+<pre><code class="language-sql">INSERT IGNORE ...</code></pre>
+<p>如果因为唯一键冲突被忽略：</p>
+<ul><li><code>affectedRows</code> 可能是 0；</li><li><code>insertId</code> 可能是 0；</li><li>按 id 查不到。</li></ul>
+<p>所以更稳的是按业务唯一键查，或者先判断 <code>affectedRows</code>。</p>
+<h3 id="sec-277">一句话</h3>
+<blockquote><p>SQL 字符串里的变量不会自动替换；<code>WHERE id = ?</code> + <code>[insertID]</code>，并且 <code>conn.query</code> 必须 <code>await</code>。</p></blockquote>
+<h3 id="sec-278">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-279">2026-12-06 · 占位符的好处</h2>
+<h3 id="sec-280">结论</h3>
+<p>对，占位符不只是“防注入”，还解决：</p>
+<ol><li>不用手动拼引号；</li><li>不用手动转义单引号/反斜杠；</li><li>值里有 <code>O'Brien</code> 也不会把 SQL 拼断；</li><li>数字、字符串、null、日期交给驱动处理；</li><li>SQL 模板固定，代码更可读；</li><li><code>execute</code> 可以复用 prepared statement；</li><li>少犯“少一个引号/多一个逗号”的错。</li></ol>
+<h3 id="sec-281">但不能乱用</h3>
+<ul><li>表名/字段名不能用 <code>?</code>，要白名单；</li><li>仍要做类型/长度校验；</li><li>数据库账号仍要最小权限。</li></ul>
+<h3 id="sec-282">一句话</h3>
+<blockquote><p>占位符把“SQL 结构”和“值”分开；防注入只是它最大的好处之一。</p></blockquote>
+<h3 id="sec-283">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-284">2026-12-06 · 命名占位符 :name 写法错误</h2>
+<h3 id="sec-285">现象</h3>
+<p>第二种防注入写法：</p>
+<pre><code class="language-js">const [result_DELETE] = await conn.query(
+  &quot;DELETE FROM students WHERE name = :name&quot;,
+  {'疯子'}
+)</code></pre>
+<p>运行报：</p>
+<pre><code class="language-text">SyntaxError: Unexpected string</code></pre>
+<h3 id="sec-286">怎么会这样</h3>
+<h4>1. <code>{'疯子'}</code> 不是合法对象</h4>
+<p>对象必须写成键值对：</p>
+<pre><code class="language-js">{ name: '疯子' }</code></pre>
+<p>不能写：</p>
+<pre><code class="language-js">{ '疯子' }</code></pre>
+<h4>2. <code>:name</code> 必须开启 namedPlaceholders</h4>
+<p>池配置里要加：</p>
+<pre><code class="language-js">const pool = mysql2.createPool({
+  <span class="code-comment">// ...</span>
+  namedPlaceholders: true,
+})</code></pre>
+<p>否则 <code>:name</code> 不会被当成占位符。</p>
+<h3 id="sec-287">正确写法</h3>
+<pre><code class="language-js">const [result_DELETE] = await conn.query(
+  'DELETE FROM students WHERE name = :name',
+  { name: '疯子' }
+)
+
+console.log(result_DELETE.affectedRows)</code></pre>
+<p>前提：</p>
+<ul><li>池配置有 <code>namedPlaceholders: true</code>；</li><li>对象键名和 <code>:name</code> 对应；</li><li><code>result_DELETE</code> 被使用，避免未使用警告。</li></ul>
+<h3 id="sec-288">更简单的写法</h3>
+<p>如果不想开命名占位符，直接用 <code>?</code>：</p>
+<pre><code class="language-js">const [result_DELETE] = await conn.query(
+  'DELETE FROM students WHERE name = ?',
+  ['疯子']
+)
+
+console.log(result_DELETE.affectedRows)</code></pre>
+<p>两种都防注入，区别只是：</p>
+<ul><li><code>?</code> 配数组；</li><li><code>:name</code> 配对象，且要开 <code>namedPlaceholders</code>。</li></ul>
+<h3 id="sec-289">注意</h3>
+<p><code>DELETE FROM students WHERE name = ?</code> 会删除所有匹配的行；练习时先确认数据。</p>
+<h3 id="sec-290">一句话</h3>
+<blockquote><p><code>:name</code> 要配 <code>{ name: '疯子' }</code>，不是 <code>{'疯子'}</code>；还要在池配置里开 <code>namedPlaceholders: true</code>。</p></blockquote>
+<h3 id="sec-291">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-292">2026-12-06 · namedPlaceholders 是命名占位符的开关</h2>
+<h3 id="sec-293">确认</h3>
+<p>对，<code>namedPlaceholders: true</code> 是 <code>:name</code> 的开关。</p>
+<p>不开：</p>
+<pre><code class="language-js">const pool = mysql2.createPool({...})</code></pre>
+<p><code>query('... WHERE name = :name', {name: '疯子'})</code> 不会把 <code>:name</code> 当占位符。</p>
+<p>开了：</p>
+<pre><code class="language-js">const pool = mysql2.createPool({
+  <span class="code-comment">// ...</span>
+  namedPlaceholders: true,
+})</code></pre>
+<p>才可以用：</p>
+<pre><code class="language-js">await conn.query(
+  'DELETE FROM students WHERE name = :name',
+  { name: '疯子' }
+)</code></pre>
+<h3 id="sec-294">两种方式</h3>
+<table><thead><tr><th>方式</th><th>占位符</th><th>值</th><th>需要开关</th></tr></thead><tbody><tr><td>位置</td><td><code>?</code></td><td>数组</td><td>不需要</td></tr><tr><td>命名</td><td><code>:name</code></td><td>对象</td><td>需要 <code>namedPlaceholders: true</code></td></tr></tbody></table>
+<h3 id="sec-295">注意</h3>
+<ul><li>开关要加在 <code>createConnection</code> / <code>createPool</code> 的配置里；</li><li>不开开关，<code>?</code> 仍然正常；</li><li>开了开关，<code>:name</code> 的键名要对上；</li><li><code>query</code> / <code>execute</code> 都可以用命名占位符（当前 mysql2 版本）；</li><li>不要给 <code>:name</code> 加引号。</li></ul>
+<h3 id="sec-296">一句话</h3>
+<blockquote><p><code>?</code> 是默认就能用的；<code>:name</code> 必须先开 <code>namedPlaceholders: true</code>。</p></blockquote>
+<h3 id="sec-297">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-298">2026-12-06 · INSERT / UPDATE / DELETE 返回对象属性</h2>
+<h3 id="sec-299">结论</h3>
+<p>DML 返回 <code>ResultSetHeader</code>，不是被删/被改的行。</p>
+<p>公共属性：</p>
+<table><thead><tr><th>属性</th><th>含义</th></tr></thead><tbody><tr><td><code>affectedRows</code></td><td>受影响行数</td></tr><tr><td><code>insertId</code></td><td>自增主键，INSERT 才有意义</td></tr><tr><td><code>changedRows</code></td><td>已废弃，建议看 affectedRows</td></tr><tr><td><code>fieldCount</code></td><td>字段数，DML 通常 0</td></tr><tr><td><code>info</code></td><td>服务器附加信息</td></tr><tr><td><code>warningStatus</code></td><td>警告数</td></tr><tr><td><code>serverStatus</code></td><td>协议状态，业务少用</td></tr></tbody></table>
+<h3 id="sec-300">INSERT</h3>
+<ul><li><code>affectedRows</code>：插入行数；</li><li><code>insertId</code>：自增主键；</li><li><code>changedRows</code>：通常 0；</li><li><code>info</code>：可能包含 Records/Duplicates/Warnings。</li></ul>
+<h3 id="sec-301">UPDATE</h3>
+<ul><li><code>affectedRows</code>：默认是实际变化行数；</li><li><code>insertId</code>：通常 0；</li><li><code>changedRows</code>：已废弃；</li><li><code>info</code>：可能包含 Rows matched/Changed/Warnings。</li></ul>
+<h3 id="sec-302">DELETE</h3>
+<ul><li><code>affectedRows</code>：删除行数；</li><li><code>insertId</code>：通常 0；</li><li><code>info</code>：通常空串。</li></ul>
+<h3 id="sec-303">为什么 DELETE 不返回被删行</h3>
+<p>MySQL 的 DELETE/UPDATE 只返回统计头，不返回整行。</p>
+<p>想看到内容：</p>
+<ul><li>DELETE/UPDATE 前先 SELECT；</li><li>或在事务里先 SELECT 再操作；</li><li>MySQL 8.0 没有 <code>DELETE ... RETURNING</code>；</li><li>MariaDB/PostgreSQL 才有 RETURNING。</li></ul>
+<h3 id="sec-304">一句话</h3>
+<blockquote><p>DML 返回的是“统计头”，不是行数据；删改想看整行，先 SELECT。</p></blockquote>
+<h3 id="sec-305">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-306">2026-12-06 · 选择题：SET ? 对象为什么也防注入</h2>
+<h3 id="sec-307">题目</h3>
+<pre><code class="language-js">A. connection.query('INSERT INTO users SET ?', {name:'Tom', age:18}, callback)
+B. connection.query('INSERT INTO users (name, age) VALUES (' + name + ', ' + age + ')', callback)
+C. connection.query('INSERT INTO users (name, age) VALUES (&quot;' + name + '&quot;, &quot;' + age + '&quot;)', callback)
+D. connection.query('INSERT INTO users (name, age) VALUES (?, ?)', callback)</code></pre>
+<h3 id="sec-308">答案</h3>
+<p><strong>A 是正确的。</strong></p>
+<p>D 有占位符，但<strong>缺少值数组</strong>：</p>
+<pre><code class="language-js">connection.query('... VALUES (?, ?)', callback)</code></pre>
+<p>第二个参数是 callback，不是 <code>[name, age]</code>，所以参数没绑定。</p>
+<p>如果 D 写成：</p>
+<pre><code class="language-js">connection.query(
+  'INSERT INTO users (name, age) VALUES (?, ?)',
+  [name, age],
+  callback
+)</code></pre>
+<p>D 也正确。</p>
+<h3 id="sec-309">A 为什么安全</h3>
+<p><code>SET ?</code> 是 mysql/mysql2 支持的对象展开：</p>
+<pre><code class="language-js">mysql2.format('INSERT INTO users SET ?', {name: 'Tom', age: 18})</code></pre>
+<p>结果：</p>
+<pre><code class="language-sql">INSERT INTO users SET `name` = 'Tom', `age` = 18</code></pre>
+<p>值被驱动转义，不是拼字符串。</p>
+<p>注意：</p>
+<ul><li><code>SET ?</code> 是 MySQL 特有写法；</li><li>对象的键会变成字段名，键不能来自不可信输入；</li><li>字段名要可控/白名单。</li></ul>
+<h3 id="sec-310">B/C 为什么错</h3>
+<p>B 直接拼值，不加引号：</p>
+<pre><code class="language-sql">VALUES (Tom, 18)</code></pre>
+<p>C 拼了引号，但用户输入仍可闭合引号注入。</p>
+<h3 id="sec-311">一句话</h3>
+<blockquote><p>A 的 <code>SET ?</code> 对象展开也是参数化；D 只有占位符、没有值数组，不完整。补上 <code>[name, age]</code> 后 D 也对。</p></blockquote>
+<h3 id="sec-312">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-313">2026-12-06 · 方式一的变体：execute</h2>
+<h3 id="sec-314">结论</h3>
+<p>你说的应该是：</p>
+<pre><code class="language-js">await conn.execute(
+  'INSERT INTO users (name, age) VALUES (?, ?)',
+  [name, age]
+)</code></pre>
+<p>也就是：</p>
+<blockquote><p><strong><code>?</code> 占位 + 数组 + <code>execute()</code></strong></p></blockquote>
+<p>这是方式一 <code>query()</code> 之外的变体。</p>
+<h3 id="sec-315">query 与 execute</h3>
+<pre><code class="language-js"><span class="code-comment">// 方式一：query</span>
+await conn.query(
+  'INSERT INTO users (name, age) VALUES (?, ?)',
+  [name, age]
+)</code></pre>
+<pre><code class="language-js"><span class="code-comment">// 变体：execute</span>
+await conn.execute(
+  'INSERT INTO users (name, age) VALUES (?, ?)',
+  [name, age]
+)</code></pre>
+<p>区别：</p>
+<table><thead><tr><th></th><th><code>query()</code></th><th><code>execute()</code></th></tr></thead><tbody><tr><td>占位符</td><td><code>?</code></td><td><code>?</code></td></tr><tr><td>值</td><td>数组</td><td>数组</td></tr><tr><td>处理方式</td><td>客户端转义</td><td>服务端预处理</td></tr><tr><td>防注入</td><td>是</td><td>是</td></tr><tr><td>批量 <code>VALUES ?</code></td><td>可展开二维数组</td><td>不展开</td></tr></tbody></table>
+<h3 id="sec-316">如果是 escape</h3>
+<p>如果你说的是 <code>mysql.escape()</code>：</p>
+<pre><code class="language-js">const sql = `... VALUES (\${mysql.escape(name)})`</code></pre>
+<p>那是<strong>手动转义</strong>，不是占位符，不推荐。</p>
+<h3 id="sec-317">一句话</h3>
+<blockquote><p>方式一的变体是 <code>execute()</code>：<code>?</code> + 数组，服务端预处理；<code>query()</code> 也能防，只是客户端转义。</p></blockquote>
+<h3 id="sec-318">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-319">2026-12-06 · SQL 和参数分开写</h2>
+<h3 id="sec-320">问题</h3>
+<p>能不能把 SQL 语法和数组分开写，最后通过 execute 合起来？</p>
+<h3 id="sec-321">结论</h3>
+<p>可以，<code>execute(sql, params)</code> 本来就是两个参数。</p>
+<pre><code class="language-js">const sql = `
+  INSERT INTO students (students_id, name, gender, age, class_name)
+  VALUES (?, ?, ?, ?, ?)
+`
+
+const params = ['2027018', '疯子', '男', 50, '数控三班']
+
+const [result] = await conn.execute(sql, params)</code></pre>
+<h3 id="sec-322">封装函数</h3>
+<pre><code class="language-js">async function insertStudent(student) {
+  const sql = `
+    INSERT INTO students (students_id, name, gender, age, class_name)
+    VALUES (?, ?, ?, ?, ?)
+  `
+
+  const params = [
+    student.studentsId,
+    student.name,
+    student.gender,
+    student.age,
+    student.className,
+  ]
+
+  return conn.execute(sql, params)
+}</code></pre>
+<h3 id="sec-323">SQL 常量集中管理</h3>
+<pre><code class="language-js">const SQL = {
+  insertStudent: `
+    INSERT INTO students (students_id, name, gender, age, class_name)
+    VALUES (?, ?, ?, ?, ?)
+  `,
+}
+
+await conn.execute(SQL.insertStudent, params)</code></pre>
+<h3 id="sec-324">注意</h3>
+<ul><li>不要把值拼进 SQL；</li><li>SQL 结构固定，值放数组；</li><li>命名占位符就放对象；</li><li>多行动态生成组数，不要生成值。</li></ul>
+<h3 id="sec-325">一句话</h3>
+<blockquote><p>SQL 和参数分开写就是：<code>const sql = ...; const params = [...]; await conn.execute(sql, params)</code>。</p></blockquote>
+<h3 id="sec-326">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-327">2026-12-06 · 多行插入的 insertId 不是数组</h2>
+<h3 id="sec-328">结论</h3>
+<p>多行 INSERT 只返回一个 <code>ResultSetHeader</code>：</p>
+<pre><code class="language-js">const [result] = await conn.execute(
+  'INSERT INTO students (students_id, name) VALUES (?, ?), (?, ?)',
+  ['2027018', '张三', '2027019', '李四']
+)
+
+console.log(result.insertId)     <span class="code-comment">// 一个数字，通常是第一行 id</span>
+console.log(result.affectedRows) <span class="code-comment">// 插入行数</span></code></pre>
+<ul><li><code>insertId</code> 是数字，不是数组；</li><li>不会返回每一行的 id；</li><li>不要假设 id 连续；</li><li><code>INSERT IGNORE</code> 跳过行时更不可靠。</li></ul>
+<h3 id="sec-329">想拿每一行 id</h3>
+<h4>按业务唯一键查</h4>
+<pre><code class="language-js">const ids = ['2027018', '2027019']
+const placeholders = ids.map(() =&gt; '?').join(',')
+
+const [rows] = await conn.query(
+  `SELECT id, students_id FROM students WHERE students_id IN (\${placeholders})`,
+  ids
+)</code></pre>
+<h4>一行一行插并收集</h4>
+<pre><code class="language-js">const inserted = []
+
+for (const row of rows) {
+  const [result] = await conn.execute(
+    'INSERT INTO students (students_id, name) VALUES (?, ?)',
+    [row.studentsId, row.name]
+  )
+  inserted.push(result.insertId)
+}
+
+console.log(inserted)</code></pre>
+<h3 id="sec-330">一句话</h3>
+<blockquote><p>多行 INSERT 的 <code>insertId</code> 是一个数字，通常是第一行；要全部 id 就按唯一键查，或一行一行插收集。</p></blockquote>
+<h3 id="sec-331">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-332">2026-12-06 · INSERT 后不能直接返回整行</h2>
+<h3 id="sec-333">问题</h3>
+<p>能不能插入后直接拿回刚插入的整行？这些返回值感觉都没用。</p>
+<h3 id="sec-334">结论</h3>
+<p>MySQL 8.0 <strong>不支持</strong> <code>INSERT ... RETURNING</code>。</p>
+<p>INSERT 只返回 <code>ResultSetHeader</code>：</p>
+<ul><li><code>affectedRows</code>：插了几行；</li><li><code>insertId</code>：新行 id；</li><li><code>warningStatus</code>：警告数；</li><li><code>info</code>：附加信息。</li></ul>
+<p>要看整行，只能 INSERT 后再 SELECT。</p>
+<h3 id="sec-335">标准封装</h3>
+<pre><code class="language-js">async function insertAndSelect(conn, student) {
+  const [result] = await conn.execute(
+    'INSERT INTO students (students_id, name, gender, age, class_name) VALUES (?, ?, ?, ?, ?)',
+    [
+      student.studentsId,
+      student.name,
+      student.gender,
+      student.age,
+      student.className,
+    ]
+  )
+
+  if (result.affectedRows === 0) {
+    return null
+  }
+
+  const [rows] = await conn.query(
+    'SELECT * FROM students WHERE id = ?',
+    [result.insertId]
+  )
+
+  return rows[0]
+}</code></pre>
+<h3 id="sec-336">为什么不直接返回</h3>
+<ul><li>MySQL 协议只返回统计头；</li><li><code>insertId</code> 是定位新行的钥匙；</li><li><code>affectedRows</code> 用来判断成功/插了几行；</li><li>这些不是整行，但不是没用。</li></ul>
+<h3 id="sec-337">不要硬猜</h3>
+<pre><code class="language-sql">SELECT * FROM students ORDER BY id DESC LIMIT 1;</code></pre>
+<p>并发插入时可能查到别人刚插的行。用 <code>insertId</code> 或业务唯一键。</p>
+<h3 id="sec-338">一条语句返回整行</h3>
+<ul><li>MariaDB：<code>INSERT ... RETURNING</code>；</li><li>PostgreSQL：<code>INSERT ... RETURNING</code>；</li><li>MySQL 8.0：不支持，只能 SELECT。</li></ul>
+<h3 id="sec-339">一句话</h3>
+<blockquote><p>MySQL 插入不返回整行；用 <code>insertId</code> 或唯一键再 SELECT，是正常做法，不是绕路。</p></blockquote>
+<h3 id="sec-340">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-341">2026-12-06 · 封装 insert + 按 students_id 批量查回</h2>
+<h3 id="sec-342">结论</h3>
+<p>方向对：把“插入”和“查回”封装成函数，业务层就只看到结果。</p>
+<pre><code class="language-js">async function insertStudentsAndSelect(conn, rows) {
+  const values = rows.map((row) =&gt; [
+    row.studentsId,
+    row.name,
+    row.gender,
+    row.age,
+    row.className,
+  ])
+
+  const placeholders = values.map(() =&gt; '(?, ?, ?, ?, ?)').join(', ')
+  const flat = values.flat()
+
+  await conn.execute(
+    `INSERT INTO students (students_id, name, gender, age, class_name)
+     VALUES \${placeholders}`,
+    flat
+  )
+
+  const ids = rows.map((row) =&gt; row.studentsId)
+  if (ids.length === 0) return []
+
+  const idPlaceholders = ids.map(() =&gt; '?').join(',')
+
+  const [inserted] = await conn.query(
+    `SELECT * FROM students WHERE students_id IN (\${idPlaceholders})`,
+    ids
+  )
+
+  return inserted
+}</code></pre>
+<h3 id="sec-343">注意</h3>
+<ul><li><code>IN (?, ?)</code> 要按数组长度生成占位符；</li><li>不要拼 <code>IN ('\${ids.join(&quot;,&quot;)}')</code>；</li><li>空数组不要执行 <code>IN ()</code>；</li><li><code>execute</code> 不自动展开 <code>IN (?)</code> 的数组；</li><li>数据量大分批。</li></ul>
+<h3 id="sec-344">INSERT IGNORE 的坑</h3>
+<p>如果用了 <code>INSERT IGNORE</code>：</p>
+<ul><li>有些 <code>students_id</code> 已存在，被跳过；</li><li>按全部 <code>students_id</code> 查，会把原来就存在的行也查出来；</li><li>不等于“这次新插入的行”。</li></ul>
+<p>只要新插入的行：</p>
+<ul><li>一行一行插，检查 <code>affectedRows</code>，收集 <code>insertId</code>；</li><li>或先查已存在，只插新的；</li><li>或不用 <code>IGNORE</code>，让重复报错。</li></ul>
+<h3 id="sec-345">事务</h3>
+<pre><code class="language-js">const conn = await pool.getConnection()
+try {
+  await conn.beginTransaction()
+  const inserted = await insertStudentsAndSelect(conn, rows)
+  await conn.commit()
+  return inserted
+} catch (err) {
+  await conn.rollback()
+  throw err
+} finally {
+  conn.release()
+}</code></pre>
+<h3 id="sec-346">一句话</h3>
+<blockquote><p>函数封装“插入 + 按 students_id 批量 SELECT”是对的；用 <code>IN (?,?)</code> 占位，别拼字符串，注意 <code>INSERT IGNORE</code> 会把旧行也查出来。</p></blockquote>
+<h3 id="sec-347">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-348">2026-12-06 · 批量 execute 写法错误</h2>
+<h3 id="sec-349">现象</h3>
+<pre><code class="language-js">const refer_newline2 = await conn.query(
+  &quot;insert ignore into students (...) values(?,?,?,?,?)&quot;
+)
+
+const refer_newline2_array = [
+  ['2026888', '王五', ...],
+  ['2026889', '龙傲天', ...],
+  ['2026988', '佳豪', ...],
+]
+
+await conn.execute(refer_newline2, refer_newline2_array)
+
+const students_id = refer_newline2_array.filter((one_array) =&gt; {
+  return one_array[0]
+})
+
+const [select_newlines] = await conn.query(
+  &quot;SELECT * FROM students where students_id = ?&quot;,
+  students_id
+)
+
+console.log(students_id)</code></pre>
+<h3 id="sec-350">问题</h3>
+<ol><li>第 33 行 <code>await conn.query(...)</code> 是<strong>执行查询</strong>，不是定义 SQL 字符串；而且没有传值。</li><li><code>execute(sql, params)</code> 的 params 要和 SQL 占位符对应：<ul><li>一组 <code>(?,?,?,?,?)</code> 要<strong>一维数组</strong>；</li><li>传二维数组不匹配。</li></ul></li><li><code>filter</code> 返回的是行数组，不是 students_id 数组。</li><li><code>WHERE students_id = ?</code> 只能匹配一个值；多个要用 <code>IN (?,?,?)</code>。</li><li><code>select_newlines</code> 没打印，打印的是 <code>students_id</code>。</li></ol>
+<h3 id="sec-351">正确写法：一行一行插，收集 id</h3>
+<pre><code class="language-js">const sql = `
+  INSERT IGNORE INTO students
+    (students_id, name, gender, age, class_name)
+  VALUES (?, ?, ?, ?, ?)
+`
+
+const rows = [
+  ['2026888', '王五', '女', 18, '软件技术三班'],
+  ['2026889', '龙傲天', '女', 18, '软件技术二班'],
+  ['2026988', '佳豪', '女', 18, '软件技术三班'],
+]
+
+const insertedIds = []
+
+for (const row of rows) {
+  const [result] = await conn.execute(sql, row)
+
+  if (result.affectedRows &gt; 0) {
+    insertedIds.push(row[0])
+  }
+}
+
+console.log(insertedIds)</code></pre>
+<h3 id="sec-352">再按 students_id 批量查</h3>
+<pre><code class="language-js">if (insertedIds.length &gt; 0) {
+  const placeholders = insertedIds.map(() =&gt; '?').join(',')
+
+  const [insertedRows] = await conn.query(
+    `SELECT * FROM students WHERE students_id IN (\${placeholders})`,
+    insertedIds
+  )
+
+  console.log(insertedRows)
+}</code></pre>
+<h3 id="sec-353">或者一次 execute 多组</h3>
+<pre><code class="language-js">const placeholders = rows.map(() =&gt; '(?, ?, ?, ?, ?)').join(', ')
+
+const [result] = await conn.execute(
+  `INSERT IGNORE INTO students
+     (students_id, name, gender, age, class_name)
+   VALUES \${placeholders}`,
+  rows.flat()
+)
+
+console.log(result.affectedRows)</code></pre>
+<h3 id="sec-354">注意</h3>
+<p><code>INSERT IGNORE</code> 跳过重复行时：</p>
+<ul><li>被跳过的行不在 <code>affectedRows</code> 里；</li><li>按全部 students_id 查，会把原来就存在的行查出来；</li><li>想只拿新插入的，就一行一行插并收集 <code>affectedRows &gt; 0</code> 的 id。</li></ul>
+<h3 id="sec-355">一句话</h3>
+<blockquote><p><code>execute</code> 的 SQL 要是字符串，参数要和占位符组数对应；多行要么一行一行插，要么动态生成多组 <code>(?,?,?,?,?)</code>。</p></blockquote>
+<h3 id="sec-356">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-357">2026-12-06 · 动态 IN、对象方式、插入数组能否复用</h2>
+<h3 id="sec-358">问题</h3>
+<p><code>IN (?, ?, ?)</code> 不是自动生成的；能不能循环生成 <code>?</code>？  插入用的数组，后面 SELECT 还能用吗？  是不是该用对象方式？</p>
+<h3 id="sec-359">结论</h3>
+<ul><li><code>?</code> 可以自动生成：<code>ids.map(() =&gt; '?').join(',')</code>；</li><li>插入用的二维数组不能直接给 SELECT 用，要重新取 <code>ids</code>；</li><li>对象方式可以用，<code>IN (:ids)</code> 在 <code>query</code> 下会自动展开；</li><li>但 <code>execute</code> 对 <code>IN (:ids)</code> 不可靠，建议位置占位符或 <code>query</code>。</li></ul>
+<h3 id="sec-360">动态生成位置占位符</h3>
+<pre><code class="language-js">const ids = rows.map((row) =&gt; row[0])
+const placeholders = ids.map(() =&gt; '?').join(',')
+
+const [selected] = await conn.query(
+  `SELECT * FROM students WHERE students_id IN (\${placeholders})`,
+  ids
+)</code></pre>
+<h3 id="sec-361">对象方式：IN (:ids)</h3>
+<pre><code class="language-js">const ids = rows.map((row) =&gt; row[0])
+
+const [selected] = await conn.query(
+  'SELECT * FROM students WHERE students_id IN (:ids)',
+  { ids }
+)</code></pre>
+<p>前提：</p>
+<ul><li><code>namedPlaceholders: true</code>；</li><li>用 <code>query</code>；</li><li>当前 mysql2 会把数组展开。</li></ul>
+<p><code>execute</code> 不要这样写：</p>
+<pre><code class="language-js">await conn.execute(
+  'SELECT ... WHERE students_id IN (:ids)',
+  { ids }
+)</code></pre>
+<p>可能查不到，因为 prepared statement 不展开这个数组。</p>
+<h3 id="sec-362">插入数组不能直接复用</h3>
+<pre><code class="language-js">const rows = [
+  ['2026888', '王五', '女', 18, '软件技术三班'],
+  ['2026889', '龙傲天', '女', 18, '软件技术二班'],
+]
+
+await conn.query(
+  'INSERT IGNORE INTO students (...) VALUES ?',
+  [rows]
+)</code></pre>
+<p>SELECT 要：</p>
+<pre><code class="language-js">const ids = rows.map((row) =&gt; row[0])</code></pre>
+<p>不是把 <code>rows</code> 再传进去。</p>
+<h3 id="sec-363">对象方式适合什么</h3>
+<ul><li>单行插入：<code>:students_id</code> + 对象；</li><li>IN 查询：<code>IN (:ids)</code> + 对象（query）；</li><li>多行插入：对象很啰嗦，推荐 <code>VALUES ?</code> + 二维数组，或动态 <code>(?,?,?,?,?)</code> + <code>flat()</code>。</li></ul>
+<h3 id="sec-364">一句话</h3>
+<blockquote><p><code>?</code> 数量可以循环生成；插入数组不能直接给 SELECT；对象 <code>IN (:ids)</code> 用 <code>query</code> 可以，用 <code>execute</code> 不可靠。</p></blockquote>
+<h3 id="sec-365">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-366">2026-12-06 · “数组展开成列表”是什么意思</h2>
+<h3 id="sec-367">结论</h3>
+<p>JS 数组本来就是列表；这里说的是：</p>
+<blockquote><p>把 JS 数组序列化成 <strong>SQL 语法里的逗号分隔值列表</strong>。</p></blockquote>
+<pre><code class="language-js">['2026888', '2026889']</code></pre>
+<p>变成：</p>
+<pre><code class="language-sql">('2026888', '2026889')</code></pre>
+<h3 id="sec-368">为什么别扭</h3>
+<p>因为 <code>?</code> 占位符只代表<strong>一个值</strong>：</p>
+<pre><code class="language-sql">IN (?)</code></pre>
+<p>它不会自动变成：</p>
+<pre><code class="language-sql">IN ('a', 'b', 'c')</code></pre>
+<p><code>IN (:ids)</code> 的展开是 mysql2 的便利：</p>
+<pre><code class="language-js">IN (:ids) + { ids: ['a', 'b'] }
+<span class="code-comment">// 驱动格式化成 IN ('a', 'b')</span></code></pre>
+<p>不是 SQL 天然支持数组参数。</p>
+<h3 id="sec-369">execute 为什么不可靠</h3>
+<ul><li><code>query</code>：客户端格式化，能展开；</li><li><code>execute</code>：服务端预处理，占位符数量固定，不能把一个参数变成多个值。</li></ul>
+<h3 id="sec-370">一句话</h3>
+<blockquote><p>数组是 JS 的列表，SQL 的列表是 <code>('a','b','c')</code>；展开是驱动把 JS 数组序列化成 SQL 列表。</p></blockquote>
+<h3 id="sec-371">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-372">2026-12-06 · execute 多行 + 动态 IN 字符串写错</h2>
+<h3 id="sec-373">现象</h3>
+<pre><code class="language-js">const refer_newline2 = &quot;insert ignore into students (...) values(?,?,?,?,?)&quot;
+
+const refer_newline2_array = [
+  ['2026888', '王五', '女', 18, '软件技术三班'],
+  ['2026889', '龙傲天', '女', 18, '软件技术二班'],
+  ['2026988', '佳豪', '女', 18, '软件技术三班'],
+]
+
+await conn.execute(refer_newline2, refer_newline2_array)
+
+const students_id = refer_newline2_array.map((rows) =&gt; rows[0])
+const place = students_id.map(() =&gt; '?').join(',')
+
+const [select_newlines] = await conn.query(
+  &quot;SELECT * FROM students where students_id in :'占位'&quot;,
+  '占位': place, students_id
+)</code></pre>
+<p>报：</p>
+<pre><code class="language-text">SyntaxError: missing ) after argument list</code></pre>
+<h3 id="sec-374">怎么会这样</h3>
+<h4>1. 第 42 行不是合法 JS</h4>
+<pre><code class="language-js">'占位': place</code></pre>
+<p>这不是函数参数写法，也不是对象字面量，直接语法错误。</p>
+<h4>2. execute 那行也会错</h4>
+<p>SQL 只有一组 <code>(?,?,?,?,?)</code>，但传了 3 行二维数组。</p>
+<p><code>execute</code> 不会把二维数组展开成三组：</p>
+<pre><code class="language-js">await conn.execute(sql, [
+  ['a','b','c','d','e'],
+  ['f','g','h','i','j'],
+])</code></pre>
+<p>要么一行一行插，要么 SQL 生成三组占位符。</p>
+<h3 id="sec-375">正确写法：一行一行插</h3>
+<pre><code class="language-js">const insertSql = `
+  INSERT IGNORE INTO students
+    (students_id, name, gender, age, class_name)
+  VALUES (?, ?, ?, ?, ?)
+`
+
+const rows = [
+  ['2026888', '王五', '女', 18, '软件技术三班'],
+  ['2026889', '龙傲天', '女', 18, '软件技术二班'],
+  ['2026988', '佳豪', '女', 18, '软件技术三班'],
+]
+
+const ids = []
+
+for (const row of rows) {
+  const [result] = await conn.execute(insertSql, row)
+
+  if (result.affectedRows &gt; 0) {
+    ids.push(row[0])
+  }
+}</code></pre>
+<p>再查：</p>
+<pre><code class="language-js">if (ids.length &gt; 0) {
+  const placeholders = ids.map(() =&gt; '?').join(',')
+
+  const [selectNewlines] = await conn.query(
+    `SELECT * FROM students WHERE students_id IN (\${placeholders})`,
+    ids
+  )
+
+  console.log(selectNewlines)
+}</code></pre>
+<h3 id="sec-376">或者一次多组 execute</h3>
+<pre><code class="language-js">const placeholders = rows.map(() =&gt; '(?, ?, ?, ?, ?)').join(', ')
+
+await conn.execute(
+  `INSERT IGNORE INTO students
+     (students_id, name, gender, age, class_name)
+   VALUES \${placeholders}`,
+  rows.flat()
+)</code></pre>
+<h3 id="sec-377">动态 IN 必须用模板字符串</h3>
+<p>错误：</p>
+<pre><code class="language-js">&quot;WHERE students_id IN :'占位'&quot;</code></pre>
+<p>正确：</p>
+<pre><code class="language-js">const placeholders = ids.map(() =&gt; '?').join(',')
+
+const sql = `SELECT * FROM students WHERE students_id IN (\${placeholders})`</code></pre>
+<h3 id="sec-378">一句话</h3>
+<blockquote><p><code>execute</code> 多行要一组组占位符；<code>IN</code> 的 <code>?</code> 要生成后用模板字符串放进 SQL，不能写 <code>'占位': place</code>。</p></blockquote>
+<h3 id="sec-379">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-380">2026-12-06 · for in、push affectedRows、单引号模板又错了</h2>
+<h3 id="sec-381">现象</h3>
+<pre><code class="language-js">const ids = []
+
+for (let row in refer_newline2_array) {
+  const [rows] = await conn.execute(refer_newline2, row)
+
+  if (rows.affectedRows &lt;= 0) { break }
+  ids.push(rows.affectedRows)
+}
+
+const place = ids.map(() =&gt; '?').join(',')
+const [select_newlines] = await conn.query(
+  &quot;SELECT * FROM students where students_id in \${place} &quot;,
+  ids
+)</code></pre>
+<h3 id="sec-382">问题</h3>
+<h4>1. <code>for...in</code> 遍历的是下标</h4>
+<pre><code class="language-js">for (let row in array)</code></pre>
+<p><code>row</code> 是 <code>&quot;0&quot;</code>、<code>&quot;1&quot;</code>、<code>&quot;2&quot;</code>，不是行数组。</p>
+<p><code>execute(sql, &quot;0&quot;)</code> 参数不是数组，直接报错。</p>
+<p>正确：</p>
+<pre><code class="language-js">for (const row of refer_newline2_array)</code></pre>
+<h4>2. <code>ids.push(rows.affectedRows)</code> 存错了</h4>
+<p><code>affectedRows</code> 是 1/0，不是 students_id。</p>
+<p>应该：</p>
+<pre><code class="language-js">ids.push(row[0])</code></pre>
+<h4>3. <code>break</code> 遇到重复就停</h4>
+<p><code>INSERT IGNORE</code> 遇到重复行时 <code>affectedRows=0</code>，用 <code>break</code> 会结束整个循环，后面的行都不处理。</p>
+<p>应该：</p>
+<pre><code class="language-js">if (result.affectedRows &gt; 0) {
+  ids.push(row[0])
+}</code></pre>
+<p>不用 <code>break</code>。</p>
+<h4>4. 单引号字符串不会替换 <code>\${place}</code></h4>
+<pre><code class="language-js">&quot;SELECT ... IN (\${place})&quot;</code></pre>
+<p>这是普通字符串，<code>\${place}</code> 是字面文本，不是变量。</p>
+<p>正确：</p>
+<pre><code class="language-js">`SELECT ... IN (\${place})`</code></pre>
+<p>用反引号模板字符串。</p>
+<h4>5. 空 ids 不能执行 <code>IN ()</code></h4>
+<p>如果全被 <code>INSERT IGNORE</code> 跳过，<code>ids</code> 是空数组，<code>IN ()</code> 会语法错。</p>
+<p>先判断：</p>
+<pre><code class="language-js">if (ids.length &gt; 0) { ... }</code></pre>
+<h3 id="sec-383">正确写法</h3>
+<pre><code class="language-js">const ids = []
+
+for (const row of refer_newline2_array) {
+  const [result] = await conn.execute(refer_newline2, row)
+
+  if (result.affectedRows &gt; 0) {
+    ids.push(row[0])
+  }
+}
+
+if (ids.length &gt; 0) {
+  const placeholders = ids.map(() =&gt; '?').join(',')
+
+  const [selectNewlines] = await conn.query(
+    `SELECT * FROM students WHERE students_id IN (\${placeholders})`,
+    ids
+  )
+
+  console.log(selectNewlines)
+}</code></pre>
+<h3 id="sec-384">一句话</h3>
+<blockquote><p><code>for...of</code> 不是 <code>for...in</code>；存 students_id，不是 affectedRows；模板字符串用反引号；空数组不要查 <code>IN ()</code>。</p></blockquote>
+<h3 id="sec-385">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-386">2026-12-06 · insertId 和 students_id 混用 + 字符串模板</h2>
+<h3 id="sec-387">现象</h3>
+<pre><code class="language-js">const ids = []
+
+for (let row of refer_newline2_array) {
+  const [rows] = await conn.execute(refer_newline2, row)
+
+  if (rows.insertId &lt;= 0) { continue }
+  ids.push(rows.insertId)
+}
+
+const place = ids.map(() =&gt; '?').join(',')
+
+const [select_newlines] = await conn.query(
+  &quot;SELECT * FROM students where students_id in \${place} &quot;,
+  ids
+)</code></pre>
+<h3 id="sec-388">问题</h3>
+<h4>1. 存的是 insertId，却按 students_id 查</h4>
+<p><code>rows.insertId</code> 是自增主键 <code>id</code>，不是 <code>students_id</code>。</p>
+<p>要么按 id 查：</p>
+<pre><code class="language-js">ids.push(rows.insertId)
+
+`SELECT * FROM students WHERE id IN (\${place})`</code></pre>
+<p>要么按 students_id 查：</p>
+<pre><code class="language-js">ids.push(row[0])
+
+`SELECT * FROM students WHERE students_id IN (\${place})`</code></pre>
+<p>不能混。</p>
+<h4>2. 还是普通字符串</h4>
+<pre><code class="language-js">&quot;SELECT ... \${place}&quot;</code></pre>
+<p>双引号不会替换 <code>\${place}</code>，要用反引号：</p>
+<pre><code class="language-js">`SELECT ... \${place}`</code></pre>
+<h4>3. 空 ids 不能 IN ()</h4>
+<p>如果全被 <code>INSERT IGNORE</code> 跳过，<code>ids</code> 是空数组，<code>IN ()</code> 会语法错。</p>
+<p>先判断：</p>
+<pre><code class="language-js">if (ids.length &gt; 0) { ... }</code></pre>
+<h4>4. <code>insertId &lt;= 0</code> 判断</h4>
+<p><code>INSERT IGNORE</code> 跳过时 <code>insertId</code> 可能是 0；用 <code>affectedRows &gt; 0</code> 更直观。</p>
+<h3 id="sec-389">正确写法</h3>
+<pre><code class="language-js">const ids = []
+
+for (const row of refer_newline2_array) {
+  const [result] = await conn.execute(refer_newline2, row)
+
+  if (result.affectedRows &gt; 0) {
+    ids.push(row[0])
+  }
+}
+
+if (ids.length &gt; 0) {
+  const placeholders = ids.map(() =&gt; '?').join(',')
+
+  const [selectNewlines] = await conn.query(
+    `SELECT * FROM students WHERE students_id IN (\${placeholders})`,
+    ids
+  )
+
+  console.log(selectNewlines)
+}</code></pre>
+<h3 id="sec-390">一句话</h3>
+<blockquote><p><code>insertId</code> 对应 <code>id</code>，<code>students_id</code> 对应业务学号；查哪个就存哪个，模板字符串必须用反引号，空数组不要查。</p></blockquote>
+<h3 id="sec-391">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-392">2026-12-06 · 用 id 查可以，但 INSERT IGNORE 跳过不返回对应 id</h2>
+<h3 id="sec-393">确认</h3>
+<p>用 id 查当然可以：</p>
+<pre><code class="language-sql">SELECT * FROM students WHERE id IN (?, ?, ?)</code></pre>
+<p><code>id</code> 是主键，唯一，适合定位刚插入的新行。</p>
+<h3 id="sec-394">但“跳过也返回对应 id”不成立</h3>
+<p>实测：</p>
+<pre><code class="language-js">const [dup] = await conn.query(
+  'INSERT IGNORE INTO students (...) VALUES (?, ?, ?, ?, ?)',
+  ['20253101680', '重复测试', '男', 20, '测试班']
+)
+
+console.log(dup.affectedRows) <span class="code-comment">// 0</span>
+console.log(dup.insertId)     <span class="code-comment">// 0</span></code></pre>
+<p><code>INSERT IGNORE</code> 因重复被跳过时：</p>
+<ul><li><code>affectedRows = 0</code>；</li><li><code>insertId = 0</code>；</li><li>不会返回已存在那一行的 id；</li><li>所以不能把 0 拿去查 id。</li></ul>
+<h3 id="sec-395">正确循环</h3>
+<pre><code class="language-js">const ids = []
+
+for (const row of rows) {
+  const [result] = await conn.execute(sql, row)
+
+  if (result.affectedRows &gt; 0) {
+    ids.push(result.insertId)
+  }
+}
+
+if (ids.length &gt; 0) {
+  const placeholders = ids.map(() =&gt; '?').join(',')
+
+  const [inserted] = await conn.query(
+    `SELECT * FROM students WHERE id IN (\${placeholders})`,
+    ids
+  )
+
+  console.log(inserted)
+}</code></pre>
+<h3 id="sec-396">想连被跳过的旧行一起看</h3>
+<p>用业务唯一键 <code>students_id</code>：</p>
+<pre><code class="language-js">const allIds = rows.map((row) =&gt; row[0])
+const placeholders = allIds.map(() =&gt; '?').join(',')
+
+const [existing] = await conn.query(
+  `SELECT * FROM students WHERE students_id IN (\${placeholders})`,
+  allIds
+)</code></pre>
+<p>这样新插入和原来已存在的都能查到。</p>
+<h3 id="sec-397">id 与 students_id 的选择</h3>
+<table><thead><tr><th>用谁</th><th>适合</th></tr></thead><tbody><tr><td><code>id</code>（insertId）</td><td>只要这次真正新插入的行</td></tr><tr><td><code>students_id</code></td><td>新插入 + 被 IGNORE 跳过的旧行都要</td></tr></tbody></table>
+<h3 id="sec-398">一句话</h3>
+<blockquote><p>用 id 查没问题，但 <code>INSERT IGNORE</code> 跳过时 <code>insertId</code> 是 0，不是旧行 id；要旧行就用 students_id。</p></blockquote>
+<h3 id="sec-399">状态</h3>
+<p>只分析，未修改代码和数据库数据（测试用事务已回滚）。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-400">2026-12-06 · IN 少括号 + insertId 查 students_id</h2>
+<h3 id="sec-401">现象</h3>
+<pre><code class="language-js">const ids = []
+
+for (let row of refer_newline2_array) {
+  const [rows] = await conn.execute(refer_newline2, row)
+
+  if (rows.insertId &lt;= 0) continue
+  ids.push(rows.insertId)
+}
+
+const place = ids.map(() =&gt; '?').join(',')
+
+const [select_newlines] = await conn.query(
+  `SELECT * FROM students where students_id in \${place}`,
+  ids
+)</code></pre>
+<h3 id="sec-402">问题</h3>
+<h4>1. IN 少括号</h4>
+<p>生成的是：</p>
+<pre><code class="language-sql">students_id in ?,?,?</code></pre>
+<p>正确：</p>
+<pre><code class="language-sql">students_id in (?,?,?)</code></pre>
+<p>要：</p>
+<pre><code class="language-js">`... WHERE students_id IN (\${place})`</code></pre>
+<h4>2. insertId 是 id，却查 students_id</h4>
+<p><code>rows.insertId</code> 是主键 <code>id</code>，不是 <code>students_id</code>。</p>
+<p>两种选一种：</p>
+<pre><code class="language-js"><span class="code-comment">// 按 id 查</span>
+ids.push(rows.insertId)
+
+`SELECT * FROM students WHERE id IN (\${place})`</code></pre>
+<pre><code class="language-js"><span class="code-comment">// 按 students_id 查</span>
+ids.push(row[0])
+
+`SELECT * FROM students WHERE students_id IN (\${place})`</code></pre>
+<h4>3. 空 ids 不能 IN ()</h4>
+<p>如果三条都被 <code>INSERT IGNORE</code> 跳过，<code>ids</code> 为空：</p>
+<pre><code class="language-sql">IN ()</code></pre>
+<p>语法错误。</p>
+<pre><code class="language-js">if (ids.length &gt; 0) { ... }</code></pre>
+<h3 id="sec-403">正确版本（按 id 查）</h3>
+<pre><code class="language-js">const ids = []
+
+for (const row of refer_newline2_array) {
+  const [result] = await conn.execute(refer_newline2, row)
+
+  if (result.affectedRows &gt; 0) {
+    ids.push(result.insertId)
+  }
+}
+
+if (ids.length &gt; 0) {
+  const placeholders = ids.map(() =&gt; '?').join(',')
+
+  const [selectNewlines] = await conn.query(
+    `SELECT * FROM students WHERE id IN (\${placeholders})`,
+    ids
+  )
+
+  console.log(selectNewlines)
+}</code></pre>
+<h3 id="sec-404">正确版本（按 students_id 查）</h3>
+<pre><code class="language-js">ids.push(row[0])
+
+if (ids.length &gt; 0) {
+  const placeholders = ids.map(() =&gt; '?').join(',')
+
+  const [selectNewlines] = await conn.query(
+    `SELECT * FROM students WHERE students_id IN (\${placeholders})`,
+    ids
+  )
+}</code></pre>
+<h3 id="sec-405">一句话</h3>
+<blockquote><p><code>IN</code> 要有括号；<code>insertId</code> 对应 id，<code>students_id</code> 对应学号；空数组不要查。</p></blockquote>
+<h3 id="sec-406">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-407">2026-12-06 · 查询结果放进模板字符串会变成 [object Object]</h2>
+<h3 id="sec-408">现象</h3>
+<pre><code class="language-js">const [select_newlines] = await conn.query(
+  `SELECT * FROM students WHERE id IN (\${place})`,
+  ids
+)
+
+console.log(`新增：${ids.length}\text{条数据}\n${select_newlines}`)</code></pre>
+<p>输出：</p>
+<pre><code class="language-text">新增：3条数据
+[object Object],[object Object],[object Object]</code></pre>
+<h3 id="sec-409">怎么会这样</h3>
+<p><code>select_newlines</code> 是对象数组：</p>
+<pre><code class="language-js">[{ id: 41, name: '王五', ... }, ...]</code></pre>
+<p>模板字符串会调用数组的 <code>toString()</code>：</p>
+<pre><code class="language-js">`\${select_newlines}`</code></pre>
+<p>数组里的对象再变成 <code>[object Object]</code>。</p>
+<p>不是数据错了，是打印方式错了。</p>
+<h3 id="sec-410">正确打印</h3>
+<p>分成两次：</p>
+<pre><code class="language-js">console.log(`新增：\${ids.length} 条数据`)
+console.log(select_newlines)</code></pre>
+<p>或者：</p>
+<pre><code class="language-js">console.table(select_newlines)</code></pre>
+<p>或者：</p>
+<pre><code class="language-js">console.log(JSON.stringify(select_newlines, null, 2))</code></pre>
+<h3 id="sec-411">注意</h3>
+<p><code>console.log('前缀', select_newlines)</code> 这样写也可以：</p>
+<pre><code class="language-js">console.log(`新增：\${ids.length} 条数据`, select_newlines)</code></pre>
+<p>Node 会把第二个参数当对象数组展开，不会变成 <code>[object Object]</code>。</p>
+<h3 id="sec-412">一句话</h3>
+<blockquote><p>对象数组别塞进模板字符串；分开 <code>console.log</code>、<code>console.table</code> 或 <code>JSON.stringify</code>。</p></blockquote>
+<h3 id="sec-413">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-414">2026-12-06 · JSON.stringify 解决对象失真</h2>
+<h3 id="sec-415">结论</h3>
+<p>可以：</p>
+<pre><code class="language-js">console.log(JSON.stringify(select_newlines, null, 2))</code></pre>
+<p>或者：</p>
+<pre><code class="language-js">console.log(
+  `新增：${ids.length} \text{条数据}\n${JSON.stringify(select_newlines, null, 2)}`
+)</code></pre>
+<p><code>null</code> 是 replacer，<code>2</code> 是缩进。</p>
+<h3 id="sec-416">注意</h3>
+<p><code>JSON.stringify</code> 不是万能的：</p>
+<ul><li><code>undefined</code>、函数、Symbol 会被忽略；</li><li><code>BigInt</code> 会抛 <code>TypeError</code>；</li><li>循环引用会抛错；</li><li><code>Date</code> 会变成 ISO 字符串；</li><li><code>NaN</code> / <code>Infinity</code> 会变成 <code>null</code>；</li><li><code>Buffer</code> 会变成 <code>{type:'Buffer', data:[...]}</code>。</li></ul>
+<p>mysql2 的普通行对象可以直接 stringify；当前 <code>dateStrings: true</code>，日期本来就是字符串。</p>
+<h3 id="sec-417">打印选择</h3>
+<table><thead><tr><th>方式</th><th>适合</th></tr></thead><tbody><tr><td><code>console.log(array)</code></td><td>开发时直接看对象</td></tr><tr><td><code>console.table(array)</code></td><td>表格查看</td></tr><tr><td><code>JSON.stringify(array, null, 2)</code></td><td>输出成 JSON 文本/日志</td></tr><tr><td><code>console.log('前缀', array)</code></td><td>前缀 + 完整对象</td></tr></tbody></table>
+<h3 id="sec-418">一句话</h3>
+<blockquote><p><code>JSON.stringify</code> 可以解决 <code>[object Object]</code>；想看表格用 <code>console.table</code>，想看对象用 <code>console.log</code>。</p></blockquote>
+<h3 id="sec-419">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-420">2026-12-06 · 最终检查</h2>
+<h3 id="sec-421">结果</h3>
+<p><code>node --check 真正作业题目.mjs</code> 通过。</p>
+<p>主要逻辑正确：</p>
+<ul><li><code>?</code> 数组插入；</li><li><code>:name</code> 对象删除；</li><li><code>execute</code> 一行一行插；</li><li><code>insertId</code> 按 <code>id IN (...)</code> 查；</li><li><code>ids</code> 为空时走 else；</li><li><code>JSON.stringify</code> 输出。</li></ul>
+<h3 id="sec-422">提醒（不是语法错）</h3>
+<ol><li>第 28 行 <code>DELETE FROM students WHERE name = :name</code> 是破坏性操作，会删除所有“疯子”；</li><li>pool 的 <code>connectionLimit: 0</code> 是不限制连接，建议改 10；</li><li>pool 的兜底 <code>new_student_app</code> 和 <code>.env</code> 的 <code>student_app</code> 不一致；</li><li><code>for (let row of ...)</code> 可改 <code>const</code>；</li><li><code>reslut</code> 拼写可改 <code>result</code>。</li></ol>
+<p>为避免误删数据，没有执行整个脚本，只做了语法检查。</p>
+<h3 id="sec-423">一句话</h3>
+<blockquote><p>语法通过、主流程正确；运行前确认 DELETE 影响范围，别在真实数据上随便跑。</p></blockquote>
+<h3 id="sec-424">状态</h3>
+<p>只做语法检查，未修改代码，未执行脚本。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-425">2026-12-06 · JSON.stringify 输出字符串，JSON.parse 转回对象</h2>
+<h3 id="sec-426">结论</h3>
+<p>对：</p>
+<pre><code class="language-js">JSON.stringify(select_newlines, null, 2)</code></pre>
+<p>返回的是<strong>字符串</strong>，不是对象。</p>
+<p>要输出对象/表格，不要把对象塞进模板字符串：</p>
+<pre><code class="language-js">console.log(select_newlines)
+console.table(select_newlines)</code></pre>
+<p>要转回对象：</p>
+<pre><code class="language-js">const json = JSON.stringify(select_newlines)
+const restored = JSON.parse(json)
+
+console.log(restored)</code></pre>
+<h3 id="sec-427">注意</h3>
+<p><code>JSON.parse</code> 只接受合法 JSON：</p>
+<ul><li>双引号；</li><li>不能有注释；</li><li>不能有尾逗号；</li><li>不能是 <code>undefined</code>；</li><li>外层不能带“新增：...”前缀。</li></ul>
+<p>如果字符串是：</p>
+<pre><code class="language-text">新增：3 条
+[{&quot;id&quot;:41}]</code></pre>
+<p>不能直接 <code>JSON.parse</code> 整段，要只 parse JSON 部分。</p>
+<h3 id="sec-428">丢失信息</h3>
+<p><code>stringify → parse</code> 不是无损复制：</p>
+<ul><li><code>Date</code> 变字符串；</li><li><code>BigInt</code> 会在 stringify 时抛错；</li><li>函数、undefined 丢失；</li><li>类实例变成普通对象；</li><li><code>NaN</code> / <code>Infinity</code> 变 <code>null</code>。</li></ul>
+<p>当前 mysql2 普通行对象 stringify/parse 没问题；日期已经是字符串。</p>
+<h3 id="sec-429">打印选择</h3>
+<table><thead><tr><th>需求</th><th>写法</th></tr></thead><tbody><tr><td>看对象</td><td><code>console.log(rows)</code></td></tr><tr><td>看表格</td><td><code>console.table(rows)</code></td></tr><tr><td>输出 JSON 文本</td><td><code>JSON.stringify(rows, null, 2)</code></td></tr><tr><td>从 JSON 字符串还原</td><td><code>JSON.parse(json)</code></td></tr><tr><td>前缀 + 对象</td><td><code>console.log('前缀', rows)</code></td></tr></tbody></table>
+<h3 id="sec-430">一句话</h3>
+<blockquote><p><code>JSON.stringify</code> 出字符串，<code>JSON.parse</code> 回普通对象；只想看对象就别 stringify，直接 <code>console.log</code>。</p></blockquote>
+<h3 id="sec-431">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-432">2026-12-06 · AUTO_INCREMENT 到底可靠吗</h2>
+<h3 id="sec-433">问题</h3>
+<p>id 自增是不是不可靠？是不是只有同一时间插入才是自增？</p>
+<h3 id="sec-434">结论</h3>
+<p><code>AUTO_INCREMENT</code> 可靠的地方是：</p>
+<ul><li><strong>唯一</strong>；</li><li><strong>递增</strong>；</li><li>并发插入不会拿到同一个 id。</li></ul>
+<p>不可靠的地方是：</p>
+<ul><li><strong>不保证连续</strong>；</li><li><strong>不保证顺序等于提交顺序</strong>；</li><li><strong>不是业务编号</strong>。</li></ul>
+<h3 id="sec-435">并发插入也安全</h3>
+<p>MySQL 分配自增值是原子的。</p>
+<p>两个请求同时插：</p>
+<pre><code class="language-text">请求 A → id 41
+请求 B → id 42</code></pre>
+<p>不会重复。  只是谁先提交、谁先查到，不一定是 41、42 的顺序。</p>
+<h3 id="sec-436">为什么有空洞</h3>
+<ul><li><code>INSERT IGNORE</code> 跳过；</li><li>插入失败；</li><li>事务回滚；</li><li>批量插入预留范围；</li><li>删除行；</li><li><code>auto_increment_increment</code> 不是 1。</li></ul>
+<h3 id="sec-437">怎么可靠拿到自己插入的行</h3>
+<p>单行插入：</p>
+<pre><code class="language-js">const [result] = await conn.execute(
+  'INSERT INTO students (...) VALUES (?, ?, ?, ?, ?)',
+  values
+)
+
+const [rows] = await conn.query(
+  'SELECT * FROM students WHERE id = ?',
+  [result.insertId]
+)</code></pre>
+<ul><li><code>insertId</code> 是<strong>当前连接</strong>这次 INSERT 的 id；</li><li>并发的别人插了 42，不影响你按 41 查自己的。</li></ul>
+<p>多行插入：</p>
+<ul><li>只返回第一行 id；</li><li>要每一行，就一行一行插收集，或按业务唯一键查。</li></ul>
+<h3 id="sec-438">不要做</h3>
+<pre><code class="language-sql">SELECT * FROM students ORDER BY id DESC LIMIT 1;</code></pre>
+<p>并发时会查到别人刚插的行。</p>
+<p>也不要假设：</p>
+<pre><code class="language-js">result.insertId + 1</code></pre>
+<p>一定是下一行。</p>
+<h3 id="sec-439">如果要显示连续编号</h3>
+<pre><code class="language-sql">SELECT
+  ROW_NUMBER() OVER (ORDER BY id) AS 序号,
+  id,
+  students_id,
+  name
+FROM students;</code></pre>
+<p><code>id</code> 是身份，不是显示序号。</p>
+<h3 id="sec-440">如果要业务编号</h3>
+<p>订单号、学号这种，应该单独建字段，不要拿自增 id 当业务编号。</p>
+<h3 id="sec-441">一句话</h3>
+<blockquote><p>自增 id 唯一、递增、并发安全，但不连续、不保证提交顺序；拿自己的行用 <code>insertId</code> 或业务唯一键，不要用“最新一条”。</p></blockquote>
+<h3 id="sec-442">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-443">2026-12-06 · 用 insertId + 数组长度推算所有 id 可靠吗</h2>
+<h3 id="sec-444">想法</h3>
+<p>多行插入时，<code>insertId</code> 通常是第一行 id，于是：</p>
+<pre><code class="language-js">for (let i = insertId; i &lt; insertId + array.length; i++) {
+  ids.push(i)
+}</code></pre>
+<p>看起来能拿到所有 id。</p>
+<h3 id="sec-445">结论</h3>
+<p><strong>只在很窄的条件下成立，不能当可靠做法。</strong></p>
+<p>当前“一行一行插，收集每个 insertId”更稳。</p>
+<h3 id="sec-446">为什么区间推算不可靠</h3>
+<h4>1. INSERT IGNORE 会跳过行</h4>
+<p>数组长度 3，不代表 3 行都插入了：</p>
+<pre><code class="language-text">数组长度 3
+实际插入 2
+affectedRows 2</code></pre>
+<p>用 <code>insertId + 3</code> 会多算一个 id。</p>
+<h4>2. 被跳过的行可能消耗 id</h4>
+<p><code>INSERT IGNORE</code> 可能分配了 id 但没插入，id 出现空洞。</p>
+<h4>3. auto_increment_increment 不一定 1</h4>
+<pre><code class="language-sql">SHOW VARIABLES LIKE 'auto_increment_increment';</code></pre>
+<p>如果是 2，id 可能是 41、43、45，不是 41、42、43。</p>
+<h4>4. 触发器/其他插入</h4>
+<p>触发器可能再插别的表/行，计数器会前进。</p>
+<h4>5. 并发插入</h4>
+<p>别人可能插在中间，<code>insertId + 1</code> 不一定是你的下一行。</p>
+<h4>6. 批量预留</h4>
+<p>InnoDB 可能预留一段范围，中间有空洞。</p>
+<h3 id="sec-447">当前写法为什么好</h3>
+<pre><code class="language-js">for (const row of rows) {
+  const [result] = await conn.execute(sql, row)
+
+  if (result.affectedRows &gt; 0) {
+    ids.push(result.insertId)
+  }
+}</code></pre>
+<p>每一行插入后拿自己的 <code>insertId</code>：</p>
+<ul><li>不受别人影响；</li><li>不受空洞影响；</li><li>不受 <code>auto_increment_increment</code> 影响；</li><li>代码清楚。</li></ul>
+<h3 id="sec-448">如果一定要批量 + 所有 id</h3>
+<ul><li>用业务唯一键 <code>students_id</code> 查；</li><li>或 MariaDB/PostgreSQL 的 <code>RETURNING</code>；</li><li>不要用 <code>insertId + length</code> 猜。</li></ul>
+<h3 id="sec-449">一句话</h3>
+<blockquote><p><code>insertId + 数组长度</code> 只在“全部插入成功、步长 1、无并发/触发器/空洞”时成立；一行一行插收集 insertId 最稳。</p></blockquote>
+<h3 id="sec-450">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-451">2026-12-06 · query 和 execute 都会有未解析弱警告</h2>
+<h3 id="sec-452">结论</h3>
+<p>对，<code>conn.query</code> 和 <code>conn.execute</code> 都可能被 WebStorm 标成：</p>
+<pre><code class="language-text">未解析的函数或方法 query()
+未解析的函数或方法 execute()</code></pre>
+<p>因为两者都来自 mysql2 的泛型 mixin：</p>
+<ul><li><code>query</code> ← <code>QueryableBase</code></li><li><code>execute</code> ← <code>ExecutableBase</code></li></ul>
+<p>WebStorm 解析不到 mixin 继承的方法。</p>
+<p><code>release()</code> 是 <code>PoolConnection</code> 直接声明的，所以不报。</p>
+<h3 id="sec-453">运行时</h3>
+<p>两者都存在：</p>
+<pre><code class="language-js">typeof conn.query   <span class="code-comment">// function</span>
+typeof conn.execute <span class="code-comment">// function</span></code></pre>
+<p>不影响执行。</p>
+<h3 id="sec-454">区别</h3>
+<table><thead><tr><th></th><th><code>query()</code></th><th><code>execute()</code></th></tr></thead><tbody><tr><td>来源 mixin</td><td>QueryableBase</td><td>ExecutableBase</td></tr><tr><td>处理</td><td>客户端格式化</td><td>服务端预处理</td></tr><tr><td>都防注入</td><td>是</td><td>是</td></tr></tbody></table>
+<h3 id="sec-455">处理</h3>
+<pre><code class="language-js"><span class="code-comment">// noinspection JSUnresolvedFunction</span>
+const [rows] = await conn.query('SELECT * FROM students')
+
+<span class="code-comment">// noinspection JSUnresolvedFunction</span>
+const [result] = await conn.execute('INSERT ... VALUES (?)', [value])</code></pre>
+<p>或者用池上的方法：</p>
+<pre><code class="language-js">const [rows] = await pool.query('SELECT * FROM students')
+const [result] = await pool.execute('INSERT ... VALUES (?)', [value])</code></pre>
+<p>池的 <code>query</code>/<code>execute</code> 有时能被识别，取决于 WebStorm 版本。</p>
+<h3 id="sec-456">一句话</h3>
+<blockquote><p><code>query</code> 和 <code>execute</code> 的弱警告都是 mixin 类型解析问题；运行时都在，忽略或加 noinspection 即可。</p></blockquote>
+<h3 id="sec-457">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-458">2026-12-06 · SET ? 对象自动展开成键=值</h2>
+<h3 id="sec-459">结论</h3>
+<p>对，特殊写法：</p>
+<pre><code class="language-js">conn.query(
+  'INSERT INTO students SET ?',
+  {
+    students_id: '2026888',
+    name: '王五',
+    gender: '女',
+    age: 18,
+    class_name: '软件技术三班',
+  }
+)</code></pre>
+<p>会展开成：</p>
+<pre><code class="language-sql">INSERT INTO students SET
+  `students_id` = '2026888',
+  `name` = '王五',
+  `gender` = '女',
+  `age` = 18,
+  `class_name` = '软件技术三班'</code></pre>
+<h3 id="sec-460">只在这种上下文展开</h3>
+<ul><li><code>INSERT ... SET ?</code>：是；</li><li><code>UPDATE ... SET ?</code>：是；</li><li><code>VALUES (?)</code>：不是，对象会变成 <code>[object Object]</code> 或字符串；</li><li><code>WHERE ?</code>：不是这样用的。</li></ul>
+<h3 id="sec-461">注意</h3>
+<ul><li>对象的键会变成字段名；</li><li>键不能来自不可信输入，要白名单；</li><li>值由驱动转义；</li><li>这是 MySQL 特有写法；</li><li><code>query</code> 可以，<code>execute</code> 不要指望这种对象展开；</li><li>想要跨库/清晰，用 <code>?</code> + 数组或 <code>:name</code> + 对象。</li></ul>
+<h3 id="sec-462">一句话</h3>
+<blockquote><p><code>SET ?</code> 配对象会自动展开成 <code>键 = 值</code>；<code>VALUES (?)</code> 不会。</p></blockquote>
+<h3 id="sec-463">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-464">2026-12-06 · LIKE ? 配对象会怎样</h2>
+<h3 id="sec-465">结论</h3>
+<p>不是一个 <code>LIKE ?</code> 的特殊语法。</p>
+<p>对象展开是 mysql/mysql2 的 <code>query</code> 格式化行为：</p>
+<pre><code class="language-js">mysql2.format('... SET ?', {name: 'Tom', age: 18})</code></pre>
+<p>会变成：</p>
+<pre><code class="language-sql">`name` = 'Tom', `age` = 18</code></pre>
+<p>但只有 <code>SET ?</code> 这个位置能接受这种“赋值列表”。</p>
+<p><code>LIKE ?</code> 配对象不会变成模糊查询：</p>
+<pre><code class="language-js">conn.query(
+  'SELECT * FROM students WHERE name LIKE ?',
+  {name: 'Tom'}
+)</code></pre>
+<p>驱动会格式化成类似：</p>
+<pre><code class="language-sql">LIKE `name` = 'Tom'</code></pre>
+<p>语法/语义都不对。</p>
+<h3 id="sec-466">LIKE 正确写法</h3>
+<p>字符串 + 通配符：</p>
+<pre><code class="language-js">await conn.query(
+  'SELECT * FROM students WHERE name LIKE ?',
+  ['%张%']
+)</code></pre>
+<p>命名占位符：</p>
+<pre><code class="language-js">await conn.query(
+  'SELECT * FROM students WHERE name LIKE :kw',
+  {kw: '%张%'}
+)</code></pre>
+<p>或者：</p>
+<pre><code class="language-js">await conn.query(
+  &quot;SELECT * FROM students WHERE name LIKE CONCAT('%', ?, '%')&quot;,
+  ['张']
+)</code></pre>
+<h3 id="sec-467">对象展开的位置</h3>
+<table><thead><tr><th>SQL 位置</th><th>对象 <code>?</code></th></tr></thead><tbody><tr><td><code>INSERT ... SET ?</code></td><td>合法，展开成赋值列表</td></tr><tr><td><code>UPDATE ... SET ?</code></td><td>合法</td></tr><tr><td><code>WHERE name = ?</code></td><td>不是赋值列表，通常不对</td></tr><tr><td><code>WHERE name LIKE ?</code></td><td>不对</td></tr><tr><td><code>VALUES (?)</code></td><td>不对</td></tr></tbody></table>
+<h3 id="sec-468">一句话</h3>
+<blockquote><p>对象展开是 <code>?</code> 的格式化行为，但只有 <code>SET ?</code> 位置语法合法；<code>LIKE ?</code> 要传字符串模式。</p></blockquote>
+<h3 id="sec-469">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-470">2026-12-06 · SET 语法到底是干啥的</h2>
+<h3 id="sec-471">结论</h3>
+<p><code>SET</code> 在 SQL 里不止一个意思，要看位置。</p>
+<h3 id="sec-472">1. UPDATE 的 SET 子句</h3>
+<pre><code class="language-sql">UPDATE students
+SET name = '张三', age = 20
+WHERE id = 1;</code></pre>
+<p>这里 <code>SET</code> 是“要改哪些列”。</p>
+<h3 id="sec-473">2. INSERT ... SET（MySQL 特有）</h3>
+<pre><code class="language-sql">INSERT INTO students
+SET students_id = '2026888',
+    name = '王五',
+    age = 18;</code></pre>
+<p>等价于：</p>
+<pre><code class="language-sql">INSERT INTO students (students_id, name, age)
+VALUES ('2026888', '王五', 18);</code></pre>
+<p>特点：</p>
+<ul><li>不用写列名列表；</li><li>只插入一行；</li><li>MySQL 特有，标准 SQL 更常用 <code>VALUES</code>；</li><li>多行插入不能用 <code>INSERT ... SET</code>，要用 <code>VALUES (...), (...)</code>。</li></ul>
+<h3 id="sec-474">3. SET ? 对象展开</h3>
+<pre><code class="language-js">conn.query(
+  'INSERT INTO students SET ?',
+  { students_id: '2026888', name: '王五', age: 18 }
+)</code></pre>
+<p>驱动把对象展开成：</p>
+<pre><code class="language-sql">SET `students_id` = '2026888',
+    `name` = '王五',
+    `age` = 18</code></pre>
+<p>这是 mysql2 的格式化便利，不是 SQL 的“对象参数”。</p>
+<h3 id="sec-475">4. 独立的 SET 语句</h3>
+<pre><code class="language-sql">SET @x = 1;
+SET autocommit = 0;
+SET SESSION sql_mode = 'STRICT_TRANS_TABLES';</code></pre>
+<p>这里 <code>SET</code> 是设置变量/会话配置，不是插入或更新表。</p>
+<h3 id="sec-476">5. SET 类型</h3>
+<pre><code class="language-sql">SET('男', '女', '未知')</code></pre>
+<p>这是 MySQL 的列类型，最多存一个集合组合；和上面的 SET 语法不是一回事。</p>
+<h3 id="sec-477">一句话</h3>
+<blockquote><p><code>UPDATE ... SET</code> 是改列；<code>INSERT ... SET</code> 是 MySQL 特有的单行插入；<code>SET ?</code> 是驱动对象展开；独立 <code>SET</code> 是设变量。</p></blockquote>
+<h3 id="sec-478">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-479">2026-12-06 · SET ? 像 Python 的 **kwargs 吗</h2>
+<h3 id="sec-480">结论</h3>
+<p>形状像：</p>
+<pre><code class="language-python">insert_student(name=&quot;王五&quot;, age=18)</code></pre>
+<pre><code class="language-js">conn.query('INSERT INTO students SET ?', { name: '王五', age: 18 })</code></pre>
+<p>都是“名字 → 值”。</p>
+<p>但不能当成安全的 <code>**kwargs</code> 等价物。</p>
+<h3 id="sec-481">区别</h3>
+<table><thead><tr><th></th><th>Python <code>**kwargs</code></th><th>SQL <code>SET ?</code></th></tr></thead><tbody><tr><td>名字是什么</td><td>函数参数名</td><td>数据库列名</td></tr><tr><td>名字会进 SQL 吗</td><td>不会</td><td>会，成为标识符</td></tr><tr><td>名字可信吗</td><td>一般安全</td><td>必须白名单</td></tr><tr><td>值的处理</td><td>Python 对象</td><td>驱动转义</td></tr><tr><td>位置</td><td>函数调用</td><td><code>INSERT/UPDATE ... SET</code></td></tr><tr><td>未知名字</td><td>可能报错/进 kwargs</td><td>未知列报错</td></tr><tr><td>顺序</td><td>无关</td><td>无关</td></tr></tbody></table>
+<h3 id="sec-482">关键风险</h3>
+<p>Python：</p>
+<pre><code class="language-python">def f(**kwargs):
+    ...</code></pre>
+<p><code>kwargs</code> 的键只是字典键，不会变成代码。</p>
+<p>SQL：</p>
+<pre><code class="language-js">conn.query('INSERT INTO students SET ?', userObject)</code></pre>
+<p>对象的键会变成：</p>
+<pre><code class="language-sql">`键名` = 值</code></pre>
+<p>如果键来自用户输入，可能变成任意列名，必须白名单。</p>
+<h3 id="sec-483">更像什么</h3>
+<p>更像：</p>
+<pre><code class="language-python">sql = &quot;INSERT INTO students SET &quot; + &quot;, &quot;.join(f&quot;`{k}` = %s&quot; for k in data)</code></pre>
+<p>只不过驱动帮你做了键名和值的格式化。</p>
+<h3 id="sec-484">一句话</h3>
+<blockquote><p><code>SET ?</code> 形状像 <code>**kwargs</code>，但键是 SQL 列名，必须可信/白名单；它不是普通参数字典。</p></blockquote>
+<h3 id="sec-485">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-486">2026-12-06 · WHERE ? 配对象其实不工作</h2>
+<h3 id="sec-487">现象</h3>
+<p>觉得：</p>
+<pre><code class="language-js">conn.query('SELECT * FROM students WHERE ?', { name: 'Tom' })</code></pre>
+<p>也可以像 <code>SET ?</code> 一样展开。</p>
+<h3 id="sec-488">实际</h3>
+<p><code>?</code> 的对象展开只针对 <code>SET ?</code>。</p>
+<p>测试：</p>
+<pre><code class="language-js">mysql2.format('SELECT * FROM students WHERE ?', { name: 'Tom' })</code></pre>
+<p>结果：</p>
+<pre><code class="language-sql">SELECT * FROM students WHERE '[object Object]'</code></pre>
+<p>不是：</p>
+<pre><code class="language-sql">WHERE `name` = 'Tom'</code></pre>
+<h3 id="sec-489">运行时可能“看起来没报错”</h3>
+<pre><code class="language-js">const [rows] = await pool.query(
+  'SELECT 1 AS x WHERE ?',
+  { name: 'Tom' }
+)
+
+console.log(rows) <span class="code-comment">// []</span></code></pre>
+<p>因为 MySQL 把字符串 <code>'[object Object]'</code> 当布尔值时是 0，条件不成立。</p>
+<p>所以不是“查到了”，是<strong>返回空</strong>。</p>
+<h3 id="sec-490">为什么 SET ? 可以</h3>
+<p>mysql2 的格式化对 <code>SET ?</code> 有专门处理：</p>
+<pre><code class="language-js">mysql2.format('INSERT INTO students SET ?', { name: 'Tom', age: 18 })
+<span class="code-comment">// INSERT INTO students SET `name` = 'Tom', `age` = 18</span></code></pre>
+<p><code>WHERE ?</code> 没有这个特殊处理。</p>
+<h3 id="sec-491">WHERE 想用对象怎么办</h3>
+<p>用命名占位符，不是裸 <code>?</code>：</p>
+<pre><code class="language-js"><span class="code-comment">// namedPlaceholders: true</span>
+await conn.query(
+  'SELECT * FROM students WHERE name = :name',
+  { name: 'Tom' }
+)</code></pre>
+<p>或者：</p>
+<pre><code class="language-js">await conn.query(
+  'SELECT * FROM students WHERE name = ?',
+  ['Tom']
+)</code></pre>
+<p>多个条件：</p>
+<pre><code class="language-js">await conn.query(
+  'SELECT * FROM students WHERE name = ? AND age = ?',
+  ['Tom', 18]
+)</code></pre>
+<h3 id="sec-492">一句话</h3>
+<blockquote><p><code>WHERE ?</code> 配对象不会展开成键=值，只会变成 <code>'[object Object]'</code>；SET 才是特殊展开。</p></blockquote>
+<h3 id="sec-493">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-494">2026-12-06 · SET ? 只是赋值列表的简写</h2>
+<h3 id="sec-495">结论</h3>
+<p>对，<code>SET ?</code> 不是查询构造器，只是把“列 = 值”列表交给驱动展开。</p>
+<p>WHERE 仍然是独立的：</p>
+<pre><code class="language-sql">UPDATE students SET ? WHERE id = ?</code></pre>
+<p>等于是：</p>
+<pre><code class="language-sql">UPDATE students
+SET col1 = ?, col2 = ?
+WHERE id = ?</code></pre>
+<h3 id="sec-496">INSERT 对比</h3>
+<pre><code class="language-sql">INSERT INTO students SET students_id = ?, name = ?</code></pre>
+<p>等价于：</p>
+<pre><code class="language-sql">INSERT INTO students (students_id, name)
+VALUES (?, ?)</code></pre>
+<p>区别：</p>
+<ul><li><code>SET ?</code> 配对象，键变列名；</li><li>单行；</li><li>MySQL 特有；</li><li>多行还是 <code>VALUES (...), (...)</code>。</li></ul>
+<h3 id="sec-497">UPDATE 对比</h3>
+<pre><code class="language-js">conn.query(
+  'UPDATE students SET ? WHERE id = ?',
+  [{ name: 'Tom', age: 18 }, 1]
+)</code></pre>
+<p>等于：</p>
+<pre><code class="language-js">conn.query(
+  'UPDATE students SET name = ?, age = ? WHERE id = ?',
+  ['Tom', 18, 1]
+)</code></pre>
+<p>WHERE 的参数仍然单独给，不会从 SET 对象里自动生成。</p>
+<h3 id="sec-498">选哪个</h3>
+<table><thead><tr><th>场景</th><th>建议</th></tr></thead><tbody><tr><td>列固定、要清晰</td><td><code>SET col = ?, ...</code></td></tr><tr><td>列是动态对象</td><td><code>SET ?</code> + 对象</td></tr><tr><td>多行插入</td><td><code>VALUES (...), (...)</code></td></tr><tr><td>准备语句/execute</td><td>显式占位符更稳</td></tr></tbody></table>
+<h3 id="sec-499">一句话</h3>
+<blockquote><p><code>SET ?</code> 只是“赋值列表”的简写；WHERE 永远单独写，对象不会自动变成 WHERE 条件。</p></blockquote>
+<h3 id="sec-500">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-501">2026-12-06 · SET 列表是“与”还是“或”</h2>
+<h3 id="sec-502">结论</h3>
+<p>SET 不是条件列表，没有“与/或”。</p>
+<blockquote><p><strong>SET 是赋值列表，所有赋值都执行；WHERE 才是条件列表。</strong></p></blockquote>
+<h3 id="sec-503">UPDATE 例子</h3>
+<pre><code class="language-sql">UPDATE students
+SET name = 'Tom', age = 18
+WHERE id = 1;</code></pre>
+<p>解释：</p>
+<ul><li><code>SET name = 'Tom', age = 18</code>：这一行的 name 和 age <strong>都改</strong>；</li><li><code>WHERE id = 1</code>：只改 id 为 1 的行。</li></ul>
+<p>不是“name 或 age 满足”。</p>
+<h3 id="sec-504">INSERT 例子</h3>
+<pre><code class="language-sql">INSERT INTO students
+SET students_id = '2026888',
+    name = '王五',
+    age = 18;</code></pre>
+<p>所有列都赋值，没有条件。</p>
+<h3 id="sec-505">WHERE 才有与/或</h3>
+<pre><code class="language-sql">WHERE id = 1 AND name = 'Tom'</code></pre>
+<p>两个条件都满足。</p>
+<pre><code class="language-sql">WHERE id = 1 OR name = 'Tom'</code></pre>
+<p>满足任意一个。</p>
+<h3 id="sec-506">SET ? 对象</h3>
+<pre><code class="language-js">conn.query(
+  'UPDATE students SET ? WHERE id = ?',
+  [{ name: 'Tom', age: 18 }, 1]
+)</code></pre>
+<p>对象里所有键都变成赋值：</p>
+<pre><code class="language-sql">SET `name` = 'Tom', `age` = 18</code></pre>
+<p>不是“name 或 age”。</p>
+<h3 id="sec-507">注意</h3>
+<ul><li>SET 用逗号分隔赋值；</li><li>WHERE 用 <code>AND</code> / <code>OR</code> 连接条件；</li><li><code>WHERE a = 1, b = 2</code> 不是合法条件写法；</li><li><code>AND</code> 优先级高于 <code>OR</code>，复杂条件加括号。</li></ul>
+<h3 id="sec-508">一句话</h3>
+<blockquote><p>SET 是“把这几列都改成这些值”；WHERE 才是“哪些行满足条件”。SET 没有与/或。</p></blockquote>
+<h3 id="sec-509">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-510">2026-12-06 · 顺序：先 SET 再 WHERE</h2>
+<h3 id="sec-511">结论</h3>
+<p>对，UPDATE 的顺序是：</p>
+<pre><code class="language-sql">UPDATE students
+SET name = 'Tom', age = 18
+WHERE id = 1;</code></pre>
+<p>不能反过来：</p>
+<pre><code class="language-sql">UPDATE students
+WHERE id = 1
+SET name = 'Tom'; -- 错</code></pre>
+<h3 id="sec-512">其他语句</h3>
+<h4>INSERT ... SET</h4>
+<pre><code class="language-sql">INSERT INTO students
+SET students_id = '2026888',
+    name = '王五';</code></pre>
+<p>没有 WHERE；单行插入。</p>
+<h4>DELETE</h4>
+<pre><code class="language-sql">DELETE FROM students
+WHERE id = 1;</code></pre>
+<p>没有 SET。</p>
+<h4>SELECT</h4>
+<pre><code class="language-sql">SELECT *
+FROM students
+WHERE id = 1;</code></pre>
+<p>WHERE 在 FROM 后。</p>
+<h4>独立 SET</h4>
+<pre><code class="language-sql">SET @x = 1;</code></pre>
+<p>没有 WHERE。</p>
+<h3 id="sec-513">一句话</h3>
+<blockquote><p>UPDATE 才是“UPDATE → SET → WHERE”；INSERT ... SET 没有 WHERE；DELETE 只有 WHERE。</p></blockquote>
+<h3 id="sec-514">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-515">2026-12-06 · UPDATE 不返回被修改行的 id</h2>
+<h3 id="sec-516">结论</h3>
+<p>UPDATE 返回的还是 <code>ResultSetHeader</code>：</p>
+<pre><code class="language-js">const [result] = await conn.query(
+  'UPDATE students SET age = ? WHERE class_name = ?',
+  [20, '软件三班']
+)</code></pre>
+<ul><li><code>affectedRows</code>：实际改了几行；</li><li><code>insertId</code>：通常是 0，<strong>不是被修改行的 id</strong>；</li><li><code>changedRows</code>：已废弃；</li><li><code>info</code>：可能包含 Rows matched/Changed/Warnings；</li><li><code>warningStatus</code>：警告数。</li></ul>
+<h3 id="sec-517">为什么 insertId 是 0</h3>
+<p><code>insertId</code> 是 INSERT 的自增主键。</p>
+<p>UPDATE 不是插入，所以没有新 id。</p>
+<p>即使 UPDATE 改了 id 列，也不会给你“被修改行的 id 列表”。</p>
+<h3 id="sec-518">想拿到被修改的 id</h3>
+<p>MySQL 不支持：</p>
+<pre><code class="language-sql">UPDATE ... RETURNING id</code></pre>
+<p>只能：</p>
+<h4>先查再改</h4>
+<pre><code class="language-js">const [before] = await conn.query(
+  'SELECT id FROM students WHERE class_name = ?',
+  ['软件三班']
+)
+
+const ids = before.map((row) =&gt; row.id)
+
+await conn.query(
+  'UPDATE students SET age = ? WHERE class_name = ?',
+  [20, '软件三班']
+)
+
+console.log(ids)</code></pre>
+<h4>改完再查</h4>
+<p>如果 WHERE 条件没被改掉：</p>
+<pre><code class="language-js">const [after] = await conn.query(
+  'SELECT id FROM students WHERE class_name = ?',
+  ['软件三班']
+)</code></pre>
+<h4>事务 + 行锁</h4>
+<p>需要一致性时：</p>
+<pre><code class="language-sql">SELECT id FROM students WHERE class_name = '软件三班' FOR UPDATE;
+UPDATE students SET age = 20 WHERE class_name = '软件三班';</code></pre>
+<p>事务里先锁行，再查/改。</p>
+<h3 id="sec-519">如果只想定位一行</h3>
+<p>用主键或业务唯一键：</p>
+<pre><code class="language-js">await conn.query(
+  'UPDATE students SET age = ? WHERE id = ?',
+  [20, id]
+)</code></pre>
+<p>id 你本来就知道。</p>
+<h3 id="sec-520">一句话</h3>
+<blockquote><p>UPDATE 没有 insertId；它只返回 affectedRows 等统计。要知道改了哪些 id，先 SELECT 或事务里先查。</p></blockquote>
+<h3 id="sec-521">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-522">2026-12-06 · SET ? + WHERE 参数写成了三个参数</h2>
+<h3 id="sec-523">现象</h3>
+<pre><code class="language-js">await conn.query(
+  &quot;update students set ? where id= ?&quot;,
+  {'name': '老虎', 'age': 15},
+  [5]
+)</code></pre>
+<p>结果 SQL 像：</p>
+<pre><code class="language-sql">update students set `name` = '老虎', `age` = 15 where id = NULL</code></pre>
+<p>所以改不到行。</p>
+<h3 id="sec-524">怎么会这样</h3>
+<p><code>query(sql, values)</code> 只接收<strong>一个</strong> values 参数。</p>
+<p>这里传了三个：</p>
+<ol><li>SQL；</li><li>对象 <code>{name:'老虎', age:15}</code>；</li><li>数组 <code>[5]</code>。</li></ol>
+<p>Promise 版没有第三个参数，<code>[5]</code> 不会被当作 WHERE 的值。</p>
+<p>结果：</p>
+<ul><li><code>SET ?</code> 用掉了对象；</li><li><code>WHERE id = ?</code> 没有值；</li><li>变成 <code>WHERE id = NULL</code>；</li><li><code>affectedRows = 0</code>。</li></ul>
+<h3 id="sec-525">正确写法</h3>
+<p>对象和 WHERE 值放在<strong>同一个数组</strong>：</p>
+<pre><code class="language-js">await conn.query(
+  'UPDATE students SET ? WHERE id = ?',
+  [{ name: '老虎', age: 15 }, 5]
+)</code></pre>
+<p>或者显式列：</p>
+<pre><code class="language-js">await conn.query(
+  'UPDATE students SET name = ?, age = ? WHERE id = ?',
+  ['老虎', 15, 5]
+)</code></pre>
+<h3 id="sec-526">SELECT 也统一数组</h3>
+<pre><code class="language-js">const [oldResult] = await conn.query(
+  'SELECT * FROM students WHERE id = ?',
+  [5]
+)</code></pre>
+<pre><code class="language-js">const [row] = await conn.query(
+  'SELECT * FROM students WHERE id = ?',
+  [5]
+)</code></pre>
+<h3 id="sec-527">注意</h3>
+<ul><li><code>query(sql, values)</code> 只有两个参数；</li><li>不要把 WHERE 值单独放第三个参数；</li><li><code>SET ?</code> 对象只是第一个值；</li><li>WHERE 的值要跟在同一个数组里；</li><li><code>execute</code> 不支持 <code>SET ?</code> 对象展开，用显式占位符。</li></ul>
+<h3 id="sec-528">一句话</h3>
+<blockquote><p><code>SET ?</code> 和 <code>WHERE ?</code> 的参数必须放同一个数组：<code>[{...}, 5]</code>；第三个参数不会被当 WHERE 值。</p></blockquote>
+<h3 id="sec-529">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-530">2026-12-06 · IDE 对 SET ? 报 SQL 语法错</h2>
+<h3 id="sec-531">现象</h3>
+<pre><code class="language-js">await conn.query(
+  &quot;update students set ? where id= ?&quot;,
+  [{ name: '老虎', age: 15 }, 5]
+)</code></pre>
+<p>WebStorm 报：</p>
+<pre><code class="language-text">应为 ':=', '=' 或 '['，得到 'where'</code></pre>
+<p>但运行正常，数据也改了。</p>
+<h3 id="sec-532">怎么会这样</h3>
+<p>这不是 JS 语法错误，是 WebStorm 的 <strong>SQL 语言注入检查</strong>。</p>
+<p>WebStorm 把字符串：</p>
+<pre><code class="language-sql">update students set ? where id= ?</code></pre>
+<p>当标准 SQL 解析。</p>
+<p>标准 SQL 的 <code>SET</code> 后面期待：</p>
+<pre><code class="language-sql">SET col = value</code></pre>
+<p>看到 <code>?</code>，它不知道这是 mysql2 的客户端对象展开，于是到了 <code>where</code> 就报“应为 :=、= 或 [”。</p>
+<h3 id="sec-533">运行时为什么正常</h3>
+<p>mysql2 的 <code>query</code> 会先把：</p>
+<pre><code class="language-js">{ name: '老虎', age: 15 }</code></pre>
+<p>格式化成：</p>
+<pre><code class="language-sql">SET `name` = '老虎', `age` = 15</code></pre>
+<p>再发给 MySQL。</p>
+<p>所以：</p>
+<ul><li>IDE 看到的是 <code>SET ?</code>；</li><li>MySQL 收到的是完整赋值列表；</li><li>运行正常。</li></ul>
+<h3 id="sec-534">怎么处理</h3>
+<p>不用改代码。</p>
+<p>可以：</p>
+<ol><li>忽略这条 SQL 检查；</li><li>用 WebStorm 的抑制注释（具体 inspection 名称可能因版本不同）： ``<code>js // noinspection SqlDialectInspection </code>`` 或关闭该项目的 SQL 语法检查；</li><li>用显式列代替 <code>SET ?</code>，IDE 就不困惑： ``<code>js conn.query( 'UPDATE students SET name = ?, age = ? WHERE id = ?', ['老虎', 15, 5] ) </code>``</li></ol>
+<h3 id="sec-535">注意</h3>
+<ul><li>红色是 SQL 检查，不是 JS 运行错误；</li><li><code>query</code>/<code>execute</code> 的黄色未解析是 mixin 类型问题；</li><li><code>reslut</code> 是拼写检查；</li><li>以 <code>node</code> 运行结果为准。</li></ul>
+<h3 id="sec-536">一句话</h3>
+<blockquote><p>WebStorm 把 <code>SET ?</code> 当标准 SQL 解析，不认 mysql2 的对象展开；运行正常，关掉/忽略该 SQL 检查即可。</p></blockquote>
+<h3 id="sec-537">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-538">2026-12-06 · 两份知识文档重排</h2>
+<h3 id="sec-539">做了什么</h3>
+<p>按学习顺序重排，不再按提问时间往后追加。</p>
+<h4>连接池文档</h4>
+<pre><code class="language-text">全景 → 文件职责 → 最小可运行 → ESM/async 基础
+→ 连接池/生命周期/事务 → MySQL 链路/错误
+→ 环境变量 → 调试 → IDE 误报/踩坑
+→ 自测 → 速查 → 下一步</code></pre>
+<ul><li>把原来的第 15 节 release/end/IDE 补充合并回对应章节；</li><li>去掉重复的“当天最后补充”结构；</li><li>SQL 细节只留入口，指向另一份文档。</li></ul>
+<h4>SQL 文档</h4>
+<pre><code class="language-text">结论 → 注入 → ? + 数组 → :name + 对象
+→ SET ? + 对象 → INSERT/UPDATE/DELETE 结构
+→ 批量插入 → 插入结果/查回
+→ UPDATE/DELETE 返回 → 输出/IDE
+→ 常见错误 → 自测 → 速查</code></pre>
+<ul><li>把原本散在 3/5/6/8/10 章的重复内容合并；</li><li>插入结果、insertId、IN、AUTO_INCREMENT 集中到第 8 章；</li><li>常见错误集中成一张表；</li><li>保留关键坑：<code>WHERE ?</code> 对象、<code>SET ?</code> 参数、<code>INSERT IGNORE</code> 的 0、<code>[object Object]</code>。</li></ul>
+<h3 id="sec-540">结果</h3>
+<ul><li>连接池文档：约 900 行；</li><li>SQL 文档：约 1500 行；</li><li>代码围栏成对，标题层级为 <code>## 章 → ### 节</code>。</li></ul>
+<h3 id="sec-541">状态</h3>
+<p>只改文档，未改代码和数据库。</p>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-542">2026-12-06 · 新增 Node 模块文档</h2>
+<h3 id="sec-543">做了什么</h3>
+<p>新增：</p>
+<ul><li><code>Node模块导入导出与mjs区别.md</code></li></ul>
+<p>内容：</p>
+<ul><li>CommonJS 与 ESM 对比；</li><li><code>import</code> / <code>export</code> 的默认、具名、命名空间、重导出；</li><li><code>.mjs</code> / <code>.cjs</code> / <code>.js</code> 的判定规则；</li><li>为什么这个项目用 <code>.mjs</code>；</li><li><code>.js</code> 加 <code>&quot;type&quot;: &quot;module&quot;</code> 也能用 <code>import</code>；</li><li>ESM 与 CJS 的 <code>__dirname</code>、<code>require</code>、扩展名、顶层 await 差异；</li><li>常见错误和自测。</li></ul>
+<p>两份知识文档的头部也加了这篇的入口。</p>
+<h3 id="sec-544">一句话</h3>
+<blockquote><p><code>.mjs</code> 不是 import 的开关，而是“这个文件按 ESM 解析”的标记；<code>.js</code> 也能用 import，但要有 <code>&quot;type&quot;: &quot;module&quot;</code>。</p></blockquote>
+<h3 id="sec-545">状态</h3>
+<p>只新增/修改文档，未改代码和数据库。</p>
+<p>更新：2026-12-06</p></article>
   </div>
 </main>
 <footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：作业/第四次作业/问题记录.md</span></footer>
-<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1796496894586"></script>
-<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1796496894586"></script>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1796552020094"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1796552020094"></script>
 <script>
 try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
 </script>

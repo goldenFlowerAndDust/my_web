@@ -1,0 +1,164 @@
+<!-- source: 课堂/第五节课——fs模块的path-创建目录文件，删除目录文件/2026-10-20——复习/创建目录以及文件.js -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>创建目录以及文件 · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1796552020094">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1796552020094">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" href="../../../index.html?v=06a173914c">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">第五节课——fs模块的path-创建目录文件，删除目录文件</span>
+      <h1>创建目录以及文件</h1>
+      <div class="doc-meta">数据来源：课堂/第五节课——fs模块的path-创建目录文件，删除目录文件/2026-10-20——复习/创建目录以及文件.js · 创建 2026-10-20 · 更新于 2026-10-20 09:11</div>
+    </header>
+    <article class="doc"><pre class="node-sql"><code><span class="sql-comment">// @ts-check</span>
+
+<span class="sql-comment">// 导入模块</span>
+<span class="sql-keyword">const</span> <span class="sql-ident">fs</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">'fs'</span>) <span class="sql-comment">// File System（文件系统）</span>
+<span class="sql-keyword">const</span> <span class="sql-ident">path</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">'path'</span>) <span class="sql-comment">// path 路径</span>
+
+
+<span class="sql-comment">// 创建文件夹 创建【测试删除】以及【测试】文件夹——————&gt;严格先【测试】再【测试删除】</span>
+
+<span class="sql-comment">//工具函数————&gt;创建文件/文件夹</span>
+<span class="sql-comment">// 采用异步编程语法：async-await</span>
+<span class="sql-keyword">async</span> <span class="sql-keyword">function</span> <span class="sql-ident">mkdirp</span>() {
+    <span class="sql-keyword">try</span> {
+
+        <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">'开始创建-[测试]文件夹'</span>)
+        <span class="sql-keyword">await</span> <span class="sql-ident">fs</span>.<span class="sql-ident">promises</span>.<span class="sql-ident">mkdir</span>(<span class="sql-string">'./测试'</span>, {<span class="sql-ident">recursive</span><span class="sql-operator">:</span> <span class="sql-keyword">true</span>})
+        <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">'[测试]文件夹，创建完成'</span>)
+
+        <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">'开始创建-[测试删除]文件夹'</span>)
+        <span class="sql-keyword">await</span> <span class="sql-ident">fs</span>.<span class="sql-ident">promises</span>.<span class="sql-ident">mkdir</span>(<span class="sql-string">'./测试删除'</span>, {<span class="sql-ident">recursive</span><span class="sql-operator">:</span> <span class="sql-keyword">true</span>})
+        <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">'[测试删除]文件夹，创建完成'</span>)
+
+        <span class="sql-comment">// 读取目录</span>
+        <span class="sql-keyword">const</span> <span class="sql-ident">readdirs</span> <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">fs</span>.<span class="sql-ident">promises</span>.<span class="sql-ident">readdir</span>(<span class="sql-string">'../2026-10-20——复习'</span>)
+        <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">readdirs</span>)
+
+        <span class="sql-comment">//批量创建————&gt;5个docx、pptx、txt、html、css文件</span>
+        <span class="sql-keyword">const</span> <span class="sql-ident">suffix</span> <span class="sql-operator">=</span> [<span class="sql-string">'docx'</span>, <span class="sql-string">'pptx'</span>, <span class="sql-string">'html'</span>, <span class="sql-string">'css'</span>]
+        <span class="sql-keyword">for</span> (<span class="sql-keyword">const</span> <span class="sql-ident">fix</span> <span class="sql-keyword">of</span> <span class="sql-ident">suffix</span>) {
+            <span class="sql-keyword">for</span> (<span class="sql-keyword">let</span> <span class="sql-ident">j</span> <span class="sql-operator">=</span> <span class="sql-number">1</span>; <span class="sql-ident">j</span> <span class="sql-operator">&lt;</span><span class="sql-operator">=</span> <span class="sql-ident">suffix</span>.<span class="sql-ident">length</span> <span class="sql-operator">+</span> <span class="sql-number">1</span>; <span class="sql-ident">j</span><span class="sql-operator">+</span><span class="sql-operator">+</span>) {
+                <span class="sql-keyword">await</span> <span class="sql-ident">fs</span>.<span class="sql-ident">promises</span>.<span class="sql-ident">writeFile</span>(<span class="sql-string">`./测试/第${j}个${fix}文件.${fix}`</span>, <span class="sql-string">''</span>)
+            }
+        }
+
+        <span class="sql-comment">// 读取目录【测试】</span>
+        <span class="sql-keyword">const</span> <span class="sql-ident">readirCS</span> <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">fs</span>.<span class="sql-ident">promises</span>.<span class="sql-ident">readdir</span>(<span class="sql-string">'./测试'</span>)
+        <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">`测试目录下的文件/文件夹有：${readirCS.join('\n')}`</span>) <span class="sql-comment">// ','.join(readdirCS)</span>
+    } <span class="sql-keyword">catch</span> (<span class="sql-ident">err</span>) {
+        <span class="sql-function">console</span>.<span class="sql-ident">error</span>(<span class="sql-string">'报错了，具体原因是：'</span>, <span class="sql-ident">err</span>.<span class="sql-ident">message</span>)
+    }
+}
+
+<span class="sql-comment">//工具函数————&gt;重命名</span>
+<span class="sql-comment">// 进阶————&gt;修改指定文件后缀(.css—&gt;.md、.txt——&gt;.js、.pptx-&gt;.python、.docx-&gt;.bat)</span>
+<span class="sql-keyword">async</span> <span class="sql-keyword">function</span> <span class="sql-ident">Modfiy</span>() {
+    <span class="sql-keyword">const</span> <span class="sql-ident">extMap</span> <span class="sql-operator">=</span> {
+        <span class="sql-string">'.css'</span><span class="sql-operator">:</span> <span class="sql-string">'.md'</span>,
+        <span class="sql-string">'.txt'</span><span class="sql-operator">:</span> <span class="sql-string">'.js'</span>,
+        <span class="sql-string">'.pptx'</span><span class="sql-operator">:</span> <span class="sql-string">'.py'</span>,
+        <span class="sql-string">'.docx'</span><span class="sql-operator">:</span> <span class="sql-string">'.bat'</span>,
+    }
+    <span class="sql-comment">// 先获取目录下的所有文件——————&gt;readdirCS</span>
+    <span class="sql-keyword">const</span> <span class="sql-ident">readirCS</span> <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">fs</span>.<span class="sql-ident">promises</span>.<span class="sql-ident">readdir</span>(<span class="sql-string">'./测试'</span>)
+    <span class="sql-keyword">for</span> (<span class="sql-keyword">const</span> <span class="sql-ident">fixs</span> <span class="sql-keyword">of</span> <span class="sql-ident">readirCS</span>) {
+        <span class="sql-comment">// 获取后缀</span>
+        <span class="sql-keyword">const</span> <span class="sql-ident">ext</span> <span class="sql-operator">=</span> <span class="sql-ident">path</span>.<span class="sql-ident">extname</span>(<span class="sql-ident">fixs</span>)
+        <span class="sql-keyword">const</span> <span class="sql-ident">oldn</span> <span class="sql-operator">=</span> <span class="sql-ident">ext</span>.<span class="sql-ident">replace</span>(<span class="sql-string">'.'</span>, <span class="sql-string">''</span>)
+        <span class="sql-keyword">if</span> (<span class="sql-ident">extMap</span>[<span class="sql-ident">ext</span>]) {
+            <span class="sql-keyword">const</span> <span class="sql-ident">oldPath</span> <span class="sql-operator">=</span> <span class="sql-ident">path</span>.<span class="sql-ident">join</span>(<span class="sql-string">'./测试'</span>, <span class="sql-ident">fixs</span>)
+            <span class="sql-keyword">const</span> <span class="sql-ident">newname</span> <span class="sql-operator">=</span> <span class="sql-ident">fixs</span>.<span class="sql-ident">replace</span>(<span class="sql-ident">ext</span>, <span class="sql-ident">extMap</span>[<span class="sql-ident">ext</span>]).<span class="sql-ident">replace</span>(<span class="sql-ident">oldn</span>, <span class="sql-ident">extMap</span>[<span class="sql-ident">ext</span>].<span class="sql-ident">replace</span>(<span class="sql-string">'.'</span>, <span class="sql-string">''</span>))
+            <span class="sql-keyword">const</span> <span class="sql-ident">newPath</span> <span class="sql-operator">=</span> <span class="sql-ident">path</span>.<span class="sql-ident">join</span>(<span class="sql-string">'./测试'</span>, <span class="sql-ident">newname</span>)
+
+            <span class="sql-comment">// 重命名</span>
+            <span class="sql-keyword">await</span> <span class="sql-ident">fs</span>.<span class="sql-ident">promises</span>.<span class="sql-ident">rename</span>(<span class="sql-ident">oldPath</span>, <span class="sql-ident">newPath</span>)
+            <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">`${fixs} 重命名为 ${newname}`</span>)
+        }
+    }
+}
+
+<span class="sql-comment">// 工具函数————&gt;删除文件/文件夹</span>
+<span class="sql-keyword">async</span> <span class="sql-keyword">function</span> <span class="sql-ident">rm</span>() {
+    <span class="sql-keyword">try</span> {
+        <span class="sql-keyword">await</span> <span class="sql-ident">fs</span>.<span class="sql-ident">promises</span>.<span class="sql-ident">rmdir</span>(<span class="sql-string">'./测试删除'</span>)
+        <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">'文件夹：【删除测试】已删除'</span>)
+
+        <span class="sql-keyword">await</span> <span class="sql-ident">fs</span>.<span class="sql-ident">promises</span>.<span class="sql-ident">rm</span>(<span class="sql-string">'./测试'</span>, {<span class="sql-ident">recursive</span><span class="sql-operator">:</span> <span class="sql-keyword">true</span>, <span class="sql-ident">force</span><span class="sql-operator">:</span> <span class="sql-keyword">true</span>})
+        <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">'文件夹：【测试】已删除'</span>)
+    } <span class="sql-keyword">catch</span> (<span class="sql-ident">err</span>) {
+        <span class="sql-function">console</span>.<span class="sql-ident">error</span>(<span class="sql-ident">err</span>.<span class="sql-ident">message</span>)
+    }
+}
+
+<span class="sql-comment">// 统一调用工具函数</span>
+<span class="sql-keyword">async</span> <span class="sql-keyword">function</span> <span class="sql-ident">mod</span>() {
+    <span class="sql-comment">// 创建目录————&gt;文件</span>
+    <span class="sql-keyword">await</span> <span class="sql-ident">mkdirp</span>()
+
+    <span class="sql-comment">// 修改后缀</span>
+    <span class="sql-keyword">await</span> <span class="sql-ident">Modfiy</span>()
+
+    <span class="sql-comment">// 删除文件/文件夹</span>
+    <span class="sql-keyword">await</span> <span class="sql-ident">rm</span>()
+}
+
+
+<span class="sql-comment">//运行函数</span>
+<span class="sql-ident">mod</span>()
+
+
+<span class="sql-comment">/*</span>
+<span class="sql-comment">*   知识总结：</span>
+<span class="sql-comment">*       1.async-await：</span>
+<span class="sql-comment">*               (1)：async ：代码快内部才是异步，代码块外部，同步和异步同样执行。</span>
+<span class="sql-comment">*               (2):所以：async——&gt;异步编程。&lt; 同步 === 异步。因为async外的异步可能会抢跑</span>
+<span class="sql-comment">*               (3): await ： async 代码块内的关键字。遇到await 则执行完 await 之前，后续代码不会执行</span>
+<span class="sql-comment">*               (4): 使用await的前提是必须：promise。————&gt; 不可回调。目前：fs模块有promise属性</span>
+<span class="sql-comment">*       2. fs:</span>
+<span class="sql-comment">*           1.创建目录：fs.mkdir()【规定必须有：callback】————&gt;async内————&gt; await fs.promises.mkdir()【没有：callback】</span>
+<span class="sql-comment">*           1.删除目录：fs.rmdir()/fs.rm【规定必须有：callback】————&gt;async内————&gt; await fs.promises.rmdir()/fs.promises.rm【没有：callback】</span>
+<span class="sql-comment">*                   1）.rmdir：文件夹内有文件，无法删除。同样有：递归删除以及非递归删除，以及文件不存在不操作</span>
+<span class="sql-comment">*                   1）.rmdir：文件夹有文件，能删除(前提使用递归)。同样有：递归删除以及非递归删除，以及文件不存在不操作</span>
+<span class="sql-comment">*           1.重命名：fs.rename()【规定必须有：callback】————&gt;async内————&gt; await fs.promises.rename()【没有：callback】</span>
+<span class="sql-comment">*                   1）.第一个参数：旧地址</span>
+<span class="sql-comment">*                   2).第二个参数：新地址</span>
+<span class="sql-comment">*                   3) .需要与：path.join搭配使用</span>
+<span class="sql-comment">*           1.创建文件：fs.writeFile()【规定必须有：callback】————&gt;async内————&gt; await fs.promises.writeFile()【没有：callback】</span>
+<span class="sql-comment">*           2.文件操作相关，其他地方有总结。</span>
+<span class="sql-comment">*      3. path:</span>
+<span class="sql-comment">*           1.path.basename（取文件名）</span>
+
+<span class="sql-comment">            2.path.extname（取后缀名）</span>
+
+<span class="sql-comment">            3.path.dirname（取目录名）</span>
+<span class="sql-comment">*</span>
+<span class="sql-comment">* */</span></code></pre></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：课堂/第五节课——fs模块的path-创建目录文件，删除目录文件/2026-10-20——复习/创建目录以及文件.js</span></footer>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1796552020094"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1796552020094"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!-- source: 课堂/第九节课——通过HTTP与URL模块，将静态资源改为动态资源/第九节课——通过HTTP与URL模块，将静态资源改为动态资源.js -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>第九节课——通过HTTP与URL模块，将静态资源改为动态资源 · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1796552020094">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1796552020094">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" href="../../../index.html?v=06a173914c">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">第九节课——通过HTTP与URL模块，将静态资源改为动态资源</span>
+      <h1>第九节课——通过HTTP与URL模块，将静态资源改为动态资源</h1>
+      <div class="doc-meta">数据来源：课堂/第九节课——通过HTTP与URL模块，将静态资源改为动态资源/第九节课——通过HTTP与URL模块，将静态资源改为动态资源.js · 创建 2026-11-10 · 更新于 2026-11-10 07:27</div>
+    </header>
+    <article class="doc"><pre class="node-sql"><code><span class="sql-comment">// 获取 HTTP 模块</span>
+<span class="sql-keyword">const</span> <span class="sql-ident">http</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">'http'</span>);
+<span class="sql-comment">// 获取 fs 模块</span>
+<span class="sql-keyword">const</span> <span class="sql-ident">fs</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">'fs'</span>);
+<span class="sql-comment">// 获取 path 模块，用于拼接绝对路径</span>
+<span class="sql-keyword">const</span> <span class="sql-ident">path</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">'path'</span>);
+
+<span class="sql-comment">// 构建服务器</span>
+<span class="sql-keyword">const</span> <span class="sql-ident">Server</span> <span class="sql-operator">=</span> <span class="sql-ident">http</span>.<span class="sql-ident">createServer</span>();
+
+<span class="sql-comment">// 数据文件的绝对路径：以「本文件所在目录」为基准，不受启动目录影响</span>
+<span class="sql-keyword">const</span> <span class="sql-ident">jsonPath</span> <span class="sql-operator">=</span> <span class="sql-ident">path</span>.<span class="sql-ident">join</span>(<span class="sql-function">__dirname</span>, <span class="sql-string">'packdocut.json'</span>);
+
+<span class="sql-ident">Server</span>.<span class="sql-ident">on</span>(<span class="sql-string">&quot;request&quot;</span>, (<span class="sql-ident">req</span>, <span class="sql-ident">res</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+    <span class="sql-comment">// 解决跨域问题；用 file:// 打开页面时 Origin 是 null，必须放行</span>
+    <span class="sql-ident">res</span>.<span class="sql-ident">setHeader</span>(<span class="sql-string">&quot;Access-Control-Allow-Origin&quot;</span>, <span class="sql-string">&quot;*&quot;</span>);
+
+    <span class="sql-ident">fs</span>.<span class="sql-ident">readFile</span>(<span class="sql-ident">jsonPath</span>, <span class="sql-string">&quot;utf-8&quot;</span>, (<span class="sql-ident">err</span>, <span class="sql-ident">data</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+        <span class="sql-keyword">if</span> (<span class="sql-ident">err</span>) {
+            <span class="sql-comment">// 读取失败也要给浏览器一个明确的回应，否则前端会一直等</span>
+            <span class="sql-ident">res</span>.<span class="sql-ident">writeHead</span>(<span class="sql-number">500</span>, { <span class="sql-string">&quot;Content-Type&quot;</span><span class="sql-operator">:</span> <span class="sql-string">&quot;text/plain; charset=utf-8&quot;</span> });
+            <span class="sql-keyword">return</span> <span class="sql-ident">res</span>.<span class="sql-ident">end</span>(<span class="sql-string">&quot;读取 packdocut.json 失败：&quot;</span> <span class="sql-operator">+</span> <span class="sql-ident">err</span>.<span class="sql-ident">message</span>);
+        }
+        <span class="sql-comment">// text/plain：浏览器端拿到的是字符串，前端再用 JSON.parse 解析</span>
+        <span class="sql-ident">res</span>.<span class="sql-ident">writeHead</span>(<span class="sql-number">200</span>, { <span class="sql-string">&quot;Content-Type&quot;</span><span class="sql-operator">:</span> <span class="sql-string">&quot;text/plain; charset=utf-8&quot;</span> });
+        <span class="sql-ident">res</span>.<span class="sql-ident">end</span>(<span class="sql-ident">data</span>);
+    });
+});
+
+<span class="sql-ident">Server</span>.<span class="sql-ident">listen</span>(<span class="sql-number">3000</span>, () <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+    <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">&quot;服务器创建成功！http://localhost:3000&quot;</span>);
+});
+</code></pre></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：课堂/第九节课——通过HTTP与URL模块，将静态资源改为动态资源/第九节课——通过HTTP与URL模块，将静态资源改为动态资源.js</span></footer>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1796552020094"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1796552020094"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>

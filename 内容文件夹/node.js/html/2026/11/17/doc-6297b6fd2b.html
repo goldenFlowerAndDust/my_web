@@ -1,0 +1,62 @@
+<!-- source: 课堂/第十一节课——express/项目文件/sql.js -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>sql · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1796552020094">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1796552020094">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" href="../../../index.html?v=06a173914c">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">第十一节课——express</span>
+      <h1>sql</h1>
+      <div class="doc-meta">数据来源：课堂/第十一节课——express/项目文件/sql.js · 创建 2026-11-17 · 更新于 2026-11-17 08:47</div>
+    </header>
+    <article class="doc"><pre class="node-sql"><code><span class="sql-comment">// ============================================================</span>
+<span class="sql-comment">// sql.js —— 只负责“连上 MySQL”，并把连接对象交出去</span>
+<span class="sql-comment">// 特点：这里没有回调、没有 async 函数，只导出一个 Promise</span>
+<span class="sql-comment">// ============================================================</span>
+
+<span class="sql-comment">// 引入 mysql2 的 Promise 版（注意是 mysql2，不是 mysql；是 /promise 子路径）</span>
+<span class="sql-keyword">const</span> <span class="sql-ident">mysql</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">'mysql2/promise'</span>)
+
+<span class="sql-comment">// 调用 createConnection 建立连接</span>
+<span class="sql-comment">// 注意：它返回的是 Promise&lt;Connection&gt;，不是连接对象本身</span>
+<span class="sql-keyword">const</span> <span class="sql-ident">conn</span> <span class="sql-operator">=</span> <span class="sql-ident">mysql</span>.<span class="sql-ident">createConnection</span>({
+    <span class="sql-ident">host</span><span class="sql-operator">:</span> <span class="sql-string">'localhost'</span>,        <span class="sql-comment">// 数据库所在主机，本机就是 localhost</span>
+    <span class="sql-ident">port</span><span class="sql-operator">:</span> <span class="sql-number">3306</span>,               <span class="sql-comment">// 端口，MySQL 默认 3306</span>
+    <span class="sql-ident">user</span><span class="sql-operator">:</span> <span class="sql-string">'root'</span>,             <span class="sql-comment">// 登录账号</span>
+    <span class="sql-ident">password</span><span class="sql-operator">:</span> <span class="sql-string">'1044620286qwert@QW'</span>,   <span class="sql-comment">// 登录密码（注意别提交到 GitHub）</span>
+    <span class="sql-ident">database</span><span class="sql-operator">:</span> <span class="sql-string">'回顾数据库'</span>,     <span class="sql-comment">// 连上后默认使用的库，省得每次都 USE</span>
+    <span class="sql-ident">dateStrings</span><span class="sql-operator">:</span> <span class="sql-keyword">true</span>         <span class="sql-comment">// 日期字段按 '2026-11-17' 字符串返回，不转成 Date 对象</span>
+})
+
+<span class="sql-comment">// 把这个 Promise 导出</span>
+<span class="sql-comment">// 谁 require('./sql.js')，谁就拿到 Promise；await 之后才是真正的连接对象</span>
+<span class="sql-function">module</span>.<span class="sql-function">exports</span> <span class="sql-operator">=</span> <span class="sql-ident">conn</span>
+</code></pre></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：课堂/第十一节课——express/项目文件/sql.js</span></footer>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1796552020094"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1796552020094"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>

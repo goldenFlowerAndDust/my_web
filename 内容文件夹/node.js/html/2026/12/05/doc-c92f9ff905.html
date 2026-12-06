@@ -8,12 +8,12 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="theme-color" content="#425fe8">
 <title>从第四次作业开始：MySQL 连接池知识总览 · Node.js 笔记</title>
-<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1796496894586">
-<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1796496894586">
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1796552020094">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1796552020094">
 </head>
 <body class="reader-page">
 <header class="topbar">
-  <a class="topbar-back" href="../../../index.html?v=1796496898174">← 目录</a>
+  <a class="topbar-back" href="../../../index.html?v=06a173914c">← 目录</a>
   <span class="topbar-title">Node.js 笔记</span>
   <div class="topbar-actions">
     <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
@@ -25,20 +25,23 @@
     <header class="doc-head">
       <span class="card-tag">第四次作业</span>
       <h1>从第四次作业开始：MySQL 连接池知识总览</h1>
-      <div class="doc-meta">数据来源：作业/第四次作业/从第四次作业开始-MySQL连接池知识总览.md · 创建 2026-12-05 · 更新于 2026-12-05 15:12</div>
+      <div class="doc-meta">数据来源：作业/第四次作业/从第四次作业开始-MySQL连接池知识总览.md · 创建 2026-12-05 · 更新于 2026-12-06 09:53</div>
     </header>
-    <article class="doc"><blockquote><p>读者：我自己<br>项目：<code>D:\GitHub\my_web\内容文件夹\node.js\作业\第四次作业</code><br>用途：把这个项目用到的知识串成一张图，从「能跑」到「知道为什么能跑」。<br>说明：这是学习总览，不是问题流水账；每次提问的排查记录在 <code>问题记录.md</code>。</p></blockquote>
+    <article class="doc"><blockquote><p>读者：我自己<br>项目：<code>D:\GitHub\my_web\内容文件夹\node.js\作业\第四次作业</code><br>用途：从“能跑”到“知道为什么能跑”，把连接池这一条链路串起来。<br>相关文档：</p>
+<ul><li>SQL 注入、<code>?</code> / <code>:name</code>、<code>SET ?</code>、插入结果：<a href="view.html?v=1796552020146#doc=%E4%BD%9C%E4%B8%9A%2F%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A%2FMySQL%E5%8F%82%E6%95%B0%E5%8C%96%E6%9F%A5%E8%AF%A2%E4%B8%8ESQL%E6%B3%A8%E5%85%A5">MySQL参数化查询与SQL注入.md</a></li><li>Node 模块与 <code>.mjs</code> / <code>.js</code>：<a href="view.html?v=1796552020146#doc=%E4%BD%9C%E4%B8%9A%2F%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A%2FNode%E6%A8%A1%E5%9D%97%E5%AF%BC%E5%85%A5%E5%AF%BC%E5%87%BA%E4%B8%8Emjs%E5%8C%BA%E5%88%AB">Node模块导入导出与mjs区别.md</a></li><li>问题流水账：<a href="view.html?v=1796552020146#doc=%E4%BD%9C%E4%B8%9A%2F%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A%2F%E9%97%AE%E9%A2%98%E8%AE%B0%E5%BD%95">问题记录.md</a></li></ul></blockquote>
+<h2 id="sec-1">读法</h2>
+<ul><li>第一次读：第 1～5 章，先跑通并理解池。</li><li>出问题：第 6～8 章，按连接链路排查。</li><li>复习：第 9～12 章，看踩坑、自测和速查。</li><li>本文只讲连接池；SQL 怎么写、返回值怎么看，去另一份文档。</li></ul>
 <hr>
-<h2 id="sec-1">0. 先看全景</h2>
-<p>这个项目只做一件事：</p>
-<blockquote><p><strong>用 Node.js 连接 MySQL，拿连接池查询 <code>students</code> 表，并把结果打印出来。</strong></p></blockquote>
+<h2 id="sec-2">1. 全景：这个项目在做什么</h2>
+<p>一句话：</p>
+<blockquote><p><strong>Node.js 用 mysql2 连接池连上 MySQL，查询 <code>students</code> 表并打印结果。</strong></p></blockquote>
 <p>数据流：</p>
 <pre><code class="language-text">真正作业题目.mjs
   ↓ import
 题目-模块mysq-练习建立连接池l.mjs
   ↓ 读取 .env
 mysql2.createPool()
-  ↓ 惰性连接
+  ↓ 第一次使用时才真正建连接
 MySQL80（127.0.0.1:3306）
   ↓ 认证
 student_app 数据库
@@ -46,10 +49,10 @@ student_app 数据库
 students 表
   ↓
 rows 返回给 Node</code></pre>
-<p>一句话：</p>
-<blockquote><p><strong>Node 负责发 SQL，MySQL 负责执行，mysql2 负责两者之间的连接和协议。</strong></p></blockquote>
+<p>三句话分工：</p>
+<ul><li>Node.js：组织代码、发 SQL、处理结果；</li><li>mysql2：管理连接、协议、参数转义；</li><li>MySQL：启动服务、认证、执行 SQL、返回数据。</li></ul>
 <hr>
-<h2 id="sec-2">1. 项目文件各管什么</h2>
+<h2 id="sec-3">2. 项目文件各管什么</h2>
 <pre><code class="language-text">第四次作业\
 ├─ .env
 ├─ package.json
@@ -58,11 +61,12 @@ rows 返回给 Node</code></pre>
 ├─ 题目-模块mysq-练习建立连接池l.mjs
 ├─ 真正作业题目.mjs
 ├─ 问题记录.md
-└─ 从第四次作业开始-MySQL连接池知识总览.md</code></pre>
-<table><thead><tr><th>文件</th><th>作用</th></tr></thead><tbody><tr><td><code>.env</code></td><td>数据库地址、端口、用户、密码、库名</td></tr><tr><td><code>package.json</code></td><td>声明依赖 <code>mysql2</code></td></tr><tr><td><code>node_modules/</code></td><td>实际安装的 mysql2</td></tr><tr><td><code>题目-...mjs</code></td><td>建连接池，默认导出</td></tr><tr><td><code>真正作业题目.mjs</code></td><td>导入池，执行查询，打印结果</td></tr><tr><td><code>问题记录.md</code></td><td>每次问题的排查记录</td></tr><tr><td>本文</td><td>知识总和</td></tr></tbody></table>
+├─ 从第四次作业开始-MySQL连接池知识总览.md
+└─ MySQL参数化查询与SQL注入.md</code></pre>
+<table><thead><tr><th>文件</th><th>作用</th></tr></thead><tbody><tr><td><code>.env</code></td><td>数据库地址、端口、用户、密码、库名</td></tr><tr><td><code>package.json</code></td><td>声明 <code>mysql2</code> 依赖</td></tr><tr><td><code>node_modules/</code></td><td>实际安装的包</td></tr><tr><td><code>题目-...mjs</code></td><td>建池，默认导出</td></tr><tr><td><code>真正作业题目.mjs</code></td><td>导入池，执行查询/插入，打印结果</td></tr><tr><td><code>问题记录.md</code></td><td>每个问题的现象、根因、排查过程</td></tr><tr><td>本文</td><td>连接池知识总览</td></tr><tr><td>SQL 文档</td><td>参数化查询与注入</td></tr></tbody></table>
 <hr>
-<h2 id="sec-3">2. 正确代码的最终形态</h2>
-<h3 id="sec-4">2.1 连接池模块</h3>
+<h2 id="sec-4">3. 最小可运行版本</h2>
+<h3 id="sec-5">3.1 连接池模块</h3>
 <pre><code class="language-js"><span class="code-comment">// 题目-模块mysq-练习建立连接池l.mjs</span>
 import mysql2 from 'mysql2/promise'
 import path from 'node:path'
@@ -88,9 +92,10 @@ const pool = mysql2.createPool({
 })
 
 export default pool</code></pre>
-<h3 id="sec-5">2.2 查询脚本</h3>
-<pre><code class="language-js"><span class="code-comment">// 真正作业题目.mjs</span>
-import pool from './题目-模块mysq-练习建立连接池l.mjs'
+<p>关键点：</p>
+<ul><li><code>createPool</code> 是<strong>惰性</strong>的：创建对象时不一定马上连；</li><li>第一次 <code>query</code> / <code>getConnection</code> 时才建立连接；</li><li><code>allowPublicKeyRetrieval</code> 是本地开发方便，生产用 TLS/公钥；</li><li><code>connectionLimit: 10</code>，不要写 0（0 表示不限制）。</li></ul>
+<h3 id="sec-6">3.2 普通查询：自动借还</h3>
+<pre><code class="language-js">import pool from './题目-模块mysq-练习建立连接池l.mjs'
 
 try {
   const [rows] = await pool.query('SELECT * FROM students')
@@ -100,7 +105,10 @@ try {
 } finally {
   await pool.end()
 }</code></pre>
-<h3 id="sec-6">2.3 如果题目要求用 getConnection</h3>
+<p><code>pool.query()</code> 的流程：</p>
+<pre><code class="language-text">借连接 → 执行 SQL → 归还连接</code></pre>
+<p>不需要手动 <code>release()</code>。</p>
+<h3 id="sec-7">3.3 需要手动借连接</h3>
 <pre><code class="language-js">const conn = await pool.getConnection()
 
 try {
@@ -111,50 +119,32 @@ try {
 }
 
 await pool.end()</code></pre>
-<p>区别：</p>
-<ul><li><code>pool.query()</code>：自动借连接、执行、归还；</li><li><code>pool.getConnection()</code>：手动借，必须 <code>release()</code>。</li></ul>
-<hr>
-<h2 id="sec-7">3. 知识树</h2>
-<pre><code class="language-text">Node.js
-├─ 模块系统
-│  ├─ CommonJS（require / module.exports）
-│  └─ ESM（import / export）
-│     ├─ default
-│     ├─ named
-│     ├─ namespace
-│     └─ top-level await
-├─ 异步
-│  ├─ Promise
-│  ├─ async / await
-│  └─ try / catch / finally
-├─ 作用域
-│  ├─ 块级作用域
-│  └─ 模块顶层绑定
-└─ 环境变量
-   ├─ process.env
-   ├─ loadEnvFile
-   └─ .env
+<p>什么时候必须 <code>getConnection()</code>：</p>
+<ul><li>事务；</li><li>多条语句必须共用一个会话；</li><li>临时表；</li><li>依赖连接级状态。</li></ul>
+<p>普通查询用 <code>pool.query()</code> 就够了。</p>
+<h3 id="sec-8">3.4 一次性脚本的完整骨架</h3>
+<pre><code class="language-js">import pool from './题目-模块mysq-练习建立连接池l.mjs'
 
-mysql2
-├─ 回调 API（mysql2）
-├─ Promise API（mysql2/promise）
-├─ createConnection：单连接
-├─ createPool：连接池
-├─ pool.query：自动借还
-├─ pool.getConnection：手动借还
-├─ release / end
-└─ 事务
+try {
+  const conn = await pool.getConnection()
 
-MySQL
-├─ 服务与端口
-├─ 认证插件
-├─ 数据库
-├─ 表
-└─ SQL</code></pre>
+  try {
+    const [rows] = await conn.query('SELECT * FROM students')
+    console.log(rows)
+  } finally {
+    conn.release()
+  }
+} catch (err) {
+  console.error(err.message)
+} finally {
+  await pool.end()
+}</code></pre>
+<p>顺序：</p>
+<pre><code class="language-text">建池 → 借连接 → 执行 → release → pool.end()</code></pre>
 <hr>
-<h2 id="sec-8">4. Node.js / JavaScript</h2>
-<h3 id="sec-9">4.1 CommonJS 与 ESM</h3>
-<table><thead><tr><th></th><th>CommonJS</th><th>ESM</th></tr></thead><tbody><tr><td>文件</td><td><code>.js</code>（package 无 <code>type</code>）</td><td><code>.mjs</code>，或 <code>.js</code> + <code>&quot;type&quot;: &quot;module&quot;</code></td></tr><tr><td>导入</td><td><code>require()</code></td><td><code>import</code></td></tr><tr><td>导出</td><td><code>module.exports</code></td><td><code>export</code></td></tr><tr><td>顶层 await</td><td>不支持</td><td>支持</td></tr><tr><td>加载时机</td><td>运行时</td><td>静态解析 + 运行时</td></tr></tbody></table>
+<h2 id="sec-9">4. 前置基础：Node.js / ESM / async</h2>
+<h3 id="sec-10">4.1 CommonJS 与 ESM</h3>
+<table><thead><tr><th></th><th>CommonJS</th><th>ESM</th></tr></thead><tbody><tr><td>文件</td><td><code>.js</code>，package 无 <code>&quot;type&quot;: &quot;module&quot;</code></td><td><code>.mjs</code>，或 <code>.js</code> + <code>&quot;type&quot;: &quot;module&quot;</code></td></tr><tr><td>导入</td><td><code>require()</code></td><td><code>import</code></td></tr><tr><td>导出</td><td><code>module.exports</code></td><td><code>export</code></td></tr><tr><td>顶层 await</td><td>不支持</td><td>支持</td></tr><tr><td>加载</td><td>运行时</td><td>静态解析 + 运行时</td></tr></tbody></table>
 <p>学生管理系统的 <code>示例/db.js</code> 是 CommonJS：</p>
 <pre><code class="language-js">const mysql = require('mysql2/promise')
 module.exports = pool</code></pre>
@@ -162,60 +152,54 @@ module.exports = pool</code></pre>
 <pre><code class="language-js">import mysql2 from 'mysql2/promise'
 export default pool</code></pre>
 <p><code>.mjs</code> 不管 <code>package.json</code> 怎么写，都按 ESM 处理。</p>
-<h3 id="sec-10">4.2 import / export</h3>
-<h4>默认导出</h4>
+<h3 id="sec-11">4.2 import / export</h3>
+<p>默认导出：</p>
 <pre><code class="language-js">export default pool</code></pre>
 <p>导入名随便取：</p>
 <pre><code class="language-js">import pool from './x.mjs'
 import DB from './x.mjs'</code></pre>
-<p>默认导出的名字固定是 <code>default</code>，导入时只是起本地别名。</p>
-<h4>具名导出</h4>
+<p>具名导出：</p>
 <pre><code class="language-js">export { pool }
 export { createPool as pool }</code></pre>
 <p>导入必须对名字：</p>
 <pre><code class="language-js">import { pool } from './x.mjs'</code></pre>
-<p>可以改名：</p>
-<pre><code class="language-js">import { pool as db } from './x.mjs'</code></pre>
-<h4>默认 + 具名共存</h4>
+<p>默认和具名可以共存：</p>
 <pre><code class="language-js">export default pool
-export { pool as namedPool }</code></pre>
-<pre><code class="language-js">import pool, { namedPool } from './x.mjs'</code></pre>
-<p>不冲突。</p>
-<h4>命名空间</h4>
-<pre><code class="language-js">import * as mod from './x.mjs'
-
-mod.pool
-mod.default</code></pre>
-<h4>一个常见错误</h4>
-<pre><code class="language-js">export { connection as conn }</code></pre>
-<p>这是具名导出，不是默认导出。</p>
-<pre><code class="language-js">import DB from './x.mjs' <span class="code-comment">// 错：没有 default</span>
-import { conn } from './x.mjs' <span class="code-comment">// 对</span></code></pre>
-<h3 id="sec-11">4.3 Promise / async / await</h3>
+export { createPool }</code></pre>
+<pre><code class="language-js">import pool, { createPool } from './x.mjs'</code></pre>
+<h3 id="sec-12">4.3 Promise / async / await</h3>
 <pre><code class="language-js">const [rows] = await pool.query('SELECT ...')</code></pre>
-<p><code>pool.query()</code> 返回 Promise；<code>await</code> 等它完成，拿到 <code>[rows, fields]</code>。</p>
+<ul><li><code>pool.query()</code> 返回 Promise；</li><li><code>await</code> 等它完成；</li><li>拿到 <code>[rows, fields]</code>。</li></ul>
 <p><code>async</code> 函数一定返回 Promise：</p>
 <pre><code class="language-js">async function f() {
   return 1
 }
 
 f() <span class="code-comment">// Promise&lt;1&gt;</span></code></pre>
-<h3 id="sec-12">4.4 try / catch / finally</h3>
+<h3 id="sec-13">4.4 try / catch / finally</h3>
 <pre><code class="language-js">try {
-  <span class="code-comment">// 可能出错的代码</span>
+  <span class="code-comment">// 可能出错</span>
 } catch (err) {
   <span class="code-comment">// 接住错误</span>
 } finally {
-  <span class="code-comment">// 无论成功失败都执行</span>
+  <span class="code-comment">// 成功失败都执行</span>
 }</code></pre>
 <p><code>finally</code> 的时机：</p>
 <ul><li>离开 <code>try</code> / <code>catch</code> 时执行；</li><li>等的是 <code>await</code>，不是所有异步任务；</li><li><code>return</code> / <code>throw</code> 也会触发；</li><li><code>process.exit()</code> 不保证触发。</li></ul>
-<h3 id="sec-13">4.5 作用域</h3>
+<p>连接释放必须放 <code>finally</code>：</p>
+<pre><code class="language-js">const conn = await pool.getConnection()
+
+try {
+  <span class="code-comment">// ...</span>
+} finally {
+  conn.release()
+}</code></pre>
+<h3 id="sec-14">4.5 作用域</h3>
 <pre><code class="language-js">try {
   const connection = ...
 }
 
-export { connection as conn } <span class="code-comment">// 错：connection 只在 try 块里</span></code></pre>
+export { connection } <span class="code-comment">// 错：connection 只在 try 块里</span></code></pre>
 <p><code>const</code> / <code>let</code> 是块级作用域。</p>
 <p>要导出，声明在模块顶层：</p>
 <pre><code class="language-js">let connection
@@ -230,19 +214,19 @@ export { connection as conn }</code></pre>
 <p>更推荐直接导出池：</p>
 <pre><code class="language-js">const pool = mysql2.createPool(...)
 export default pool</code></pre>
-<h3 id="sec-14">4.6 顶层不能 return</h3>
+<h3 id="sec-15">4.6 顶层不能 return</h3>
 <p>模块顶层不能写：</p>
 <pre><code class="language-js">return connection <span class="code-comment">// 错</span></code></pre>
 <p>只能：</p>
 <ul><li><code>export</code>；</li><li>包成函数，在函数里 <code>return</code>；</li><li>导出 Promise/结果对象。</li></ul>
 <hr>
-<h2 id="sec-15">5. mysql2</h2>
-<h3 id="sec-16">5.1 回调 API 与 Promise API</h3>
+<h2 id="sec-16">5. mysql2 连接池</h2>
+<h3 id="sec-17">5.1 回调 API 与 Promise API</h3>
 <table><thead><tr><th></th><th><code>mysql2</code></th><th><code>mysql2/promise</code></th></tr></thead><tbody><tr><td>风格</td><td>回调</td><td>Promise / async-await</td></tr><tr><td>导入</td><td><code>require('mysql2')</code></td><td><code>import mysql2 from 'mysql2/promise'</code></td></tr><tr><td>查询</td><td><code>query(sql, cb)</code></td><td><code>await query(sql)</code></td></tr><tr><td>本项目</td><td>不用</td><td>用这个</td></tr></tbody></table>
-<blockquote><p>WebStorm 有时会把 <code>mysql2/promise</code> 的类型认成回调版，显示 <code>void</code>；运行时仍是 Promise。详见第 9 节。</p></blockquote>
-<h3 id="sec-17">5.2 createConnection 与 createPool</h3>
-<table><thead><tr><th></th><th><code>createConnection</code></th><th><code>createPool</code></th></tr></thead><tbody><tr><td>本质</td><td>一根连接</td><td>连接池管理器</td></tr><tr><td>连接时机</td><td>调用时立即连</td><td>第一次 query/getConnection 才连</td></tr><tr><td>数量</td><td>1</td><td>最多 <code>connectionLimit</code></td></tr><tr><td>并发</td><td>排队</td><td>多连接并行</td></tr><tr><td>释放</td><td><code>conn.end()</code></td><td><code>conn.release()</code> / <code>pool.end()</code></td></tr><tr><td>适合</td><td>脚本、单连接</td><td>Web 服务、并发</td></tr></tbody></table>
-<h3 id="sec-18">5.3 pool.query 与 pool.getConnection</h3>
+<blockquote><p>WebStorm 有时会把 <code>mysql2/promise</code> 的类型认成回调版，显示 <code>void</code>；运行时仍是 Promise。见第 9 章。</p></blockquote>
+<h3 id="sec-18">5.2 createConnection 与 createPool</h3>
+<table><thead><tr><th></th><th><code>createConnection</code></th><th><code>createPool</code></th></tr></thead><tbody><tr><td>本质</td><td>一根连接</td><td>连接池管理器</td></tr><tr><td>连接时机</td><td>调用时立即连</td><td>第一次 <code>query</code> / <code>getConnection</code> 才连</td></tr><tr><td>数量</td><td>1</td><td>最多 <code>connectionLimit</code></td></tr><tr><td>并发</td><td>排队</td><td>多连接并行</td></tr><tr><td>释放</td><td><code>conn.end()</code></td><td><code>conn.release()</code> / <code>pool.end()</code></td></tr><tr><td>适合</td><td>脚本、单连接</td><td>Web 服务、并发</td></tr></tbody></table>
+<h3 id="sec-19">5.3 pool.query 与 pool.getConnection</h3>
 <pre><code class="language-js"><span class="code-comment">// 自动借还</span>
 const [rows] = await pool.query('SELECT * FROM students')</code></pre>
 <pre><code class="language-js"><span class="code-comment">// 手动借还</span>
@@ -252,22 +236,28 @@ try {
 } finally {
   conn.release()
 }</code></pre>
-<p>什么时候必须 <code>getConnection()</code>：</p>
-<ul><li>事务；</li><li>需要同一个连接上的会话状态；</li><li>临时表；</li><li>多条语句必须共用一个会话。</li></ul>
-<p>普通查询用 <code>pool.query()</code> 就够了。</p>
-<h3 id="sec-19">5.4 release 与 end</h3>
+<p>区别：</p>
+<ul><li><code>pool.query()</code>：借、执行、还，一步完成；</li><li><code>getConnection()</code>：手动借，必须手动 <code>release()</code>。</li></ul>
+<h3 id="sec-20">5.4 release 与 end</h3>
 <table><thead><tr><th>方法</th><th>作用</th></tr></thead><tbody><tr><td><code>conn.release()</code></td><td>把借出的连接还给池</td></tr><tr><td><code>pool.end()</code></td><td>关闭整个池</td></tr><tr><td><code>conn.end()</code></td><td>关闭一根独立连接</td></tr></tbody></table>
-<p><code>pool.end()</code> 之后池不能再用，后续查询会报 <code>Pool is closed</code>。</p>
-<p>一次性脚本：</p>
-<pre><code class="language-js">try {
-  await pool.query(...)
+<p><code>release()</code> 不是“关闭连接”，而是：</p>
+<blockquote><p><strong>把连接的使用权还给池，让这个位置可以再次借给别人。</strong></p></blockquote>
+<p>所以：</p>
+<ul><li>连接不关闭；</li><li>socket 还开着；</li><li>内存不立即释放；</li><li><code>SHOW PROCESSLIST</code> 里还能看到连接，正常。</li></ul>
+<p><code>pool.end()</code> 才是关闭池里所有连接：</p>
+<ul><li>必须 <code>await</code>；</li><li>关闭后池不能再用；</li><li>后续查询报 <code>Pool is closed</code>。</li></ul>
+<p>顺序：</p>
+<pre><code class="language-js">const conn = await pool.getConnection()
+
+try {
+  <span class="code-comment">// ...</span>
 } finally {
-  await pool.end()
-}</code></pre>
-<p>Web 服务：</p>
-<pre><code class="language-js"><span class="code-comment">// 启动建池，请求只 query</span>
-<span class="code-comment">// 进程退出时 pool.end()</span></code></pre>
-<h3 id="sec-20">5.5 事务</h3>
+  conn.release()
+}
+
+await pool.end()</code></pre>
+<p>先还，再关。</p>
+<h3 id="sec-21">5.5 事务</h3>
 <pre><code class="language-js">const conn = await pool.getConnection()
 
 try {
@@ -282,13 +272,16 @@ try {
   conn.release()
 }</code></pre>
 <p>事务必须同一根连接。</p>
-<h3 id="sec-21">5.6 连接池配置</h3>
-<table><thead><tr><th>配置</th><th>含义</th><th>常见值</th></tr></thead><tbody><tr><td><code>connectionLimit</code></td><td>最多同时几根连接</td><td>10</td></tr><tr><td><code>waitForConnections</code></td><td>池满是否排队</td><td>true</td></tr><tr><td><code>queueLimit</code></td><td>最多排多少个</td><td>0（不限）/ 50</td></tr><tr><td><code>allowPublicKeyRetrieval</code></td><td>是否允许取 RSA 公钥</td><td>本地 true</td></tr><tr><td><code>dateStrings</code></td><td>日期按字符串返回</td><td>true</td></tr><tr><td><code>waitForConnections</code> 默认</td><td>true</td><td></td></tr><tr><td><code>connectionLimit</code> 默认</td><td>10</td><td></td></tr><tr><td><code>queueLimit</code> 默认</td><td>0</td><td></td></tr></tbody></table>
+<p><code>pool.query()</code> 每次可能换连接，不能保证事务在同一个会话里。</p>
+<h3 id="sec-22">5.6 连接池配置</h3>
+<table><thead><tr><th>配置</th><th>含义</th><th>常见值</th></tr></thead><tbody><tr><td><code>connectionLimit</code></td><td>最多同时几根连接</td><td>10</td></tr><tr><td><code>waitForConnections</code></td><td>池满是否排队</td><td>true</td></tr><tr><td><code>queueLimit</code></td><td>最多排多少个</td><td>0（不限）/ 50</td></tr><tr><td><code>allowPublicKeyRetrieval</code></td><td>是否允许取 RSA 公钥</td><td>本地 true</td></tr><tr><td><code>dateStrings</code></td><td>日期按字符串返回</td><td>true</td></tr></tbody></table>
 <p>注意：</p>
 <ul><li><code>connectionLimit: 0</code> 在 mysql2 里表示<strong>不限制连接数</strong>，不是 0 根；</li><li><code>queueLimit: 0</code> 表示等待队列不限制长度；</li><li><code>allowPublicKeyRetrieval: true</code> 只建议本地/可信内网。</li></ul>
+<h3 id="sec-23">5.7 设计原则</h3>
+<ol><li>一个项目只建一个池，不要每个请求 <code>createPool</code>。</li><li>普通查询用 <code>pool.query</code>，需要事务/会话才 <code>getConnection</code>。</li><li>借了连接必须 <code>release</code>，放在 <code>finally</code>。</li><li>池只在最外层 <code>end</code>，不要每个查询 <code>end</code>。</li><li>配置进 <code>.env</code>，不写死密码。</li><li>错误分层：连接错误、认证错误、SQL 错误分开看。</li><li>命名准确：<code>pool</code> 是池，<code>conn</code> 是连接，<code>DB</code> 太模糊。</li><li>先 <code>SELECT 1</code> 验证连接，再查业务表。</li><li>IDE 类型提示不等于运行时，以实际执行结果为准。</li><li>学习记录和问题记录分开。</li></ol>
 <hr>
-<h2 id="sec-22">6. MySQL</h2>
-<h3 id="sec-23">6.1 连接链路</h3>
+<h2 id="sec-24">6. MySQL 连接链路与错误</h2>
+<h3 id="sec-25">6.1 按顺序排查</h3>
 <pre><code class="language-text">1. 服务是否启动：MySQL80
 2. 端口是否监听：127.0.0.1:3306
 3. 账号密码是否正确
@@ -296,34 +289,34 @@ try {
 5. 数据库是否存在
 6. 表是否存在
 7. SQL 是否正确</code></pre>
-<p>按这个顺序排查，不要一上来就怀疑代码。</p>
-<h3 id="sec-24">6.2 服务与端口</h3>
+<p>不要一上来就怀疑代码。</p>
+<h3 id="sec-26">6.2 服务与端口</h3>
 <pre><code class="language-powershell">Get-Service MySQL80
 net start MySQL80</code></pre>
 <p>检查端口：</p>
 <pre><code class="language-powershell">Get-NetTCPConnection -LocalPort 3306 -State Listen</code></pre>
 <p><code>ECONNREFUSED</code> 通常就是：</p>
 <ul><li>服务没启动；</li><li>端口不对；</li><li>地址不对。</li></ul>
-<h3 id="sec-25">6.3 认证插件</h3>
+<h3 id="sec-27">6.3 认证插件</h3>
 <p>MySQL 8 默认：</p>
 <pre><code class="language-text">caching_sha2_password</code></pre>
 <p>非 TLS 连接下，mysql2 需要 RSA 公钥。</p>
 <p>报错：</p>
 <pre><code class="language-text">PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED</code></pre>
-<p>解决：</p>
+<p>本地解决：</p>
 <pre><code class="language-js">allowPublicKeyRetrieval: true</code></pre>
-<p>只建议本地开发；生产用 TLS 或 <code>serverPublicKey</code>。</p>
-<h3 id="sec-26">6.4 数据库与表</h3>
+<p>生产用 TLS 或 <code>serverPublicKey</code>。</p>
+<h3 id="sec-28">6.4 数据库与表</h3>
 <p><code>.env</code>：</p>
 <pre><code class="language-text">DB_NAME=student_app</code></pre>
 <p>确认表：</p>
 <pre><code class="language-sql">SHOW TABLES LIKE 'students';
 SELECT * FROM students LIMIT 1;</code></pre>
-<h3 id="sec-27">6.5 常见错误对照</h3>
-<table><thead><tr><th>错误</th><th>常见原因</th><th>解决</th></tr></thead><tbody><tr><td><code>ECONNREFUSED</code></td><td>MySQL 没启动/端口错</td><td>启动 MySQL80，查端口</td></tr><tr><td><code>ER_ACCESS_DENIED_ERROR</code></td><td>用户/密码错</td><td>查 <code>.env</code>、授权</td></tr><tr><td><code>ER_BAD_DB_ERROR</code></td><td>库名错</td><td>查 <code>DB_NAME</code></td></tr><tr><td><code>ER_NO_SUCH_TABLE</code></td><td>表名错/没建表</td><td>执行建表 SQL</td></tr><tr><td><code>PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED</code></td><td>MySQL 8 认证</td><td><code>allowPublicKeyRetrieval: true</code></td></tr><tr><td><code>Pool is closed</code></td><td>已 <code>pool.end()</code></td><td>不要复用已关闭的池</td></tr><tr><td><code>Can't add new command when connection is in closed state</code></td><td>连接已关闭还继续用</td><td>先 release/不要提前 end</td></tr><tr><td><code>getConnection is not a function</code></td><td>把单连接当池</td><td>用 <code>createPool</code></td></tr><tr><td><code>does not provide an export named 'default'</code></td><td>默认导入具名导出</td><td>改具名导入或加 default</td></tr><tr><td><code>Missing catch or finally after try</code></td><td>try 没闭合</td><td>补 catch/finally</td></tr><tr><td><code>number is not defined</code></td><td>拼写错误</td><td><code>Number</code></td></tr></tbody></table>
+<h3 id="sec-29">6.5 常见错误对照</h3>
+<table><thead><tr><th>错误</th><th>常见原因</th><th>解决</th></tr></thead><tbody><tr><td><code>ECONNREFUSED</code></td><td>MySQL 没启动/端口错</td><td>启动 MySQL80，查端口</td></tr><tr><td><code>ER_ACCESS_DENIED_ERROR</code></td><td>用户/密码错</td><td>查 <code>.env</code>、授权</td></tr><tr><td><code>ER_BAD_DB_ERROR</code></td><td>库名错</td><td>查 <code>DB_NAME</code></td></tr><tr><td><code>ER_NO_SUCH_TABLE</code></td><td>表名错/没建表</td><td>执行建表 SQL</td></tr><tr><td><code>PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED</code></td><td>MySQL 8 认证</td><td><code>allowPublicKeyRetrieval: true</code></td></tr><tr><td><code>Pool is closed</code></td><td>已 <code>pool.end()</code></td><td>不要复用已关闭的池</td></tr><tr><td><code>Can't add new command when connection is in closed state</code></td><td>连接已关闭还继续用</td><td>先 release，不要提前 end</td></tr><tr><td><code>getConnection is not a function</code></td><td>把单连接当池</td><td>用 <code>createPool</code></td></tr><tr><td><code>does not provide an export named 'default'</code></td><td>默认导入具名导出</td><td>改具名导入或加 default</td></tr><tr><td><code>Missing catch or finally after try</code></td><td>try 没闭合</td><td>补 catch/finally</td></tr><tr><td><code>number is not defined</code></td><td>拼写错误</td><td><code>Number</code></td></tr></tbody></table>
 <hr>
-<h2 id="sec-28">7. 环境变量</h2>
-<h3 id="sec-29">7.1 加载</h3>
+<h2 id="sec-30">7. 环境变量</h2>
+<h3 id="sec-31">7.1 加载</h3>
 <pre><code class="language-js">import path from 'node:path'
 
 try {
@@ -331,22 +324,22 @@ try {
 } catch {
   console.log('没有找到 .env 文件')
 }</code></pre>
-<ul><li><code>import.meta.dirname</code>：当前模块目录；</li><li><code>process.loadEnvFile</code>：Node 20.12+ 可用；</li><li>加载后，<code>.env</code> 的键写入 <code>process.env</code>。</li></ul>
+<ul><li><code>import.meta.dirname</code>：当前模块目录；</li><li><code>process.loadEnvFile</code>：Node 20.12+；</li><li>加载后，<code>.env</code> 的键写入 <code>process.env</code>。</li></ul>
 <p>另一种方式：</p>
 <pre><code class="language-powershell">node --env-file=.env server.js</code></pre>
 <p>学生管理系统的 <code>db.js</code> 就是用这种，自己不加载 <code>.env</code>。</p>
-<h3 id="sec-30">7.2 键名区分大小写</h3>
+<h3 id="sec-32">7.2 键名区分大小写</h3>
 <pre><code class="language-text">DB_PASSWORD=xxx</code></pre>
 <p>代码必须：</p>
 <pre><code class="language-js">process.env.DB_PASSWORD</code></pre>
 <p>写成 <code>DB_password</code> 会读到 <code>undefined</code>。</p>
-<h3 id="sec-31">7.3 兜底值</h3>
+<h3 id="sec-33">7.3 兜底值</h3>
 <pre><code class="language-js">const database = process.env.DB_NAME || 'student_app'</code></pre>
 <p>兜底值要和实际库名一致，否则 <code>.env</code> 丢失时会连错库。</p>
-<h3 id="sec-32">7.4 安全</h3>
+<h3 id="sec-34">7.4 安全</h3>
 <ul><li><code>.env</code> 不提交；</li><li>密码不写死在代码；</li><li><code>.env.example</code> 只放键名和示例值；</li><li>生产用环境变量或密钥管理。</li></ul>
 <hr>
-<h2 id="sec-33">8. 调试顺序</h2>
+<h2 id="sec-35">8. 调试顺序</h2>
 <p>遇到连接问题，按顺序：</p>
 <ol><li>MySQL80 是否 Running；</li><li>3306 是否 Listen；</li><li><code>.env</code> 的 host/port/user/password/database；</li><li>是否报认证插件错误；</li><li>库是否存在；</li><li>表是否存在；</li><li>SQL 是否正确；</li><li>池是否被提前 <code>end()</code>；</li><li>连接是否忘记 <code>release()</code>。</li></ol>
 <p>命令：</p>
@@ -357,9 +350,10 @@ Get-NetTCPConnection -LocalPort 3306 -State Listen</code></pre>
 console.log(rows)</code></pre>
 <p>先证明连接，再查业务表。</p>
 <hr>
-<h2 id="sec-34">9. 这个项目踩过的坑</h2>
+<h2 id="sec-36">9. 本项目踩坑与 IDE 误报</h2>
+<h3 id="sec-37">9.1 踩坑速查</h3>
 <table><thead><tr><th>现象</th><th>根因</th><th>教训</th></tr></thead><tbody><tr><td><code>number is not defined</code></td><td><code>number</code> 拼错</td><td>内置是 <code>Number</code></td></tr><tr><td><code>Export 'connection' is not defined</code></td><td><code>const</code> 在 try 块里</td><td>模块顶层先声明</td></tr><tr><td><code>does not provide export named 'default'</code></td><td>具名导出被默认导入</td><td>分清 default / named</td></tr><tr><td><code>Missing catch or finally</code></td><td>try 没闭合</td><td>try 必须配 catch/finally</td></tr><tr><td><code>DB_password</code> 读不到</td><td>键名大小写</td><td>env 键区分大小写</td></tr><tr><td><code>ECONNREFUSED</code></td><td>MySQL80 没启动</td><td>先查服务/端口</td></tr><tr><td><code>PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED</code></td><td>MySQL 8 认证</td><td>本地开 <code>allowPublicKeyRetrieval</code></td></tr><tr><td><code>getConnection</code> 返回值像 void</td><td>WebStorm 类型误判</td><td>运行时是连接对象</td></tr><tr><td><code>DB.end()</code> 被标非 Promise</td><td>IDE 认成回调版 Pool</td><td>运行时是 Promise</td></tr><tr><td><code>connectionLimit: 0</code></td><td>误以为 0 根</td><td>实际是不限制，建议 10</td></tr><tr><td>借了连接没 release</td><td>池被占住</td><td><code>getConnection</code> 必须 release</td></tr><tr><td>每次查询都 end</td><td>池被关闭</td><td>池只在最外层结束</td></tr></tbody></table>
-<h3 id="sec-35">WebStorm 类型误判的根因</h3>
+<h3 id="sec-38">9.2 WebStorm 类型误判的根因</h3>
 <p><code>mysql2</code> 的 <code>package.json</code>：</p>
 <pre><code class="language-json">&quot;typings&quot;: &quot;typings/mysql/index&quot;,
 &quot;exports&quot;: {
@@ -373,18 +367,22 @@ console.log(rows)</code></pre>
 <p>以运行时为准：</p>
 <pre><code class="language-js">conn.constructor.name <span class="code-comment">// PromisePoolConnection</span>
 typeof pool.end()     <span class="code-comment">// object（Promise）</span></code></pre>
+<h3 id="sec-39">9.3 哪些是 IDE 误报</h3>
+<table><thead><tr><th>IDE 提示</th><th>真实情况</th></tr></thead><tbody><tr><td><code>getConnection(): void</code></td><td>运行时返回连接对象</td></tr><tr><td><code>Pool.end(): void</code> / 非 Promise</td><td>运行时返回 Promise，可 await</td></tr><tr><td><code>未解析的函数或方法 query()</code></td><td><code>PoolConnection.query</code> 来自 <code>QueryableBase</code> mixin</td></tr><tr><td><code>未解析的函数或方法 execute()</code></td><td><code>PoolConnection.execute</code> 来自 <code>ExecutableBase</code> mixin</td></tr><tr><td><code>SET ?</code> 的 SQL 语法红叉</td><td>WebStorm 把 <code>SET ?</code> 当标准 SQL，不认 mysql2 对象展开</td></tr></tbody></table>
+<p>处理：</p>
+<pre><code class="language-js"><span class="code-comment">// noinspection JSUnresolvedFunction</span>
+const [rows] = await conn.query('SELECT ...')</code></pre>
+<p>或者普通查询直接用池：</p>
+<pre><code class="language-js">const [rows] = await pool.query('SELECT ...')</code></pre>
 <hr>
-<h2 id="sec-36">10. 设计原则</h2>
-<ol><li><strong>一个项目只建一个池</strong>，不要每个请求 createPool。</li><li><strong>普通查询用 <code>pool.query</code></strong>，需要事务/会话才 <code>getConnection</code>。</li><li><strong>借了连接必须 release</strong>，放在 <code>finally</code>。</li><li><strong>池只在最外层 end</strong>，不要每个查询 end。</li><li><strong>配置进 <code>.env</code></strong>，不写死密码。</li><li><strong>错误分层处理</strong>：连接错误、认证错误、SQL 错误分开看。</li><li><strong>命名准确</strong>：<code>pool</code> 是池，<code>conn</code> 是连接，<code>DB</code> 太模糊。</li><li><strong>先 <code>SELECT 1</code> 验证连接</strong>，再查业务表。</li><li><strong>IDE 类型提示不等于运行时</strong>，以实际执行结果为准。</li><li><strong>学习记录和问题记录分开</strong>：本文是知识总览，<code>问题记录.md</code> 是排查流水账。</li></ol>
-<hr>
-<h2 id="sec-37">11. 自测题</h2>
-<p>先自己回答，再看后面答案。</p>
+<h2 id="sec-40">10. 自测题</h2>
+<p>先自己回答，再看答案。</p>
 <ol><li><code>createConnection</code> 和 <code>createPool</code> 最大区别是什么？</li><li><code>pool.query()</code> 需要手动 <code>release()</code> 吗？</li><li><code>pool.getConnection()</code> 后必须做什么？</li><li><code>pool.end()</code> 和 <code>conn.release()</code> 的区别？</li><li>为什么不能在每个查询函数里 <code>pool.end()</code>？</li><li><code>connectionLimit: 0</code> 表示什么？</li><li><code>waitForConnections: false</code> 时池满会怎样？</li><li><code>queueLimit: 0</code> 表示什么？</li><li><code>allowPublicKeyRetrieval</code> 是做什么的？</li><li><code>ECONNREFUSED</code> 一般是什么原因？</li><li><code>PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED</code> 怎么解决？</li><li>默认导入和具名导入的区别？</li><li><code>export default</code> 和 <code>export { pool }</code> 能共存吗？</li><li><code>finally</code> 会等没有 <code>await</code> 的异步任务吗？</li><li>为什么 <code>try</code> 里的 <code>const connection</code> 不能直接 <code>export</code>？</li><li>事务为什么必须用同一个连接？</li><li><code>pool.query()</code> 和 <code>conn.query()</code> 的区别？</li><li><code>.env</code> 的 <code>DB_password</code> 和 <code>DB_PASSWORD</code> 一样吗？</li><li>WebStorm 显示 <code>getConnection(): void</code>，代码一定错吗？</li><li>连接成功后第一句验证 SQL 写什么？</li></ol>
-<h3 id="sec-38">答案</h3>
+<h3 id="sec-41">答案</h3>
 <ol><li>单连接 vs 连接池。</li><li>不需要，自动借还。</li><li><code>release()</code> 归还。</li><li><code>end()</code> 关整个池，<code>release()</code> 还一根连接。</li><li>池被关闭，后续查询失败。</li><li>不限制连接数，不是 0 根。</li><li>立刻报错，不排队。</li><li>等待队列不限长度。</li><li>允许 MySQL 8 认证时取 RSA 公钥，本地开发用。</li><li>MySQL 没启动/端口错。</li><li>加 <code>allowPublicKeyRetrieval: true</code>，或 TLS/公钥。</li><li>默认名自由，具名要对名字，可用 <code>as</code> 改名。</li><li>能，一个 default + 多个 named。</li><li>不会，只等 <code>await</code>。</li><li><code>const</code> 是块级作用域，export 要模块顶层绑定。</li><li>事务是连接级状态。</li><li><code>pool.query</code> 自动借还；<code>conn.query</code> 用当前借出的连接。</li><li>不一样，环境变量区分大小写。</li><li>不一定，可能是 IDE 类型误判；看运行时。</li><li><code>SELECT 1 AS ok</code>。</li></ol>
 <hr>
-<h2 id="sec-39">12. 速查卡</h2>
-<h3 id="sec-40">建池</h3>
+<h2 id="sec-42">11. 速查卡</h2>
+<h3 id="sec-43">建池</h3>
 <pre><code class="language-js">const pool = mysql2.createPool({
   host: process.env.DB_HOST || '127.0.0.1',
   port: Number(process.env.DB_PORT) || 3306,
@@ -399,16 +397,16 @@ typeof pool.end()     <span class="code-comment">// object（Promise）</span></
 })
 
 export default pool</code></pre>
-<h3 id="sec-41">查询</h3>
+<h3 id="sec-44">查询</h3>
 <pre><code class="language-js">const [rows] = await pool.query('SELECT * FROM students')</code></pre>
-<h3 id="sec-42">手动连接</h3>
+<h3 id="sec-45">手动连接</h3>
 <pre><code class="language-js">const conn = await pool.getConnection()
 try {
   const [rows] = await conn.query('SELECT ...')
 } finally {
   conn.release()
 }</code></pre>
-<h3 id="sec-43">事务</h3>
+<h3 id="sec-46">事务</h3>
 <pre><code class="language-js">const conn = await pool.getConnection()
 try {
   await conn.beginTransaction()
@@ -420,89 +418,24 @@ try {
 } finally {
   conn.release()
 }</code></pre>
-<h3 id="sec-44">关闭</h3>
+<h3 id="sec-47">关闭</h3>
 <pre><code class="language-js">await pool.end()</code></pre>
-<h3 id="sec-45">启动 MySQL</h3>
+<h3 id="sec-48">启动 MySQL</h3>
 <pre><code class="language-powershell">net start MySQL80</code></pre>
-<h3 id="sec-46">验证连接</h3>
+<h3 id="sec-49">验证连接</h3>
 <pre><code class="language-js">await pool.query('SELECT 1 AS ok')</code></pre>
 <hr>
-<h2 id="sec-47">13. 下一步可以学什么</h2>
-<ul><li>用 Express 包一层 REST API；</li><li>参数化查询 <code>?</code> 防 SQL 注入；</li><li>事务实战：转账/批量插入；</li><li>连接池监控：<code>pool.pool._allConnections</code> 等内部状态；</li><li>配置校验：启动时检查必需环境变量；</li><li>优雅退出：<code>SIGINT</code> 时先关 HTTP，再 <code>pool.end()</code>；</li><li>测试：用测试库和独立配置；</li><li>部署：TLS、密钥管理、连接数规划。</li></ul>
+<h2 id="sec-50">12. 下一步</h2>
+<ul><li>用 Express 包一层 REST API；</li><li>参数化查询 <code>?</code> 防 SQL 注入（见另一份文档）；</li><li>事务实战：转账/批量插入；</li><li>启动时校验必需环境变量；</li><li>优雅退出：<code>SIGINT</code> 时先关 HTTP，再 <code>pool.end()</code>；</li><li>测试：用测试库和独立配置；</li><li>部署：TLS、密钥管理、连接数规划。</li></ul>
 <hr>
-<h2 id="sec-48">14. 一句话总结</h2>
+<h2 id="sec-51">13. 一句话总结</h2>
 <blockquote><p><strong>Node 用 ESM 组织代码，用 async/await 控制流程；mysql2 用 createPool 管理连接，用 pool.query 自动借还；MySQL 要先启动服务、通过认证、找对库和表；池在最外层 end，连接用完 release。</strong></p></blockquote>
-<hr>
-<h2 id="sec-49">15. 当天最后补充：release / end 与 IDE 弱警告</h2>
-<h3 id="sec-50">15.1 release 释放的到底是什么</h3>
-<p><code>release()</code> 不是“释放内存/关闭连接”，而是：</p>
-<blockquote><p><strong>把连接的使用权还给池，让池里的这个位置可以再次借给别人。</strong></p></blockquote>
-<p><code>connectionLimit: 10</code> 表示最多 10 个并发位置：</p>
-<pre><code class="language-text">10 根都在用 → 池满
-release() 一根 → 空出一个位置
-下一个请求 → 可以借到</code></pre>
-<p>所以：</p>
-<ul><li><code>release()</code> 让可用连接数 +1；</li><li>连接不关闭；</li><li>socket 还开着；</li><li>内存不立即释放；</li><li>连接等待复用。</li></ul>
-<p>这也是为什么 <code>release()</code> 后 MySQL 的 <code>SHOW PROCESSLIST</code> 里还能看到连接——正常，不是没删干净。</p>
-<h3 id="sec-51">15.2 end 关闭的是什么</h3>
-<pre><code class="language-js">await pool.end()</code></pre>
-<ul><li>关闭池里所有连接；</li><li>池进入关闭状态；</li><li>后续查询报 <code>Pool is closed</code>；</li><li>池对象本身要等 GC，不会立刻从内存消失。</li></ul>
-<p><code>pool.end()</code> 是异步的，必须 <code>await</code>。</p>
-<h3 id="sec-52">15.3 为什么感觉“删不干净”</h3>
-<table><thead><tr><th>现象</th><th>原因</th></tr></thead><tbody><tr><td>release 后 MySQL 里还有连接</td><td>release 不关闭，连接在池里等复用</td></tr><tr><td>end 后还有连接</td><td>没 await；或还有别的进程/池</td></tr><tr><td>连接没释放就 end</td><td>end 会强制关闭，可能打断查询/事务</td></tr><tr><td>JS 对象还在</td><td>GC 还没回收，不代表连接没关</td></tr></tbody></table>
-<p><code>pool.end()</code> <strong>不会等所有连接 release 完再关</strong>，它会遍历池里的连接并关闭；所以更要注意顺序：</p>
-<pre><code class="language-js">const conn = await pool.getConnection()
-
-try {
-  ...
-} finally {
-  conn.release()
-}
-
-await pool.end()</code></pre>
-<p>先还，再关，语义和错误处理都更干净。</p>
-<h3 id="sec-53">15.4 <code>PoolConnection.query</code> 的弱警告</h3>
-<p>WebStorm 能识别：</p>
-<pre><code class="language-js">const conn: PoolConnection = await DB.getConnection()</code></pre>
-<p>但 <code>conn.query</code> 有弱警告：</p>
-<pre><code class="language-text">未解析的函数或方法 query()</code></pre>
-<p>原因：</p>
-<ul><li><code>release()</code> 是 <code>PoolConnection</code> 直接声明的；</li><li><code>query()</code> 是通过 <code>QueryableBase</code> 泛型 mixin 继承的；</li><li>WebStorm 的 JS 类型引擎解析不了这个 mixin。</li></ul>
-<p>运行时 <code>conn.query</code> 是存在的，不影响执行。</p>
-<p>处理：</p>
-<pre><code class="language-js">const conn = await DB.getConnection()
-
-try {
-  <span class="code-comment">// noinspection JSUnresolvedFunction</span>
-  const [rows] = await conn.query('SELECT * FROM students')
-  console.log(rows)
-} finally {
-  conn.release()
-}
-
-await DB.end()</code></pre>
-<p>或者普通查询直接用：</p>
-<pre><code class="language-js">const [rows] = await DB.query('SELECT * FROM students')</code></pre>
-<h3 id="sec-54">15.5 <code>DB.end()</code> 被标成非 Promise</h3>
-<p>WebStorm 有时把 <code>DB</code> 认成回调版 <code>mysql2.Pool</code>，显示：</p>
-<pre><code class="language-text">Pool.end(callback?): void</code></pre>
-<p>但运行时 <code>DB.end()</code> 返回 Promise，<code>await</code> 是合法的。</p>
-<p>原因是 <code>mysql2</code> 的 <code>./promise</code> 子路径没有在 <code>exports</code> 里声明 <code>types</code>，IDE 解析值和类型时走了两套声明。</p>
-<p>消警告可以用 JSDoc 断言：</p>
-<pre><code class="language-js">const pool = <span class="code-comment">/** @type {import('mysql2/promise').Pool} */</span> (
-  mysql2.createPool({...})
-)</code></pre>
-<p>以运行时为准：</p>
-<pre><code class="language-js">conn.constructor.name <span class="code-comment">// PromisePoolConnection</span>
-typeof pool.end()     <span class="code-comment">// object（Promise）</span></code></pre>
-<h3 id="sec-55">15.6 今天最后的结论</h3>
-<blockquote><p>**release 是“还位置”，不是“删连接”；end 才是关连接。<br>IDE 的 query 弱警告、void、非 Promise，多数是 mysql2 类型解析问题，先看运行时。**</p></blockquote>
-<p>更新：2026-12-05</p></article>
+<p>更新时间：2026-12-06</p></article>
   </div>
 </main>
 <footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：作业/第四次作业/从第四次作业开始-MySQL连接池知识总览.md</span></footer>
-<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1796496894586"></script>
-<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1796496894586"></script>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1796552020094"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1796552020094"></script>
 <script>
 try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
 </script>

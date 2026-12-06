@@ -1,0 +1,373 @@
+<!-- source: 作业/第四次作业/Node模块导入导出与mjs区别.md -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>Node.js 模块导入导出与 .mjs / .js 区别 · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1796552020094">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1796552020094">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" href="../../../index.html?v=06a173914c">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">第四次作业</span>
+      <h1>Node.js 模块导入导出与 .mjs / .js 区别</h1>
+      <div class="doc-meta">数据来源：作业/第四次作业/Node模块导入导出与mjs区别.md · 创建 2026-12-06 · 更新于 2026-12-06 09:53</div>
+    </header>
+    <article class="doc"><blockquote><p>读者：我自己<br>项目：<code>D:\GitHub\my_web\内容文件夹\node.js\作业\第四次作业</code><br>用途：讲清 <code>import</code> / <code>export</code>、<code>require</code> / <code>module.exports</code>，以及为什么这个项目用 <code>.mjs</code>。<br>相关文档：</p>
+<ul><li>连接池：<a href="view.html?v=1796552020146#doc=%E4%BD%9C%E4%B8%9A%2F%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A%2F%E4%BB%8E%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A%E5%BC%80%E5%A7%8B-MySQL%E8%BF%9E%E6%8E%A5%E6%B1%A0%E7%9F%A5%E8%AF%86%E6%80%BB%E8%A7%88">从第四次作业开始-MySQL连接池知识总览.md</a></li><li>SQL 参数化：<a href="view.html?v=1796552020146#doc=%E4%BD%9C%E4%B8%9A%2F%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A%2FMySQL%E5%8F%82%E6%95%B0%E5%8C%96%E6%9F%A5%E8%AF%A2%E4%B8%8ESQL%E6%B3%A8%E5%85%A5">MySQL参数化查询与SQL注入.md</a></li><li>问题流水账：<a href="view.html?v=1796552020146#doc=%E4%BD%9C%E4%B8%9A%2F%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A%2F%E9%97%AE%E9%A2%98%E8%AE%B0%E5%BD%95">问题记录.md</a></li></ul></blockquote>
+<h2 id="sec-1">读法</h2>
+<ul><li>先看第 1～3 章：Node 怎么判断一个文件是 ESM 还是 CommonJS。</li><li>再看第 4～5 章：两种模块的导入导出写法。</li><li>第 6～7 章：为什么这个项目用 <code>.mjs</code>，<code>.js</code> 能不能用 <code>import</code>。</li><li>第 8～10 章：实用差异、项目代码逐行解释、常见错误。</li></ul>
+<hr>
+<h2 id="sec-2">1. 一句话结论</h2>
+<blockquote><p><strong><code>.mjs</code> 不是“解锁 import 的开关”，而是告诉 Node：“这个文件按 ESM 解析”。</strong></p></blockquote>
+<p><code>import</code> / <code>export</code> 属于 <strong>ESM</strong>。  一个文件能不能用 <code>import</code>，取决于 Node 把它当成 ESM 还是 CommonJS，不是取决于你写了 <code>import</code> 这三个字母。</p>
+<p>这个项目用 <code>.mjs</code>，是因为：</p>
+<pre><code class="language-json"><span class="code-comment">// package.json</span>
+{
+  &quot;dependencies&quot;: {
+    &quot;mysql2&quot;: &quot;^3.26.1&quot;
+  }
+}</code></pre>
+<p>没有 <code>&quot;type&quot;: &quot;module&quot;</code>，所以 <code>.js</code> 默认按 CommonJS 处理。  把文件命名成 <code>.mjs</code>，可以逐文件明确使用 ESM，不用改整个项目。</p>
+<hr>
+<h2 id="sec-3">2. Node 怎么判断模块类型</h2>
+<p>Node 看两个东西：</p>
+<ol><li>文件扩展名；</li><li>最近的 <code>package.json</code> 里的 <code>&quot;type&quot;</code>。</li></ol>
+<table><thead><tr><th>文件</th><th>条件</th><th>Node 当成</th></tr></thead><tbody><tr><td><code>.mjs</code></td><td>总是</td><td>ESM</td></tr><tr><td><code>.cjs</code></td><td>总是</td><td>CommonJS</td></tr><tr><td><code>.js</code></td><td>最近的 <code>package.json</code> 有 <code>&quot;type&quot;: &quot;module&quot;</code></td><td>ESM</td></tr><tr><td><code>.js</code></td><td>没有 <code>type</code>，或 <code>&quot;type&quot;: &quot;commonjs&quot;</code></td><td>CommonJS</td></tr></tbody></table>
+<p>所以：</p>
+<pre><code class="language-text">.mjs → 一定是 ESM
+.cjs → 一定是 CommonJS
+.js  → 看 package.json 的 type</code></pre>
+<h3 id="sec-4">没有 package.json 时</h3>
+<p><code>.js</code> 默认按 CommonJS 处理。</p>
+<h3 id="sec-5"><code>node -e</code> / stdin</h3>
+<p>可以用：</p>
+<pre><code class="language-powershell">node --input-type=module -e &quot;import fs from 'node:fs'; console.log(typeof fs.readFileSync)&quot;</code></pre>
+<hr>
+<h2 id="sec-6">3. CommonJS 与 ESM 总对比</h2>
+<table><thead><tr><th></th><th>CommonJS（CJS）</th><th>ESM</th></tr></thead><tbody><tr><td>扩展名</td><td><code>.cjs</code>，或默认的 <code>.js</code></td><td><code>.mjs</code>，或 <code>&quot;type&quot;: &quot;module&quot;</code> 的 <code>.js</code></td></tr><tr><td>导入</td><td><code>require()</code></td><td><code>import</code></td></tr><tr><td>导出</td><td><code>module.exports</code> / <code>exports</code></td><td><code>export</code></td></tr><tr><td>加载方式</td><td>运行时、同步</td><td>静态解析 + 异步</td></tr><tr><td>顶层 await</td><td>不支持</td><td>支持</td></tr><tr><td><code>__dirname</code> / <code>__filename</code></td><td>有</td><td>没有，用 <code>import.meta</code></td></tr><tr><td><code>require</code></td><td>有</td><td>默认没有</td></tr><tr><td>扩展名</td><td>可省略</td><td>相对路径必须写扩展名</td></tr><tr><td>严格模式</td><td>默认不严格</td><td>默认严格</td></tr><tr><td>顶层 <code>this</code></td><td><code>module.exports</code></td><td><code>undefined</code></td></tr><tr><td>Tree-shaking</td><td>较难</td><td>较容易</td></tr></tbody></table>
+<hr>
+<h2 id="sec-7">4. CommonJS 写法</h2>
+<h3 id="sec-8">4.1 导出</h3>
+<p>导出一个对象：</p>
+<pre><code class="language-js"><span class="code-comment">// db.js</span>
+const mysql = require('mysql2/promise')
+
+const pool = mysql.createPool({...})
+
+module.exports = pool</code></pre>
+<p>导出多个：</p>
+<pre><code class="language-js">module.exports = {
+  pool,
+  createPool,
+}</code></pre>
+<p>或：</p>
+<pre><code class="language-js">exports.pool = pool
+exports.createPool = createPool</code></pre>
+<p>注意：</p>
+<ul><li><code>exports</code> 一开始指向 <code>module.exports</code>；</li><li>不要只写 <code>exports = {...}</code>，那只是换了局部变量；</li><li>要整体替换，用 <code>module.exports = {...}</code>。</li></ul>
+<h3 id="sec-9">4.2 导入</h3>
+<pre><code class="language-js">const pool = require('./db.js')</code></pre>
+<p>解构：</p>
+<pre><code class="language-js">const { pool, createPool } = require('./db.js')</code></pre>
+<h3 id="sec-10">4.3 特点</h3>
+<ul><li><code>require</code> 是同步的；</li><li>可以放在 <code>if</code> 里；</li><li>路径扩展名可省略；</li><li>有 <code>__dirname</code>、<code>__filename</code>；</li><li>适合老项目、CommonJS 生态。</li></ul>
+<hr>
+<h2 id="sec-11">5. ESM 写法</h2>
+<h3 id="sec-12">5.1 默认导出 / 默认导入</h3>
+<p>导出：</p>
+<pre><code class="language-js"><span class="code-comment">// db.mjs</span>
+import mysql from 'mysql2/promise'
+
+const pool = mysql.createPool({...})
+
+export default pool</code></pre>
+<p>导入：</p>
+<pre><code class="language-js"><span class="code-comment">// app.mjs</span>
+import pool from './db.mjs'</code></pre>
+<p>默认导入的名字随便取：</p>
+<pre><code class="language-js">import pool from './db.mjs'
+import DB from './db.mjs'</code></pre>
+<p>默认导出的名字固定是 <code>default</code>，导入时只是起本地别名。</p>
+<h3 id="sec-13">5.2 具名导出 / 具名导入</h3>
+<p>导出：</p>
+<pre><code class="language-js">export const pool = mysql.createPool({...})
+export function createPool() {}</code></pre>
+<p>或：</p>
+<pre><code class="language-js">const pool = ...
+function createPool() {}
+
+export { pool, createPool }</code></pre>
+<p>导入必须对名字：</p>
+<pre><code class="language-js">import { pool, createPool } from './db.mjs'</code></pre>
+<p>改名用 <code>as</code>：</p>
+<pre><code class="language-js">import { pool as DB } from './db.mjs'</code></pre>
+<h3 id="sec-14">5.3 默认 + 具名共存</h3>
+<pre><code class="language-js">export default pool
+export { createPool }</code></pre>
+<pre><code class="language-js">import pool, { createPool } from './db.mjs'</code></pre>
+<h3 id="sec-15">5.4 命名空间导入</h3>
+<pre><code class="language-js">import * as db from './db.mjs'
+
+console.log(db.default)   <span class="code-comment">// 默认导出</span>
+console.log(db.pool)      <span class="code-comment">// 具名导出</span></code></pre>
+<h3 id="sec-16">5.5 重新导出</h3>
+<pre><code class="language-js">export { pool } from './db.mjs'
+export { default } from './db.mjs'
+export { default as pool } from './db.mjs'</code></pre>
+<h3 id="sec-17">5.6 动态 import</h3>
+<p>静态 <code>import</code> 只能写在模块顶层。  需要条件加载时用：</p>
+<pre><code class="language-js">const { default: pool } = await import('./db.mjs')</code></pre>
+<p>动态 <code>import()</code> 返回模块命名空间对象：</p>
+<ul><li>默认导出在 <code>.default</code>；</li><li>具名导出在对应属性。</li></ul>
+<h3 id="sec-18">5.7 ESM 的特点</h3>
+<ul><li>静态解析：import 在模块执行前处理；</li><li>支持顶层 await；</li><li>相对路径必须写扩展名；</li><li>没有 <code>require</code>、<code>__dirname</code>、<code>__filename</code>；</li><li>默认严格模式；</li><li>顶层 <code>this</code> 是 <code>undefined</code>。</li></ul>
+<hr>
+<h2 id="sec-19">6. 为什么这个项目用 <code>.mjs</code></h2>
+<h3 id="sec-20">6.1 项目没有 <code>&quot;type&quot;: &quot;module&quot;</code></h3>
+<p><code>package.json</code>：</p>
+<pre><code class="language-json">{
+  &quot;dependencies&quot;: {
+    &quot;mysql2&quot;: &quot;^3.26.1&quot;
+  }
+}</code></pre>
+<p>没有 <code>type</code>，所以：</p>
+<pre><code class="language-text">.js → CommonJS
+.mjs → ESM</code></pre>
+<h3 id="sec-21">6.2 连接池模块用默认导出</h3>
+<pre><code class="language-js"><span class="code-comment">// 题目-模块mysq-练习建立连接池l.mjs</span>
+import mysql2 from 'mysql2/promise'
+import path from 'node:path'
+
+<span class="code-comment">// ...</span>
+const pool = mysql2.createPool({...})
+
+export default pool</code></pre>
+<h3 id="sec-22">6.3 作业脚本用默认导入</h3>
+<pre><code class="language-js"><span class="code-comment">// 真正作业题目.mjs</span>
+import pool from './题目-模块mysq-练习建立连接池l.mjs'
+
+const [rows] = await pool.query('SELECT * FROM students')</code></pre>
+<p><code>.mjs</code> 让 Node 明确按 ESM 解析，所以：</p>
+<ul><li><code>import</code> 合法；</li><li><code>export default</code> 合法；</li><li>顶层 <code>await</code> 合法。</li></ul>
+<h3 id="sec-23">6.4 如果改成 <code>.js</code></h3>
+<p>没有 <code>&quot;type&quot;: &quot;module&quot;</code> 时，把两个文件改成 <code>.js</code>：</p>
+<pre><code class="language-text">题目-模块...js
+真正作业题目.js</code></pre>
+<p>运行会报：</p>
+<pre><code class="language-text">Cannot use import statement outside a module</code></pre>
+<p>或者：</p>
+<pre><code class="language-text">SyntaxError: Cannot use import statement outside a module</code></pre>
+<p>因为 Node 把 <code>.js</code> 当 CommonJS，CommonJS 不认 <code>import</code> 声明。</p>
+<hr>
+<h2 id="sec-24">7. <code>.js</code> 也能用 import 吗</h2>
+<p>能，但要让 Node 知道它是 ESM。</p>
+<h3 id="sec-25">方案 A：给 package.json 加 type</h3>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;module&quot;,
+  &quot;dependencies&quot;: {
+    &quot;mysql2&quot;: &quot;^3.26.1&quot;
+  }
+}</code></pre>
+<p>之后：</p>
+<pre><code class="language-text">.js → ESM
+.cjs → CommonJS</code></pre>
+<p>同样的代码可以写成 <code>.js</code>：</p>
+<pre><code class="language-js"><span class="code-comment">// db.js</span>
+import mysql from 'mysql2/promise'
+
+export default pool</code></pre>
+<pre><code class="language-js"><span class="code-comment">// app.js</span>
+import pool from './db.js'</code></pre>
+<h3 id="sec-26">方案 B：保持 <code>.mjs</code></h3>
+<p>不改 <code>package.json</code>，逐文件用 <code>.mjs</code>：</p>
+<pre><code class="language-text">db.mjs
+app.mjs</code></pre>
+<h3 id="sec-27">方案 C：用 CommonJS</h3>
+<p>不写 <code>import</code>，改 <code>require</code>：</p>
+<pre><code class="language-js"><span class="code-comment">// db.js</span>
+const mysql = require('mysql2/promise')
+module.exports = pool</code></pre>
+<pre><code class="language-js"><span class="code-comment">// app.js</span>
+const pool = require('./db')</code></pre>
+<h3 id="sec-28">怎么选</h3>
+<table><thead><tr><th>场景</th><th>建议</th></tr></thead><tbody><tr><td>新项目、想用顶层 await</td><td><code>&quot;type&quot;: &quot;module&quot;</code> + <code>.js</code></td></tr><tr><td>单个文件想明确 ESM</td><td><code>.mjs</code></td></tr><tr><td>老项目/依赖 CommonJS</td><td><code>.js</code> + <code>require</code></td></tr><tr><td>混合项目</td><td>ESM 用 <code>.mjs</code>，CJS 用 <code>.cjs</code></td></tr></tbody></table>
+<p>关键：</p>
+<blockquote><p><code>.mjs</code> 不是唯一办法，只是“这个文件一定是 ESM”的显式标记。</p></blockquote>
+<hr>
+<h2 id="sec-29">8. ESM 与 CommonJS 的实用差异</h2>
+<h3 id="sec-30">8.1 <code>__dirname</code></h3>
+<p>CommonJS：</p>
+<pre><code class="language-js">console.log(__dirname)</code></pre>
+<p>ESM 没有，使用：</p>
+<pre><code class="language-js">import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+console.log(__dirname)</code></pre>
+<p>Node 20.11+ 还可以：</p>
+<pre><code class="language-js">console.log(import.meta.dirname)</code></pre>
+<p>这个项目用的就是：</p>
+<pre><code class="language-js">process.loadEnvFile(path.join(import.meta.dirname, '.env'))</code></pre>
+<h3 id="sec-31">8.2 <code>require</code></h3>
+<p>ESM 没有 <code>require</code>。  确实需要时：</p>
+<pre><code class="language-js">import { createRequire } from 'node:module'
+
+const require = createRequire(import.meta.url)
+const pkg = require('./package.json')</code></pre>
+<p>但优先用 <code>import</code>。</p>
+<h3 id="sec-32">8.3 扩展名</h3>
+<p>ESM：</p>
+<pre><code class="language-js">import pool from './db.mjs' <span class="code-comment">// 必须写 .mjs</span></code></pre>
+<p>不能依赖 CommonJS 的扩展名补全。</p>
+<h3 id="sec-33">8.4 顶层 await</h3>
+<p>ESM 可以：</p>
+<pre><code class="language-js">const [rows] = await pool.query('SELECT * FROM students')</code></pre>
+<p>CommonJS 不行，只能在 <code>async</code> 函数里：</p>
+<pre><code class="language-js">async function main() {
+  const [rows] = await pool.query('SELECT * FROM students')
+}
+
+main()</code></pre>
+<h3 id="sec-34">8.5 import 提升</h3>
+<p>ESM 的 import 是静态提升的：</p>
+<pre><code class="language-js">console.log(x) <span class="code-comment">// 这里已经能访问 import</span>
+import { x } from './x.mjs'</code></pre>
+<p>CommonJS 的 require 按执行顺序来。</p>
+<h3 id="sec-35">8.6 严格模式</h3>
+<p>ESM 默认严格模式：</p>
+<pre><code class="language-js"><span class="code-comment">// 未声明变量直接赋值会报错</span>
+x = 1</code></pre>
+<p>CommonJS 默认不严格，除非加 <code>'use strict'</code>。</p>
+<hr>
+<h2 id="sec-36">9. 这个项目的代码逐行看</h2>
+<h3 id="sec-37">9.1 连接池模块</h3>
+<pre><code class="language-js">import mysql2 from 'mysql2/promise'</code></pre>
+<ul><li>ESM 默认导入；</li><li><code>mysql2/promise</code> 的默认导出是 Promise API；</li><li>不是 <code>require('mysql2/promise')</code>。</li></ul>
+<pre><code class="language-js">import path from 'node:path'</code></pre>
+<ul><li>Node 内置模块；</li><li><code>node:</code> 前缀更明确。</li></ul>
+<pre><code class="language-js">process.loadEnvFile(path.join(import.meta.dirname, '.env'))</code></pre>
+<ul><li><code>import.meta.dirname</code> 是 ESM 的当前目录；</li><li>CommonJS 里会用 <code>__dirname</code>。</li></ul>
+<pre><code class="language-js">const pool = mysql2.createPool({...})
+export default pool</code></pre>
+<ul><li>默认导出池；</li><li>导入方名字随便取。</li></ul>
+<h3 id="sec-38">9.2 作业脚本</h3>
+<pre><code class="language-js">import pool from './题目-模块mysq-练习建立连接池l.mjs'</code></pre>
+<ul><li>默认导入；</li><li>路径必须带 <code>.mjs</code>；</li><li>导入的是池对象，不是 <code>{ pool }</code>。</li></ul>
+<pre><code class="language-js">const [rows] = await pool.query('SELECT * FROM students')</code></pre>
+<ul><li>顶层 await；</li><li>只有 ESM 能这么写。</li></ul>
+<hr>
+<h2 id="sec-39">10. 常见错误</h2>
+<h3 id="sec-40">10.1 <code>Cannot use import statement outside a module</code></h3>
+<p>原因：</p>
+<ul><li><code>.js</code> 被当 CommonJS；</li><li>或 <code>package.json</code> 没有 <code>&quot;type&quot;: &quot;module&quot;</code>。</li></ul>
+<p>解决：</p>
+<ul><li>改 <code>.mjs</code>；</li><li>或加 <code>&quot;type&quot;: &quot;module&quot;</code>；</li><li>或改用 <code>require</code>。</li></ul>
+<h3 id="sec-41">10.2 <code>does not provide an export named 'default'</code></h3>
+<p>原因：对方是具名导出，你用默认导入。</p>
+<pre><code class="language-js"><span class="code-comment">// x.mjs</span>
+export { pool }</code></pre>
+<pre><code class="language-js"><span class="code-comment">// 错</span>
+import pool from './x.mjs'</code></pre>
+<p>正确：</p>
+<pre><code class="language-js">import { pool } from './x.mjs'</code></pre>
+<p>或对方加：</p>
+<pre><code class="language-js">export default pool</code></pre>
+<h3 id="sec-42">10.3 <code>Export 'connection' is not defined</code></h3>
+<p>原因：变量在块级作用域里。</p>
+<pre><code class="language-js">try {
+  const connection = ...
+}
+
+export { connection } <span class="code-comment">// 错</span></code></pre>
+<p>正确：</p>
+<pre><code class="language-js">let connection
+
+try {
+  connection = ...
+}
+
+export { connection }</code></pre>
+<p>或者直接导出池：</p>
+<pre><code class="language-js">const pool = mysql2.createPool({...})
+export default pool</code></pre>
+<h3 id="sec-43">10.4 <code>require is not defined</code></h3>
+<p>原因：ESM 没有 <code>require</code>。</p>
+<p>解决：</p>
+<ul><li>用 <code>import</code>；</li><li>或 <code>createRequire</code>；</li><li>或改用 CommonJS 文件。</li></ul>
+<h3 id="sec-44">10.5 <code>ERR_MODULE_NOT_FOUND</code></h3>
+<p>原因：</p>
+<ul><li>相对路径没写扩展名；</li><li>路径大小写不对；</li><li>文件确实不存在。</li></ul>
+<p>ESM 要写：</p>
+<pre><code class="language-js">import pool from './db.mjs'</code></pre>
+<p>不是：</p>
+<pre><code class="language-js">import pool from './db'</code></pre>
+<h3 id="sec-45">10.6 默认导入和具名导入混了</h3>
+<pre><code class="language-js"><span class="code-comment">// 默认</span>
+import pool from './db.mjs'
+
+<span class="code-comment">// 具名</span>
+import { pool } from './db.mjs'
+
+<span class="code-comment">// 默认 + 具名</span>
+import pool, { createPool } from './db.mjs'</code></pre>
+<hr>
+<h2 id="sec-46">11. 速查表</h2>
+<h3 id="sec-47">CommonJS</h3>
+<pre><code class="language-js">const pool = require('./db.js')
+module.exports = pool
+exports.pool = pool</code></pre>
+<h3 id="sec-48">ESM 默认</h3>
+<pre><code class="language-js">import pool from './db.mjs'
+export default pool</code></pre>
+<h3 id="sec-49">ESM 具名</h3>
+<pre><code class="language-js">import { pool } from './db.mjs'
+export { pool }
+export { pool as DB }</code></pre>
+<h3 id="sec-50">ESM 默认 + 具名</h3>
+<pre><code class="language-js">import pool, { createPool } from './db.mjs'</code></pre>
+<h3 id="sec-51">ESM 命名空间</h3>
+<pre><code class="language-js">import * as db from './db.mjs'</code></pre>
+<h3 id="sec-52">动态导入</h3>
+<pre><code class="language-js">const { default: pool } = await import('./db.mjs')</code></pre>
+<h3 id="sec-53">判断模块类型</h3>
+<pre><code class="language-text">.mjs → ESM
+.cjs → CommonJS
+.js  → 看 package.json 的 type</code></pre>
+<h3 id="sec-54">加 type</h3>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;module&quot;
+}</code></pre>
+<hr>
+<h2 id="sec-55">12. 自测题</h2>
+<ol><li><code>.mjs</code> 一定是 ESM 吗？</li><li><code>.cjs</code> 一定是 CommonJS 吗？</li><li>没有 <code>&quot;type&quot;: &quot;module&quot;</code> 时，<code>.js</code> 默认是什么？</li><li><code>import</code> 出现 <code>Cannot use import statement outside a module</code>，怎么修？</li><li>默认导出和具名导出的导入写法有什么区别？</li><li><code>export default pool</code> 导入时名字必须叫 <code>pool</code> 吗？</li><li>具名导出能用 <code>as</code> 改名吗？</li><li>ESM 里怎么拿当前目录？</li><li>ESM 里能用 <code>require</code> 吗？</li><li>ESM 相对路径能省略扩展名吗？</li><li>顶层 await 哪个模块系统支持？</li><li>这个项目为什么用 <code>.mjs</code>？</li></ol>
+<h3 id="sec-56">答案</h3>
+<ol><li>是。</li><li>是。</li><li>CommonJS。</li><li>改 <code>.mjs</code>，或加 <code>&quot;type&quot;: &quot;module&quot;</code>，或改 <code>require</code>。</li><li>默认导入名字自由；具名导入必须对名字，可用 <code>as</code>。</li><li>不需要，名字随便取。</li><li>可以：<code>import { pool as DB }</code>。</li><li><code>import.meta.dirname</code> 或 <code>fileURLToPath(import.meta.url)</code>。</li><li>默认不能，需要 <code>createRequire</code>。</li><li>不能，必须写扩展名。</li><li>ESM。</li><li>项目没有 <code>&quot;type&quot;: &quot;module&quot;</code>，<code>.mjs</code> 逐文件明确 ESM。</li></ol>
+<hr>
+<h2 id="sec-57">13. 一句话总结</h2>
+<blockquote><p><code>.mjs</code> 不是 import 的开关，而是“这个文件按 ESM 解析”的标记；<code>.js</code> 也能用 import，但要在 <code>package.json</code> 里加 <code>&quot;type&quot;: &quot;module&quot;</code>，否则它默认是 CommonJS。</p></blockquote>
+<p>更新时间：2026-12-06</p></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：作业/第四次作业/Node模块导入导出与mjs区别.md</span></footer>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1796552020094"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1796552020094"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>

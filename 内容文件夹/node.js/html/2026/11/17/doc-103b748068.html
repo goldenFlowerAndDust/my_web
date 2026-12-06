@@ -1,0 +1,141 @@
+<!-- source: 课堂/第十一节课——express/项目文件/JS.js -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>JS · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1796552020094">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1796552020094">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" href="../../../index.html?v=06a173914c">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">第十一节课——express</span>
+      <h1>JS</h1>
+      <div class="doc-meta">数据来源：课堂/第十一节课——express/项目文件/JS.js · 创建 2026-11-17 · 更新于 2026-11-18 01:11</div>
+    </header>
+    <article class="doc"><pre class="node-sql"><code><span class="sql-comment">// ============================================================</span>
+<span class="sql-comment">// JS.js —— 浏览器端脚本：发请求、拿数据、把数据渲染成表格</span>
+<span class="sql-comment">// 注意：这个文件在浏览器里跑，不参与 Node</span>
+<span class="sql-comment">// ============================================================</span>
+
+<span class="sql-comment">// 拿到输入框元素（用户在这里输入姓名）</span>
+<span class="sql-keyword">const</span> <span class="sql-ident">input</span> <span class="sql-operator">=</span> <span class="sql-ident">document</span>.<span class="sql-ident">getElementById</span>(<span class="sql-string">'kw'</span>)
+
+<span class="sql-comment">// 拿到“查询”按钮元素</span>
+<span class="sql-keyword">const</span> <span class="sql-ident">btn</span> <span class="sql-operator">=</span> <span class="sql-ident">document</span>.<span class="sql-ident">getElementById</span>(<span class="sql-string">'btn'</span>)
+
+<span class="sql-comment">// 拿到表格的 &lt;tbody&gt;，以后生成的行都往这里塞</span>
+<span class="sql-keyword">const</span> <span class="sql-ident">tbody</span> <span class="sql-operator">=</span> <span class="sql-ident">document</span>.<span class="sql-ident">getElementById</span>(<span class="sql-string">'tbody'</span>)
+
+<span class="sql-comment">// 拿到提示文字元素，用来显示“共 3 条”“请求失败”等</span>
+<span class="sql-keyword">const</span> <span class="sql-ident">msg</span> <span class="sql-operator">=</span> <span class="sql-ident">document</span>.<span class="sql-ident">getElementById</span>(<span class="sql-string">'msg'</span>)
+
+<span class="sql-comment">// ---------- 渲染函数：把后端返回的数组变成表格行 ----------</span>
+<span class="sql-keyword">function</span> <span class="sql-ident">renderRows</span>(<span class="sql-ident">rows</span>) {
+    <span class="sql-comment">// 先清空上一次的结果，避免重复叠加</span>
+    <span class="sql-ident">tbody</span>.<span class="sql-ident">innerHTML</span> <span class="sql-operator">=</span> <span class="sql-string">''</span>
+
+    <span class="sql-comment">// 如果数组为空，显示一行“没有匹配的学生”，占满 3 列</span>
+    <span class="sql-keyword">if</span> (<span class="sql-ident">rows</span>.<span class="sql-ident">length</span> <span class="sql-operator">=</span><span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">0</span>) {
+        <span class="sql-keyword">const</span> <span class="sql-ident">tr</span> <span class="sql-operator">=</span> <span class="sql-ident">document</span>.<span class="sql-ident">createElement</span>(<span class="sql-string">'tr'</span>)          <span class="sql-comment">// 创建一行</span>
+        <span class="sql-keyword">const</span> <span class="sql-ident">td</span> <span class="sql-operator">=</span> <span class="sql-ident">document</span>.<span class="sql-ident">createElement</span>(<span class="sql-string">'td'</span>)          <span class="sql-comment">// 创建一格</span>
+        <span class="sql-ident">td</span>.<span class="sql-ident">colSpan</span> <span class="sql-operator">=</span> <span class="sql-number">3</span>                                   <span class="sql-comment">// 这一格横跨 3 列</span>
+        <span class="sql-ident">td</span>.<span class="sql-ident">className</span> <span class="sql-operator">=</span> <span class="sql-string">'empty'</span>                           <span class="sql-comment">// 加样式</span>
+        <span class="sql-ident">td</span>.<span class="sql-ident">textContent</span> <span class="sql-operator">=</span> <span class="sql-string">'没有匹配的学生'</span>                  <span class="sql-comment">// 写入文字</span>
+        <span class="sql-ident">tr</span>.<span class="sql-ident">appendChild</span>(<span class="sql-ident">td</span>)                               <span class="sql-comment">// 把格子放进行</span>
+        <span class="sql-ident">tbody</span>.<span class="sql-ident">appendChild</span>(<span class="sql-ident">tr</span>)                            <span class="sql-comment">// 把行放进表格</span>
+        <span class="sql-keyword">return</span>                                           <span class="sql-comment">// 结束，不再往下走</span>
+    }
+
+    <span class="sql-comment">// 遍历每一条学生记录</span>
+    <span class="sql-keyword">for</span> (<span class="sql-keyword">const</span> <span class="sql-ident">s</span> <span class="sql-keyword">of</span> <span class="sql-ident">rows</span>) {
+        <span class="sql-keyword">const</span> <span class="sql-ident">tr</span> <span class="sql-operator">=</span> <span class="sql-ident">document</span>.<span class="sql-ident">createElement</span>(<span class="sql-string">'tr'</span>)          <span class="sql-comment">// 一条记录 = 一行</span>
+
+        <span class="sql-comment">// 按固定顺序取三个字段</span>
+        <span class="sql-keyword">for</span> (<span class="sql-keyword">const</span> <span class="sql-ident">key</span> <span class="sql-keyword">of</span> [<span class="sql-string">'学号'</span>, <span class="sql-string">'姓名'</span>, <span class="sql-string">'性别'</span>]) {
+            <span class="sql-keyword">const</span> <span class="sql-ident">td</span> <span class="sql-operator">=</span> <span class="sql-ident">document</span>.<span class="sql-ident">createElement</span>(<span class="sql-string">'td'</span>)      <span class="sql-comment">// 每个字段 = 一格</span>
+            <span class="sql-ident">td</span>.<span class="sql-ident">textContent</span> <span class="sql-operator">=</span> <span class="sql-ident">s</span>[<span class="sql-ident">key</span>] <span class="sql-operator">?</span><span class="sql-operator">?</span> <span class="sql-string">''</span>                <span class="sql-comment">// 用 textContent 防 XSS，空值兜底</span>
+            <span class="sql-ident">tr</span>.<span class="sql-ident">appendChild</span>(<span class="sql-ident">td</span>)                           <span class="sql-comment">// 格子放进行</span>
+        }
+
+        <span class="sql-ident">tbody</span>.<span class="sql-ident">appendChild</span>(<span class="sql-ident">tr</span>)                            <span class="sql-comment">// 整行放进表格</span>
+    }
+}
+
+<span class="sql-comment">// 显示提示文字；isError 为 true 时变红色</span>
+<span class="sql-keyword">function</span> <span class="sql-ident">showMessage</span>(<span class="sql-ident">text</span>, <span class="sql-ident">isError</span> <span class="sql-operator">=</span> <span class="sql-keyword">false</span>) {
+    <span class="sql-ident">msg</span>.<span class="sql-ident">textContent</span> <span class="sql-operator">=</span> <span class="sql-ident">text</span>                               <span class="sql-comment">// 写入文字</span>
+    <span class="sql-ident">msg</span>.<span class="sql-ident">className</span> <span class="sql-operator">=</span> <span class="sql-ident">isError</span> <span class="sql-operator">?</span> <span class="sql-string">'msg error'</span> <span class="sql-operator">:</span> <span class="sql-string">'msg'</span>        <span class="sql-comment">// 切换样式类</span>
+}
+
+<span class="sql-comment">// 请求期间显示“查询中…”</span>
+<span class="sql-keyword">function</span> <span class="sql-ident">showLoading</span>() {
+    <span class="sql-ident">tbody</span>.<span class="sql-ident">innerHTML</span> <span class="sql-operator">=</span> <span class="sql-string">'&lt;tr&gt;&lt;td colspan=&quot;3&quot; class=&quot;loading&quot;&gt;查询中…&lt;/td&gt;&lt;/tr&gt;'</span>
+}
+
+<span class="sql-comment">// ---------- 核心函数：请求后端并渲染 ----------</span>
+<span class="sql-keyword">async</span> <span class="sql-keyword">function</span> <span class="sql-ident">load</span>() {
+    <span class="sql-keyword">const</span> <span class="sql-ident">kw</span> <span class="sql-operator">=</span> <span class="sql-ident">input</span>.<span class="sql-ident">value</span>.<span class="sql-ident">trim</span>()          <span class="sql-comment">// 取输入框内容，去掉首尾空格</span>
+    <span class="sql-ident">btn</span>.<span class="sql-ident">disabled</span> <span class="sql-operator">=</span> <span class="sql-keyword">true</span>                    <span class="sql-comment">// 请求期间禁用按钮，防止重复点击</span>
+    <span class="sql-ident">showLoading</span>()                          <span class="sql-comment">// 显示加载状态</span>
+    <span class="sql-ident">showMessage</span>(<span class="sql-string">''</span>)                        <span class="sql-comment">// 清空旧提示</span>
+
+    <span class="sql-keyword">try</span> {
+        <span class="sql-comment">// 拼接接口地址，encodeURIComponent 把中文等字符编码，防止 URL 出错</span>
+        <span class="sql-keyword">const</span> <span class="sql-ident">url</span> <span class="sql-operator">=</span> <span class="sql-string">'/api/students?kw='</span> <span class="sql-operator">+</span> <span class="sql-ident">encodeURIComponent</span>(<span class="sql-ident">kw</span>)
+
+        <span class="sql-comment">// 发 GET 请求（同源，所以用相对路径就行）</span>
+        <span class="sql-comment">// 第一次 await：等响应头回来</span>
+        <span class="sql-keyword">const</span> <span class="sql-ident">res</span> <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-function">fetch</span>(<span class="sql-ident">url</span>)
+        <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">res</span>)
+        <span class="sql-comment">// 状态码不是 2xx 时抛错，进入 catch</span>
+        <span class="sql-keyword">if</span> (<span class="sql-operator">!</span><span class="sql-ident">res</span>.<span class="sql-ident">ok</span>) <span class="sql-keyword">throw</span> <span class="sql-keyword">new</span> <span class="sql-ident">Error</span>(<span class="sql-string">'服务返回 '</span> <span class="sql-operator">+</span> <span class="sql-ident">res</span>.<span class="sql-ident">status</span>)
+
+        <span class="sql-comment">// 第二次 await：读取响应体并解析成 JS 数组</span>
+        <span class="sql-keyword">const</span> <span class="sql-ident">rows</span> <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">res</span>.<span class="sql-ident">json</span>()
+        <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">rows</span>)
+        <span class="sql-ident">renderRows</span>(<span class="sql-ident">rows</span>)                              <span class="sql-comment">// 渲染表格</span>
+        <span class="sql-ident">showMessage</span>(<span class="sql-string">'共 '</span> <span class="sql-operator">+</span> <span class="sql-ident">rows</span>.<span class="sql-ident">length</span> <span class="sql-operator">+</span> <span class="sql-string">' 条'</span>)        <span class="sql-comment">// 显示条数</span>
+    } <span class="sql-keyword">catch</span> (<span class="sql-ident">err</span>) {
+        <span class="sql-ident">showMessage</span>(<span class="sql-string">'请求失败：'</span> <span class="sql-operator">+</span> <span class="sql-ident">err</span>.<span class="sql-ident">message</span>, <span class="sql-keyword">true</span>)    <span class="sql-comment">// 出错提示（红色）</span>
+        <span class="sql-ident">tbody</span>.<span class="sql-ident">innerHTML</span> <span class="sql-operator">=</span> <span class="sql-string">''</span>                          <span class="sql-comment">// 清空表格</span>
+    } <span class="sql-keyword">finally</span> {
+        <span class="sql-ident">btn</span>.<span class="sql-ident">disabled</span> <span class="sql-operator">=</span> <span class="sql-keyword">false</span>                          <span class="sql-comment">// 无论成功失败，都恢复按钮</span>
+    }
+}
+
+<span class="sql-comment">// 点击“查询”按钮时触发</span>
+<span class="sql-ident">btn</span>.<span class="sql-ident">addEventListener</span>(<span class="sql-string">'click'</span>, <span class="sql-ident">load</span>)
+
+<span class="sql-comment">// 输入框里按回车也触发查询</span>
+<span class="sql-ident">input</span>.<span class="sql-ident">addEventListener</span>(<span class="sql-string">'keydown'</span>, <span class="sql-ident">e</span> <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+    <span class="sql-keyword">if</span> (<span class="sql-ident">e</span>.<span class="sql-ident">key</span> <span class="sql-operator">=</span><span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">'Enter'</span>) <span class="sql-ident">load</span>()
+})
+
+<span class="sql-comment">// 页面打开时先查一次（显示全部学生）</span>
+<span class="sql-ident">load</span>()
+</code></pre></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：课堂/第十一节课——express/项目文件/JS.js</span></footer>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1796552020094"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1796552020094"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>

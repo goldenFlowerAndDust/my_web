@@ -1,0 +1,91 @@
+<!-- source: 课堂/第四节课——json文件规则-json文件增删改查/JSON批量读取-增删改查.js -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>JSON批量读取-增删改查 · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1796552020094">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1796552020094">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" href="../../../index.html?v=06a173914c">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">第四节课——json文件规则-json文件增删改查</span>
+      <h1>JSON批量读取-增删改查</h1>
+      <div class="doc-meta">数据来源：课堂/第四节课——json文件规则-json文件增删改查/JSON批量读取-增删改查.js · 创建 2026-09-29 · 更新于 2026-10-13 07:26</div>
+    </header>
+    <article class="doc"><pre class="node-sql"><code><span class="sql-comment">// 批量读取json内容</span>
+
+<span class="sql-comment">// 获取fs模块</span>
+
+<span class="sql-keyword">let</span> <span class="sql-ident">fs</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">'fs'</span>)
+
+<span class="sql-keyword">let</span> <span class="sql-ident">append_json</span> <span class="sql-operator">=</span> {
+    <span class="sql-ident">name</span><span class="sql-operator">:</span> <span class="sql-string">&quot;草莓&quot;</span>,
+    <span class="sql-ident">price</span><span class="sql-operator">:</span> <span class="sql-string">&quot;60&quot;</span>,
+    <span class="sql-ident">quantity</span><span class="sql-operator">:</span> <span class="sql-number">50</span>,
+    <span class="sql-ident">date</span><span class="sql-operator">:</span> <span class="sql-string">&quot;2006-09-09&quot;</span>
+}
+
+<span class="sql-comment">// 先读取json文件</span>
+
+<span class="sql-ident">fs</span>.<span class="sql-ident">readFile</span>(<span class="sql-string">'./order.json'</span>, <span class="sql-string">'utf8'</span>, (<span class="sql-ident">err</span>, <span class="sql-ident">data</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+    <span class="sql-keyword">if</span> (<span class="sql-ident">err</span>) {
+        <span class="sql-function">console</span>.<span class="sql-ident">error</span>(<span class="sql-string">'文件读取失败，请查看文件是否存在'</span>)
+        <span class="sql-keyword">return</span>
+    }
+    <span class="sql-keyword">let</span> <span class="sql-ident">json</span> <span class="sql-operator">=</span> <span class="sql-function">JSON</span>.<span class="sql-ident">parse</span>(<span class="sql-ident">data</span>) <span class="sql-comment">// 需要将json文件转成数组对象，才能进行操作</span>
+    <span class="sql-ident">json</span>.<span class="sql-ident">push</span>(<span class="sql-ident">append_json</span>)  <span class="sql-comment">// 数组方法，push末尾追加。</span>
+    <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">json</span>)
+    <span class="sql-ident">fs</span>.<span class="sql-ident">writeFile</span>(<span class="sql-string">'./new_order.json'</span>, <span class="sql-function">JSON</span>.<span class="sql-ident">stringify</span>(<span class="sql-ident">json</span>, <span class="sql-keyword">null</span>, <span class="sql-number">2</span>), {<span class="sql-ident">encoding</span><span class="sql-operator">:</span> <span class="sql-string">'utf8'</span>, <span class="sql-ident">flag</span><span class="sql-operator">:</span> <span class="sql-string">'w'</span>}, (<span class="sql-ident">err</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+        <span class="sql-keyword">if</span> (<span class="sql-ident">err</span>) {
+            <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">'文件添加失败'</span>)    <span class="sql-comment">//JSON.stringify()————&gt;将对象重新转成JSON形式。</span>
+        }
+
+        <span class="sql-comment">// 删除指定键</span>
+
+        <span class="sql-comment">// 获取文件内容————&gt;new_order.json是上面writeFile自动创建，所以后面读取必须晚于 writeFile，因为异步并不是严格按照队列逐一运行，所有readFile可能会抢跑，</span>
+        <span class="sql-comment">// 最好的办法是内嵌或其他。或者全部改成同步执行</span>
+        <span class="sql-ident">fs</span>.<span class="sql-ident">readFile</span>(<span class="sql-string">'./new_order.json'</span>, <span class="sql-string">'utf8'</span>, (<span class="sql-ident">err</span>, <span class="sql-ident">data</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+            <span class="sql-keyword">if</span> (<span class="sql-ident">err</span>) {
+                <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">'文件读取失败，请查看文件是否存在'</span>)
+            }
+            <span class="sql-keyword">let</span> <span class="sql-ident">txt_json</span> <span class="sql-operator">=</span> <span class="sql-function">JSON</span>.<span class="sql-ident">parse</span>(<span class="sql-ident">data</span>)
+            <span class="sql-comment">// for (let i = 0; i &lt; txt_json.length; i++) {</span>
+            <span class="sql-comment">//     delete txt_json[i].price</span>
+            <span class="sql-comment">// }</span>
+            <span class="sql-ident">fs</span>.<span class="sql-ident">writeFile</span>(<span class="sql-string">'./new_order2.json'</span>, <span class="sql-function">JSON</span>.<span class="sql-ident">stringify</span>(<span class="sql-ident">txt_json</span>, (<span class="sql-ident">key</span>, <span class="sql-ident">value</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+                <span class="sql-keyword">if</span> (<span class="sql-ident">key</span> <span class="sql-operator">=</span><span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">'2'</span>) <span class="sql-keyword">return</span> <span class="sql-keyword">undefined</span>;
+                <span class="sql-keyword">return</span> <span class="sql-ident">value</span>
+            }, <span class="sql-number">2</span>), {<span class="sql-ident">encoding</span><span class="sql-operator">:</span> <span class="sql-string">'utf8'</span>, <span class="sql-ident">flag</span><span class="sql-operator">:</span> <span class="sql-string">'w'</span>}, (<span class="sql-ident">err</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+                <span class="sql-keyword">if</span> (<span class="sql-ident">err</span>) {
+                    <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">err</span>)
+                }
+            })
+        })
+    })
+})
+</code></pre></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：课堂/第四节课——json文件规则-json文件增删改查/JSON批量读取-增删改查.js</span></footer>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1796552020094"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1796552020094"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>

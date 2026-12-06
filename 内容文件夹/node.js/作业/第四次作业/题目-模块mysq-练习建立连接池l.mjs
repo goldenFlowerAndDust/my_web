@@ -25,6 +25,7 @@ const connection = /** @type {import('mysql2/promise').Pool} */ (
         queueLimit: 0,
         allowPublicKeyRetrieval: true,
         dateStrings: true,
+        namedPlaceholders: true // 可以使用第二种注入方式
     }))
 
 // 暴露接口

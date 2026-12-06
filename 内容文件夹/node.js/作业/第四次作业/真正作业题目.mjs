@@ -9,10 +9,68 @@ try {
     console.log(rows)
     console.log("年龄 =  20")
     console.log(ages)
-} catch (err){
+
+
+    // 题目二：在 Node.js 中使用 mysql 模块向表中插入数据时，那个语法是防止SQL注入
+    // 非防注入方式
+    const [reslut] = await conn.query("INSERT  ignore into students(students_id,name,gender,age,class_name) values('20263101683','疯子','男',50,'数控三班')")
+    console.log(reslut.affectedRows)
+
+    // 防注入方式一：? 占位 + 数组兜底
+    const [result] = await conn.query("INSERT ignore into students(students_id, name, gender, age, class_name) values(?,?,?,?,?)",
+        ['20263101666', '人才', '男', 25, '软件技术四班']
+    )
+    const insertID = result.insertId
+    const [refer_newline] = await conn.query("SELECT * FROM students WHERE id = ?", [insertID])
+    console.log(refer_newline)
+
+    // 防注入方式二：:字段【占位】 + 对象兜底 ，前提：连接池子需要：namedPlaceholders:true
+    const [result_DELETE] = await conn.query("DELETE FROM students WHERE name = :name", {name: '疯子'})
+    console.log("删除名字为：疯子，数据，共有", result_DELETE.affectedRows + '条数据')
+
+    // 防注入方式一变形。？占位 + execute方法 + 数组
+    // 先写MySQL语法
+    const refer_newline2 = "insert ignore into students (students_id, name, gender, age, class_name) values(?,?,?,?,?)"
+    const refer_newline2_array = [
+        ['2026888', '王五', '女', 18, '软件技术三班'],
+        ['2026889', '龙傲天', '女', 18, '软件技术二班'],
+        ['2026988', '佳豪', '女', 18, '软件技术三班'],
+    ]
+    const ids = [] // 获取insertId
+    for (let row of refer_newline2_array) {
+        const [rows] = await conn.execute(refer_newline2, row)
+
+        if (rows.insertId <= 0) {
+            continue
+        }
+        ids.push(rows.insertId)
+    }
+    const place = ids.map(() => '?').join(',') // 通过ids数组长度，生成对应数量的占位符
+    if (ids.length !== 0) {
+        const [select_newlines] = await conn.query(
+            `SELECT *
+             FROM students
+             where id in (${place})`, // 通过 in()方法，查询所有符合条件——>将占位符插入
+            ids) // 将id数组，放入
+
+        console.log(`新增：${ids.length}条数据\n${JSON.stringify(select_newlines, null, 2)}`)
+    } else {
+        console.log("所有行均跳过，没有添加行")
+    }
+
+    // 特殊：？占位符 + 对象兜底。那么：键变成字段、值就是字段的值。如 query("select * from students set ?",{'name':'张三','age':15}) 等价于：query("select * from students set name:'张三',age=15"
+    // 单个可以直接写对象，多个必须是数组，对象也在数组内！
+    // execute 不行，只能是数组、且不会将对象解析成列表。MySQL列表 是 ： (key=value,key=value,...)
+    const [old_result] = await conn.query("SELECT * FROM students where id=?", [5])
+    await conn.query("update students set ? where id= ?", [{'name': '老虎', 'age': 15}, 5])
+    const [row] = await conn.query("SELECT * FROM students where id=?", [5])
+    console.log("修改前", old_result)
+    console.log("修改后", row)
+
+} catch (err) {
     console.log(err.message)
 } finally {
-   conn.release()
+    conn.release()
 }
 
 await pool.end()

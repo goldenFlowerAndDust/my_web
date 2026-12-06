@@ -1,0 +1,88 @@
+<!-- source: 课堂/第五节课——fs模块的path-创建目录文件，删除目录文件/创建目录.js -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>创建目录 · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1796552020094">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1796552020094">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" href="../../../index.html?v=06a173914c">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">第五节课——fs模块的path-创建目录文件，删除目录文件</span>
+      <h1>创建目录</h1>
+      <div class="doc-meta">数据来源：课堂/第五节课——fs模块的path-创建目录文件，删除目录文件/创建目录.js · 创建 2026-10-13 · 更新于 2026-10-13 09:06</div>
+    </header>
+    <article class="doc"><pre class="node-sql"><code><span class="sql-comment">// 获取 fs 模块</span>
+<span class="sql-keyword">let</span> <span class="sql-ident">fs</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">'fs'</span>)
+
+<span class="sql-ident">fs</span>.<span class="sql-ident">mkdir</span>(<span class="sql-string">'./测试'</span>,(<span class="sql-ident">err</span>,<span class="sql-ident">path</span>)<span class="sql-operator">=</span><span class="sql-operator">&gt;</span>{
+    <span class="sql-keyword">if</span>(<span class="sql-ident">err</span>) {
+        <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">'创建失败：'</span>,<span class="sql-ident">err</span>)
+        <span class="sql-keyword">return</span> <span class="sql-keyword">false</span>
+    }
+
+    <span class="sql-comment">// mkdir————&gt;模块 fs 的方法</span>
+    <span class="sql-comment">/*</span>
+<span class="sql-comment">    *   1.第一个参数(path)：需要创建的文件夹。默认不支持递归：也就是只会创建路径最后的文件夹。前面的路径不存在默认报错</span>
+<span class="sql-comment">    *   2.第二个参数(options)：</span>
+<span class="sql-comment">    *           (第一个参数-recursive)：指定是否使用递归的方式创建，默认：false。当然改为true，则支持，那么会从第一层开始直到最后，自动创建</span>
+<span class="sql-comment">    *           (第二个参数-mode)：设置目录权限，默认值是：0777，Windows操作系统不支持</span>
+<span class="sql-comment">    *   3.第三个参数(callback)：回调函数，第一个错误信息——&gt;一般err接收，第二个：创建成功后地址信息————&gt;一般path接收：</span>
+<span class="sql-comment">    *           (注意)：path：在没有递归，回调是undefined，</span>
+<span class="sql-comment">    *                  递归：既是创建多个目录，则返回第一个创建目录的地址信息：</span>
+<span class="sql-comment">    *                           (1)：返回的地址类型与传入的path类型一致(相对地址、绝对地址)</span>
+<span class="sql-comment">    *                           (2)：比如：mkdir('./a/b/c',{recursive:true},(err,path))。假设b不存在，a存在。则path接收的返回值是：./a/b</span>
+<span class="sql-comment">    *                           (2)：比如：mkdir('D:/e/g/h/a/b/c',{recursive:true},(err,path))。假设b不存在，a存在。则path接收的返回值是：D:/e/g/h/a/b。</span>
+<span class="sql-comment">    * */</span>
+
+    <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">'创建成功'</span>)
+    <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">path</span>)
+})
+<span class="sql-ident">fs</span>.<span class="sql-ident">mkdir</span>(<span class="sql-string">'./测试删除'</span>,(<span class="sql-ident">err</span>,<span class="sql-ident">path</span>)<span class="sql-operator">=</span><span class="sql-operator">&gt;</span>{
+    <span class="sql-keyword">if</span>(<span class="sql-ident">err</span>) {
+        <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">'创建失败：'</span>,<span class="sql-ident">err</span>)
+        <span class="sql-keyword">return</span> <span class="sql-keyword">false</span>
+    }
+
+    <span class="sql-comment">// mkdir————&gt;模块 fs 的方法</span>
+    <span class="sql-comment">/*</span>
+<span class="sql-comment">    *   1.第一个参数(path)：需要创建的文件夹。默认不支持递归：也就是只会创建路径最后的文件夹。前面的路径不存在默认报错</span>
+<span class="sql-comment">    *   2.第二个参数(options)：</span>
+<span class="sql-comment">    *           (第一个参数-recursive)：指定是否使用递归的方式创建，默认：false。当然改为true，则支持，那么会从第一层开始直到最后，自动创建</span>
+<span class="sql-comment">    *           (第二个参数-mode)：设置目录权限，默认值是：0777，Windows操作系统不支持</span>
+<span class="sql-comment">    *   3.第三个参数(callback)：回调函数，第一个错误信息——&gt;一般err接收，第二个：创建成功后地址信息————&gt;一般path接收：</span>
+<span class="sql-comment">    *           (注意)：path：在没有递归，回调是undefined，</span>
+<span class="sql-comment">    *                  递归：既是创建多个目录，则返回第一个创建目录的地址信息：</span>
+<span class="sql-comment">    *                           (1)：返回的地址类型与传入的path类型一致(相对地址、绝对地址)</span>
+<span class="sql-comment">    *                           (2)：比如：mkdir('./a/b/c',{recursive:true},(err,path))。假设b不存在，a存在。则path接收的返回值是：./a/b</span>
+<span class="sql-comment">    *                           (2)：比如：mkdir('D:/e/g/h/a/b/c',{recursive:true},(err,path))。假设b不存在，a存在。则path接收的返回值是：D:/e/g/h/a/b。</span>
+<span class="sql-comment">    * */</span>
+
+    <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">'创建成功'</span>)
+    <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">path</span>)
+})</code></pre></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：课堂/第五节课——fs模块的path-创建目录文件，删除目录文件/创建目录.js</span></footer>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1796552020094"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1796552020094"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>

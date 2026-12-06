@@ -1,0 +1,76 @@
+<!-- source: 课堂/第十二节课——完整项目/学生管理系统/实操/ab.mjs -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>ab · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1796552020094">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1796552020094">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" href="../../../index.html?v=06a173914c">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">第十二节课——完整项目</span>
+      <h1>ab</h1>
+      <div class="doc-meta">数据来源：课堂/第十二节课——完整项目/学生管理系统/实操/ab.mjs · 创建 2026-11-24 · 更新于 2026-11-24 14:44</div>
+    </header>
+    <article class="doc"><pre class="node-sql"><code><span class="sql-comment">// 该文件用于连接数据库</span>
+<span class="sql-comment">// 整个项目通过这个文件，连接数据库</span>
+<span class="sql-keyword">import</span> <span class="sql-ident">mysql</span> <span class="sql-keyword">from</span> <span class="sql-string">&quot;mysql2/promise&quot;</span>
+<span class="sql-keyword">import</span> <span class="sql-ident">path</span> <span class="sql-keyword">from</span> <span class="sql-string">&quot;node:path&quot;</span>
+
+<span class="sql-comment">// ★ 自动加载同目录下的 .env（这样就不用每次都写 --env-file=.env 了）</span>
+<span class="sql-comment">// 用 import.meta.dirname 定位，所以不管在哪个目录启动都能找到</span>
+<span class="sql-comment">// loadEnvFile 是 Node 20.12+ 的内置方法；没有 .env 文件就跳过，用默认值</span>
+<span class="sql-keyword">try</span> {
+    <span class="sql-function">process</span>.<span class="sql-ident">loadEnvFile</span>(<span class="sql-ident">path</span>.<span class="sql-ident">join</span>(<span class="sql-keyword">import</span>.<span class="sql-ident">meta</span>.<span class="sql-ident">dirname</span>, <span class="sql-string">&quot;.env&quot;</span>))
+    <span class="sql-comment">// process——&gt;node全局对象。loadEnvFile()——&gt;全局对象的方法：它不返回值，只往 process.env 里写。</span>
+    <span class="sql-comment">// 实参是.env文件，会把文件内的 key=value 逐条写进 process.env（它本身就是对象），之后直接 process.env.key 取值。</span>
+    <span class="sql-comment">// 前提：内容必须是 KEY=VALUE 格式（文件名随便，叫什么都可以）；格式不对就写不进去。</span>
+    <span class="sql-comment">// 弊端：改的是整个进程共享的 process.env，所有模块都能看到；而且已存在的变量不会被覆盖。</span>
+    <span class="sql-comment">// 与readFile()的区别，readFile是读取，纯文本，后续需要自己，提纯出最后的对象，然后对象.key，访问值</span>
+    <span class="sql-comment">// readFile()的好处，可以读取任何形式的文件。</span>
+} <span class="sql-keyword">catch</span> {
+    <span class="sql-function">console</span>.<span class="sql-ident">warn</span>(<span class="sql-string">&quot;[提示] 没找到 .env，将使用默认配置&quot;</span>)
+}
+
+<span class="sql-comment">// 用连接池而不是单个连接：</span>
+<span class="sql-comment">// 池子会复用连接，多个请求并发时不用反复握手，也不会互相阻塞</span>
+<span class="sql-keyword">const</span> <span class="sql-ident">connection</span> <span class="sql-operator">=</span> <span class="sql-ident">mysql</span>.<span class="sql-ident">createPool</span>({
+    <span class="sql-ident">host</span><span class="sql-operator">:</span> <span class="sql-function">process</span>.<span class="sql-ident">env</span>.<span class="sql-ident">DB_HOST</span> <span class="sql-operator">|</span><span class="sql-operator">|</span> <span class="sql-string">'127.0.0.1'</span>,
+    <span class="sql-ident">port</span><span class="sql-operator">:</span> <span class="sql-function">Number</span>(<span class="sql-function">process</span>.<span class="sql-ident">env</span>.<span class="sql-ident">DB_PORT</span>) <span class="sql-operator">|</span><span class="sql-operator">|</span> <span class="sql-number">3306</span>,
+    <span class="sql-ident">user</span><span class="sql-operator">:</span> <span class="sql-function">process</span>.<span class="sql-ident">env</span>.<span class="sql-ident">DB_USER</span> <span class="sql-operator">|</span><span class="sql-operator">|</span> <span class="sql-string">'root'</span>,
+    <span class="sql-ident">password</span><span class="sql-operator">:</span> <span class="sql-function">process</span>.<span class="sql-ident">env</span>.<span class="sql-ident">DB_PASSWORD</span> <span class="sql-operator">?</span><span class="sql-operator">?</span> <span class="sql-string">''</span>,
+    <span class="sql-ident">database</span><span class="sql-operator">:</span> <span class="sql-function">process</span>.<span class="sql-ident">env</span>.<span class="sql-ident">DB_NAME</span> <span class="sql-operator">|</span><span class="sql-operator">|</span> <span class="sql-string">'new_student_app'</span>,
+    <span class="sql-ident">waitForConnections</span><span class="sql-operator">:</span> <span class="sql-keyword">true</span>,   <span class="sql-comment">// 连接用完就等着，而不是直接报错</span>
+    <span class="sql-ident">connectionLimit</span><span class="sql-operator">:</span> <span class="sql-number">10</span>,        <span class="sql-comment">// 最多同时 10 个连接</span>
+    <span class="sql-ident">queueLimit</span><span class="sql-operator">:</span> <span class="sql-number">0</span>,              <span class="sql-comment">// 排队不限长度</span>
+    <span class="sql-ident">dateStrings</span><span class="sql-operator">:</span> <span class="sql-keyword">true</span>,          <span class="sql-comment">// 日期按字符串返回，避免时区问题</span>
+})
+
+<span class="sql-comment">// 暴露接口</span>
+<span class="sql-keyword">export</span> { <span class="sql-ident">connection</span> <span class="sql-ident">as</span> <span class="sql-ident">conn</span> }
+</code></pre></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：课堂/第十二节课——完整项目/学生管理系统/实操/ab.mjs</span></footer>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1796552020094"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1796552020094"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>

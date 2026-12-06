@@ -1,0 +1,187 @@
+<!-- source: 课堂/第十二节课——完整项目/学生管理系统/示例/server.js -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>server · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1796552020094">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1796552020094">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" href="../../../index.html?v=06a173914c">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">第十二节课——完整项目</span>
+      <h1>server</h1>
+      <div class="doc-meta">数据来源：课堂/第十二节课——完整项目/学生管理系统/示例/server.js · 创建 2026-11-18 · 更新于 2026-11-18 14:34</div>
+    </header>
+    <article class="doc"><pre class="node-sql"><code><span class="sql-comment">// ============================================================</span>
+<span class="sql-comment">// server.js —— Express 后端：提供 REST 接口 + 托管前端页面</span>
+<span class="sql-comment">// 启动：node --env-file=.env server.js</span>
+<span class="sql-comment">// ============================================================</span>
+<span class="sql-keyword">const</span> <span class="sql-ident">express</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">'express'</span>)
+<span class="sql-keyword">const</span> <span class="sql-ident">path</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">'path'</span>)
+<span class="sql-keyword">const</span> <span class="sql-ident">pool</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">'./db'</span>)
+
+<span class="sql-keyword">const</span> <span class="sql-ident">app</span> <span class="sql-operator">=</span> <span class="sql-ident">express</span>()
+<span class="sql-keyword">const</span> <span class="sql-ident">PORT</span> <span class="sql-operator">=</span> <span class="sql-function">Number</span>(<span class="sql-function">process</span>.<span class="sql-ident">env</span>.<span class="sql-ident">PORT</span>) <span class="sql-operator">|</span><span class="sql-operator">|</span> <span class="sql-number">3100</span>
+
+<span class="sql-comment">// 解析 JSON 请求体 → req.body（POST/PUT 必需）</span>
+<span class="sql-ident">app</span>.<span class="sql-ident">use</span>(<span class="sql-ident">express</span>.<span class="sql-ident">json</span>())
+
+<span class="sql-comment">// 托管 public 目录：访问 / 就是 public/index.html</span>
+<span class="sql-ident">app</span>.<span class="sql-ident">use</span>(<span class="sql-ident">express</span>.<span class="sql-keyword">static</span>(<span class="sql-ident">path</span>.<span class="sql-ident">join</span>(<span class="sql-function">__dirname</span>, <span class="sql-string">'public'</span>)))
+
+<span class="sql-comment">// ---------- 工具函数 ----------</span>
+
+<span class="sql-comment">// 把前端传来的字符串规整一下：去空格、空字符串转 null</span>
+<span class="sql-keyword">const</span> <span class="sql-ident">norm</span> <span class="sql-operator">=</span> (<span class="sql-ident">v</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+    <span class="sql-keyword">if</span> (<span class="sql-ident">v</span> <span class="sql-operator">=</span><span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-keyword">undefined</span> <span class="sql-operator">|</span><span class="sql-operator">|</span> <span class="sql-ident">v</span> <span class="sql-operator">=</span><span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-keyword">null</span>) <span class="sql-keyword">return</span> <span class="sql-keyword">null</span>
+    <span class="sql-keyword">const</span> <span class="sql-ident">s</span> <span class="sql-operator">=</span> <span class="sql-function">String</span>(<span class="sql-ident">v</span>).<span class="sql-ident">trim</span>()
+    <span class="sql-keyword">return</span> <span class="sql-ident">s</span> <span class="sql-operator">=</span><span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">''</span> <span class="sql-operator">?</span> <span class="sql-keyword">null</span> <span class="sql-operator">:</span> <span class="sql-ident">s</span>
+}
+
+<span class="sql-comment">// 校验一条学生数据，返回错误信息或 null（null 表示通过）</span>
+<span class="sql-keyword">function</span> <span class="sql-ident">validate</span>(<span class="sql-ident">body</span>) {
+    <span class="sql-keyword">if</span> (<span class="sql-operator">!</span><span class="sql-ident">norm</span>(<span class="sql-ident">body</span>.<span class="sql-ident">sno</span>)) <span class="sql-keyword">return</span> <span class="sql-string">'学号不能为空'</span>
+    <span class="sql-keyword">if</span> (<span class="sql-operator">!</span><span class="sql-ident">norm</span>(<span class="sql-ident">body</span>.<span class="sql-ident">name</span>)) <span class="sql-keyword">return</span> <span class="sql-string">'姓名不能为空'</span>
+    <span class="sql-keyword">if</span> (<span class="sql-ident">norm</span>(<span class="sql-ident">body</span>.<span class="sql-ident">gender</span>) <span class="sql-operator">&amp;</span><span class="sql-operator">&amp;</span> <span class="sql-operator">!</span>[<span class="sql-string">'男'</span>, <span class="sql-string">'女'</span>].<span class="sql-ident">includes</span>(<span class="sql-ident">norm</span>(<span class="sql-ident">body</span>.<span class="sql-ident">gender</span>))) <span class="sql-keyword">return</span> <span class="sql-string">'性别只能是 男/女'</span>
+    <span class="sql-keyword">if</span> (<span class="sql-ident">body</span>.<span class="sql-ident">age</span> <span class="sql-operator">!</span><span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-keyword">undefined</span> <span class="sql-operator">&amp;</span><span class="sql-operator">&amp;</span> <span class="sql-ident">body</span>.<span class="sql-ident">age</span> <span class="sql-operator">!</span><span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-keyword">null</span> <span class="sql-operator">&amp;</span><span class="sql-operator">&amp;</span> <span class="sql-ident">body</span>.<span class="sql-ident">age</span> <span class="sql-operator">!</span><span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">''</span>) {
+        <span class="sql-keyword">const</span> <span class="sql-ident">age</span> <span class="sql-operator">=</span> <span class="sql-function">Number</span>(<span class="sql-ident">body</span>.<span class="sql-ident">age</span>)
+        <span class="sql-keyword">if</span> (<span class="sql-operator">!</span><span class="sql-function">Number</span>.<span class="sql-ident">isInteger</span>(<span class="sql-ident">age</span>) <span class="sql-operator">|</span><span class="sql-operator">|</span> <span class="sql-ident">age</span> <span class="sql-operator">&lt;</span> <span class="sql-number">1</span> <span class="sql-operator">|</span><span class="sql-operator">|</span> <span class="sql-ident">age</span> <span class="sql-operator">&gt;</span> <span class="sql-number">150</span>) <span class="sql-keyword">return</span> <span class="sql-string">'年龄必须是 1~150 的整数'</span>
+    }
+    <span class="sql-keyword">return</span> <span class="sql-keyword">null</span>
+}
+
+<span class="sql-comment">// ---------- 接口 1：列表（搜索 + 分页）----------</span>
+<span class="sql-comment">// GET /api/students?kw=张&amp;page=1&amp;size=5</span>
+<span class="sql-ident">app</span>.<span class="sql-keyword">get</span>(<span class="sql-string">'/api/students'</span>, <span class="sql-keyword">async</span> (<span class="sql-ident">req</span>, <span class="sql-ident">res</span>, <span class="sql-ident">next</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+    <span class="sql-keyword">try</span> {
+        <span class="sql-keyword">const</span> <span class="sql-ident">kw</span> <span class="sql-operator">=</span> <span class="sql-ident">norm</span>(<span class="sql-ident">req</span>.<span class="sql-ident">query</span>.<span class="sql-ident">kw</span>) <span class="sql-operator">|</span><span class="sql-operator">|</span> <span class="sql-string">''</span>
+        <span class="sql-keyword">const</span> <span class="sql-ident">page</span> <span class="sql-operator">=</span> <span class="sql-function">Math</span>.<span class="sql-ident">max</span>(<span class="sql-number">1</span>, <span class="sql-ident">parseInt</span>(<span class="sql-ident">req</span>.<span class="sql-ident">query</span>.<span class="sql-ident">page</span>) <span class="sql-operator">|</span><span class="sql-operator">|</span> <span class="sql-number">1</span>)
+        <span class="sql-keyword">const</span> <span class="sql-ident">size</span> <span class="sql-operator">=</span> <span class="sql-function">Math</span>.<span class="sql-ident">min</span>(<span class="sql-number">50</span>, <span class="sql-function">Math</span>.<span class="sql-ident">max</span>(<span class="sql-number">1</span>, <span class="sql-ident">parseInt</span>(<span class="sql-ident">req</span>.<span class="sql-ident">query</span>.<span class="sql-ident">size</span>) <span class="sql-operator">|</span><span class="sql-operator">|</span> <span class="sql-number">5</span>))  <span class="sql-comment">// 每页最多 50 条</span>
+        <span class="sql-keyword">const</span> <span class="sql-ident">offset</span> <span class="sql-operator">=</span> (<span class="sql-ident">page</span> <span class="sql-operator">-</span> <span class="sql-number">1</span>) <span class="sql-operator">*</span> <span class="sql-ident">size</span>
+
+        <span class="sql-comment">// LIKE 的参数用两个 % 包起来；% 和 _ 是通配符，这里不处理转义（学习够用）</span>
+        <span class="sql-keyword">const</span> <span class="sql-ident">like</span> <span class="sql-operator">=</span> <span class="sql-string">`%${kw}%`</span>
+        <span class="sql-keyword">const</span> <span class="sql-ident">whereSql</span> <span class="sql-operator">=</span> <span class="sql-ident">kw</span> <span class="sql-operator">?</span> <span class="sql-string">'WHERE sno LIKE ? OR name LIKE ? OR class_name LIKE ?'</span> <span class="sql-operator">:</span> <span class="sql-string">''</span>
+        <span class="sql-keyword">const</span> <span class="sql-ident">whereParams</span> <span class="sql-operator">=</span> <span class="sql-ident">kw</span> <span class="sql-operator">?</span> [<span class="sql-ident">like</span>, <span class="sql-ident">like</span>, <span class="sql-ident">like</span>] <span class="sql-operator">:</span> []
+
+        <span class="sql-comment">// 总条数（用于算总页数）</span>
+        <span class="sql-keyword">const</span> [<span class="sql-ident">countRows</span>] <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">pool</span>.<span class="sql-ident">query</span>(
+            <span class="sql-string">`SELECT COUNT(*) AS total FROM students ${whereSql}`</span>,
+            <span class="sql-ident">whereParams</span>
+        )
+        <span class="sql-keyword">const</span> <span class="sql-ident">total</span> <span class="sql-operator">=</span> <span class="sql-ident">countRows</span>[<span class="sql-number">0</span>].<span class="sql-ident">total</span>
+
+        <span class="sql-comment">// 当前页的数据</span>
+        <span class="sql-keyword">const</span> [<span class="sql-ident">rows</span>] <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">pool</span>.<span class="sql-ident">query</span>(
+            <span class="sql-string">`SELECT id, sno, name, gender, age, class_name, created_at</span>
+             <span class="sql-ident">FROM</span> <span class="sql-ident">students</span> <span class="sql-ident">$</span>{<span class="sql-ident">whereSql</span>}
+             <span class="sql-ident">ORDER</span> <span class="sql-ident">BY</span> <span class="sql-ident">id</span> <span class="sql-ident">DESC</span>
+             <span class="sql-ident">LIMIT</span> <span class="sql-operator">?</span> <span class="sql-ident">OFFSET</span> <span class="sql-operator">?</span><span class="sql-string">`,</span>
+            [...<span class="sql-ident">whereParams</span>, <span class="sql-ident">size</span>, <span class="sql-ident">offset</span>]
+        )
+
+        <span class="sql-ident">res</span>.<span class="sql-ident">json</span>({ <span class="sql-ident">list</span><span class="sql-operator">:</span> <span class="sql-ident">rows</span>, <span class="sql-ident">total</span>, <span class="sql-ident">page</span>, <span class="sql-ident">size</span>, <span class="sql-ident">pages</span><span class="sql-operator">:</span> <span class="sql-function">Math</span>.<span class="sql-ident">ceil</span>(<span class="sql-ident">total</span> <span class="sql-operator">/</span> <span class="sql-ident">size</span>) <span class="sql-operator">|</span><span class="sql-operator">|</span> <span class="sql-number">1</span> })
+    } <span class="sql-keyword">catch</span> (<span class="sql-ident">err</span>) {
+        <span class="sql-ident">next</span>(<span class="sql-ident">err</span>)   <span class="sql-comment">// 交给统一错误处理</span>
+    }
+})
+
+<span class="sql-comment">// ---------- 接口 2：新增 ----------</span>
+<span class="sql-comment">// POST /api/students  { sno, name, gender, age, class_name }</span>
+<span class="sql-ident">app</span>.<span class="sql-ident">post</span>(<span class="sql-string">'/api/students'</span>, <span class="sql-keyword">async</span> (<span class="sql-ident">req</span>, <span class="sql-ident">res</span>, <span class="sql-ident">next</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+    <span class="sql-keyword">try</span> {
+        <span class="sql-keyword">const</span> <span class="sql-ident">msg</span> <span class="sql-operator">=</span> <span class="sql-ident">validate</span>(<span class="sql-ident">req</span>.<span class="sql-ident">body</span>)
+        <span class="sql-keyword">if</span> (<span class="sql-ident">msg</span>) <span class="sql-keyword">return</span> <span class="sql-ident">res</span>.<span class="sql-ident">status</span>(<span class="sql-number">400</span>).<span class="sql-ident">json</span>({ <span class="sql-ident">error</span><span class="sql-operator">:</span> <span class="sql-ident">msg</span> })
+
+        <span class="sql-keyword">const</span> { <span class="sql-ident">sno</span>, <span class="sql-ident">name</span>, <span class="sql-ident">gender</span>, <span class="sql-ident">age</span>, <span class="sql-ident">class_name</span> } <span class="sql-operator">=</span> <span class="sql-ident">req</span>.<span class="sql-ident">body</span>
+        <span class="sql-keyword">const</span> [<span class="sql-ident">result</span>] <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">pool</span>.<span class="sql-ident">query</span>(
+            <span class="sql-string">'INSERT INTO students (sno, name, gender, age, class_name) VALUES (?, ?, ?, ?, ?)'</span>,
+            [<span class="sql-ident">norm</span>(<span class="sql-ident">sno</span>), <span class="sql-ident">norm</span>(<span class="sql-ident">name</span>), <span class="sql-ident">norm</span>(<span class="sql-ident">gender</span>) <span class="sql-operator">|</span><span class="sql-operator">|</span> <span class="sql-string">'男'</span>, <span class="sql-ident">age</span> <span class="sql-operator">=</span><span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">''</span> <span class="sql-operator">|</span><span class="sql-operator">|</span> <span class="sql-ident">age</span> <span class="sql-operator">=</span><span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-keyword">undefined</span> <span class="sql-operator">|</span><span class="sql-operator">|</span> <span class="sql-ident">age</span> <span class="sql-operator">=</span><span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-keyword">null</span> <span class="sql-operator">?</span> <span class="sql-keyword">null</span> <span class="sql-operator">:</span> <span class="sql-function">Number</span>(<span class="sql-ident">age</span>), <span class="sql-ident">norm</span>(<span class="sql-ident">class_name</span>)]
+        )
+
+        <span class="sql-ident">res</span>.<span class="sql-ident">status</span>(<span class="sql-number">201</span>).<span class="sql-ident">json</span>({ <span class="sql-ident">id</span><span class="sql-operator">:</span> <span class="sql-ident">result</span>.<span class="sql-ident">insertId</span>, <span class="sql-ident">message</span><span class="sql-operator">:</span> <span class="sql-string">'添加成功'</span> })
+    } <span class="sql-keyword">catch</span> (<span class="sql-ident">err</span>) {
+        <span class="sql-comment">// 学号唯一索引冲突 → 给用户一个能看懂的提示</span>
+        <span class="sql-keyword">if</span> (<span class="sql-ident">err</span>.<span class="sql-ident">code</span> <span class="sql-operator">=</span><span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">'ER_DUP_ENTRY'</span>) <span class="sql-keyword">return</span> <span class="sql-ident">res</span>.<span class="sql-ident">status</span>(<span class="sql-number">400</span>).<span class="sql-ident">json</span>({ <span class="sql-ident">error</span><span class="sql-operator">:</span> <span class="sql-string">'学号已存在'</span> })
+        <span class="sql-ident">next</span>(<span class="sql-ident">err</span>)
+    }
+})
+
+<span class="sql-comment">// ---------- 接口 3：修改 ----------</span>
+<span class="sql-comment">// PUT /api/students/:id</span>
+<span class="sql-ident">app</span>.<span class="sql-ident">put</span>(<span class="sql-string">'/api/students/:id'</span>, <span class="sql-keyword">async</span> (<span class="sql-ident">req</span>, <span class="sql-ident">res</span>, <span class="sql-ident">next</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+    <span class="sql-keyword">try</span> {
+        <span class="sql-keyword">const</span> <span class="sql-ident">id</span> <span class="sql-operator">=</span> <span class="sql-function">Number</span>(<span class="sql-ident">req</span>.<span class="sql-ident">params</span>.<span class="sql-ident">id</span>)
+        <span class="sql-keyword">if</span> (<span class="sql-operator">!</span><span class="sql-function">Number</span>.<span class="sql-ident">isInteger</span>(<span class="sql-ident">id</span>) <span class="sql-operator">|</span><span class="sql-operator">|</span> <span class="sql-ident">id</span> <span class="sql-operator">&lt;</span><span class="sql-operator">=</span> <span class="sql-number">0</span>) <span class="sql-keyword">return</span> <span class="sql-ident">res</span>.<span class="sql-ident">status</span>(<span class="sql-number">400</span>).<span class="sql-ident">json</span>({ <span class="sql-ident">error</span><span class="sql-operator">:</span> <span class="sql-string">'id 不合法'</span> })
+
+        <span class="sql-keyword">const</span> <span class="sql-ident">msg</span> <span class="sql-operator">=</span> <span class="sql-ident">validate</span>(<span class="sql-ident">req</span>.<span class="sql-ident">body</span>)
+        <span class="sql-keyword">if</span> (<span class="sql-ident">msg</span>) <span class="sql-keyword">return</span> <span class="sql-ident">res</span>.<span class="sql-ident">status</span>(<span class="sql-number">400</span>).<span class="sql-ident">json</span>({ <span class="sql-ident">error</span><span class="sql-operator">:</span> <span class="sql-ident">msg</span> })
+
+        <span class="sql-keyword">const</span> { <span class="sql-ident">sno</span>, <span class="sql-ident">name</span>, <span class="sql-ident">gender</span>, <span class="sql-ident">age</span>, <span class="sql-ident">class_name</span> } <span class="sql-operator">=</span> <span class="sql-ident">req</span>.<span class="sql-ident">body</span>
+        <span class="sql-keyword">const</span> [<span class="sql-ident">result</span>] <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">pool</span>.<span class="sql-ident">query</span>(
+            <span class="sql-string">'UPDATE students SET sno = ?, name = ?, gender = ?, age = ?, class_name = ? WHERE id = ?'</span>,
+            [<span class="sql-ident">norm</span>(<span class="sql-ident">sno</span>), <span class="sql-ident">norm</span>(<span class="sql-ident">name</span>), <span class="sql-ident">norm</span>(<span class="sql-ident">gender</span>) <span class="sql-operator">|</span><span class="sql-operator">|</span> <span class="sql-string">'男'</span>, <span class="sql-ident">age</span> <span class="sql-operator">=</span><span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">''</span> <span class="sql-operator">|</span><span class="sql-operator">|</span> <span class="sql-ident">age</span> <span class="sql-operator">=</span><span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-keyword">undefined</span> <span class="sql-operator">|</span><span class="sql-operator">|</span> <span class="sql-ident">age</span> <span class="sql-operator">=</span><span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-keyword">null</span> <span class="sql-operator">?</span> <span class="sql-keyword">null</span> <span class="sql-operator">:</span> <span class="sql-function">Number</span>(<span class="sql-ident">age</span>), <span class="sql-ident">norm</span>(<span class="sql-ident">class_name</span>), <span class="sql-ident">id</span>]
+        )
+
+        <span class="sql-keyword">if</span> (<span class="sql-ident">result</span>.<span class="sql-ident">affectedRows</span> <span class="sql-operator">=</span><span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">0</span>) <span class="sql-keyword">return</span> <span class="sql-ident">res</span>.<span class="sql-ident">status</span>(<span class="sql-number">404</span>).<span class="sql-ident">json</span>({ <span class="sql-ident">error</span><span class="sql-operator">:</span> <span class="sql-string">'找不到这个学生'</span> })
+        <span class="sql-ident">res</span>.<span class="sql-ident">json</span>({ <span class="sql-ident">message</span><span class="sql-operator">:</span> <span class="sql-string">'修改成功'</span> })
+    } <span class="sql-keyword">catch</span> (<span class="sql-ident">err</span>) {
+        <span class="sql-keyword">if</span> (<span class="sql-ident">err</span>.<span class="sql-ident">code</span> <span class="sql-operator">=</span><span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">'ER_DUP_ENTRY'</span>) <span class="sql-keyword">return</span> <span class="sql-ident">res</span>.<span class="sql-ident">status</span>(<span class="sql-number">400</span>).<span class="sql-ident">json</span>({ <span class="sql-ident">error</span><span class="sql-operator">:</span> <span class="sql-string">'学号已存在'</span> })
+        <span class="sql-ident">next</span>(<span class="sql-ident">err</span>)
+    }
+})
+
+<span class="sql-comment">// ---------- 接口 4：删除 ----------</span>
+<span class="sql-comment">// DELETE /api/students/:id</span>
+<span class="sql-ident">app</span>.<span class="sql-keyword">delete</span>(<span class="sql-string">'/api/students/:id'</span>, <span class="sql-keyword">async</span> (<span class="sql-ident">req</span>, <span class="sql-ident">res</span>, <span class="sql-ident">next</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+    <span class="sql-keyword">try</span> {
+        <span class="sql-keyword">const</span> <span class="sql-ident">id</span> <span class="sql-operator">=</span> <span class="sql-function">Number</span>(<span class="sql-ident">req</span>.<span class="sql-ident">params</span>.<span class="sql-ident">id</span>)
+        <span class="sql-keyword">if</span> (<span class="sql-operator">!</span><span class="sql-function">Number</span>.<span class="sql-ident">isInteger</span>(<span class="sql-ident">id</span>) <span class="sql-operator">|</span><span class="sql-operator">|</span> <span class="sql-ident">id</span> <span class="sql-operator">&lt;</span><span class="sql-operator">=</span> <span class="sql-number">0</span>) <span class="sql-keyword">return</span> <span class="sql-ident">res</span>.<span class="sql-ident">status</span>(<span class="sql-number">400</span>).<span class="sql-ident">json</span>({ <span class="sql-ident">error</span><span class="sql-operator">:</span> <span class="sql-string">'id 不合法'</span> })
+
+        <span class="sql-keyword">const</span> [<span class="sql-ident">result</span>] <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">pool</span>.<span class="sql-ident">query</span>(<span class="sql-string">'DELETE FROM students WHERE id = ?'</span>, [<span class="sql-ident">id</span>])
+        <span class="sql-keyword">if</span> (<span class="sql-ident">result</span>.<span class="sql-ident">affectedRows</span> <span class="sql-operator">=</span><span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">0</span>) <span class="sql-keyword">return</span> <span class="sql-ident">res</span>.<span class="sql-ident">status</span>(<span class="sql-number">404</span>).<span class="sql-ident">json</span>({ <span class="sql-ident">error</span><span class="sql-operator">:</span> <span class="sql-string">'找不到这个学生'</span> })
+
+        <span class="sql-ident">res</span>.<span class="sql-ident">json</span>({ <span class="sql-ident">message</span><span class="sql-operator">:</span> <span class="sql-string">'删除成功'</span> })
+    } <span class="sql-keyword">catch</span> (<span class="sql-ident">err</span>) {
+        <span class="sql-ident">next</span>(<span class="sql-ident">err</span>)
+    }
+})
+
+<span class="sql-comment">// ---------- 404：上面的路由都没匹配到 ----------</span>
+<span class="sql-ident">app</span>.<span class="sql-ident">use</span>((<span class="sql-ident">req</span>, <span class="sql-ident">res</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+    <span class="sql-ident">res</span>.<span class="sql-ident">status</span>(<span class="sql-number">404</span>).<span class="sql-ident">json</span>({ <span class="sql-ident">error</span><span class="sql-operator">:</span> <span class="sql-string">'接口不存在：'</span> <span class="sql-operator">+</span> <span class="sql-ident">req</span>.<span class="sql-ident">method</span> <span class="sql-operator">+</span> <span class="sql-string">' '</span> <span class="sql-operator">+</span> <span class="sql-ident">req</span>.<span class="sql-ident">url</span> })
+})
+
+<span class="sql-comment">// ---------- 统一错误处理（4 个参数，必须放最后）----------</span>
+<span class="sql-ident">app</span>.<span class="sql-ident">use</span>((<span class="sql-ident">err</span>, <span class="sql-ident">req</span>, <span class="sql-ident">res</span>, <span class="sql-ident">next</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+    <span class="sql-function">console</span>.<span class="sql-ident">error</span>(<span class="sql-string">'[服务器错误]'</span>, <span class="sql-ident">err</span>.<span class="sql-ident">code</span> <span class="sql-operator">|</span><span class="sql-operator">|</span> <span class="sql-string">''</span>, <span class="sql-ident">err</span>.<span class="sql-ident">message</span>)
+    <span class="sql-ident">res</span>.<span class="sql-ident">status</span>(<span class="sql-number">500</span>).<span class="sql-ident">json</span>({ <span class="sql-ident">error</span><span class="sql-operator">:</span> <span class="sql-string">'服务器内部错误：'</span> <span class="sql-operator">+</span> (<span class="sql-ident">err</span>.<span class="sql-ident">message</span> <span class="sql-operator">|</span><span class="sql-operator">|</span> <span class="sql-string">'unknown'</span>) })
+})
+
+<span class="sql-ident">app</span>.<span class="sql-ident">listen</span>(<span class="sql-ident">PORT</span>, () <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">`学生管理系统已启动：http://localhost:${PORT}`</span>))
+</code></pre></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：课堂/第十二节课——完整项目/学生管理系统/示例/server.js</span></footer>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1796552020094"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1796552020094"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>

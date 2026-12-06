@@ -1,0 +1,115 @@
+<!-- source: 作业/第四次作业/真正作业题目.mjs -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>真正作业题目 · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1796552020094">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1796552020094">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" href="../../../index.html?v=06a173914c">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">第四次作业</span>
+      <h1>真正作业题目</h1>
+      <div class="doc-meta">数据来源：作业/第四次作业/真正作业题目.mjs · 创建 2026-12-05 · 更新于 2026-12-06 09:41</div>
+    </header>
+    <article class="doc"><pre class="node-sql"><code><span class="sql-comment">// 先导入连接次</span>
+<span class="sql-keyword">import</span> <span class="sql-ident">pool</span> <span class="sql-keyword">from</span> <span class="sql-string">'./题目-模块mysq-练习建立连接池l.mjs'</span>
+
+<span class="sql-comment">// 题目一：使用连接池执行查询时，通常使用哪个方法获取连接？</span>
+<span class="sql-keyword">const</span> <span class="sql-ident">conn</span> <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">pool</span>.<span class="sql-ident">getConnection</span>()
+<span class="sql-keyword">try</span> {
+    <span class="sql-keyword">const</span> [<span class="sql-ident">rows</span>] <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">conn</span>.<span class="sql-ident">query</span>(<span class="sql-string">'SELECT * FROM students'</span>)
+    <span class="sql-keyword">const</span> [<span class="sql-ident">ages</span>] <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">conn</span>.<span class="sql-ident">query</span>(<span class="sql-string">'SELECT * FROM students WHERE age = 20'</span>)
+    <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">rows</span>)
+    <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">&quot;年龄 =  20&quot;</span>)
+    <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">ages</span>)
+
+
+    <span class="sql-comment">// 题目二：在 Node.js 中使用 mysql 模块向表中插入数据时，那个语法是防止SQL注入</span>
+    <span class="sql-comment">// 非防注入方式</span>
+    <span class="sql-keyword">const</span> [<span class="sql-ident">reslut</span>] <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">conn</span>.<span class="sql-ident">query</span>(<span class="sql-string">&quot;INSERT  ignore into students(students_id,name,gender,age,class_name) values('20263101683','疯子','男',50,'数控三班')&quot;</span>)
+    <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">reslut</span>.<span class="sql-ident">affectedRows</span>)
+
+    <span class="sql-comment">// 防注入方式一：? 占位 + 数组兜底</span>
+    <span class="sql-keyword">const</span> [<span class="sql-ident">result</span>] <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">conn</span>.<span class="sql-ident">query</span>(<span class="sql-string">&quot;INSERT ignore into students(students_id, name, gender, age, class_name) values(?,?,?,?,?)&quot;</span>,
+        [<span class="sql-string">'20263101666'</span>, <span class="sql-string">'人才'</span>, <span class="sql-string">'男'</span>, <span class="sql-number">25</span>, <span class="sql-string">'软件技术四班'</span>]
+    )
+    <span class="sql-keyword">const</span> <span class="sql-ident">insertID</span> <span class="sql-operator">=</span> <span class="sql-ident">result</span>.<span class="sql-ident">insertId</span>
+    <span class="sql-keyword">const</span> [<span class="sql-ident">refer_newline</span>] <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">conn</span>.<span class="sql-ident">query</span>(<span class="sql-string">&quot;SELECT * FROM students WHERE id = ?&quot;</span>, [<span class="sql-ident">insertID</span>])
+    <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">refer_newline</span>)
+
+    <span class="sql-comment">// 防注入方式二：:字段【占位】 + 对象兜底 ，前提：连接池子需要：namedPlaceholders:true</span>
+    <span class="sql-keyword">const</span> [<span class="sql-ident">result_DELETE</span>] <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">conn</span>.<span class="sql-ident">query</span>(<span class="sql-string">&quot;DELETE FROM students WHERE name = :name&quot;</span>, {<span class="sql-ident">name</span><span class="sql-operator">:</span> <span class="sql-string">'疯子'</span>})
+    <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">&quot;删除名字为：疯子，数据，共有&quot;</span>, <span class="sql-ident">result_DELETE</span>.<span class="sql-ident">affectedRows</span> <span class="sql-operator">+</span> <span class="sql-string">'条数据'</span>)
+
+    <span class="sql-comment">// 防注入方式一变形。？占位 + execute方法 + 数组</span>
+    <span class="sql-comment">// 先写MySQL语法</span>
+    <span class="sql-keyword">const</span> <span class="sql-ident">refer_newline2</span> <span class="sql-operator">=</span> <span class="sql-string">&quot;insert ignore into students (students_id, name, gender, age, class_name) values(?,?,?,?,?)&quot;</span>
+    <span class="sql-keyword">const</span> <span class="sql-ident">refer_newline2_array</span> <span class="sql-operator">=</span> [
+        [<span class="sql-string">'2026888'</span>, <span class="sql-string">'王五'</span>, <span class="sql-string">'女'</span>, <span class="sql-number">18</span>, <span class="sql-string">'软件技术三班'</span>],
+        [<span class="sql-string">'2026889'</span>, <span class="sql-string">'龙傲天'</span>, <span class="sql-string">'女'</span>, <span class="sql-number">18</span>, <span class="sql-string">'软件技术二班'</span>],
+        [<span class="sql-string">'2026988'</span>, <span class="sql-string">'佳豪'</span>, <span class="sql-string">'女'</span>, <span class="sql-number">18</span>, <span class="sql-string">'软件技术三班'</span>],
+    ]
+    <span class="sql-keyword">const</span> <span class="sql-ident">ids</span> <span class="sql-operator">=</span> [] <span class="sql-comment">// 获取insertId</span>
+    <span class="sql-keyword">for</span> (<span class="sql-keyword">let</span> <span class="sql-ident">row</span> <span class="sql-keyword">of</span> <span class="sql-ident">refer_newline2_array</span>) {
+        <span class="sql-keyword">const</span> [<span class="sql-ident">rows</span>] <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">conn</span>.<span class="sql-ident">execute</span>(<span class="sql-ident">refer_newline2</span>, <span class="sql-ident">row</span>)
+
+        <span class="sql-keyword">if</span> (<span class="sql-ident">rows</span>.<span class="sql-ident">insertId</span> <span class="sql-operator">&lt;</span><span class="sql-operator">=</span> <span class="sql-number">0</span>) {
+            <span class="sql-keyword">continue</span>
+        }
+        <span class="sql-ident">ids</span>.<span class="sql-ident">push</span>(<span class="sql-ident">rows</span>.<span class="sql-ident">insertId</span>)
+    }
+    <span class="sql-keyword">const</span> <span class="sql-ident">place</span> <span class="sql-operator">=</span> <span class="sql-ident">ids</span>.<span class="sql-ident">map</span>(() <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> <span class="sql-string">'?'</span>).<span class="sql-ident">join</span>(<span class="sql-string">','</span>) <span class="sql-comment">// 通过ids数组长度，生成对应数量的占位符</span>
+    <span class="sql-keyword">if</span> (<span class="sql-ident">ids</span>.<span class="sql-ident">length</span> <span class="sql-operator">!</span><span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">0</span>) {
+        <span class="sql-keyword">const</span> [<span class="sql-ident">select_newlines</span>] <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">conn</span>.<span class="sql-ident">query</span>(
+            <span class="sql-string">`SELECT *</span>
+             <span class="sql-ident">FROM</span> <span class="sql-ident">students</span>
+             <span class="sql-ident">where</span> <span class="sql-ident">id</span> <span class="sql-keyword">in</span> (<span class="sql-ident">$</span>{<span class="sql-ident">place</span>})<span class="sql-string">`, // 通过 in()方法，查询所有符合条件——&gt;将占位符插入</span>
+            <span class="sql-ident">ids</span>) <span class="sql-comment">// 将id数组，放入</span>
+
+        <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">`新增：${ids.length}条数据\n${JSON.stringify(select_newlines, null, 2)}`</span>)
+    } <span class="sql-keyword">else</span> {
+        <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">&quot;所有行均跳过，没有添加行&quot;</span>)
+    }
+
+    <span class="sql-comment">// 特殊：？占位符 + 对象兜底。那么：键变成字段、值就是字段的值。如 query(&quot;select * from students set ?&quot;,{'name':'张三','age':15}) 等价于：query(&quot;select * from students set name:'张三',age=15&quot;</span>
+    <span class="sql-comment">// 单个可以直接写对象，多个必须是数组，对象也在数组内！</span>
+    <span class="sql-comment">// execute 不行，只能是数组、且不会将对象解析成列表。MySQL列表 是 ： (key=value,key=value,...)</span>
+    <span class="sql-keyword">const</span> [<span class="sql-ident">old_result</span>] <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">conn</span>.<span class="sql-ident">query</span>(<span class="sql-string">&quot;SELECT * FROM students where id=?&quot;</span>, [<span class="sql-number">5</span>])
+    <span class="sql-keyword">await</span> <span class="sql-ident">conn</span>.<span class="sql-ident">query</span>(<span class="sql-string">&quot;update students set ? where id= ?&quot;</span>, [{<span class="sql-string">'name'</span><span class="sql-operator">:</span> <span class="sql-string">'老虎'</span>, <span class="sql-string">'age'</span><span class="sql-operator">:</span> <span class="sql-number">15</span>}, <span class="sql-number">5</span>])
+    <span class="sql-keyword">const</span> [<span class="sql-ident">row</span>] <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">conn</span>.<span class="sql-ident">query</span>(<span class="sql-string">&quot;SELECT * FROM students where id=?&quot;</span>, [<span class="sql-number">5</span>])
+    <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">&quot;修改前&quot;</span>, <span class="sql-ident">old_result</span>)
+    <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">&quot;修改后&quot;</span>, <span class="sql-ident">row</span>)
+
+} <span class="sql-keyword">catch</span> (<span class="sql-ident">err</span>) {
+    <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">err</span>.<span class="sql-ident">message</span>)
+} <span class="sql-keyword">finally</span> {
+    <span class="sql-ident">conn</span>.<span class="sql-ident">release</span>()
+}
+
+<span class="sql-keyword">await</span> <span class="sql-ident">pool</span>.<span class="sql-ident">end</span>()</code></pre></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：作业/第四次作业/真正作业题目.mjs</span></footer>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1796552020094"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1796552020094"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>

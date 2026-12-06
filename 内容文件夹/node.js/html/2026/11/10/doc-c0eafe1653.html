@@ -1,0 +1,83 @@
+<!-- source: 课堂/第十节课——MySQL模块/作业/manage-async.js -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>manage-async · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1796552020094">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1796552020094">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" href="../../../index.html?v=06a173914c">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">第十节课——MySQL模块</span>
+      <h1>manage-async</h1>
+      <div class="doc-meta">数据来源：课堂/第十节课——MySQL模块/作业/manage-async.js · 创建 2026-11-10 · 更新于 2026-11-24 06:14</div>
+    </header>
+    <article class="doc"><pre class="node-sql"><code><span class="sql-comment">// 用 async/await 重写的一版（不动 ab.mjs，也不动 manage.js）</span>
+<span class="sql-keyword">let</span> <span class="sql-ident">ab</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">'./ab.js'</span>)
+
+<span class="sql-comment">// ★ 关键：把回调式连接包装成 Promise 版</span>
+<span class="sql-comment">//   ab.conn 本身是回调 API（query(sql, cb)），没有 then，所以 await 不了</span>
+<span class="sql-comment">//   调用 .promise() 之后，query 返回 Promise，可以 await</span>
+<span class="sql-keyword">const</span> <span class="sql-ident">conn</span> <span class="sql-operator">=</span> <span class="sql-ident">ab</span>.<span class="sql-ident">conn</span>.<span class="sql-ident">promise</span>()
+
+<span class="sql-keyword">async</span> <span class="sql-keyword">function</span> <span class="sql-ident">main</span>() {
+    <span class="sql-keyword">try</span> {
+        <span class="sql-comment">// 1. 查询：await 之后直接拿到结果数组（不是 OkPacket）</span>
+        <span class="sql-keyword">const</span> [<span class="sql-ident">rows</span>] <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">conn</span>.<span class="sql-ident">query</span>(
+            <span class="sql-string">'SELECT id, name, cat_id, size, price, add_time FROM product ORDER BY add_time DESC LIMIT 0,2'</span>
+        )
+        <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">'最新两条：'</span>)
+        <span class="sql-function">console</span>.<span class="sql-ident">table</span>(<span class="sql-ident">rows</span>)
+
+        <span class="sql-comment">// 2. 添加：占位符写法，不会有引号问题</span>
+        <span class="sql-keyword">const</span> [<span class="sql-ident">addResult</span>] <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">conn</span>.<span class="sql-ident">query</span>(
+            <span class="sql-string">'INSERT IGNORE INTO product (id, name, cat_id, size, price, image, content, keywords, add_time, sort) VALUES (?,?,?,?,?,?,?,?,?,?)'</span>,
+            [<span class="sql-number">5</span>, <span class="sql-string">'苹果'</span>, <span class="sql-number">2</span>, <span class="sql-string">'50mm'</span>, <span class="sql-number">50.00</span>, <span class="sql-string">'images/pro-5.jpg'</span>, <span class="sql-string">'苹果'</span>, <span class="sql-string">'苹果'</span>, <span class="sql-string">'2026-11-10'</span>, <span class="sql-number">30</span>]
+        )
+        <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">'添加完成 | 影响行数：'</span> <span class="sql-operator">+</span> <span class="sql-ident">addResult</span>.<span class="sql-ident">affectedRows</span>)
+
+        <span class="sql-comment">// 3. 修改</span>
+        <span class="sql-keyword">const</span> [<span class="sql-ident">upd</span>] <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">conn</span>.<span class="sql-ident">query</span>(
+            <span class="sql-string">'UPDATE product SET add_time = ? WHERE id = ?'</span>,
+            [<span class="sql-string">'2026-10-09'</span>, <span class="sql-number">3</span>]
+        )
+        <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">'修改完成 | 匹配：'</span> <span class="sql-operator">+</span> <span class="sql-ident">upd</span>.<span class="sql-ident">affectedRows</span> <span class="sql-operator">+</span> <span class="sql-string">' | 实际改动：'</span> <span class="sql-operator">+</span> <span class="sql-ident">upd</span>.<span class="sql-ident">changedRows</span>)
+
+        <span class="sql-comment">// 4. 复查</span>
+        <span class="sql-keyword">const</span> [<span class="sql-ident">check</span>] <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">conn</span>.<span class="sql-ident">query</span>(<span class="sql-string">'SELECT id, name, add_time FROM product WHERE id = ?'</span>, [<span class="sql-number">3</span>])
+        <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">'复查：'</span>, <span class="sql-ident">check</span>[<span class="sql-number">0</span>])
+    } <span class="sql-keyword">catch</span> (<span class="sql-ident">err</span>) {
+        <span class="sql-comment">// async 里所有 await 的错误都在这里统一捕获（不用每层判断 err）</span>
+        <span class="sql-function">console</span>.<span class="sql-ident">error</span>(<span class="sql-string">'出错了：'</span> <span class="sql-operator">+</span> <span class="sql-ident">err</span>.<span class="sql-ident">code</span> <span class="sql-operator">+</span> <span class="sql-string">' | '</span> <span class="sql-operator">+</span> <span class="sql-ident">err</span>.<span class="sql-ident">message</span>)
+    } <span class="sql-keyword">finally</span> {
+        <span class="sql-keyword">await</span> <span class="sql-ident">conn</span>.<span class="sql-ident">end</span>()   <span class="sql-comment">// 只在最后关一次</span>
+    }
+}
+
+<span class="sql-ident">main</span>()
+</code></pre></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：课堂/第十节课——MySQL模块/作业/manage-async.js</span></footer>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1796552020094"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1796552020094"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>
