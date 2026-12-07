@@ -1,0 +1,22 @@
+{
+ "date": "2026-12-06",
+ "askers": [
+  "开拓者"
+ ],
+ "source": "fish-api",
+ "items": [
+  {
+   "id": "Q-20261206-135359-9efe",
+   "subject": "编程",
+   "asker": "开拓者",
+   "askedAt": "2026-12-06T13:53:59+08:00",
+   "question": "在 Node.js 中使用 mysql 模块向表中插入数据时，哪种写法可以防止 SQL 注入？",
+   "answerMarkdown": "## mysql 插入数据：怎么防 SQL 注入\n\n### 结论\n\n**`query` 函数本身不防注入，防注入的是「占位符 + 参数」这种写法。**\n\n只要把用户输入**拼进 SQL 字符串**，`query` 一样会被注入。\n\n### 三种写法对比\n\n```javascript\n// ❌ 错：字符串拼接，注入点\nconst name = req.body.name        // 假设传的是  '); DROP TABLE user; --\npool.query(`INSERT INTO user (name) VALUES ('${name}')`)\n\n// ✅ 对：占位符 + 参数数组\npool.query('INSERT INTO user (name, age) VALUES (?, ?)', [name, age])\n\n// ✅ 对（mysql2）：命名占位符，可读性更好\npool.query('INSERT INTO user SET ?', { name, age })\n```\n\n### 为什么这样就安全\n\n占位符的值**不会参与 SQL 语法解析**：驱动会先把带 `?` 的语句发给服务端准备，再把参数单独送过去。所以参数里就算有 `'`、`;`、`--`，也只是一段普通字符串。\n\n### mysql2 的一个细节\n\n- `query()`：在客户端做参数转义，够用；\n- `execute()`：走**服务端预处理**（prepared statement），更严格，也可以复用执行计划。\n\n```javascript\nawait pool.execute('INSERT INTO user (name, age) VALUES (?, ?)', [name, age])\n```\n\n日常用 `execute` + 占位符是更稳的习惯。\n\n### 两个容易踩的坑\n\n**1. 表名、列名、排序方向不能直接用 `?`**\n\n`?` 只能替代「值」，不能替代标识符。要动态表名/列名，用白名单：\n\n```javascript\nconst allowed = ['name', 'age', 'created_at']\nconst col = allowed.includes(req.query.sort) ? req.query.sort : 'id'\npool.query(`SELECT * FROM user ORDER BY ${col} LIMIT ?`, [limit])\n```\n\n（mysql 库可用 `??` 做标识符转义，但白名单仍然更稳。）\n\n**2. 批量插入别自己拼 `(?,?), (?,?)`**\n\n用 `pool.query('INSERT INTO t (a,b) VALUES ?', [rows])`（mysql 库二维数组写法），或用循环里的 `execute` 逐条，别手拼字符串。\n\n\n\n---",
+   "image": "media/2026/12/Q-20261206-135359-9efe.png",
+   "source": "fish-api",
+   "channel": "legacy-fish",
+   "sourceFile": "D:\\大肥鱼\\MyDSH\\大肥鱼\\开拓者\\答疑\\2026年12月06日\\编程\\Q-20261206-135359-9efe.md",
+   "status": "archived"
+  }
+ ]
+}
