@@ -538,7 +538,11 @@ const rebaseHtml = (html, sourceDir) => html.replace(/\b(src|href)="([^"]+)"/g, 
 
   /* 指向 .md/.sql 的链接一律进阅读页，不直接打开源文件 */
   if (attr === "href" && /\.(md|sql)$/i.test(decoded)) {
-    return `href="view.html?v=${BUILD_ID}#doc=${encodeURIComponent(docSlug)}"`;
+    /* 2026-12-08 主人要求：指向 .md/.sql 的链接改成 GitHub 完整地址（GitHub 会渲染 md），
+       截断到「内容文件夹」，不再走 view.html 阅读页。 */
+    const relBase = path.relative("D:/GitHub/my_web", target).split(path.sep).join("/");
+    const ghUrl = "https://github.com/goldenFlowerAndDust/my_web/blob/main/" + relBase.split("/").map(encodeURIComponent).join("/");
+    return `href="${ghUrl}"`;
   }
 
   let relative;

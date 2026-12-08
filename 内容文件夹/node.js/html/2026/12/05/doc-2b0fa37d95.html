@@ -13,7 +13,7 @@
 </head>
 <body class="reader-page">
 <header class="topbar">
-  <a class="topbar-back" href="../../../index.html?v=06a173914c">← 目录</a>
+  <a class="topbar-back" href="../../../index.html?v=db88944d30">← 目录</a>
   <span class="topbar-title">Node.js 笔记</span>
   <div class="topbar-actions">
     <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
@@ -25,10 +25,10 @@
     <header class="doc-head">
       <span class="card-tag">第四次作业</span>
       <h1>第四次作业 · 问题记录</h1>
-      <div class="doc-meta">数据来源：作业/第四次作业/问题记录.md · 创建 2026-12-05 · 更新于 2026-12-06 09:53</div>
+      <div class="doc-meta">数据来源：作业/第四次作业/问题记录.md · 创建 2026-12-05 · 更新于 2026-12-08 08:10</div>
     </header>
     <article class="doc"><blockquote><p>项目根：<code>D:\GitHub\my_web\内容文件夹\node.js\作业\第四次作业</code><br>记录规则：这个项目以后每次提问都追加到本文件；写清「问题 → 怎么会这样 → 解决办法」。<br>代码文件默认只分析、不修改；除非明确要求改代码。<br>文档分工：</p>
-<ul><li>本文件：问题流水账，记录现象、根因、排查过程；</li><li><a href="view.html?v=1796686357870#doc=%E4%BD%9C%E4%B8%9A%2F%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A%2F%E4%BB%8E%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A%E5%BC%80%E5%A7%8B-MySQL%E8%BF%9E%E6%8E%A5%E6%B1%A0%E7%9F%A5%E8%AF%86%E6%80%BB%E8%A7%88">从第四次作业开始-MySQL连接池知识总览.md</a>：连接池、连接生命周期、ESM/async 基础；</li><li><a href="view.html?v=1796686357870#doc=%E4%BD%9C%E4%B8%9A%2F%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A%2FMySQL%E5%8F%82%E6%95%B0%E5%8C%96%E6%9F%A5%E8%AF%A2%E4%B8%8ESQL%E6%B3%A8%E5%85%A5">MySQL参数化查询与SQL注入.md</a>：SQL 注入、<code>?</code> / <code>:name</code>、execute/query。</li></ul>
+<ul><li>本文件：问题流水账，记录现象、根因、排查过程；</li><li><a href="https://github.com/goldenFlowerAndDust/my_web/blob/main/%E5%86%85%E5%AE%B9%E6%96%87%E4%BB%B6%E5%A4%B9/node.js/%E4%BD%9C%E4%B8%9A/%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A/%E4%BB%8E%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A%E5%BC%80%E5%A7%8B-MySQL%E8%BF%9E%E6%8E%A5%E6%B1%A0%E7%9F%A5%E8%AF%86%E6%80%BB%E8%A7%88.md">从第四次作业开始-MySQL连接池知识总览.md</a>：连接池、连接生命周期、ESM/async 基础；</li><li><a href="https://github.com/goldenFlowerAndDust/my_web/blob/main/%E5%86%85%E5%AE%B9%E6%96%87%E4%BB%B6%E5%A4%B9/node.js/%E4%BD%9C%E4%B8%9A/%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A/MySQL%E5%8F%82%E6%95%B0%E5%8C%96%E6%9F%A5%E8%AF%A2%E4%B8%8ESQL%E6%B3%A8%E5%85%A5.md">MySQL参数化查询与SQL注入.md</a>：SQL 注入、<code>?</code> / <code>:name</code>、execute/query。</li></ul>
 <p>更新规则：这个项目每次提问，按主题更新对应知识文档 + 本文件；本文件记过程，知识文档记概念和正确写法。</p></blockquote>
 <hr>
 <h2 id="sec-1">2026-12-05 · 连接池练习运行报错</h2>
@@ -3849,7 +3849,1016 @@ UPDATE students SET age = 20 WHERE class_name = '软件三班';</code></pre>
 <blockquote><p><code>.mjs</code> 不是 import 的开关，而是“这个文件按 ESM 解析”的标记；<code>.js</code> 也能用 import，但要有 <code>&quot;type&quot;: &quot;module&quot;</code>。</p></blockquote>
 <h3 id="sec-545">状态</h3>
 <p>只新增/修改文档，未改代码和数据库。</p>
-<p>更新：2026-12-06</p></article>
+<p>更新：2026-12-06</p>
+<hr>
+<h2 id="sec-546">2026-12-08 · mysql2 没有 queryOne()</h2>
+<h3 id="sec-547">结论</h3>
+<p><code>mysql2</code> / <code>mysql2/promise</code> <strong>没有</strong> <code>queryOne()</code>。</p>
+<p>只有：</p>
+<pre><code class="language-js">const [rows, fields] = await conn.query(sql, params)
+const [rows, fields] = await conn.execute(sql, params)</code></pre>
+<p>返回的 <code>rows</code> 永远是数组。</p>
+<p>单行：</p>
+<pre><code class="language-js">const [rows] = await conn.query(
+  'SELECT * FROM students WHERE id = ? LIMIT 1',
+  [id]
+)
+
+const student = rows[0] ?? null</code></pre>
+<p>可以自己封装：</p>
+<pre><code class="language-js">async function queryOne(conn, sql, params) {
+  const [rows] = await conn.query(sql, params)
+  return rows[0] ?? null
+}</code></pre>
+<h3 id="sec-548">注意</h3>
+<ul><li><code>findOne</code>、<code>first</code>、<code>getOne</code> 是 ORM/查询构造器的名字，不是 mysql2；</li><li>原生 mysql2 只有 <code>query</code> / <code>execute</code>；</li><li>单行查询加 <code>LIMIT 1</code>；</li><li>没有行时 <code>rows[0]</code> 是 <code>undefined</code>，用 <code>?? null</code> 更明确。</li></ul>
+<h3 id="sec-549">一句话</h3>
+<blockquote><p>mysql2 没有 <code>queryOne()</code>；查完取 <code>rows[0]</code>，或自己封装一个。</p></blockquote>
+<h3 id="sec-550">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-08</p>
+<hr>
+<h2 id="sec-551">2026-12-08 · SELECT 返回几行，有 rowCount 吗</h2>
+<h3 id="sec-552">结论</h3>
+<p><code>rows</code> 是数组，直接：</p>
+<pre><code class="language-js">const [rows] = await conn.query(
+  'SELECT * FROM students WHERE age = ?',
+  [20]
+)
+
+console.log(rows.length)</code></pre>
+<p><code>rows.length</code> 就是本次 SELECT 返回的行数。</p>
+<h3 id="sec-553">没有 rowCount 属性</h3>
+<p>mysql2 的 SELECT 结果是：</p>
+<pre><code class="language-js">[rows, fields]</code></pre>
+<ul><li><code>rows</code>：数据行数组；</li><li><code>fields</code>：列信息数组；</li><li>没有 <code>rowCount</code>；</li><li><code>fields.length</code> 是列数，不是行数。</li></ul>
+<h3 id="sec-554">和 DML 区分</h3>
+<table><thead><tr><th>操作</th><th>行数看什么</th></tr></thead><tbody><tr><td>SELECT</td><td><code>rows.length</code></td></tr><tr><td>INSERT / UPDATE / DELETE</td><td><code>result.affectedRows</code></td></tr></tbody></table>
+<p>不能拿 <code>affectedRows</code> 看 SELECT。</p>
+<h3 id="sec-555">想查总数</h3>
+<p>不要把所有行查出来再 <code>.length</code>：</p>
+<pre><code class="language-js">const [result] = await conn.query(
+  'SELECT COUNT(*) AS total FROM students WHERE age = ?',
+  [20]
+)
+
+console.log(result[0].total)</code></pre>
+<p>注意：</p>
+<ul><li><code>result.length</code> 是 1（COUNT 返回一行）；</li><li>数量在 <code>result[0].total</code>；</li><li>必要时 <code>Number(result[0].total)</code>。</li></ul>
+<h3 id="sec-556"><code>LIMIT</code> 的影响</h3>
+<pre><code class="language-js">SELECT * FROM students LIMIT 10</code></pre>
+<p><code>rows.length</code> 最多是 10，不是表的总行数。</p>
+<h3 id="sec-557">一句话</h3>
+<blockquote><p>SELECT 的行数是 <code>rows.length</code>；没有 <code>rowCount</code>；总数用 <code>COUNT(*)</code>，DML 才看 <code>affectedRows</code>。</p></blockquote>
+<h3 id="sec-558">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-08</p>
+<hr>
+<h2 id="sec-559">2026-12-08 · 块级作用域可以重名，但别遮蔽到混</h2>
+<h3 id="sec-560">结论</h3>
+<p>对，<code>const</code> / <code>let</code> 是块级作用域：</p>
+<ul><li>同一个作用域不能重名；</li><li>内层函数/块可以重新声明；</li><li>外层变量会被“遮住”（shadowing）。</li></ul>
+<p>所以不用为了重名一直换英文。</p>
+<pre><code class="language-js">const rows = [{ id: 1 }]
+
+function select() {
+  const [rows] = await conn.query('SELECT * FROM students')
+
+  console.log(rows)    <span class="code-comment">// 函数内的</span>
+  console.log(rows[0])
+}</code></pre>
+<p><code>try</code>、<code>if</code>、<code>for</code>、函数体都是块。</p>
+<h3 id="sec-561">但当前 select() 有个混用</h3>
+<pre><code class="language-js">async function select() {
+  const [row] = await conn.query('SELECT * FROM students')
+
+  console.log('查询全部行\n', rows, '\n共' + row.length, '条数据')
+  console.log('查询单行-目前第一行\n', rows[0])
+}</code></pre>
+<ul><li><code>row</code>：函数内新查的数组；</li><li><code>rows</code>：外层之前的查询结果；</li><li>计数用 <code>row.length</code>，内容打印外层 <code>rows</code>。</li></ul>
+<p>虽然能跑，但语义混了。</p>
+<p>正确：</p>
+<pre><code class="language-js">async function select() {
+  const [rows] = await conn.query('SELECT * FROM students')
+
+  console.log('查询全部行\n', rows, '\n共' + rows.length, '条数据')
+  console.log('查询单行-目前第一行\n', rows[0])
+}</code></pre>
+<h3 id="sec-562">建议</h3>
+<ul><li>内层变量语义化：<code>rows</code> 复数、<code>row</code> 单行；</li><li>遮蔽可以用，但别让外层和内层同名到分不清；</li><li>打印一下确认引用的是哪一层；</li><li>不要为了省名字把变量名搞得越来越长。</li></ul>
+<h3 id="sec-563">一句话</h3>
+<blockquote><p>块级作用域允许内层重名/遮蔽；能避免乱起名，但不要遮蔽到自己也分不清。</p></blockquote>
+<h3 id="sec-564">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-08</p>
+<hr>
+<h2 id="sec-565">2026-12-08 · 查询结果在回调哪个参数 / Promise 哪个位置</h2>
+<h3 id="sec-566">回调版</h3>
+<pre><code class="language-js">connection.query(
+  'SELECT * FROM students',
+  (err, results, fields) =&gt; {
+    if (err) throw err
+    console.log(results)
+  }
+)</code></pre>
+<p>顺序：</p>
+<pre><code class="language-text">(err, results, fields)
+ 1     2        3</code></pre>
+<p>查询结果在第二个参数 <code>results</code>。</p>
+<h3 id="sec-567">Promise 版</h3>
+<pre><code class="language-js">const [rows, fields] = await conn.query('SELECT * FROM students')</code></pre>
+<ul><li>第一个元素 <code>rows</code>：查询结果；</li><li>第二个元素 <code>fields</code>：列信息。</li></ul>
+<p>对应：</p>
+<pre><code class="language-text">results → rows
+fields  → fields</code></pre>
+<h3 id="sec-568">不写解构</h3>
+<pre><code class="language-js">const result = await conn.query('SELECT * FROM students')
+
+console.log(result[0]) <span class="code-comment">// rows</span>
+console.log(result[1]) <span class="code-comment">// fields</span></code></pre>
+<h3 id="sec-569">注意</h3>
+<ul><li>SELECT：<code>rows</code> 是数组；</li><li>INSERT/UPDATE/DELETE：第一个元素是 <code>ResultSetHeader</code>；</li><li><code>execute</code> 一样；</li><li>回调参数名可以自己取，位置不变。</li></ul>
+<h3 id="sec-570">一句话</h3>
+<blockquote><p>回调版看第二个参数 <code>results</code>；Promise 版看返回数组第一个元素 <code>rows</code>。</p></blockquote>
+<h3 id="sec-571">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-08</p>
+<hr>
+<h2 id="sec-572">2026-12-08 · results 和 fields 分别是什么</h2>
+<h3 id="sec-573">回调签名</h3>
+<pre><code class="language-js">connection.query(sql, (err, results, fields) =&gt; {
+  <span class="code-comment">// ...</span>
+})</code></pre>
+<h3 id="sec-574">results</h3>
+<ul><li>SELECT：数据行数组；</li><li>INSERT/UPDATE/DELETE：<code>ResultSetHeader</code>，不是行数组；</li><li>取数据看它。</li></ul>
+<h3 id="sec-575">fields</h3>
+<ul><li>列的定义/元数据；</li><li>不是列里的值；</li><li>每项包含列名、表名、类型等；</li><li><code>fields.length</code> 是列数；</li><li>SELECT 即使 0 行，fields 仍然描述列；</li><li>DML 时通常是 <code>undefined</code>。</li></ul>
+<h3 id="sec-576">例子</h3>
+<pre><code class="language-js">const [rows, fields] = await conn.query('SELECT * FROM students')
+
+console.log(rows)                       <span class="code-comment">// 数据</span>
+console.log(fields.map((f) =&gt; f.name))  <span class="code-comment">// 列名</span></code></pre>
+<p>空结果：</p>
+<pre><code class="language-sql">SELECT * FROM students WHERE 1 = 0</code></pre>
+<pre><code class="language-text">rows   → []
+fields → 列信息仍然存在</code></pre>
+<h3 id="sec-577">区分</h3>
+<table><thead><tr><th></th><th>results / rows</th><th>fields</th></tr></thead><tbody><tr><td>是什么</td><td>数据</td><td>列元数据</td></tr><tr><td>行数</td><td><code>rows.length</code></td><td>不适用</td></tr><tr><td>列数</td><td>不适用</td><td><code>fields.length</code></td></tr><tr><td>DML</td><td><code>ResultSetHeader</code></td><td>通常 undefined</td></tr></tbody></table>
+<h3 id="sec-578">一句话</h3>
+<blockquote><p><code>results</code> 是数据；<code>fields</code> 是列的说明书，不是列的值。</p></blockquote>
+<h3 id="sec-579">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-08</p>
+<hr>
+<h2 id="sec-580">2026-12-08 · 获取所有字段名</h2>
+<h3 id="sec-581">结论</h3>
+<p>不要解析 SQL，也不要找第一个反引号。  查询结果的 <code>fields</code> 已经是列信息：</p>
+<pre><code class="language-js">const [rows, fields] = await conn.query('SELECT * FROM students')
+
+const names = fields.map((f) =&gt; f.name)</code></pre>
+<h3 id="sec-582">别名与原名</h3>
+<table><thead><tr><th>属性</th><th>含义</th></tr></thead><tbody><tr><td><code>f.name</code></td><td>结果列名，可能是别名</td></tr><tr><td><code>f.orgName</code></td><td>表里的原始列名</td></tr></tbody></table>
+<pre><code class="language-sql">SELECT id AS 学号, name AS 姓名 FROM students</code></pre>
+<pre><code class="language-js">fields.map((f) =&gt; f.name)    <span class="code-comment">// ['学号', '姓名']</span>
+fields.map((f) =&gt; f.orgName) <span class="code-comment">// ['id', 'name']</span></code></pre>
+<h3 id="sec-583">只要字段名，不要数据</h3>
+<pre><code class="language-js">const [rows, fields] = await conn.query(
+  'SELECT * FROM students LIMIT 0'
+)
+
+console.log(fields.map((f) =&gt; f.name))</code></pre>
+<h3 id="sec-584">查表结构</h3>
+<pre><code class="language-js">const [cols] = await conn.query('SHOW COLUMNS FROM students')
+
+console.log(cols.map((c) =&gt; c.Field))</code></pre>
+<p><code>SHOW COLUMNS</code> / <code>DESCRIBE</code> 返回行：</p>
+<pre><code class="language-text">Field, Type, Null, Key, Default, Extra</code></pre>
+<p>或者：</p>
+<pre><code class="language-js">const [cols] = await conn.query(
+  `SELECT COLUMN_NAME
+   FROM information_schema.COLUMNS
+   WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?
+   ORDER BY ORDINAL_POSITION`,
+  [process.env.DB_NAME, 'students']
+)
+
+console.log(cols.map((c) =&gt; c.COLUMN_NAME))</code></pre>
+<h3 id="sec-585">一句话</h3>
+<blockquote><p>字段名用 <code>fields.map(f =&gt; f.name)</code>；表结构用 <code>SHOW COLUMNS</code> 或 <code>information_schema</code>；不要用正则/反引号硬解析 SQL。</p></blockquote>
+<h3 id="sec-586">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-08</p>
+<hr>
+<h2 id="sec-587">2026-12-08 · fields 打印出来连在一起</h2>
+<h3 id="sec-588">现象</h3>
+<p><code>console.log(fields)</code> 看到一堆对象属性连在一起，不像“键名”。</p>
+<h3 id="sec-589">原因</h3>
+<p><code>fields</code> 是对象数组：</p>
+<pre><code class="language-js">[
+  { name: 'id', orgName: 'id', type: 3, ... },
+  { name: 'students_id', orgName: 'students_id', ... },
+]</code></pre>
+<p><code>console.log</code> 打印的是整个对象，不是只打印 <code>name</code>。</p>
+<h3 id="sec-590">想看字段名</h3>
+<pre><code class="language-js">console.log(fields.map((f) =&gt; f.name))</code></pre>
+<p>输出：</p>
+<pre><code class="language-js">['id', 'students_id', 'name', ...]</code></pre>
+<p>想一行：</p>
+<pre><code class="language-js">console.log(fields.map((f) =&gt; f.name).join(', '))</code></pre>
+<h3 id="sec-591">想看更多</h3>
+<pre><code class="language-js">console.table(
+  fields.map((f) =&gt; ({
+    name: f.name,
+    orgName: f.orgName,
+    type: f.type,
+    length: f.length,
+  }))
+)</code></pre>
+<h3 id="sec-592">一句话</h3>
+<blockquote><p><code>fields</code> 是对象数组；<code>.name</code> 取字段名，<code>map</code> 出来再看，别直接盯整个对象。</p></blockquote>
+<h3 id="sec-593">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-08</p>
+<hr>
+<h2 id="sec-594">2026-12-08 · createConnection 和 createPool 谁才是“创建连接”</h2>
+<h3 id="sec-595">结论</h3>
+<p>记反了：</p>
+<ul><li><code>createConnection</code>：创建<strong>单个数据库连接</strong>；</li><li><code>createPool</code>：创建<strong>连接池</strong>；</li><li><code>pool.getConnection</code>：从池里借一根连接；</li><li><code>pool.query</code>：在池上直接查询（自动借还）。</li></ul>
+<h3 id="sec-596">题目问法</h3>
+<table><thead><tr><th>题目问</th><th>答案</th></tr></thead><tbody><tr><td>创建数据库连接的方法</td><td><code>createConnection</code></td></tr><tr><td>创建连接池的方法</td><td><code>createPool</code></td></tr><tr><td>从连接池获取连接</td><td><code>getConnection</code></td></tr><tr><td>使用池执行查询</td><td><code>pool.query</code></td></tr></tbody></table>
+<h3 id="sec-597">代码</h3>
+<pre><code class="language-js">import mysql from 'mysql2/promise'
+
+<span class="code-comment">// 单连接</span>
+const conn = await mysql.createConnection({...})
+const [rows] = await conn.query('SELECT ...')
+await conn.end()</code></pre>
+<pre><code class="language-js"><span class="code-comment">// 池</span>
+const pool = mysql.createPool({...})
+const [rows] = await pool.query('SELECT ...')
+await pool.end()</code></pre>
+<h3 id="sec-598">注意</h3>
+<ul><li><code>createConnection</code> 也能直接查询，但不是池；</li><li><code>createPool</code> 是池管理器，连接是惰性建立的；</li><li>项目用 <code>createPool</code>，不代表“创建数据库连接”的答案就是 <code>createPool</code>；</li><li>两个都创建“到数据库的连接能力”，但粒度不同。</li></ul>
+<h3 id="sec-599">一句话</h3>
+<blockquote><p>题目问“创建数据库连接”答 <code>createConnection</code>；问“创建连接池”答 <code>createPool</code>；问“从池取连接”答 <code>getConnection</code>。</p></blockquote>
+<h3 id="sec-600">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-08</p>
+<hr>
+<h2 id="sec-601">2026-12-08 · 在连接池模块里加 createConnection 出错</h2>
+<h3 id="sec-602">当前写法</h3>
+<pre><code class="language-js">const newPool = mysql2.createConnection({
+    host: 'location',
+    user: 'root',
+    password: process.env.DB_PASSWORD ?? '',
+    post: process.env.DB_PASSWORD,
+    database:'student_app'
+})
+
+export default connection
+export {newPool as connection}</code></pre>
+<h3 id="sec-603">问题</h3>
+<h4>1. host 不是 'location'</h4>
+<p><code>location</code> 不是数据库地址。</p>
+<p>应该是：</p>
+<pre><code class="language-js">host: '127.0.0.1'</code></pre>
+<p>或 <code>.env</code> 的 <code>DB_HOST</code>。</p>
+<p>否则会 <code>ENOTFOUND location</code> / <code>getaddrinfo</code>。</p>
+<h4>2. <code>post</code> 写错，应该是 <code>port</code></h4>
+<pre><code class="language-js">post: process.env.DB_PASSWORD</code></pre>
+<ul><li>键名是 <code>port</code>，不是 <code>post</code>；</li><li>值应该是端口，不是密码；</li><li>mysql2 会警告：</li></ul>
+<pre><code class="language-text">Ignoring invalid configuration option passed to Connection: post</code></pre>
+<h4>3. createConnection 没有 await</h4>
+<p><code>mysql2/promise</code> 的 <code>createConnection()</code> 返回 Promise。</p>
+<pre><code class="language-js">const newPool = mysql2.createConnection({...})</code></pre>
+<p><code>newPool</code> 是 Promise，不是连接对象。</p>
+<p>如果拿它 <code>.query()</code>：</p>
+<pre><code class="language-text">newPool.query is not a function</code></pre>
+<p>正确：</p>
+<pre><code class="language-js">const otherConn = await mysql2.createConnection({...})</code></pre>
+<h4>4. 导出名冲突/混淆</h4>
+<pre><code class="language-js">export default connection
+export {newPool as connection}</code></pre>
+<ul><li>默认导出：池；</li><li>具名导出 <code>connection</code>：Promise；</li><li>同名 <code>connection</code> 很容易让人以为都是池。</li></ul>
+<p>正确命名：</p>
+<pre><code class="language-js">export default connection
+export { otherConn }</code></pre>
+<h4>5. 同账号不代表一定能连库</h4>
+<p>同账号可以切库，但前提：</p>
+<ul><li>库存在；</li><li>账号有权限；</li><li>host/port/密码正确。</li></ul>
+<p>不是“同账号就必然成功”。</p>
+<h3 id="sec-604">正确写法</h3>
+<pre><code class="language-js">const otherConn = await mysql2.createConnection({
+  host: process.env.DB_HOST || '127.0.0.1',
+  port: Number(process.env.DB_PORT) || 3306,
+  user: process.env.DB_USER || 'root',
+  password: process.env.DB_PASSWORD ?? '',
+  database: 'student_app',
+})
+
+export default connection
+export { otherConn }</code></pre>
+<p>如果不使用这根单连接，直接删掉，避免未处理的 Promise。</p>
+<h3 id="sec-605">一句话</h3>
+<blockquote><p>不是账号问题：<code>host</code> 写错、<code>post</code> 拼错、<code>createConnection</code> 没 await、导出名混了。</p></blockquote>
+<h3 id="sec-606">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-08</p>
+<hr>
+<h2 id="sec-607">2026-12-08 · createConnection 没有 getConnection</h2>
+<h3 id="sec-608">现象</h3>
+<pre><code class="language-js">const otherConn = await mysql2.createConnection({...})
+
+export { otherConn }</code></pre>
+<pre><code class="language-js">import { otherConn as newPool } from './...mjs'
+
+const [rows] = await newPool.getConnection('select * from students')</code></pre>
+<p>报：</p>
+<pre><code class="language-text">newPool.getConnection is not a function</code></pre>
+<h3 id="sec-609">原因</h3>
+<p><code>createConnection()</code> 返回的是<strong>单连接 <code>Connection</code></strong>，不是池。</p>
+<table><thead><tr><th>对象</th><th>方法</th></tr></thead><tbody><tr><td><code>Connection</code>（createConnection）</td><td><code>query</code>、<code>execute</code>、<code>end</code></td></tr><tr><td><code>Pool</code>（createPool）</td><td><code>query</code>、<code>execute</code>、<code>getConnection</code>、<code>end</code></td></tr><tr><td><code>PoolConnection</code>（pool.getConnection）</td><td><code>query</code>、<code>execute</code>、<code>release</code></td></tr></tbody></table>
+<p>单连接没有 <code>getConnection()</code>。</p>
+<h3 id="sec-610">正确写法</h3>
+<pre><code class="language-js">const otherConn = await mysql2.createConnection({...})
+
+try {
+  const [rows] = await otherConn.query('SELECT * FROM students')
+  console.log(rows)
+} finally {
+  await otherConn.end()
+}</code></pre>
+<p>不要叫 <code>newPool</code>，它就是一根连接：</p>
+<pre><code class="language-js">import { otherConn } from './...mjs'
+
+const [rows] = await otherConn.query('SELECT * FROM students')</code></pre>
+<p>要关闭：</p>
+<pre><code class="language-js">await otherConn.end()</code></pre>
+<h3 id="sec-611">如果真想要池</h3>
+<p>用 <code>createPool</code>：</p>
+<pre><code class="language-js">const otherPool = mysql2.createPool({
+  database: 'new_student_app',
+  <span class="code-comment">// ...</span>
+})
+
+const conn = await otherPool.getConnection()
+try {
+  const [rows] = await conn.query('SELECT ...')
+} finally {
+  conn.release()
+}
+
+await otherPool.end()</code></pre>
+<h3 id="sec-612">一句话</h3>
+<blockquote><p><code>createConnection</code> 返回单连接，直接 <code>query</code>；<code>getConnection</code> 是 <code>createPool</code> 的池才有的方法。</p></blockquote>
+<h3 id="sec-613">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-08</p>
+<hr>
+<h2 id="sec-614">2026-12-08 · 一个模块导出两个数据库连接是否冗余</h2>
+<h3 id="sec-615">结论</h3>
+<p>技术上可以：</p>
+<pre><code class="language-js">export default studentPool
+export { otherConn }</code></pre>
+<p>但同一个文件塞两个数据库，通常是<strong>组织冗余</strong>，不是语法问题。</p>
+<h3 id="sec-616">同一台 MySQL、同一个账号</h3>
+<p>优先一个池 + 全限定表名：</p>
+<pre><code class="language-sql">SELECT * FROM student_app.students;
+SELECT * FROM new_student_app.students;</code></pre>
+<p><code>database</code> 只决定默认库；全限定名能跨库。  这样不需要第二个池/连接。</p>
+<h3 id="sec-617">不同数据库/账号/主机</h3>
+<p>分开建池，按模块放：</p>
+<pre><code class="language-text">db/
+├─ index.mjs
+├─ studentPool.mjs
+└─ otherPool.mjs</code></pre>
+<pre><code class="language-js"><span class="code-comment">// db/index.mjs</span>
+export { default as studentPool } from './studentPool.mjs'
+export { default as otherPool } from './otherPool.mjs'</code></pre>
+<h3 id="sec-618">不要靠 USE 切库</h3>
+<pre><code class="language-js">pool.query('USE new_student_app')</code></pre>
+<p>池里下一次查询可能换连接，不能保证还在这个库。</p>
+<h3 id="sec-619">单连接 vs 池</h3>
+<ul><li>临时看另一个库：<code>createConnection</code> + <code>query</code> + <code>end</code>；</li><li>长期用另一个库：单独 <code>createPool</code>；</li><li>同服务器同账号：一个池 + 全限定名最省。</li></ul>
+<h3 id="sec-620">一句话</h3>
+<blockquote><p>能导出多个接口，但两个库塞一个文件通常冗余；同服务器同账号用一个池 + 全限定名，长期独立库再拆模块建池。</p></blockquote>
+<h3 id="sec-621">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-08</p>
+<hr>
+<h2 id="sec-622">2026-12-08 · Promise 版 SELECT 的 rows 是数组还是对象</h2>
+<h3 id="sec-623">结论</h3>
+<p>SELECT 的 <code>rows</code> <strong>永远是数组</strong>，不是单个对象。</p>
+<pre><code class="language-js">const [rows, fields] = await conn.query('SELECT * FROM students')
+
+console.log(rows) <span class="code-comment">// 数组</span></code></pre>
+<p>0 行：</p>
+<pre><code class="language-js">[]</code></pre>
+<p>1 行：</p>
+<pre><code class="language-js">[{ id: 5, name: '张三', ... }]</code></pre>
+<p>多行：</p>
+<pre><code class="language-js">[{ id: 5, ... }, { id: 6, ... }]</code></pre>
+<p>第一行对象：</p>
+<pre><code class="language-js">const row = rows[0]</code></pre>
+<h3 id="sec-624">注意</h3>
+<ul><li><code>rows</code> 是数组；</li><li><code>rows[0]</code> 才是行对象；</li><li>0 行时 <code>rows[0]</code> 是 <code>undefined</code>；</li><li>INSERT/UPDATE/DELETE 第一个元素是 <code>ResultSetHeader</code> 对象；</li><li><code>queryOne</code> / <code>findOne</code> 返回对象是封装/ORM 行为，不是 mysql2 原生。</li></ul>
+<h3 id="sec-625">一句话</h3>
+<blockquote><p>Promise 版 SELECT 的 <code>rows</code> 还是数组；要单行取 <code>rows[0]</code>，数组本身不是对象。</p></blockquote>
+<h3 id="sec-626">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-08</p>
+<hr>
+<h2 id="sec-627">2026-12-08 · typeof rows 为什么是 object</h2>
+<h3 id="sec-628">原因</h3>
+<p>JS 的 <code>typeof</code> 不区分数组：</p>
+<pre><code class="language-js">typeof []    <span class="code-comment">// 'object'</span>
+typeof {}    <span class="code-comment">// 'object'</span>
+typeof null  <span class="code-comment">// 'object'</span></code></pre>
+<p>数组本身也是对象，所以：</p>
+<pre><code class="language-js">typeof rows === 'object'</code></pre>
+<p>是正常的。</p>
+<h3 id="sec-629">判断数组</h3>
+<pre><code class="language-js">Array.isArray(rows) <span class="code-comment">// true</span></code></pre>
+<p>其他方式：</p>
+<pre><code class="language-js">rows instanceof Array
+Object.prototype.toString.call(rows) <span class="code-comment">// '[object Array]'</span>
+rows.constructor.name               <span class="code-comment">// 'Array'</span></code></pre>
+<h3 id="sec-630">注意</h3>
+<ul><li><code>typeof rows === 'object'</code> 不代表它不是数组；</li><li><code>Array.isArray(rows)</code> 才可靠；</li><li><code>typeof null === 'object'</code>，不要只靠 typeof；</li><li>能正常用 <code>rows.length</code> / <code>rows[0]</code>，说明它是数组。</li></ul>
+<h3 id="sec-631">一句话</h3>
+<blockquote><p>JS 里数组的 <code>typeof</code> 也是 <code>'object'</code>；判断数组用 <code>Array.isArray(rows)</code>。</p></blockquote>
+<h3 id="sec-632">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-08</p>
+<hr>
+<h2 id="sec-633">2026-12-08 · typeof 能识别什么</h2>
+<h3 id="sec-634">结论</h3>
+<p><code>typeof</code> 不是“只识别普通数据类型”，它识别：</p>
+<ul><li>原始类型：<code>string</code>、<code>number</code>、<code>boolean</code>、<code>undefined</code>、<code>bigint</code>、<code>symbol</code>；</li><li>函数：<code>function</code>；</li><li>其他对象：一律 <code>'object'</code>。</li></ul>
+<pre><code class="language-js">typeof 'a'        <span class="code-comment">// string</span>
+typeof 1          <span class="code-comment">// number</span>
+typeof true       <span class="code-comment">// boolean</span>
+typeof undefined  <span class="code-comment">// undefined</span>
+typeof 1n         <span class="code-comment">// bigint</span>
+typeof Symbol()   <span class="code-comment">// symbol</span>
+typeof function(){} <span class="code-comment">// function</span>
+
+typeof []         <span class="code-comment">// object</span>
+typeof {}         <span class="code-comment">// object</span>
+typeof new Date() <span class="code-comment">// object</span>
+typeof /a/        <span class="code-comment">// object</span>
+typeof new Map()  <span class="code-comment">// object</span>
+typeof null       <span class="code-comment">// object（历史遗留）</span></code></pre>
+<h3 id="sec-635">细分对象</h3>
+<pre><code class="language-js">Array.isArray([])                    <span class="code-comment">// true</span>
+[] instanceof Array                  <span class="code-comment">// true</span>
+Object.prototype.toString.call([])   <span class="code-comment">// '[object Array]'</span>
+new Date() instanceof Date           <span class="code-comment">// true</span>
+Object.prototype.toString.call(null) <span class="code-comment">// '[object Null]'</span></code></pre>
+<h3 id="sec-636">一句话</h3>
+<blockquote><p><code>typeof</code> 只适合看原始类型/函数；数组、对象、Date、Map、null 都是 <code>'object'</code>，细分用 <code>Array.isArray</code> / <code>instanceof</code> / <code>Object.prototype.toString</code>。</p></blockquote>
+<h3 id="sec-637">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-08</p>
+<hr>
+<h2 id="sec-638">2026-12-08 · 监听 MySQL 连接成功</h2>
+<h3 id="sec-639">池</h3>
+<pre><code class="language-js">const pool = mysql2.createPool({...})
+
+pool.on('connection', (conn) =&gt; {
+  console.log('新连接建立', conn.threadId)
+})</code></pre>
+<p><code>connection</code> 事件在池<strong>新建物理连接</strong>时触发。</p>
+<p>其他事件：</p>
+<table><thead><tr><th>事件</th><th>触发</th></tr></thead><tbody><tr><td><code>connection</code></td><td>新建连接</td></tr><tr><td><code>acquire</code></td><td>借出连接</td></tr><tr><td><code>release</code></td><td>归还连接</td></tr><tr><td><code>enqueue</code></td><td>池满排队</td></tr></tbody></table>
+<p>注意：</p>
+<ul><li>池惰性，第一次查询才建连接；</li><li>事件要在第一次查询前注册；</li><li>已有连接复用，不再触发 <code>connection</code>；</li><li>每次借出用 <code>acquire</code>。</li></ul>
+<h3 id="sec-640">最可靠的验证</h3>
+<pre><code class="language-js">await pool.query('SELECT 1 AS ok')</code></pre>
+<h3 id="sec-641">单连接</h3>
+<p>Promise：</p>
+<pre><code class="language-js">const conn = await mysql2.createConnection({...})
+console.log('连接成功', conn.threadId)</code></pre>
+<p>回调：</p>
+<pre><code class="language-js">const conn = mysql2.createConnection({...})
+
+conn.connect((err) =&gt; {
+  if (err) throw err
+  console.log('连接成功', conn.threadId)
+})</code></pre>
+<h3 id="sec-642">一句话</h3>
+<blockquote><p>监听池新建连接用 <code>pool.on('connection', ...)</code>；确认能用直接 <code>await pool.query('SELECT 1')</code>；单连接用 await 或 <code>connect</code> 回调。</p></blockquote>
+<h3 id="sec-643">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-08</p>
+<hr>
+<h2 id="sec-644">2026-12-08 · Promise 版池有没有事件</h2>
+<h3 id="sec-645">结论</h3>
+<p>有。</p>
+<p><code>mysql2/promise</code> 的 <code>PromisePool</code> 也支持：</p>
+<ul><li><code>connection</code></li><li><code>acquire</code></li><li><code>release</code></li><li><code>enqueue</code></li></ul>
+<pre><code class="language-js">import mysql2 from 'mysql2/promise'
+
+const pool = mysql2.createPool({...})
+
+pool.on('connection', (conn) =&gt; {
+  console.log('新连接', conn.threadId)
+})</code></pre>
+<p>Promise 只改变查询写法：</p>
+<pre><code class="language-js">const [rows] = await pool.query(...)</code></pre>
+<p>不会让池失去事件。</p>
+<h3 id="sec-646">单连接</h3>
+<p>Promise 单连接不需要 <code>connect</code> 事件：</p>
+<pre><code class="language-js">const conn = await mysql2.createConnection({...})</code></pre>
+<p><code>await</code> 成功就是连接成功。</p>
+<h3 id="sec-647">一句话</h3>
+<blockquote><p>Promise 版池照样有 <code>connection/acquire/release/enqueue</code> 事件；只是查询用 await，不用回调。</p></blockquote>
+<h3 id="sec-648">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-08</p>
+<hr>
+<h2 id="sec-649">2026-12-08 · 池和事件怎么放，怎么命名</h2>
+<h3 id="sec-650">当前瓶颈</h3>
+<pre><code class="language-js">async function connPool(user) {
+  const connection = mysql2.createPool({...})
+
+  await user.on('connection', ...)
+
+  return connection
+}
+
+export default connPool</code></pre>
+<p>问题：</p>
+<ol><li>默认导出的是<strong>函数</strong>，不是池；</li><li>主文件 <code>pool.getConnection()</code> 拿到的是函数，报 <code>pool.getConnection is not a function</code>；</li><li>事件挂在参数 <code>user</code> 上，不是新建的 <code>connection</code>；</li><li><code>pool.on()</code> 是同步注册，不需要 <code>await</code>；</li><li><code>connection</code> 这个名字既像池又像连接，容易混。</li></ol>
+<h3 id="sec-651">推荐：同模块，直接导池</h3>
+<pre><code class="language-js">const pool = mysql2.createPool({...})
+
+pool.on('connection', (conn) =&gt; console.log('新连接', conn.threadId))
+pool.on('acquire', (conn) =&gt; console.log('借出', conn.threadId))
+pool.on('release', (conn) =&gt; console.log('归还', conn.threadId))
+pool.on('enqueue', () =&gt; console.log('池满排队'))
+
+export default pool</code></pre>
+<p>主文件：</p>
+<pre><code class="language-js">import pool from './pool.mjs'
+
+const conn = await pool.getConnection()</code></pre>
+<h3 id="sec-652">工厂方式</h3>
+<pre><code class="language-js">function createPool(options) {
+  const pool = mysql2.createPool(options)
+
+  pool.on('connection', (conn) =&gt; console.log('新连接', conn.threadId))
+
+  return pool
+}
+
+export default createPool</code></pre>
+<pre><code class="language-js">const pool = createPool({...})</code></pre>
+<h3 id="sec-653">独立 API</h3>
+<pre><code class="language-js">export function attachPoolEvents(pool) {
+  pool.on('connection', ...)
+  pool.on('acquire', ...)
+  pool.on('release', ...)
+  pool.on('enqueue', ...)
+}</code></pre>
+<p>由调用方 <code>attachPoolEvents(pool)</code>。</p>
+<h3 id="sec-654">命名</h3>
+<table><thead><tr><th>名字</th><th>用途</th></tr></thead><tbody><tr><td><code>pool</code></td><td>连接池</td></tr><tr><td><code>conn</code></td><td>借出的连接</td></tr><tr><td><code>otherConn</code></td><td>createConnection 的单连接</td></tr><tr><td><code>createPool</code></td><td>工厂函数</td></tr><tr><td><code>options</code></td><td>配置</td></tr></tbody></table>
+<p>不要：</p>
+<ul><li><code>connection</code> 同时表示池和连接；</li><li><code>user</code> 当池参数；</li><li><code>newPool</code> 当单连接。</li></ul>
+<h3 id="sec-655">一句话</h3>
+<blockquote><p>单池应用把事件和池放同一模块，直接 <code>export default pool</code>；多池用工厂返回池；想复用日志再拆 <code>attachPoolEvents</code>；不要把池命名成 connection。</p></blockquote>
+<h3 id="sec-656">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-08</p>
+<hr>
+<h2 id="sec-657">2026-12-08 · 模块顶层建池/挂事件会不会像 Python 那样污染</h2>
+<h3 id="sec-658">结论</h3>
+<p>会执行模块顶层代码，这是模块级副作用；但不会污染全局命名空间。</p>
+<pre><code class="language-js">const pool = mysql2.createPool({...})
+pool.on('connection', ...)
+export default pool</code></pre>
+<ul><li>第一次 import 执行一次；</li><li>后续 import 走模块缓存，不会重复建池；</li><li><code>pool</code> 是模块作用域，不是 <code>globalThis.pool</code>；</li><li>监听器挂在池对象上；</li><li>池惰性，createPool 不会立刻连数据库。</li></ul>
+<h3 id="sec-659">和 Python 的相似点</h3>
+<p>Python <code>import module</code> 会执行模块顶层代码；Node ESM 也一样。</p>
+<p>区别：</p>
+<ul><li>ESM 导出是显式的；</li><li>没有 <code>from module import *</code> 把名字倒进全局；</li><li>模块作用域隔离。</li></ul>
+<h3 id="sec-660">如果不想有 import 副作用</h3>
+<p>用工厂：</p>
+<pre><code class="language-js">export function createPool(options) {
+  const pool = mysql2.createPool(options)
+  pool.on('connection', ...)
+  return pool
+}</code></pre>
+<p>由调用方决定何时创建。</p>
+<h3 id="sec-661">事件拆分</h3>
+<pre><code class="language-js">export function attachPoolEvents(pool) {
+  pool.on('connection', ...)
+  pool.on('acquire', ...)
+  return pool
+}</code></pre>
+<p>适合多池/测试，但调用方不能忘记调用。</p>
+<h3 id="sec-662">一句话</h3>
+<blockquote><p>顶层建池/挂事件是“模块级副作用”，不是全局污染；单池应用可以接受，想完全可控就用工厂。</p></blockquote>
+<h3 id="sec-663">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-08</p>
+<hr>
+<h2 id="sec-664">2026-12-08 · query 第二个参数是 callback 还是 values</h2>
+<h3 id="sec-665">结论</h3>
+<p>看有没有占位符：</p>
+<pre><code class="language-js"><span class="code-comment">// 没有占位符</span>
+connection.query('SELECT * FROM students', (err, results, fields) =&gt; {})</code></pre>
+<p>第二个参数是 callback。</p>
+<pre><code class="language-js"><span class="code-comment">// 有占位符</span>
+connection.query(
+  'SELECT * FROM students WHERE id = ?',
+  [5],
+  (err, results, fields) =&gt; {}
+)</code></pre>
+<p>第二个参数是 values，第三个才是 callback。</p>
+<h3 id="sec-666">Promise 版</h3>
+<p>没有 callback：</p>
+<pre><code class="language-js">const [rows, fields] = await conn.query(
+  'SELECT * FROM students WHERE id = ?',
+  [5]
+)</code></pre>
+<p>第二个参数是 values，结果通过 await 返回。</p>
+<h3 id="sec-667">所以</h3>
+<ul><li>题目说“第二个参数通常是 callback”：只在没有 values 时对；</li><li>有占位符时，第二个是 values；</li><li>Promise 版第二个永远是 values（如果有），没有 callback。</li></ul>
+<h3 id="sec-668">一句话</h3>
+<blockquote><p>回调版：<code>query(sql, callback)</code> 或 <code>query(sql, values, callback)</code>；Promise 版：<code>await query(sql, values)</code>。</p></blockquote>
+<h3 id="sec-669">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-08</p>
+<hr>
+<h2 id="sec-670">2026-12-08 · mysql 模块用 require 还是 import</h2>
+<h3 id="sec-671">结论</h3>
+<p><code>require</code> 是 <strong>CommonJS</strong> 的导入方式，不是 <code>conn</code> 专用的。</p>
+<ul><li><code>.js</code> 默认 CommonJS：<code>const mysql = require('mysql')</code></li><li><code>.mjs</code> 或 <code>&quot;type&quot;: &quot;module&quot;</code>：<code>import mysql from 'mysql'</code></li></ul>
+<p>这个项目是 <code>.mjs</code>，所以用 <code>import</code>，不能用 <code>require</code>（默认没有）。</p>
+<h3 id="sec-672">回调版 mysql/mysql2</h3>
+<p>CommonJS：</p>
+<pre><code class="language-js">const mysql = require('mysql2')
+
+const connection = mysql.createConnection({...})
+
+connection.query('SELECT * FROM students', (err, results, fields) =&gt; {})</code></pre>
+<p>ESM：</p>
+<pre><code class="language-js">import mysql from 'mysql2'
+
+const connection = mysql.createConnection({...})
+
+connection.query('SELECT * FROM students', (err, results, fields) =&gt; {})</code></pre>
+<h3 id="sec-673">Promise 版 mysql2</h3>
+<pre><code class="language-js">import mysql2 from 'mysql2/promise'
+
+const pool = mysql2.createPool({...})
+const conn = await pool.getConnection()</code></pre>
+<p><code>conn</code> 只是变量名，和 <code>require</code>/<code>import</code> 无关。</p>
+<h3 id="sec-674">不要混</h3>
+<pre><code class="language-js"><span class="code-comment">// .mjs 里默认没有 require</span>
+const mysql = require('mysql2/promise') <span class="code-comment">// 错</span></code></pre>
+<pre><code class="language-js"><span class="code-comment">// mysql2/promise 不是回调版</span>
+await conn.query('SELECT ...', (err, rows) =&gt; {}) <span class="code-comment">// 错</span></code></pre>
+<h3 id="sec-675">一句话</h3>
+<blockquote><p><code>require</code> 是 CommonJS；<code>import</code> 是 ESM。这个项目 <code>.mjs</code> 用 <code>import mysql2 from 'mysql2/promise'</code>；<code>conn</code> 只是变量名。</p></blockquote>
+<h3 id="sec-676">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-08</p>
+<hr>
+<h2 id="sec-677">2026-12-08 · 从池里取连接的方法</h2>
+<h3 id="sec-678">答案</h3>
+<p><code>pool.getConnection()</code>。</p>
+<p>回调版：</p>
+<pre><code class="language-js">pool.getConnection((err, conn) =&gt; {
+  if (err) throw err
+
+  conn.query('SELECT * FROM students', (err, results) =&gt; {
+    if (err) throw err
+    console.log(results)
+    conn.release()
+  })
+})</code></pre>
+<p>Promise 版：</p>
+<pre><code class="language-js">const conn = await pool.getConnection()
+
+try {
+  const [rows] = await conn.query('SELECT * FROM students')
+  console.log(rows)
+} finally {
+  conn.release()
+}</code></pre>
+<h3 id="sec-679">注意</h3>
+<ul><li>借了必须 <code>release()</code>；</li><li>普通查询可以直接 <code>pool.query()</code>，自动借还；</li><li><code>getConnection</code> 适合事务/会话；</li><li>连接用 <code>release</code>，池用 <code>end</code>。</li></ul>
+<h3 id="sec-680">一句话</h3>
+<blockquote><p>从连接池取连接用 <code>pool.getConnection()</code>；用完 <code>conn.release()</code>。</p></blockquote>
+<h3 id="sec-681">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-08</p>
+<hr>
+<h2 id="sec-682">2026-12-08 · 一根连接能并发多条 query 吗</h2>
+<h3 id="sec-683">题目</h3>
+<blockquote><p>一个连接对象可以同时并发执行多条 query 调用，并且结果一定按调用顺序返回。</p></blockquote>
+<h3 id="sec-684">结论</h3>
+<p><strong>错。</strong></p>
+<p>一根 MySQL 连接是串行的：</p>
+<pre><code class="language-text">query A → 等 A 结果 → query B</code></pre>
+<p>连续写：</p>
+<pre><code class="language-js">conn.query('SELECT ...')
+conn.query('SELECT ...')</code></pre>
+<p>只是把两条排进同一根连接的队列，不是并发。</p>
+<h3 id="sec-685">顺序</h3>
+<ul><li>同一根连接：通常按发出顺序返回；</li><li>池：多根连接可并发，顺序不保证；</li><li>不要依赖回调顺序当同步保证，重要流程用 <code>await</code>。</li></ul>
+<h3 id="sec-686">Promise 不是同步</h3>
+<pre><code class="language-js">console.log('A')
+const p = conn.query('SELECT ...')
+console.log('B')
+const [rows] = await p
+console.log('C')</code></pre>
+<p>输出：</p>
+<pre><code class="language-text">A
+B
+C</code></pre>
+<p><code>await</code> 只是暂停当前 async 函数，底层 I/O 仍是异步。</p>
+<h3 id="sec-687">一句话</h3>
+<blockquote><p>单连接不能真并发，只是排队；Promise 也不是同步；要顺序就 <code>await</code>，要并发就用池中不同连接。</p></blockquote>
+<h3 id="sec-688">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-08</p>
+<hr>
+<h2 id="sec-689">2026-12-08 · 用了 await 就是 Promise 吗</h2>
+<h3 id="sec-690">结论</h3>
+<p>不是。</p>
+<ul><li>Promise 是对象/状态；</li><li><code>await</code> 是等待 Promise/thenable 的语法；</li><li><code>await</code> 不会把回调 API 变成 Promise。</li></ul>
+<pre><code class="language-js">const p = pool.query('SELECT ...') <span class="code-comment">// Promise</span>
+const [rows] = await p             <span class="code-comment">// 等它</span></code></pre>
+<h3 id="sec-691">async 函数</h3>
+<pre><code class="language-js">async function f() {
+  return 1
+}
+
+f() <span class="code-comment">// Promise&lt;1&gt;</span></code></pre>
+<p><code>async</code> 函数一定返回 Promise，即使 return 普通值。</p>
+<h3 id="sec-692">回调版</h3>
+<pre><code class="language-js">connection.query('SELECT ...', (err, rows) =&gt; {})</code></pre>
+<p><code>query()</code> 返回 Query 对象，不是 Promise API。   <code>await</code> 它不保证等回调完成。</p>
+<p>要 await：</p>
+<ul><li>用 <code>mysql2/promise</code>；</li><li>或 <code>util.promisify</code>。</li></ul>
+<h3 id="sec-693">一句话</h3>
+<blockquote><p><code>await</code> 是等 Promise 的语法，不是 Promise 本身；回调版不会因为写了 await 就变成 Promise。</p></blockquote>
+<h3 id="sec-694">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-08</p>
+<hr>
+<h2 id="sec-695">2026-12-08 · await 等于同步吗，同步异步要分文件吗</h2>
+<h3 id="sec-696">结论</h3>
+<ul><li><code>await</code> 不等于同步；</li><li>不是整个文件都必须 await；</li><li>同一个文件同步/异步混用很正常；</li><li>不要按“同步/异步”拆文件，按职责拆。</li></ul>
+<h3 id="sec-697">await 只暂停当前 async 函数</h3>
+<pre><code class="language-js">console.log('A')
+const [rows] = await pool.query('SELECT ...')
+console.log('B')</code></pre>
+<p>等待期间事件循环还能处理别的任务。</p>
+<p>看起来顺序执行，本质还是异步。</p>
+<h3 id="sec-698">不需要整个文件 async</h3>
+<ul><li>只有用 <code>await</code> 的函数才需要 <code>async</code>；</li><li>普通同步函数不需要；</li><li>顶层 await 只适合启动/脚本，不是所有文件都要。</li></ul>
+<h3 id="sec-699">同文件混用正常</h3>
+<pre><code class="language-js">function formatStudent(row) {
+  return `${row.students_id} -${row.name}`
+}
+
+async function getStudents() {
+  const [rows] = await pool.query('SELECT * FROM students')
+  return rows.map(formatStudent)
+}</code></pre>
+<h3 id="sec-700">真正要避免</h3>
+<ul><li>服务端热路径用同步阻塞 I/O（<code>readFileSync</code> 等）；</li><li>同一流程混用回调和 Promise；</li><li>该 await 不 await，产生浮动 Promise。</li></ul>
+<h3 id="sec-701">一句话</h3>
+<blockquote><p>await 只是让当前 async 函数等结果，不是把文件变同步；同步/异步可以同文件，按职责拆模块就行。</p></blockquote>
+<h3 id="sec-702">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-08</p>
+<hr>
+<h2 id="sec-703">2026-12-08 · 函数放堆/栈、有参无参是否更容易出错</h2>
+<h3 id="sec-704">说法</h3>
+<blockquote><p>普通函数没调用时只是进堆，指针放栈；有参函数很少出错，无参函数直接调用即可。</p></blockquote>
+<h3 id="sec-705">纠正</h3>
+<p>JS 规范不保证“函数在堆、指针在栈”这种内存布局。  引擎可能把函数对象放堆、调用帧放调用栈，也可能优化到寄存器；不要用这个模型判断错误。</p>
+<p>更准确：</p>
+<ul><li>函数声明会创建可调用对象/闭包；</li><li>不调用就不执行函数体；</li><li>调用时创建调用帧，参数成为局部绑定；</li><li>仅此而已。</li></ul>
+<h3 id="sec-706">参数多少不决定是否出错</h3>
+<p>JS 不检查参数个数：</p>
+<pre><code class="language-js">function f(a, b) {
+  return b.value
+}
+
+f(1) <span class="code-comment">// b 是 undefined，访问 b.value 报错</span></code></pre>
+<pre><code class="language-js">function g() {
+  return user.name
+}
+
+g() <span class="code-comment">// user 未定义，照样报错</span></code></pre>
+<p>所以：</p>
+<ul><li>有参不一定安全；</li><li>无参不一定简单；</li><li>取决于函数内部用了什么。</li></ul>
+<h3 id="sec-707">无参函数也会错</h3>
+<pre><code class="language-js">const obj = {
+  name: 'Tom',
+  say() {
+    return this.name
+  },
+}
+
+const fn = obj.say
+fn() <span class="code-comment">// this 丢了，严格模式下报错</span></code></pre>
+<pre><code class="language-js">async function noArg() {
+  throw new Error('boom')
+}
+
+noArg() <span class="code-comment">// 返回 rejected Promise，不 catch 会有未处理错误</span></code></pre>
+<h3 id="sec-708">函数声明 vs 函数表达式</h3>
+<pre><code class="language-js">f() <span class="code-comment">// 可以，函数声明提升</span>
+function f() {}</code></pre>
+<pre><code class="language-js">g() <span class="code-comment">// 报错，g 还没初始化</span>
+const g = function () {}</code></pre>
+<h3 id="sec-709">真正要注意</h3>
+<ul><li>作用域里有没有这个函数；</li><li>是不是方法，<code>this</code> 对不对；</li><li>参数缺省/类型是否处理；</li><li>闭包依赖的变量是否初始化；</li><li>async 函数有没有 await/catch；</li><li>函数声明还是表达式。</li></ul>
+<h3 id="sec-710">一句话</h3>
+<blockquote><p>参数多少不是安全标准；函数会不会错，取决于作用域、this、参数使用、外部状态和异步处理。</p></blockquote>
+<h3 id="sec-711">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-08</p>
+<hr>
+<h2 id="sec-712">2026-12-08 · release 是归还连接吗</h2>
+<h3 id="sec-713">结论</h3>
+<p>是。</p>
+<p><code>conn.release()</code>：</p>
+<ul><li>把从池里借出的连接还回池；</li><li>连接不关闭；</li><li>socket 还开着；</li><li>池可以再次借给别人。</li></ul>
+<p>不是关闭连接。</p>
+<h3 id="sec-714">对比</h3>
+<table><thead><tr><th>方法</th><th>作用</th></tr></thead><tbody><tr><td><code>conn.release()</code></td><td>归还到池</td></tr><tr><td><code>pool.end()</code></td><td>关闭整个池</td></tr><tr><td><code>conn.end()</code></td><td>关闭单连接（createConnection）</td></tr><tr><td><code>conn.destroy()</code></td><td>强制销毁/丢弃连接</td></tr></tbody></table>
+<h3 id="sec-715">写法</h3>
+<pre><code class="language-js">const conn = await pool.getConnection()
+
+try {
+  const [rows] = await conn.query('SELECT ...')
+} finally {
+  conn.release()
+}</code></pre>
+<p><code>pool.query()</code> 会自动借还，不需要手动 release。</p>
+<h3 id="sec-716">一句话</h3>
+<blockquote><p><code>release</code> 是“还位置”，不是“删连接”；<code>end</code> 才是关闭。</p></blockquote>
+<h3 id="sec-717">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-08</p>
+<hr>
+<h2 id="sec-718">2026-12-08 · pool.end 有没有回调</h2>
+<h3 id="sec-719">回调版</h3>
+<p>有：</p>
+<pre><code class="language-js">pool.end((err) =&gt; {
+  if (err) throw err
+  console.log('池已关闭')
+})</code></pre>
+<h3 id="sec-720">Promise 版</h3>
+<p>没有 callback：</p>
+<pre><code class="language-js">await pool.end()</code></pre>
+<p><code>mysql2/promise</code> 的 <code>pool.end()</code> 返回 Promise，用 <code>await</code> / <code>catch</code>。</p>
+<p>给 Promise 版传 callback 不会按回调版执行。</p>
+<h3 id="sec-721">对比</h3>
+<table><thead><tr><th>版本</th><th>写法</th></tr></thead><tbody><tr><td>mysql2 回调</td><td><code>pool.end(cb)</code></td></tr><tr><td>mysql2/promise</td><td><code>await pool.end()</code></td></tr><tr><td>单连接回调</td><td><code>conn.end(cb)</code></td></tr><tr><td>单连接 Promise</td><td><code>await conn.end()</code></td></tr></tbody></table>
+<h3 id="sec-722">一句话</h3>
+<blockquote><p>回调版 <code>pool.end(cb)</code> 有回调；Promise 版 <code>await pool.end()</code>，没有回调参数。</p></blockquote>
+<h3 id="sec-723">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-08</p>
+<hr>
+<h2 id="sec-724">2026-12-08 · connection.end 能传回调吗</h2>
+<h3 id="sec-725">结论</h3>
+<p>回调版可以：</p>
+<pre><code class="language-js">connection.end((err) =&gt; {
+  if (err) throw err
+  console.log('连接已关闭')
+})</code></pre>
+<p><code>err</code> 成功时通常是 <code>null</code>。</p>
+<p>Promise 版没有回调：</p>
+<pre><code class="language-js">await connection.end()</code></pre>
+<h3 id="sec-726">说明</h3>
+<ul><li><code>end()</code> 优雅关闭，会等已排队的查询；</li><li><code>destroy()</code> 立即断开；</li><li>回调版 <code>end(cb)</code> 有 <code>err</code>；</li><li>Promise 版 <code>end()</code> 返回 Promise；</li><li>从池借出的 <code>conn</code> 用 <code>release()</code>，不要 <code>end()</code>。</li></ul>
+<h3 id="sec-727">一句话</h3>
+<blockquote><p>回调版 <code>connection.end(cb)</code> 对；Promise 版 <code>await connection.end()</code>；池连接用 <code>release()</code>。</p></blockquote>
+<h3 id="sec-728">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-08</p>
+<hr>
+<h2 id="sec-729">2026-12-08 · query 回调第一个参数为什么不是 SQL</h2>
+<h3 id="sec-730">结论</h3>
+<p>SQL 是 <code>query</code> 方法的第一个参数，不是回调的第一个参数。</p>
+<pre><code class="language-js">connection.query(
+  'SELECT * FROM students', <span class="code-comment">// query 的参数</span>
+  (err, results, fields) =&gt; { <span class="code-comment">// 回调的参数</span>
+    if (err) throw err
+    console.log(results)
+  }
+)</code></pre>
+<p>两组参数：</p>
+<pre><code class="language-text">query(sql, values?, callback)
+callback(err, results, fields)</code></pre>
+<h3 id="sec-731">err 为 null</h3>
+<ul><li><code>err === null</code>：成功；</li><li><code>err</code> 有值：失败；</li><li>统一写 <code>if (err) { ... }</code>，不要依赖 <code>=== null</code>。</li></ul>
+<h3 id="sec-732">Promise 版</h3>
+<p>没有 err 参数：</p>
+<pre><code class="language-js">try {
+  const [rows, fields] = await conn.query(sql, values)
+} catch (err) {
+  <span class="code-comment">// 失败</span>
+}</code></pre>
+<h3 id="sec-733">一句话</h3>
+<blockquote><p>SQL 是 query 的参数；回调第一个参数是 err，err 为 null 表示没有错误。</p></blockquote>
+<h3 id="sec-734">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-08</p>
+<hr>
+<h2 id="sec-735">2026-12-08 · createConnection 后必须 connect 才能执行 SQL 吗</h2>
+<h3 id="sec-736">题目说法</h3>
+<blockquote><p>使用 mysql.createConnection 创建连接后，必须调用 connect 方法才能开始执行 SQL。</p></blockquote>
+<h3 id="sec-737">严格结论</h3>
+<p><strong>错。</strong></p>
+<p><code>query()</code> 会隐式连接：</p>
+<pre><code class="language-js">const connection = mysql.createConnection({...})
+
+connection.query('SELECT * FROM students', (err, results) =&gt; {
+  if (err) throw err
+  console.log(results)
+})</code></pre>
+<p>没有显式 <code>connect()</code>，也能执行 SQL。</p>
+<p>mysqljs/mysql2 的 <code>query</code> 会把命令排队，等握手/认证完成后执行。   <code>connect(cb)</code> 更多是“提前等连接结果”，不是执行 SQL 的前置条件。</p>
+<h3 id="sec-738">为什么有些题算对</h3>
+<p>如果题目把 <code>connect()</code> 当成“显式建立连接”的步骤，答案可能写“对”。  但“必须”这个词不严谨，和实际 API 行为不一致。</p>
+<p>更准确的说法：</p>
+<ul><li><code>createConnection()</code> 创建连接对象并开始连接；</li><li><code>query()</code> 会隐式等待连接；</li><li><code>connect(cb)</code> 可选，用来提前确认连接成功/捕获错误。</li></ul>
+<h3 id="sec-739">一句话</h3>
+<blockquote><p>按实际运行：不是必须；按某些教材口径：把 connect 当显式步骤，所以判对。题目“必须”表述不严谨。</p></blockquote>
+<h3 id="sec-740">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-08</p>
+<hr>
+<h2 id="sec-741">2026-12-08 · on 还是 connect 监听连接成功</h2>
+<h3 id="sec-742">题目</h3>
+<p>“以下哪个事件用于监听 MySQL 连接成功？”</p>
+<p>选择 <code>.on()</code>，答案 <code>.connect</code>。</p>
+<h3 id="sec-743">为什么 <code>.on()</code> 不算答案</h3>
+<p><code>.on()</code> 只是 EventEmitter 的<strong>注册监听器的方法</strong>，不是事件名。</p>
+<p>就像：</p>
+<pre><code class="language-js">button.addEventListener <span class="code-comment">// 这是方法</span>
+'click'                <span class="code-comment">// 这才是事件名</span></code></pre>
+<p><code>.on()</code> 必须配事件名：</p>
+<pre><code class="language-js">pool.on('connection', (conn) =&gt; {})
+connection.on('connect', () =&gt; {})</code></pre>
+<h3 id="sec-744"><code>.connect</code> 是什么</h3>
+<ul><li>回调版单连接：<code>connection.connect(callback)</code> 是方法/回调；</li><li>不是 <code>.on('connect')</code> 的简写；</li><li>连接成功时 callback 被调用。</li></ul>
+<pre><code class="language-js">connection.connect((err) =&gt; {
+  if (err) throw err
+  console.log('连接成功')
+})</code></pre>
+<h3 id="sec-745">池的事件</h3>
+<p>池监听“新建连接”：</p>
+<pre><code class="language-js">pool.on('connection', (conn) =&gt; {
+  console.log('新连接', conn.threadId)
+})</code></pre>
+<p>事件名是 <code>'connection'</code>，不是 <code>.on()</code>，也不是 <code>connect</code>。</p>
+<h3 id="sec-746">结论</h3>
+<ul><li>题目问“方法/回调”：答案 <code>connect</code> 说得通；</li><li>题目问“事件名”：池是 <code>'connection'</code>，单连接是 <code>'connect'</code>（事件）；</li><li><code>.on()</code> 只是注册方法，单独选它不完整；</li><li>题目表述混了“方法”和“事件”。</li></ul>
+<h3 id="sec-747">一句话</h3>
+<blockquote><p><code>.on()</code> 是注册监听的方法，不是事件；<code>connect(cb)</code> 是单连接等待成功的方法；池的新连接事件是 <code>'connection'</code>。</p></blockquote>
+<h3 id="sec-748">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-08</p>
+<hr>
+<h2 id="sec-749">2026-12-08 · 是否连接是事件还是状态</h2>
+<h3 id="sec-750">结论</h3>
+<ul><li><code>'connect'</code> / <code>'connection'</code> 是事件名；</li><li><code>.on(event, cb)</code> 是订阅方法；</li><li>事件只在连接发生时通知一次；</li><li>“现在是否连接”是状态，不是事件。</li></ul>
+<p>确认当前能用：</p>
+<pre><code class="language-js">await pool.query('SELECT 1 AS ok')</code></pre>
+<p>单连接等待成功：</p>
+<pre><code class="language-js">connection.connect((err) =&gt; {
+  if (err) throw err
+  console.log('连接成功')
+})</code></pre>
+<p>单连接事件：</p>
+<pre><code class="language-js">connection.on('connect', () =&gt; {
+  console.log('连接成功')
+})</code></pre>
+<p>池新建连接：</p>
+<pre><code class="language-js">pool.on('connection', (conn) =&gt; {
+  console.log('新连接', conn.threadId)
+})</code></pre>
+<h3 id="sec-751">题目为什么难理解</h3>
+<p>它把“方法/回调/事件名”混在一起问：</p>
+<ul><li><code>.on()</code> 是方法，不是事件；</li><li><code>connect</code> 可以是方法，也可以是事件名；</li><li>池的事件名是 <code>'connection'</code>；</li><li>按课程口径，答案取 <code>connect</code>。</li></ul>
+<h3 id="sec-752">一句话</h3>
+<blockquote><p><code>on</code> 是订阅方法，<code>connect</code>/<code>connection</code> 是事件名；事件只通知一次，“现在能不能用”用 SELECT 1 验证。</p></blockquote>
+<h3 id="sec-753">状态</h3>
+<p>只分析，未修改代码文件。</p>
+<p>更新：2026-12-08</p></article>
   </div>
 </main>
 <footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：作业/第四次作业/问题记录.md</span></footer>

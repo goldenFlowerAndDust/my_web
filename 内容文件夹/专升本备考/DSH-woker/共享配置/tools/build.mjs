@@ -547,7 +547,7 @@ const rebaseHtml = (html, sourceDir) => html.replace(/\b(src|href)="([^"]+)"/g, 
 
   /* 指向 .md/.sql 的链接一律进阅读页，不直接打开源文件 */
   if (attr === "href" && /\.(md|sql)$/i.test(decoded)) {
-    return `href="view.html?v=${BUILD_ID}#doc=${encodeURIComponent(docSlug)}"`;
+    return `href="https://github.com/goldenFlowerAndDust/my_web/blob/main/${path.relative("D:/GitHub/my_web", target).split(path.sep).join("/").split("/").map(encodeURIComponent).join("/")}"`;
   }
 
   let relative;

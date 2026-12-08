@@ -1,5 +1,9 @@
 # 从第四次作业开始：MySQL 连接池知识总览
 
+> 总目录与阅读路线：[00-MySQL作业笔记导航.md](00-MySQL作业笔记导航.md)  
+> 上一篇：[Node模块导入导出与mjs区别.md](Node模块导入导出与mjs区别.md)  
+> 下一篇：[MySQL参数化查询与SQL注入.md](MySQL参数化查询与SQL注入.md)
+
 > 读者：我自己  
 > 项目：`D:\GitHub\my_web\内容文件夹\node.js\作业\第四次作业`  
 > 用途：从“能跑”到“知道为什么能跑”，把连接池这一条链路串起来。  
@@ -194,33 +198,30 @@ try {
 
 ## 4. 前置基础：Node.js / ESM / async
 
-### 4.1 CommonJS 与 ESM
+### 4.1 模块系统：详见另一篇
 
-| | CommonJS | ESM |
-|---|---|---|
-| 文件 | `.js`，package 无 `"type": "module"` | `.mjs`，或 `.js` + `"type": "module"` |
-| 导入 | `require()` | `import` |
-| 导出 | `module.exports` | `export` |
-| 顶层 await | 不支持 | 支持 |
-| 加载 | 运行时 | 静态解析 + 运行时 |
-
-学生管理系统的 `示例/db.js` 是 CommonJS：
-
-```js
-const mysql = require('mysql2/promise')
-module.exports = pool
-```
-
-第四次作业是 ESM：
+这个项目是 ESM：
 
 ```js
 import mysql2 from 'mysql2/promise'
 export default pool
 ```
 
-`.mjs` 不管 `package.json` 怎么写，都按 ESM 处理。
+- `.mjs` 一定按 ESM；
+- `.js` 默认 CommonJS；
+- `"type": "module"` 可让 `.js` 按 ESM。
 
-### 4.2 import / export
+CommonJS / ESM 的完整对比、`require`、`module.exports`、`.cjs`、顶层 await、`__dirname`：
+
+> 看 [Node模块导入导出与mjs区别.md](Node模块导入导出与mjs区别.md)。
+
+这里只记住本项目用法：
+
+```js
+import pool from './题目-模块mysq-练习建立连接池l.mjs'
+```
+
+### 4.2 import / export 速览
 
 默认导出：
 
@@ -228,23 +229,17 @@ export default pool
 export default pool
 ```
 
-导入名随便取：
+默认导入名字随便取：
 
 ```js
 import pool from './x.mjs'
 import DB from './x.mjs'
 ```
 
-具名导出：
+具名导出/导入必须对名字：
 
 ```js
 export { pool }
-export { createPool as pool }
-```
-
-导入必须对名字：
-
-```js
 import { pool } from './x.mjs'
 ```
 
@@ -259,6 +254,8 @@ export { createPool }
 import pool, { createPool } from './x.mjs'
 ```
 
+详细语法、别名、命名空间、重导出见 Node 模块文档第 5 章。
+
 ### 4.3 Promise / async / await
 
 ```js
@@ -269,6 +266,18 @@ const [rows] = await pool.query('SELECT ...')
 - `await` 等它完成；
 - 拿到 `[rows, fields]`。
 
+`await` 不是 Promise，它是**等待 Promise/thenable 的语法**：
+
+```js
+const p = pool.query('SELECT ...') // Promise
+const [rows] = await p             // 等这个 Promise
+```
+
+- Promise 是对象/状态；
+- `await` 是消费它的写法；
+- `await` 可以等任何 thenable；
+- `await 1` 也能过，但立即完成，没意义。
+
 `async` 函数一定返回 Promise：
 
 ```js
@@ -278,6 +287,66 @@ async function f() {
 
 f() // Promise<1>
 ```
+
+#### await 不会把回调版变成 Promise
+
+```js
+// mysql2 回调版
+connection.query('SELECT ...', (err, rows) => {})
+```
+
+这里 `query()` 返回的是 Query 对象，不是 Promise API。  
+`await` 它不保证等回调完成。
+
+要用 await，选：
+
+```js
+import mysql2 from 'mysql2/promise'
+```
+
+或者自己 `promisify`。
+
+#### await 不等于“整个文件同步”
+
+`await` 只暂停**当前 async 函数**，不会阻塞事件循环：
+
+```js
+console.log('A')
+
+const [rows] = await pool.query('SELECT ...')
+
+console.log('B')
+```
+
+等待期间，Node 还能处理别的请求/定时器。
+
+- 用了 await 的代码“看起来像同步”，本质还是异步；
+- 不是整个文件都要 await；
+- 只有需要等结果的 async 函数才 await；
+- 没有 await 的普通函数不需要 `async`。
+
+同一个文件里同步和异步混用很正常：
+
+```js
+function formatStudent(row) {
+  return `${row.students_id} - ${row.name}`
+}
+
+async function getStudents() {
+  const [rows] = await pool.query('SELECT * FROM students')
+  return rows.map(formatStudent)
+}
+```
+
+`formatStudent` 是同步函数，`getStudents` 是异步函数，放在一起没问题。
+
+真正要避免的是：
+
+- 在服务端热路径用 `readFileSync` 这类同步阻塞 I/O；
+- 同一段流程里混用回调和 Promise 两套 API；
+- 该 await 的地方不 await，产生浮动 Promise。
+
+按职责拆文件，不要按“同步/异步”拆文件。
 
 ### 4.4 try / catch / finally
 
@@ -343,6 +412,80 @@ const pool = mysql2.createPool(...)
 export default pool
 ```
 
+#### 内层块可以重名（遮蔽）
+
+同一个作用域不能重复声明：
+
+```js
+const rows = [...]
+const rows = [...] // 错
+```
+
+但内层函数/块可以重新声明，外层的会被“遮住”：
+
+```js
+const rows = [{ id: 1 }]
+
+function select() {
+  const [rows] = await conn.query('SELECT * FROM students')
+
+  console.log(rows)       // 这里的 rows 是函数内的
+  console.log(rows[0])
+}
+```
+
+`try`、`if`、`for`、函数体都是块级作用域，所以：
+
+```js
+{
+  const rows = ...
+}
+```
+
+不会和外层冲突。
+
+好处：
+
+- 不需要为了“重名”不断换英文；
+- 局部变量可以叫 `rows`、`result`、`row`，语义更直接。
+
+坏处：
+
+- 容易遮蔽外层变量，改名后忘了里面用的是谁；
+- 调试时看不出引用的是内层还是外层。
+
+建议：
+
+- 内层变量尽量语义化：`rows` 复数、`row` 单行；
+- 不要为了省名字而随便遮蔽；
+- 遮蔽后，打印一下确认拿到的是哪一层。
+
+当前作业里的 `select()` 就有一个小问题：
+
+```js
+async function select() {
+  const [row] = await conn.query('SELECT * FROM students')
+
+  console.log('查询全部行\n', rows, '\n共' + row.length, '条数据')
+  console.log('查询单行-目前第一行\n', rows[0])
+}
+```
+
+- `row` 是函数内新查的数组；
+- `rows` 是外层之前的查询结果；
+- 计数用 `row.length`，内容却打印外层 `rows`，混了。
+
+正确：
+
+```js
+async function select() {
+  const [rows] = await conn.query('SELECT * FROM students')
+
+  console.log('查询全部行\n', rows, '\n共' + rows.length, '条数据')
+  console.log('查询单行-目前第一行\n', rows[0])
+}
+```
+
 ### 4.6 顶层不能 return
 
 模块顶层不能写：
@@ -383,6 +526,98 @@ return connection // 错
 | 释放 | `conn.end()` | `conn.release()` / `pool.end()` |
 | 适合 | 脚本、单连接 | Web 服务、并发 |
 
+常见混淆：
+
+| 题目问法 | 答案 |
+|---|---|
+| 创建数据库连接的方法 | `createConnection` |
+| 创建连接池的方法 | `createPool` |
+| 从池里获取连接 | `pool.getConnection` |
+| 池上直接执行查询 | `pool.query` |
+
+所以：
+
+- `createConnection` 是**单连接**，也能直接 `query`，但不是池；
+- `createPool` 是**池**，连接是惰性建立的；
+- 不要因为“项目用池”就把“创建数据库连接”答成 `createPool`。
+
+单连接的正确写法：
+
+```js
+const conn = await mysql2.createConnection({
+  host: process.env.DB_HOST || '127.0.0.1',
+  port: Number(process.env.DB_PORT) || 3306,
+  user: process.env.DB_USER || 'root',
+  password: process.env.DB_PASSWORD ?? '',
+  database: 'student_app',
+})
+
+try {
+  const [rows] = await conn.query('SELECT * FROM students')
+  console.log(rows)
+} finally {
+  await conn.end()
+}
+```
+
+注意：
+
+- `mysql2/promise` 的 `createConnection` 返回 Promise，必须 `await`；
+- 是 `port`，不是 `post`；
+- `host` 不能写 `location`，要写 IP/域名；
+- 单连接用 `conn.end()`，不是 `release()`；
+- 单连接没有 `getConnection()`；`getConnection` 是池的方法；
+- 单连接直接 `conn.query()`；
+- 如果只是测试另一个库，可以把 `database` 换成目标库；同账号仍需有权限且库存在。
+
+```js
+const otherConn = await mysql2.createConnection({...})
+
+try {
+  const [rows] = await otherConn.query('SELECT * FROM students')
+  console.log(rows)
+} finally {
+  await otherConn.end()
+}
+```
+
+`createConnection` 返回的是 `Connection`，不是 `Pool`。  
+变量名不要叫 `newPool`，容易误以为它有 `getConnection()`。
+
+#### connect() 不是必须的
+
+`query()` 会自动建立连接：
+
+```js
+const connection = mysql.createConnection({...})
+
+connection.query('SELECT * FROM students', (err, results) => {
+  if (err) throw err
+  console.log(results)
+})
+```
+
+没有显式 `connect()`，也能执行 SQL。
+
+显式 `connect()` 的用途：
+
+```js
+connection.connect((err) => {
+  if (err) throw err
+  console.log('连接成功')
+})
+```
+
+- 提前验证 host/账号/密码；
+- 启动时尽早发现连接错误；
+- 不是执行 SQL 的前置条件。
+
+Promise 版 `await createConnection()` 已经等到连接建立，不需要再 `connect()`。
+
+所以：
+
+> “必须调用 connect 才能执行 SQL”是错的；query 会隐式连接，connect 是可选的提前验证。
+
 ### 5.3 pool.query 与 pool.getConnection
 
 ```js
@@ -405,6 +640,43 @@ try {
 - `pool.query()`：借、执行、还，一步完成；
 - `getConnection()`：手动借，必须手动 `release()`。
 
+#### 一根连接不能真正并发查询
+
+MySQL 协议在一条连接上是**串行**的：
+
+```text
+query A → 等 A 结果 → query B → 等 B 结果
+```
+
+即使代码里连续写：
+
+```js
+conn.query('SELECT ...')
+conn.query('SELECT ...')
+```
+
+mysql2 也会把它们排进同一根连接的队列，前一条完成后再发下一条。
+
+所以：
+
+- 一根连接不能同时并发执行多条 query；
+- 同一个连接上，结果通常按发出顺序回来；
+- 不要依赖“回调顺序”当同步保证，重要流程用 `await`；
+- 池可以并发，是因为池里有多根连接；
+- 不同连接之间没有顺序保证。
+
+Promise 版不是“同步”：
+
+```js
+console.log('A')
+const p = conn.query('SELECT ...')
+console.log('B')
+const [rows] = await p
+console.log('C')
+```
+
+输出是 `A → B → C`；`await` 只是暂停当前 async 函数，底层 I/O 还是异步的。
+
 ### 5.4 release 与 end
 
 | 方法 | 作用 |
@@ -426,9 +698,26 @@ try {
 
 `pool.end()` 才是关闭池里所有连接：
 
-- 必须 `await`；
+- Promise 版必须 `await`；
 - 关闭后池不能再用；
 - 后续查询报 `Pool is closed`。
+
+回调版有 callback：
+
+```js
+pool.end((err) => {
+  if (err) throw err
+  console.log('池已关闭')
+})
+```
+
+Promise 版没有 callback：
+
+```js
+await pool.end()
+```
+
+不要给 Promise 版的 `pool.end()` 传 callback，写 `await` 就行。
 
 顺序：
 
@@ -445,6 +734,31 @@ await pool.end()
 ```
 
 先还，再关。
+
+#### 单连接 conn.end()
+
+回调版：
+
+```js
+connection.end((err) => {
+  if (err) throw err
+  console.log('连接已关闭')
+})
+```
+
+Promise 版：
+
+```js
+await connection.end()
+```
+
+说明：
+
+- `end()` 是优雅关闭，会等已排队的查询处理完；
+- `destroy()` 是立即断开，不等队列；
+- 回调版 `end(cb)` 的 `err` 成功时通常是 `null`；
+- Promise 版没有 callback，用 `await`/`catch`；
+- 从池里借出的 `conn` 不要 `end()`，要 `release()`。
 
 ### 5.5 事务
 
@@ -496,6 +810,367 @@ try {
 8. 先 `SELECT 1` 验证连接，再查业务表。
 9. IDE 类型提示不等于运行时，以实际执行结果为准。
 10. 学习记录和问题记录分开。
+
+### 5.8 多数据库怎么组织
+
+技术上，一个模块可以导出多个连接/池；但两个数据库塞一个文件，通常不是好组织方式。
+
+#### 同一台 MySQL、同一个账号
+
+优先考虑**一个池 + 全限定表名**：
+
+```sql
+SELECT * FROM student_app.students;
+SELECT * FROM new_student_app.students;
+```
+
+这样不需要第二个池。  
+`database` 只决定默认库；全限定名可以跨库。
+
+#### 不同数据库/不同账号/不同主机
+
+分开建池：
+
+```text
+db/
+├─ index.mjs          // 统一导出
+├─ studentPool.mjs    // student_app
+└─ otherPool.mjs      // new_student_app
+```
+
+```js
+// db/studentPool.mjs
+import mysql2 from 'mysql2/promise'
+
+export default mysql2.createPool({
+  database: 'student_app',
+  // ...
+})
+```
+
+```js
+// db/otherPool.mjs
+import mysql2 from 'mysql2/promise'
+
+export default mysql2.createPool({
+  database: 'new_student_app',
+  // ...
+})
+```
+
+```js
+// db/index.mjs
+export { default as studentPool } from './studentPool.mjs'
+export { default as otherPool } from './otherPool.mjs'
+```
+
+#### 不要靠 USE 切库
+
+```js
+pool.query('USE new_student_app')
+```
+
+池里下一次查询可能换一根连接，不能保证还在这个库。
+
+#### 单连接 vs 池
+
+- 只是临时看另一个库：`createConnection` + `query` + `end`；
+- 长期用另一个库：单独 `createPool`；
+- 同一台服务器、同一个账号：一个池 + 全限定名最省。
+
+### 5.9 监听连接成功与池事件
+
+#### 池：connection 事件
+
+```js
+const pool = mysql2.createPool({...})
+
+pool.on('connection', (conn) => {
+  console.log('MySQL 新连接已建立', conn.threadId)
+})
+```
+
+`connection` 事件在**池新建一根物理连接**时触发。
+
+Promise 版也有这些事件：
+
+```js
+import mysql2 from 'mysql2/promise'
+
+const pool = mysql2.createPool({...})
+
+pool.on('connection', (conn) => {
+  console.log('Promise 池新连接', conn.threadId)
+})
+```
+
+Promise 只改变查询结果的写法，不会把池变成“没有事件”的对象。
+
+注意：
+
+- 池是惰性的，第一次 `query` / `getConnection` 才建连接；
+- 事件要在第一次查询前注册；
+- 已有连接被复用，不会再触发 `connection`；
+- 每次查询都触发的是 `acquire`，不是 `connection`。
+
+#### 事件名、订阅方法、连接状态
+
+`on` 是订阅方法，不是事件名：
+
+```js
+pool.on('connection', cb)
+//   ↑       ↑
+//  方法    事件名
+```
+
+单连接：
+
+```js
+connection.on('connect', () => {
+  console.log('连接成功')
+})
+
+// 更常用的显式等待
+connection.connect((err) => {
+  if (err) throw err
+  console.log('连接成功')
+})
+```
+
+“是否连接”不是事件，是状态。  
+事件只在发生时通知一次；要确认当前能不能用：
+
+```js
+await pool.query('SELECT 1 AS ok')
+```
+
+或者：
+
+```js
+const conn = await pool.getConnection()
+try {
+  await conn.query('SELECT 1')
+} finally {
+  conn.release()
+}
+```
+
+所以：
+
+| 概念 | 是什么 |
+|---|---|
+| `'connect'` | 单连接事件名 |
+| `'connection'` | 池新建连接的事件名 |
+| `.on(event, cb)` | 订阅事件的方法 |
+| `connect(cb)` | 单连接等待成功的方法 |
+| `SELECT 1` | 验证当前连接可用 |
+
+#### 池的其他事件
+
+```js
+pool.on('acquire', (conn) => {
+  console.log('借出连接', conn.threadId)
+})
+
+pool.on('release', (conn) => {
+  console.log('归还连接', conn.threadId)
+})
+
+pool.on('enqueue', () => {
+  console.log('池满，请求排队')
+})
+```
+
+| 事件 | 触发时机 |
+|---|---|
+| `connection` | 新建一根物理连接 |
+| `acquire` | 从池里借出一根连接 |
+| `release` | 连接归还到池 |
+| `enqueue` | 池满，请求进入等待队列 |
+
+#### 最可靠的“连接成功”验证
+
+事件是观察，不是保证。  
+真正要确认能用：
+
+```js
+const [rows] = await pool.query('SELECT 1 AS ok')
+console.log(rows)
+```
+
+或者：
+
+```js
+const conn = await pool.getConnection()
+try {
+  await conn.query('SELECT 1')
+} finally {
+  conn.release()
+}
+```
+
+#### 单连接：createConnection
+
+Promise 版：
+
+```js
+const conn = await mysql2.createConnection({...})
+console.log('连接成功', conn.threadId)
+```
+
+`await` 成功，就表示连接建立成功。
+
+回调版：
+
+```js
+const conn = mysql2.createConnection({...})
+
+conn.connect((err) => {
+  if (err) throw err
+  console.log('连接成功', conn.threadId)
+})
+```
+
+单连接没有池的 `connection` 事件用法；用 `connect` 回调或 await 结果。
+
+Promise 单连接也不需要监听 `connect` 事件：
+
+- `await createConnection()` 成功，就是连接成功；
+- 失败会抛错，用 `try/catch`；
+- 之后可以监听 `error`/`end`，但连接成功本身不需要事件。
+
+#### 事件放模块里，还是拆成 API
+
+推荐：**池和事件放同一个模块，直接导池。**
+
+```js
+// pool.mjs
+import mysql2 from 'mysql2/promise'
+
+const pool = mysql2.createPool({...})
+
+pool.on('connection', (conn) => {
+  console.log('新连接', conn.threadId)
+})
+
+pool.on('acquire', (conn) => {
+  console.log('借出', conn.threadId)
+})
+
+pool.on('release', (conn) => {
+  console.log('归还', conn.threadId)
+})
+
+pool.on('enqueue', () => {
+  console.log('池满排队')
+})
+
+export default pool
+```
+
+使用：
+
+```js
+import pool from './pool.mjs'
+
+const conn = await pool.getConnection()
+```
+
+这样：
+
+- 不需要函数返回池；
+- 不需要参数 `user`；
+- 不需要 `await pool.on(...)`；
+- 导入方拿到的是池，不是函数。
+
+这是“模块级副作用”，类似 Python 的模块顶层代码：
+
+- 第一次 `import` 时执行一次；
+- 再 import 会走缓存，不会重复建池/重复监听；
+- `pool` 是模块作用域变量，不是全局变量；
+- 监听器挂在池对象上，不污染 `globalThis`。
+
+池是惰性的，`createPool` 本身不会马上连数据库；真正的连接要等第一次 `query` / `getConnection`。
+
+如果不想让 import 有任何副作用，用工厂：
+
+```js
+export function createPool(options) {
+  const pool = mysql2.createPool(options)
+  // attach...
+  return pool
+}
+```
+
+调用方自己决定什么时候创建。
+
+如果要创建多个池，用工厂：
+
+```js
+function createPool(options) {
+  const pool = mysql2.createPool(options)
+
+  pool.on('connection', (conn) => {
+    console.log('新连接', conn.threadId)
+  })
+
+  return pool
+}
+
+export default createPool
+```
+
+使用：
+
+```js
+const pool = createPool({ database: 'student_app' })
+```
+
+如果想把日志拆成独立 API：
+
+```js
+// poolEvents.mjs
+export function attachPoolEvents(pool) {
+  pool.on('connection', ...)
+  pool.on('acquire', ...)
+  pool.on('release', ...)
+  pool.on('enqueue', ...)
+}
+```
+
+```js
+// main.mjs
+import pool from './pool.mjs'
+import { attachPoolEvents } from './poolEvents.mjs'
+
+attachPoolEvents(pool)
+```
+
+三种方式：
+
+| 方式 | 适合 | 注意 |
+|---|---|---|
+| 池 + 事件同模块 | 单池应用 | 最简单，推荐 |
+| 工厂函数 | 多池/测试 | 返回池，不要返回 Promise |
+| 独立事件 API | 复用日志 | 调用方不能忘记 attach |
+
+命名：
+
+```text
+pool       连接池
+conn       借出来的连接
+otherConn  createConnection 的单连接
+createPool 工厂函数
+options    配置
+```
+
+不要：
+
+```text
+connection 既当池又当连接
+user       当池参数
+newPool    当单连接
+```
 
 ---
 
@@ -892,4 +1567,7 @@ await pool.query('SELECT 1 AS ok')
 
 > **Node 用 ESM 组织代码，用 async/await 控制流程；mysql2 用 createPool 管理连接，用 pool.query 自动借还；MySQL 要先启动服务、通过认证、找对库和表；池在最外层 end，连接用完 release。**
 
-更新时间：2026-12-06
+下一步：[MySQL参数化查询与SQL注入.md](MySQL参数化查询与SQL注入.md)  
+返回：[00-MySQL作业笔记导航.md](00-MySQL作业笔记导航.md)
+
+更新时间：2026-12-08

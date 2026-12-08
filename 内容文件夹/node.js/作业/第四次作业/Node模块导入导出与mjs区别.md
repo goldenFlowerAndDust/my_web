@@ -1,5 +1,8 @@
 # Node.js 模块导入导出与 `.mjs` / `.js` 区别
 
+> 总目录与阅读路线：[00-MySQL作业笔记导航.md](00-MySQL作业笔记导航.md)  
+> 下一篇：[从第四次作业开始-MySQL连接池知识总览.md](从第四次作业开始-MySQL连接池知识总览.md)
+
 > 读者：我自己  
 > 项目：`D:\GitHub\my_web\内容文件夹\node.js\作业\第四次作业`  
 > 用途：讲清 `import` / `export`、`require` / `module.exports`，以及为什么这个项目用 `.mjs`。  
@@ -414,6 +417,29 @@ const pool = require('./db')
 
 > `.mjs` 不是唯一办法，只是“这个文件一定是 ESM”的显式标记。
 
+### 7.5 mysql 模块的 require/import
+
+CommonJS：
+
+```js
+const mysql = require('mysql2')
+const mysqlPromise = require('mysql2/promise')
+```
+
+ESM：
+
+```js
+import mysql from 'mysql2'
+import mysqlPromise from 'mysql2/promise'
+```
+
+注意：
+
+- `mysql` 是回调版；
+- `mysql2/promise` 是 Promise 版；
+- `.mjs` 里默认没有 `require`；
+- `conn` 只是变量名，和 require/import 无关。
+
 ---
 
 ## 8. ESM 与 CommonJS 的实用差异
@@ -781,4 +807,7 @@ const { default: pool } = await import('./db.mjs')
 
 > `.mjs` 不是 import 的开关，而是“这个文件按 ESM 解析”的标记；`.js` 也能用 import，但要在 `package.json` 里加 `"type": "module"`，否则它默认是 CommonJS。
 
-更新时间：2026-12-06
+下一步：[从第四次作业开始-MySQL连接池知识总览.md](从第四次作业开始-MySQL连接池知识总览.md)  
+返回：[00-MySQL作业笔记导航.md](00-MySQL作业笔记导航.md)
+
+更新时间：2026-12-08

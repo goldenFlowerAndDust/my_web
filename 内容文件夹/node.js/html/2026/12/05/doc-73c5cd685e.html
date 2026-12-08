@@ -13,7 +13,7 @@
 </head>
 <body class="reader-page">
 <header class="topbar">
-  <a class="topbar-back" href="../../../index.html?v=06a173914c">← 目录</a>
+  <a class="topbar-back" href="../../../index.html?v=db88944d30">← 目录</a>
   <span class="topbar-title">Node.js 笔记</span>
   <div class="topbar-actions">
     <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
@@ -25,10 +25,11 @@
     <header class="doc-head">
       <span class="card-tag">第四次作业</span>
       <h1>真正作业题目</h1>
-      <div class="doc-meta">数据来源：作业/第四次作业/真正作业题目.mjs · 创建 2026-12-05 · 更新于 2026-12-06 09:41</div>
+      <div class="doc-meta">数据来源：作业/第四次作业/真正作业题目.mjs · 创建 2026-12-05 · 更新于 2026-12-08 08:07</div>
     </header>
     <article class="doc"><pre class="node-sql"><code><span class="sql-comment">// 先导入连接次</span>
 <span class="sql-keyword">import</span> <span class="sql-ident">pool</span> <span class="sql-keyword">from</span> <span class="sql-string">'./题目-模块mysq-练习建立连接池l.mjs'</span>
+<span class="sql-keyword">import</span> {<span class="sql-ident">otherConn</span> <span class="sql-ident">as</span> <span class="sql-ident">newPool</span>} <span class="sql-keyword">from</span> <span class="sql-string">'./题目-模块mysq-练习建立连接池l.mjs'</span>
 
 <span class="sql-comment">// 题目一：使用连接池执行查询时，通常使用哪个方法获取连接？</span>
 <span class="sql-keyword">const</span> <span class="sql-ident">conn</span> <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">pool</span>.<span class="sql-ident">getConnection</span>()
@@ -96,6 +97,37 @@
     <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">&quot;修改前&quot;</span>, <span class="sql-ident">old_result</span>)
     <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">&quot;修改后&quot;</span>, <span class="sql-ident">row</span>)
 
+    <span class="sql-comment">// 使用 mysql 模块查询时，若只想获取一行数据</span>
+    <span class="sql-keyword">async</span> <span class="sql-keyword">function</span> <span class="sql-ident">select</span>(){
+        <span class="sql-keyword">const</span> [<span class="sql-ident">row</span>,<span class="sql-ident">fields</span>] <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">conn</span>.<span class="sql-ident">query</span>(<span class="sql-string">&quot;SELECT * FROM students&quot;</span>)
+        <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">&quot;查询全部行\n&quot;</span>, <span class="sql-ident">rows</span>,<span class="sql-string">&quot;\n共&quot;</span> <span class="sql-operator">+</span> <span class="sql-ident">row</span>.<span class="sql-ident">length</span>,<span class="sql-string">'条数据'</span>)
+        <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">&quot;查询单行-目前第一行\n&quot;</span>, <span class="sql-ident">row</span>[<span class="sql-number">0</span>])
+        <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">&quot;列数据&quot;</span>, <span class="sql-ident">fields</span>)
+        <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">&quot;获取所有字段&quot;</span>, <span class="sql-ident">fields</span>.<span class="sql-ident">map</span>(<span class="sql-ident">f</span> <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> <span class="sql-ident">f</span>.<span class="sql-ident">name</span>)) <span class="sql-comment">// 通过。筛选.name，获取所有原始字段名</span>
+        <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">&quot;获取所有字段&quot;</span>, <span class="sql-ident">fields</span>.<span class="sql-ident">map</span>(<span class="sql-ident">f</span> <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> <span class="sql-ident">f</span>.<span class="sql-ident">orgName</span>)) <span class="sql-comment">// 通过。筛选.orgName，获取所有字段修改后的字段名</span>
+    }
+    <span class="sql-comment">// 调用函数</span>
+    <span class="sql-keyword">await</span> <span class="sql-ident">select</span>()
+
+    <span class="sql-comment">// 使用 mysql 模块执行查询语句后，查询结果通常通过回调函数的哪个参数获取？</span>
+    <span class="sql-comment">// 我目前用的是：promise，没有回调函数。返回的数组：[rows, fields]——&gt;【行查询结果，列元数据，不是查询结果】</span>
+    <span class="sql-comment">// 正常非promise版本，回调函数：(err, results, fields)——&gt;(错误信息, 行查询, 列元数据，不是查询结果)</span>
+    <span class="sql-comment">// createConnection——&gt;单连接只有：query、execute、end三个方法</span>
+    <span class="sql-comment">// createPool——&gt;连接池：有：query、end、release、getConnection、execute。</span>
+    <span class="sql-keyword">async</span> <span class="sql-keyword">function</span> <span class="sql-ident">connection</span>(){
+        <span class="sql-comment">// 在 Node.js 中使用 mysql 模块创建数据库连接时。方法：createConnection。</span>
+        <span class="sql-comment">// 使用另一个，数据库</span>
+        <span class="sql-keyword">const</span> [<span class="sql-ident">rows</span>] <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">newPool</span>.<span class="sql-ident">query</span>(<span class="sql-string">&quot;select * from students&quot;</span>)
+        <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">'其他数据库查询(使用createConnection)方法'</span>,<span class="sql-ident">rows</span>)
+        <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">&quot;rows的数据类型是：[Array]，判断结果是：&quot;</span>, <span class="sql-function">Array</span>.<span class="sql-ident">isArray</span>(<span class="sql-ident">rows</span>))
+        <span class="sql-ident">newPool</span>.<span class="sql-ident">end</span>()
+    }
+    <span class="sql-comment">// 调用函数</span>
+    <span class="sql-keyword">await</span> <span class="sql-ident">connection</span>()
+
+    <span class="sql-comment">// 注意事项</span>
+    <span class="sql-comment">//正常情况：通过：createConnection建立的连接，需要先通过：字面量.connect——&gt;建立连接，提前捕获错误。</span>
+    <span class="sql-comment">//但是 直接使用：query()，相当于，建立了连接。考试看情况</span>
 } <span class="sql-keyword">catch</span> (<span class="sql-ident">err</span>) {
     <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">err</span>.<span class="sql-ident">message</span>)
 } <span class="sql-keyword">finally</span> {

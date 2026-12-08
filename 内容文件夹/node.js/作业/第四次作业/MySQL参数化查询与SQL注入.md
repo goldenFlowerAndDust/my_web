@@ -1,5 +1,9 @@
 # MySQL 参数化查询与 SQL 注入
 
+> 总目录与阅读路线：[00-MySQL作业笔记导航.md](00-MySQL作业笔记导航.md)  
+> 上一篇：[从第四次作业开始-MySQL连接池知识总览.md](从第四次作业开始-MySQL连接池知识总览.md)  
+> 返回目录：[00-MySQL作业笔记导航.md](00-MySQL作业笔记导航.md)
+
 > 读者：我自己  
 > 项目：`D:\GitHub\my_web\内容文件夹\node.js\作业\第四次作业`  
 > 用途：讲清“值怎么安全地放进 SQL”，以及插入/更新/删除后到底返回什么。  
@@ -287,6 +291,426 @@ if (!allowedTables.has(table)) {
 ```
 
 mysql2 的 `??` 是标识符占位符，但也不建议直接拼接用户输入。
+
+### 3.6 mysql2 没有 queryOne()
+
+`mysql2` / `mysql2/promise` 没有 `queryOne()` 方法。
+
+查询接口是：
+
+```js
+const [rows, fields] = await conn.query(sql, params)
+```
+
+即使只查一行，`rows` 仍然是**数组**：
+
+```js
+const [rows] = await conn.query(
+  'SELECT * FROM students WHERE id = ? LIMIT 1',
+  [id]
+)
+
+const student = rows[0] ?? null
+```
+
+`execute` 也一样：
+
+```js
+const [rows] = await conn.execute(
+  'SELECT * FROM students WHERE id = ? LIMIT 1',
+  [id]
+)
+```
+
+可以自己封装：
+
+```js
+async function queryOne(conn, sql, params) {
+  const [rows] = await conn.query(sql, params)
+  return rows[0] ?? null
+}
+```
+
+```js
+const student = await queryOne(
+  conn,
+  'SELECT * FROM students WHERE id = ? LIMIT 1',
+  [id]
+)
+```
+
+注意：
+
+- `queryOne` 不是 mysql2 的 API；
+- 某些 ORM/查询构造器有类似名字：`findOne`、`first`、`getOne`；
+- 原生 mysql2 只有 `query` / `execute`，返回行数组；
+- 单行查询加 `LIMIT 1`，不要依赖“只返回一行”。
+
+### 3.7 查询返回几行
+
+`rows` 是数组，所以直接：
+
+```js
+const [rows] = await conn.query(
+  'SELECT * FROM students WHERE age = ?',
+  [20]
+)
+
+console.log(rows.length) // 返回了几行
+```
+
+**SELECT 的 `rows` 永远是数组**，不是单个对象：
+
+```js
+console.log(rows)
+```
+
+0 行：
+
+```js
+[]
+```
+
+1 行：
+
+```js
+[
+  { id: 5, name: '张三', age: 20, ... }
+]
+```
+
+多行：
+
+```js
+[
+  { id: 5, name: '张三', ... },
+  { id: 6, name: '李四', ... },
+]
+```
+
+所以：
+
+```js
+const row = rows[0] // 第一行是对象
+```
+
+为什么 `typeof rows` 是 `'object'`，不是 `'array'`？
+
+因为 JS 的 `typeof` 不区分数组：
+
+```js
+typeof []        // 'object'
+typeof {}        // 'object'
+typeof null      // 'object'
+```
+
+数组本身也是对象。
+
+判断是不是数组用：
+
+```js
+Array.isArray(rows) // true
+```
+
+其他方式：
+
+```js
+rows instanceof Array
+Object.prototype.toString.call(rows) // '[object Array]'
+rows.constructor.name               // 'Array'
+```
+
+注意：
+
+- `typeof rows === 'object'` 不代表它不是数组；
+- `Array.isArray(rows)` 才是可靠判断；
+- `rows.length` 和 `rows[0]` 能正常用，就说明它是数组；
+- `typeof null === 'object'`，所以不要只靠 `typeof` 判断对象/数组。
+
+注意：
+
+- `rows` 永远是数组（SELECT）；
+- `rows[0]` 才是行对象；
+- 0 行时 `rows[0]` 是 `undefined`；
+- INSERT/UPDATE/DELETE 的第一个元素才是 `ResultSetHeader` 对象；
+- 某些 ORM 的 `findOne`/`queryOne` 可能返回对象，那不是 mysql2 原生行为。
+
+要点：
+
+- `rows.length` 是 **SELECT 返回的行数**；
+- mysql2 没有单独的 `rowCount` 属性；
+- `fields.length` 是列数，不是行数；
+- INSERT/UPDATE/DELETE 用 `affectedRows`，不是 `rows.length`；
+- `LIMIT` 会影响 `rows.length`，它是“本次返回几行”，不是“表里总共几行”。
+
+想查总行数，用 `COUNT(*)`：
+
+```js
+const [result] = await conn.query(
+  'SELECT COUNT(*) AS total FROM students WHERE age = ?',
+  [20]
+)
+
+console.log(result[0].total)
+```
+
+注意：
+
+- `COUNT(*)` 返回的是一行结果，`result.length` 是 1；
+- 真正的数量在 `result[0].total`；
+- 大数据量时，不要为了计数把所有行查出来；
+- `COUNT(*)` 的结果类型可能是数字/字符串，必要时 `Number(...)`。
+
+### 3.8 查询结果在哪个参数
+
+#### query 第二个参数是什么
+
+看有没有占位符：
+
+```js
+// 没有占位符：第二个参数是 callback
+connection.query('SELECT * FROM students', (err, results, fields) => {})
+
+// 有占位符：第二个参数是 values，callback 是第三个
+connection.query(
+  'SELECT * FROM students WHERE id = ?',
+  [5],
+  (err, results, fields) => {}
+)
+```
+
+所以“第二个参数通常是 callback”只在**没有 values** 时成立。  
+有参数时，第二个参数是值，第三个才是 callback。
+
+Promise 版没有 callback：
+
+```js
+const [rows, fields] = await conn.query(
+  'SELECT * FROM students WHERE id = ?',
+  [5]
+)
+```
+
+第二个参数是 `values`，结果通过 `await` 返回。
+
+#### 回调版
+
+```js
+connection.query(
+  'SELECT * FROM students',
+  (err, results, fields) => {
+    if (err) throw err
+    console.log(results) // 查询结果
+    console.log(fields)  // 列信息
+  }
+)
+```
+
+注意：SQL 不是回调的第一个参数。
+
+- `query(sql, ..., callback)` 的 SQL 是 **query 方法的参数**；
+- `callback(err, results, fields)` 的第一个参数是 `err`。
+
+这是 Node 的 error-first callback 风格：
+
+```js
+(err, results, fields)
+ 1     2        3
+```
+
+`err` 为 `null` 表示成功，不为 `null` 表示出错。  
+不要写成 `if (err === null)` 才处理成功，统一用：
+
+```js
+if (err) {
+  // 出错
+  return
+}
+```
+
+参数顺序：
+
+```text
+(err, results, fields)
+ 1     2        3
+```
+
+查询结果在**第二个参数** `results`。
+
+#### Promise 版
+
+没有回调，`await query()` 返回一个数组：
+
+```js
+const [rows, fields] = await conn.query('SELECT * FROM students')
+
+console.log(rows)   // 查询结果
+console.log(fields) // 列信息
+```
+
+对应关系：
+
+```text
+回调版：results → Promise 版：rows（数组第一个元素）
+回调版：fields  → Promise 版：fields（数组第二个元素）
+```
+
+不写解构：
+
+```js
+const result = await conn.query('SELECT * FROM students')
+
+console.log(result[0]) // rows
+console.log(result[1]) // fields
+```
+
+注意：
+
+- SELECT：`rows` 是数据行数组；
+- INSERT/UPDATE/DELETE：第一个元素是 `ResultSetHeader`，不是行数组；
+- `execute` 的返回形式一样；
+- `fields` 通常可以不接。
+
+#### results 和 fields 的区别
+
+| | `results` / `rows` | `fields` |
+|---|---|---|
+| 是什么 | 查询到的数据 | 列的定义/元数据 |
+| SELECT | 行数组 | 列信息数组 |
+| INSERT/UPDATE/DELETE | `ResultSetHeader` | 通常是 `undefined` |
+| 用途 | 取数据 | 看列名、类型、表名 |
+
+`fields` 不是“列里的值”，而是描述列：
+
+```js
+const [rows, fields] = await conn.query('SELECT * FROM students')
+
+console.log(rows)              // 数据行
+console.log(fields.map((f) => f.name)) // 列名
+```
+
+即使没有数据，`fields` 仍然有列信息：
+
+```js
+SELECT * FROM students WHERE 1 = 0
+```
+
+```text
+rows   → []
+fields → [students_id, name, gender, age, class_name, ...]
+```
+
+`fields.length` 是列数；`rows.length` 是行数。
+
+DML 时不要用 `fields.length`：
+
+```js
+const [result, fields] = await conn.query(
+  'UPDATE students SET age = ? WHERE id = ?',
+  [20, 5]
+)
+
+console.log(result.affectedRows)
+console.log(fields) // 通常 undefined
+```
+
+#### 获取所有字段名
+
+不要解析 SQL 字符串，也不要用“从 1 开始找第一个反引号”这种办法。  
+`fields` 已经给了列名：
+
+```js
+const [rows, fields] = await conn.query('SELECT * FROM students')
+
+const names = fields.map((f) => f.name)
+console.log(names)
+```
+
+别名和原名：
+
+| 属性 | 含义 |
+|---|---|
+| `f.name` | 结果里的列名（可能是别名） |
+| `f.orgName` | 表里的原始列名 |
+
+```sql
+SELECT id AS 学号, name AS 姓名 FROM students
+```
+
+```js
+fields.map((f) => f.name)    // ['学号', '姓名']
+fields.map((f) => f.orgName) // ['id', 'name']
+```
+
+只想要字段名、不想要数据：
+
+```js
+const [rows, fields] = await conn.query(
+  'SELECT * FROM students LIMIT 0'
+)
+
+console.log(fields.map((f) => f.name))
+```
+
+`LIMIT 0` 不返回数据行，但 `fields` 仍然有列信息。
+
+`console.log(fields)` 看到的是对象数组，属性会连在一起显示；想看清字段名，先 `map`：
+
+```js
+console.log(fields.map((f) => f.name))
+console.log(fields.map((f) => f.name).join(', '))
+```
+
+想同时看原名、类型：
+
+```js
+console.table(
+  fields.map((f) => ({
+    name: f.name,
+    orgName: f.orgName,
+    type: f.type,
+    length: f.length,
+  }))
+)
+```
+
+#### 查表结构
+
+如果还没查数据，只想看表有哪些列：
+
+```js
+const [cols] = await conn.query('SHOW COLUMNS FROM students')
+
+console.log(cols.map((c) => c.Field))
+```
+
+`SHOW COLUMNS` / `DESCRIBE` 返回的是**行数据**，每行有：
+
+```text
+Field, Type, Null, Key, Default, Extra
+```
+
+也可以查 `information_schema`：
+
+```js
+const [cols] = await conn.query(
+  `SELECT COLUMN_NAME
+   FROM information_schema.COLUMNS
+   WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?
+   ORDER BY ORDINAL_POSITION`,
+  [process.env.DB_NAME, 'students']
+)
+
+console.log(cols.map((c) => c.COLUMN_NAME))
+```
+
+区别：
+
+| 来源 | 拿到的 |
+|---|---|
+| `fields` | 当前 SELECT 结果的列（含别名） |
+| `SHOW COLUMNS` | 表的真实列定义 |
+| `information_schema` | 数据库元数据，可参数化查询 |
 
 ---
 
@@ -1512,4 +1936,6 @@ result.info          // 附加信息
 
 > **SQL 结构写死，值交给占位符；`?` 配数组，`:name` 配对象，`SET ?` 只在 SET 位置展开；插入只返回统计头，要整行就按 id/唯一键再 SELECT。**
 
-更新时间：2026-12-06
+返回：[00-MySQL作业笔记导航.md](00-MySQL作业笔记导航.md)
+
+更新时间：2026-12-08

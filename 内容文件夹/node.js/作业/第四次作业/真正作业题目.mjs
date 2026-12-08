@@ -1,5 +1,6 @@
 // 先导入连接次
 import pool from './题目-模块mysq-练习建立连接池l.mjs'
+import {otherConn as newPool} from './题目-模块mysq-练习建立连接池l.mjs'
 
 // 题目一：使用连接池执行查询时，通常使用哪个方法获取连接？
 const conn = await pool.getConnection()
@@ -67,6 +68,37 @@ try {
     console.log("修改前", old_result)
     console.log("修改后", row)
 
+    // 使用 mysql 模块查询时，若只想获取一行数据
+    async function select(){
+        const [row,fields] = await conn.query("SELECT * FROM students")
+        console.log("查询全部行\n", rows,"\n共" + row.length,'条数据')
+        console.log("查询单行-目前第一行\n", row[0])
+        console.log("列数据", fields)
+        console.log("获取所有字段", fields.map(f => f.name)) // 通过。筛选.name，获取所有原始字段名
+        console.log("获取所有字段", fields.map(f => f.orgName)) // 通过。筛选.orgName，获取所有字段修改后的字段名
+    }
+    // 调用函数
+    await select()
+
+    // 使用 mysql 模块执行查询语句后，查询结果通常通过回调函数的哪个参数获取？
+    // 我目前用的是：promise，没有回调函数。返回的数组：[rows, fields]——>【行查询结果，列元数据，不是查询结果】
+    // 正常非promise版本，回调函数：(err, results, fields)——>(错误信息, 行查询, 列元数据，不是查询结果)
+    // createConnection——>单连接只有：query、execute、end三个方法
+    // createPool——>连接池：有：query、end、release、getConnection、execute。
+    async function connection(){
+        // 在 Node.js 中使用 mysql 模块创建数据库连接时。方法：createConnection。
+        // 使用另一个，数据库
+        const [rows] = await newPool.query("select * from students")
+        console.log('其他数据库查询(使用createConnection)方法',rows)
+        console.log("rows的数据类型是：[Array]，判断结果是：", Array.isArray(rows))
+        newPool.end()
+    }
+    // 调用函数
+    await connection()
+
+    // 注意事项
+    //正常情况：通过：createConnection建立的连接，需要先通过：字面量.connect——>建立连接，提前捕获错误。
+    //但是 直接使用：query()，相当于，建立了连接。考试看情况
 } catch (err) {
     console.log(err.message)
 } finally {
