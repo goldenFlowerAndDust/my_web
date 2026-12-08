@@ -41,7 +41,7 @@
                             }
                         </script>
                        <div class="div_video">
-                            <video src="https://github.com/goldenFlowerAndDust/my_web/releases/download/video-v1/dc4b15e0.mp4" controls></video>
+                            <video src="https://github.com/goldenFlowerAndDust/my_web/releases/download/video-v1/dc4b15e0.mp4" data-local="image/获取地址栏信息——location.Href.mp4" controls></video>
                        </div>
                     </li>
                     <li>可以使用<code>decodeURI()</code>解码——将url编码重新转换成中文或字符</li>
@@ -81,7 +81,7 @@
                             }
                         </script>
                         <div class="div_video">
-                            <video src="https://github.com/goldenFlowerAndDust/my_web/releases/download/video-v1/68d7e108.mp4" controls></video>
+                            <video src="https://github.com/goldenFlowerAndDust/my_web/releases/download/video-v1/68d7e108.mp4" data-local="image/刷新页面——location.Reload.mp4" controls></video>
                         </div>
                     </li>
                 </ol>
@@ -93,5 +93,19 @@
         <p>以上知识均是学习笔记来源于哔哩哔哩UP主——Java基础</p>
     </footer>
 </main>
+<script data-offline-fallback>
+(function () {
+  var els = document.querySelectorAll('video[data-local], audio[data-local], source[data-local]');
+  for (var i = 0; i < els.length; i++) (function (el) {
+    var abs = el.getAttribute('src') || '';
+    var loc = el.getAttribute('data-local');
+    if (!loc) return;
+    if (location.protocol === 'file:' || navigator.onLine === false) { el.setAttribute('src', loc); }
+    el.addEventListener('error', function () {
+      if (el.getAttribute('src') !== loc) { el.setAttribute('src', loc); }
+    }, true);
+  })(els[i]);
+})();
+</script>
 </body>
 </html>

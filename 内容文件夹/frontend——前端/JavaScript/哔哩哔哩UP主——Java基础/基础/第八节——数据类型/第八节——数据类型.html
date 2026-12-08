@@ -105,7 +105,7 @@
                     console.log("浮点数：" + num6)
                 </script>
                 <div class="div_video">
-                    <video src="https://github.com/goldenFlowerAndDust/my_web/releases/download/video-v1/210a703d.mp4" controls></video>
+                    <video src="https://github.com/goldenFlowerAndDust/my_web/releases/download/video-v1/210a703d.mp4" data-local="number类型/Number类型.mp4" controls></video>
                 </div>
             </li>
             <li>
@@ -116,7 +116,7 @@
                     console.log(name)
                 </script>
                 <div class="div_video">
-                    <video src="https://github.com/goldenFlowerAndDust/my_web/releases/download/video-v1/ee68e458.mp4" controls></video>
+                    <video src="https://github.com/goldenFlowerAndDust/my_web/releases/download/video-v1/ee68e458.mp4" data-local="String类型/String类型.mp4" controls></video>
                 </div>
             </li>
             <li>
@@ -130,7 +130,7 @@
                     console.log("我叫小明：" + ImXiaoMing)
                 </script>
                 <div class="div_video">
-                    <video src="https://github.com/goldenFlowerAndDust/my_web/releases/download/video-v1/5e76d1c2.mp4" controls></video>
+                    <video src="https://github.com/goldenFlowerAndDust/my_web/releases/download/video-v1/5e76d1c2.mp4" data-local="Boolean类型/Boolean类型.mp4" controls></video>
                 </div>
             </li>
             <li>
@@ -140,7 +140,7 @@
                     console.log(which)
                 </script>
                 <div class="div_video">
-                    <video src="https://github.com/goldenFlowerAndDust/my_web/releases/download/video-v1/197b4405.mp4" controls></video>
+                    <video src="https://github.com/goldenFlowerAndDust/my_web/releases/download/video-v1/197b4405.mp4" data-local="Undefied类型/Undefied类型.mp4" controls></video>
                 </div>
             </li>
             <li>
@@ -150,7 +150,7 @@
                     console.log(whichObject)
                 </script>
                 <div class="div_video">
-                    <video src="https://github.com/goldenFlowerAndDust/my_web/releases/download/video-v1/3cb79984.mp4" controls></video>
+                    <video src="https://github.com/goldenFlowerAndDust/my_web/releases/download/video-v1/3cb79984.mp4" data-local="null类型/Null类型.mp4" controls></video>
                 </div>
             </li>
         </ul>
@@ -159,5 +159,19 @@
         <p>以上知识均是学习笔记来源于哔哩哔哩UP主——Java基础</p>
     </footer>
 </main>
+<script data-offline-fallback>
+(function () {
+  var els = document.querySelectorAll('video[data-local], audio[data-local], source[data-local]');
+  for (var i = 0; i < els.length; i++) (function (el) {
+    var abs = el.getAttribute('src') || '';
+    var loc = el.getAttribute('data-local');
+    if (!loc) return;
+    if (location.protocol === 'file:' || navigator.onLine === false) { el.setAttribute('src', loc); }
+    el.addEventListener('error', function () {
+      if (el.getAttribute('src') !== loc) { el.setAttribute('src', loc); }
+    }, true);
+  })(els[i]);
+})();
+</script>
 </body>
 </html>

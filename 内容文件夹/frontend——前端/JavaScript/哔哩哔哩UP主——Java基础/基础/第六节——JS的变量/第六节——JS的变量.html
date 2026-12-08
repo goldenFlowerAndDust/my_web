@@ -60,7 +60,7 @@
                     alert("你输入的数值是：" + sum)  //将用户输入的值调用，用于警告弹窗*/
                 </script>
                 <div class="div_video">
-                    <video src="https://github.com/goldenFlowerAndDust/my_web/releases/download/video-v1/e45a6e07.mp4" controls></video>
+                    <video src="https://github.com/goldenFlowerAndDust/my_web/releases/download/video-v1/e45a6e07.mp4" data-local="不赋值状态/不赋值状态.mp4" controls></video>
                 </div>
             </li>
             <li>
@@ -70,7 +70,7 @@
                     console.log(sum2) //在控制台调用变量
                 </script>
                 <div class="div_video">
-                    <video src="https://github.com/goldenFlowerAndDust/my_web/releases/download/video-v1/a29e3710.mp4" controls></video>
+                    <video src="https://github.com/goldenFlowerAndDust/my_web/releases/download/video-v1/a29e3710.mp4" data-local="赋值状态/赋值状态.mp4" controls></video>
                 </div>
             </li>
             <li>
@@ -101,5 +101,19 @@
     </footer>
 </main>
 
+<script data-offline-fallback>
+(function () {
+  var els = document.querySelectorAll('video[data-local], audio[data-local], source[data-local]');
+  for (var i = 0; i < els.length; i++) (function (el) {
+    var abs = el.getAttribute('src') || '';
+    var loc = el.getAttribute('data-local');
+    if (!loc) return;
+    if (location.protocol === 'file:' || navigator.onLine === false) { el.setAttribute('src', loc); }
+    el.addEventListener('error', function () {
+      if (el.getAttribute('src') !== loc) { el.setAttribute('src', loc); }
+    }, true);
+  })(els[i]);
+})();
+</script>
 </body>
 </html>

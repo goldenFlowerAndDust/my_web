@@ -43,7 +43,7 @@
                             <li>
                                 <h4>图例</h4>
                                 <div class="div_video">
-                                    <video src="https://github.com/goldenFlowerAndDust/my_web/releases/download/video-v1/d8cc1e28.mp4" controls></video>
+                                    <video src="https://github.com/goldenFlowerAndDust/my_web/releases/download/video-v1/d8cc1e28.mp4" data-local="image/内嵌式/内嵌式.mp4" controls></video>
                                 </div>
                             </li>
                         </ul>
@@ -58,7 +58,7 @@
                             <li>
                                 <h4>图例</h4>
                                 <div class="div_video">
-                                    <video src="https://github.com/goldenFlowerAndDust/my_web/releases/download/video-v1/eb4bb142.mp4" controls></video>
+                                    <video src="https://github.com/goldenFlowerAndDust/my_web/releases/download/video-v1/eb4bb142.mp4" data-local="image/外链式/外链式.mp4" controls></video>
                                 </div>
                             </li>
                         </ul> 
@@ -105,5 +105,19 @@
         <p>以上知识均是学习笔记来源于哔哩哔哩UP主——Java基础</p>
     </footer>
 </main>
+<script data-offline-fallback>
+(function () {
+  var els = document.querySelectorAll('video[data-local], audio[data-local], source[data-local]');
+  for (var i = 0; i < els.length; i++) (function (el) {
+    var abs = el.getAttribute('src') || '';
+    var loc = el.getAttribute('data-local');
+    if (!loc) return;
+    if (location.protocol === 'file:' || navigator.onLine === false) { el.setAttribute('src', loc); }
+    el.addEventListener('error', function () {
+      if (el.getAttribute('src') !== loc) { el.setAttribute('src', loc); }
+    }, true);
+  })(els[i]);
+})();
+</script>
 </body>
 </html>

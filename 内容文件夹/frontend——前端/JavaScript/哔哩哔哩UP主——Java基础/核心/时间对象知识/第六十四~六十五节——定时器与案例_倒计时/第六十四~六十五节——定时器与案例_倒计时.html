@@ -48,7 +48,7 @@
                             // 在回调函数内部使用:document.wrilteln()，会清除页面，所以避免使用
                         </script>
                         <div class="div_video">
-                            <video src="https://github.com/goldenFlowerAndDust/my_web/releases/download/video-v1/04b0f898.mp4" controls></video>
+                            <video src="https://github.com/goldenFlowerAndDust/my_web/releases/download/video-v1/04b0f898.mp4" data-local="image/倒计时定时器.mp4" controls></video>
                         </div>
                     </li>
                 </ol>
@@ -156,7 +156,7 @@
                     },1000) // 每秒执行一次回调函数
                 </script>
                <div class="div_video">
-                    <video src="https://github.com/goldenFlowerAndDust/my_web/releases/download/video-v1/2298e33f.mp4" controls></video>
+                    <video src="https://github.com/goldenFlowerAndDust/my_web/releases/download/video-v1/2298e33f.mp4" data-local="image/案例——倒计时.mp4" controls></video>
                </div>
             </li>
         </ul>
@@ -180,5 +180,19 @@
         <p>以上知识均是学习笔记来源于哔哩哔哩UP主——Java基础</p>
     </footer>
 </main>
+<script data-offline-fallback>
+(function () {
+  var els = document.querySelectorAll('video[data-local], audio[data-local], source[data-local]');
+  for (var i = 0; i < els.length; i++) (function (el) {
+    var abs = el.getAttribute('src') || '';
+    var loc = el.getAttribute('data-local');
+    if (!loc) return;
+    if (location.protocol === 'file:' || navigator.onLine === false) { el.setAttribute('src', loc); }
+    el.addEventListener('error', function () {
+      if (el.getAttribute('src') !== loc) { el.setAttribute('src', loc); }
+    }, true);
+  })(els[i]);
+})();
+</script>
 </body>
 </html>

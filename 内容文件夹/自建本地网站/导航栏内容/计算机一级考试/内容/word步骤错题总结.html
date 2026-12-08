@@ -636,7 +636,7 @@
                 <i class="iconfont icon-ef-zhongdiangenzong-gongju font"></i>添加水印第二种方法：<a
                     href="#插入选项卡">插入选项卡——页眉/页脚组(主要是调出页眉页脚选项卡)——输入文字/图片——关闭页眉页脚选项卡</a>
                 <p>总结来说:可以达到类似水印的效果（虽然不是通过水印功能添加，但在考试中常可作为替代方法）<span>主要用于：规定水印图片的位置，宽高度</span></p>
-                <br/><i class="iconfont icon-icon-test font_image"></i>实例操作：<video controls src="https://github.com/goldenFlowerAndDust/my_web/releases/download/video-v1/97682bd8.mp4"></video>
+                <br/><i class="iconfont icon-icon-test font_image"></i>实例操作：<video controls src="https://github.com/goldenFlowerAndDust/my_web/releases/download/video-v1/97682bd8.mp4" data-local="../image/word/插入选项卡/插入页眉页脚/通过页眉页脚设置水印/通过页眉页脚设置水印.mp4"></video>
             </li>
         </ul>
     </section>
@@ -724,5 +724,19 @@
         <p>以上均为个人整理，具体结合操作验证</p>
     </footer>
 </main>
+<script data-offline-fallback>
+(function () {
+  var els = document.querySelectorAll('video[data-local], audio[data-local], source[data-local]');
+  for (var i = 0; i < els.length; i++) (function (el) {
+    var abs = el.getAttribute('src') || '';
+    var loc = el.getAttribute('data-local');
+    if (!loc) return;
+    if (location.protocol === 'file:' || navigator.onLine === false) { el.setAttribute('src', loc); }
+    el.addEventListener('error', function () {
+      if (el.getAttribute('src') !== loc) { el.setAttribute('src', loc); }
+    }, true);
+  })(els[i]);
+})();
+</script>
 </body>
 </html>
