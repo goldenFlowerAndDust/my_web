@@ -536,13 +536,10 @@ const rebaseHtml = (html, sourceDir) => html.replace(/\b(src|href)="([^"]+)"/g, 
   const rootRelative = path.relative(ROOT, target).split(path.sep).join("/");
   const docSlug = rootRelative.replace(/\.(md|sql)$/i, "");
 
-  /* 指向 .md/.sql 的链接一律进阅读页，不直接打开源文件 */
+  /* 指向 .md/.sql 的链接改成站内阅读页 view.html（reader.js 按 #doc= 渲染）。
+     注意：正文页在 html/YYYY/MM/DD/ 下，要往上退三级才能回到 html/view.html。 */
   if (attr === "href" && /\.(md|sql)$/i.test(decoded)) {
-    /* 2026-12-08 主人要求：指向 .md/.sql 的链接改成 GitHub 完整地址（GitHub 会渲染 md），
-       截断到「内容文件夹」，不再走 view.html 阅读页。 */
-    const relBase = path.relative("D:/GitHub/my_web", target).split(path.sep).join("/");
-    const ghUrl = "https://github.com/goldenFlowerAndDust/my_web/blob/main/" + relBase.split("/").map(encodeURIComponent).join("/");
-    return `href="${ghUrl}"`;
+    return `href="../../../view.html?v=${BUILD_ID}#doc=${encodeURIComponent(docSlug)}"`;
   }
 
   let relative;
