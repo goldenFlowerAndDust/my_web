@@ -1,0 +1,373 @@
+<!-- source: 自学/http模块自学/http模块-方法与属性总览.md -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>Node.js http 模块：方法、属性、事件总览 · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1796816390341">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1796816390341">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" href="../../../index.html?v=512b81e82b">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">http模块自学</span>
+      <h1>Node.js http 模块：方法、属性、事件总览</h1>
+      <div class="doc-meta">数据来源：自学/http模块自学/http模块-方法与属性总览.md · 创建 2026-12-10 · 更新于 2026-12-10 13:36</div>
+    </header>
+    <article class="doc"><blockquote><p>读者：我自己<br>项目：<code>D:\GitHub\my_web\内容文件夹\node.js\自学\http模块自学</code><br>用途：把 <code>http</code> 模块常用类、方法、属性、事件集中到一张表，重点讲清 <code>res.writeHead()</code> 的几种写法。<br>相关：</p>
+<ul><li><code>抓取.js</code> 的代码评判：<a href="../../../view.html?v=1796910701069#doc=%E8%87%AA%E5%AD%A6%2Fhttp%E6%A8%A1%E5%9D%97%E8%87%AA%E5%AD%A6%2F%E6%8A%93%E5%8F%96.js-%E4%BB%A3%E7%A0%81%E8%AF%84%E5%88%A4">抓取.js-代码评判.md</a></li><li>示例代码：<a href="../自学/http模块自学/抓取.js">抓取.js</a></li></ul></blockquote>
+<h2 id="sec-1">读法</h2>
+<ul><li>第 1～3 章：先看服务端/客户端全景和模块顶层 API。</li><li>第 4～6 章：<code>Server</code>、<code>req</code>、<code>res</code>，最常用。</li><li>第 7～8 章：客户端请求和 <code>Agent</code>。</li><li>第 9～12 章：状态码、响应头、示例、速查。</li></ul>
+<blockquote><p>说明：这里列的是 Node.js 公开的常用 API，不包含内部实现、已废弃 API 和所有实验性选项。不同 Node 版本可能有少量差异。</p></blockquote>
+<hr>
+<h2 id="sec-2">1. 一句话理解</h2>
+<pre><code class="language-text">http.createServer() → Server
+  request 事件 → req (IncomingMessage) + res (ServerResponse)
+  res.writeHead() → 写状态码 + 响应头
+  res.write()/res.end() → 写响应体
+
+http.request()/http.get() → ClientRequest
+  response 事件 → res (IncomingMessage)</code></pre>
+<p>服务端：</p>
+<pre><code class="language-text">浏览器/客户端 → HTTP 请求 → req
+                            ↓
+                       res 写响应
+                            ↓
+浏览器/客户端 ← HTTP 响应 ← res.end()</code></pre>
+<p>客户端：</p>
+<pre><code class="language-text">http.request() → ClientRequest → 服务器
+                     ↓
+                response → IncomingMessage → data/end</code></pre>
+<hr>
+<h2 id="sec-3">2. 模块顶层 API</h2>
+<pre><code class="language-js">const http = require('node:http')
+<span class="code-comment">// 或</span>
+import http from 'node:http'</code></pre>
+<table><thead><tr><th>API</th><th>作用</th></tr></thead><tbody><tr><td><code>http.createServer([options][, requestListener])</code></td><td>创建 HTTP 服务器</td></tr><tr><td><code>http.request(options[, callback])</code></td><td>创建客户端请求，需 <code>end()</code></td></tr><tr><td><code>http.get(options[, callback])</code></td><td>创建 GET 请求，自动 <code>end()</code></td></tr><tr><td><code>http.Server</code></td><td>服务器类</td></tr><tr><td><code>http.IncomingMessage</code></td><td>请求/响应报文类</td></tr><tr><td><code>http.ServerResponse</code></td><td>服务端响应类</td></tr><tr><td><code>http.ClientRequest</code></td><td>客户端请求类</td></tr><tr><td><code>http.Agent</code></td><td>连接池/连接复用</td></tr><tr><td><code>http.globalAgent</code></td><td>全局 Agent</td></tr><tr><td><code>http.METHODS</code></td><td>支持的 HTTP 方法数组</td></tr><tr><td><code>http.STATUS_CODES</code></td><td>状态码 → 原因短语</td></tr><tr><td><code>http.maxHeaderSize</code></td><td>最大请求头大小</td></tr><tr><td><code>http.validateHeaderName(name)</code></td><td>校验头名</td></tr><tr><td><code>http.validateHeaderValue(name, value)</code></td><td>校验头值</td></tr><tr><td><code>http.setMaxIdleHTTPParsers(n)</code></td><td>设置空闲解析器数量（较新版本）</td></tr></tbody></table>
+<hr>
+<h2 id="sec-4">3. <code>http.Server</code></h2>
+<h3 id="sec-5">3.1 创建</h3>
+<pre><code class="language-js">const server = http.createServer((req, res) =&gt; {
+  res.end('hello')
+})</code></pre>
+<p>等价于：</p>
+<pre><code class="language-js">const server = http.createServer()
+server.on('request', (req, res) =&gt; {
+  res.end('hello')
+})</code></pre>
+<p>推荐把 handler 直接传给 <code>createServer</code>，意图更清楚。</p>
+<h3 id="sec-6">3.2 方法</h3>
+<table><thead><tr><th>方法</th><th>作用</th></tr></thead><tbody><tr><td><code>server.listen(port[, host][, backlog][, callback])</code></td><td>监听端口</td></tr><tr><td><code>server.close([callback])</code></td><td>停止接收新连接</td></tr><tr><td><code>server.closeAllConnections()</code></td><td>关闭所有连接（较新版本）</td></tr><tr><td><code>server.closeIdleConnections()</code></td><td>关闭空闲连接（较新版本）</td></tr><tr><td><code>server.address()</code></td><td>返回监听地址/端口，未监听为 <code>null</code></td></tr><tr><td><code>server.getConnections(callback)</code></td><td>获取当前连接数</td></tr><tr><td><code>server.setTimeout(msecs[, callback])</code></td><td>设置 socket 超时</td></tr><tr><td><code>server.ref()</code> / <code>server.unref()</code></td><td>是否保持事件循环</td></tr><tr><td><code>server[Symbol.asyncDispose]()</code></td><td>异步释放（新版本）</td></tr></tbody></table>
+<h3 id="sec-7">3.3 属性</h3>
+<table><thead><tr><th>属性</th><th>作用</th></tr></thead><tbody><tr><td><code>server.listening</code></td><td>是否正在监听</td></tr><tr><td><code>server.maxHeadersCount</code></td><td>最大请求头数量</td></tr><tr><td><code>server.timeout</code></td><td>socket 超时毫秒</td></tr><tr><td><code>server.headersTimeout</code></td><td>请求头超时</td></tr><tr><td><code>server.requestTimeout</code></td><td>整个请求超时</td></tr><tr><td><code>server.keepAliveTimeout</code></td><td>keep-alive 超时</td></tr><tr><td><code>server.maxRequestsPerSocket</code></td><td>单 socket 最大请求数</td></tr><tr><td><code>server.connections</code></td><td>当前连接数（部分版本）</td></tr><tr><td><code>server.maxConnections</code></td><td>最大连接数</td></tr></tbody></table>
+<h3 id="sec-8">3.4 事件</h3>
+<table><thead><tr><th>事件</th><th>触发</th></tr></thead><tbody><tr><td><code>'request'</code></td><td>收到请求，<code>(req, res)</code></td></tr><tr><td><code>'listening'</code></td><td><code>listen()</code> 成功</td></tr><tr><td><code>'connection'</code></td><td>新 TCP 连接，<code>(socket)</code></td></tr><tr><td><code>'close'</code></td><td>服务器关闭</td></tr><tr><td><code>'error'</code></td><td>服务器错误，如端口占用</td></tr><tr><td><code>'clientError'</code></td><td>客户端协议错误，<code>(err, socket)</code></td></tr><tr><td><code>'upgrade'</code></td><td>Upgrade 请求</td></tr><tr><td><code>'connect'</code></td><td>CONNECT 请求</td></tr><tr><td><code>'checkContinue'</code></td><td>Expect: 100-continue</td></tr><tr><td><code>'checkExpectation'</code></td><td>其他 Expect</td></tr><tr><td><code>'dropRequest'</code></td><td>请求被丢弃（较新版本）</td></tr></tbody></table>
+<p>最小错误处理：</p>
+<pre><code class="language-js">server.on('error', (err) =&gt; {
+  console.error('server error:', err)
+})</code></pre>
+<p>端口占用：</p>
+<pre><code class="language-text">EADDRINUSE: address already in use :::3000</code></pre>
+<hr>
+<h2 id="sec-9">4. <code>IncomingMessage</code>（<code>req</code> / 客户端 <code>res</code>）</h2>
+<p>服务端的 <code>req</code> 和客户端的响应 <code>res</code> 都是 <code>IncomingMessage</code>。</p>
+<h3 id="sec-10">4.1 属性</h3>
+<table><thead><tr><th>属性</th><th>作用</th></tr></thead><tbody><tr><td><code>req.method</code></td><td>请求方法：GET/POST/...</td></tr><tr><td><code>req.url</code></td><td>请求路径，含查询字符串</td></tr><tr><td><code>req.headers</code></td><td>请求头对象，键小写</td></tr><tr><td><code>req.rawHeaders</code></td><td>原始头数组 <code>[name, value, ...]</code></td></tr><tr><td><code>req.httpVersion</code></td><td><code>'1.1'</code></td></tr><tr><td><code>req.httpVersionMajor</code> / <code>Minor</code></td><td>版本号数字</td></tr><tr><td><code>req.socket</code></td><td>底层 socket</td></tr><tr><td><code>req.complete</code></td><td>请求是否完整接收</td></tr><tr><td><code>req.aborted</code></td><td>是否已中止</td></tr><tr><td><code>req.trailers</code> / <code>req.rawTrailers</code></td><td>trailer 头</td></tr><tr><td><code>req.readable</code></td><td>是否可读</td></tr><tr><td><code>req.readableEnded</code></td><td>是否读完</td></tr><tr><td><code>req.statusCode</code></td><td>客户端响应用：状态码</td></tr><tr><td><code>req.statusMessage</code></td><td>客户端响应用：原因短语</td></tr></tbody></table>
+<h3 id="sec-11">4.2 方法</h3>
+<table><thead><tr><th>方法</th><th>作用</th></tr></thead><tbody><tr><td><code>req.setTimeout(msecs[, callback])</code></td><td>设置超时</td></tr><tr><td><code>req.destroy([error])</code></td><td>销毁流</td></tr><tr><td><code>req.pause()</code> / <code>req.resume()</code></td><td>暂停/恢复</td></tr><tr><td><code>req.pipe(dest)</code></td><td>管道到可写流</td></tr><tr><td><code>req.read([size])</code></td><td>读取数据</td></tr><tr><td><code>req[Symbol.asyncIterator]()</code></td><td>异步迭代</td></tr></tbody></table>
+<h3 id="sec-12">4.3 读取请求体</h3>
+<pre><code class="language-js">req.setEncoding('utf8')
+
+let body = ''
+
+req.on('data', (chunk) =&gt; {
+  body += chunk
+})
+
+req.on('end', () =&gt; {
+  console.log(body)
+})</code></pre>
+<p>或 Buffer 拼接：</p>
+<pre><code class="language-js">const chunks = []
+
+req.on('data', (chunk) =&gt; chunks.push(chunk))
+
+req.on('end', () =&gt; {
+  const body = Buffer.concat(chunks).toString('utf8')
+})</code></pre>
+<p>注意：</p>
+<ul><li><code>chunk</code> 默认是 Buffer；</li><li><code>body += chunk</code> 会隐式转字符串；</li><li>多字节 UTF-8 被拆到两个 chunk 时，直接拼可能乱码；</li><li>更稳：<code>req.setEncoding('utf8')</code> 或 <code>Buffer.concat</code>；</li><li>一定要限制 body 大小，防止内存被打满。</li></ul>
+<hr>
+<h2 id="sec-13">5. <code>ServerResponse</code>（<code>res</code>）</h2>
+<h3 id="sec-14">5.1 属性</h3>
+<table><thead><tr><th>属性</th><th>作用</th></tr></thead><tbody><tr><td><code>res.statusCode</code></td><td>状态码，默认 200</td></tr><tr><td><code>res.statusMessage</code></td><td>原因短语</td></tr><tr><td><code>res.headersSent</code></td><td>响应头是否已发送</td></tr><tr><td><code>res.writableEnded</code></td><td>是否已 <code>end()</code></td></tr><tr><td><code>res.finished</code></td><td>是否结束（旧属性）</td></tr><tr><td><code>res.sendDate</code></td><td>是否自动发送 <code>Date</code></td></tr><tr><td><code>res.strictContentLength</code></td><td>是否严格校验 Content-Length</td></tr><tr><td><code>res.req</code></td><td>对应的请求对象</td></tr></tbody></table>
+<h3 id="sec-15">5.2 方法总表</h3>
+<table><thead><tr><th>方法</th><th>作用</th></tr></thead><tbody><tr><td><code>res.writeHead(statusCode[, statusMessage][, headers])</code></td><td>写状态码 + 响应头</td></tr><tr><td><code>res.setHeader(name, value)</code></td><td>设置单个响应头（暂存）</td></tr><tr><td><code>res.appendHeader(name, value)</code></td><td>追加响应头（较新版本）</td></tr><tr><td><code>res.getHeader(name)</code></td><td>读取已设置的头</td></tr><tr><td><code>res.getHeaders()</code></td><td>读取全部头</td></tr><tr><td><code>res.getHeaderNames()</code></td><td>所有头名</td></tr><tr><td><code>res.hasHeader(name)</code></td><td>是否有某个头</td></tr><tr><td><code>res.removeHeader(name)</code></td><td>删除头</td></tr><tr><td><code>res.write(chunk[, encoding][, callback])</code></td><td>写响应体</td></tr><tr><td><code>res.end([data][, encoding][, callback])</code></td><td>结束响应</td></tr><tr><td><code>res.flushHeaders()</code></td><td>立即发送已设置的头</td></tr><tr><td><code>res.addTrailers(headers)</code></td><td>添加 trailer</td></tr><tr><td><code>res.setTimeout(msecs[, callback])</code></td><td>设置超时</td></tr><tr><td><code>res.writeContinue()</code></td><td>发送 100 Continue</td></tr><tr><td><code>res.writeProcessing()</code></td><td>发送 102 Processing</td></tr><tr><td><code>res.writeEarlyHints(link)</code></td><td>发送 103 Early Hints（较新版本）</td></tr></tbody></table>
+<h3 id="sec-16">5.3 事件</h3>
+<table><thead><tr><th>事件</th><th>触发</th></tr></thead><tbody><tr><td><code>'finish'</code></td><td>响应已交给系统</td></tr><tr><td><code>'close'</code></td><td>连接关闭</td></tr><tr><td><code>'drain'</code></td><td>可继续写</td></tr><tr><td><code>'error'</code></td><td>写入错误</td></tr></tbody></table>
+<hr>
+<h2 id="sec-17">6. <code>res.writeHead()</code> 详解</h2>
+<p>这是最容易混的地方。</p>
+<h3 id="sec-18">6.1 四种签名</h3>
+<pre><code class="language-js">res.writeHead(statusCode)
+res.writeHead(statusCode, statusMessage)
+res.writeHead(statusCode, headers)
+res.writeHead(statusCode, statusMessage, headers)</code></pre>
+<p>例子：</p>
+<pre><code class="language-js">res.writeHead(200)</code></pre>
+<pre><code class="language-js">res.writeHead(200, 'OK')</code></pre>
+<pre><code class="language-js">res.writeHead(200, {
+  'Content-Type': 'text/html; charset=utf-8',
+})</code></pre>
+<pre><code class="language-js">res.writeHead(200, 'OK', {
+  'Content-Type': 'text/html; charset=utf-8',
+})</code></pre>
+<h3 id="sec-19">6.2 headers 可以是对象或数组</h3>
+<p>对象：</p>
+<pre><code class="language-js">res.writeHead(200, {
+  'Content-Type': 'text/html; charset=utf-8',
+  'X-Test': 'hello',
+})</code></pre>
+<p>数组（原始头，按 name/value 成对）：</p>
+<pre><code class="language-js">res.writeHead(200, [
+  'Content-Type', 'text/html; charset=utf-8',
+  'Set-Cookie', 'a=1',
+  'Set-Cookie', 'b=2',
+])</code></pre>
+<p>多个同名头用数组值：</p>
+<pre><code class="language-js">res.writeHead(200, {
+  'Set-Cookie': ['a=1', 'b=2'],
+})</code></pre>
+<h3 id="sec-20">6.3 状态码和原因短语</h3>
+<pre><code class="language-js">res.writeHead(404, 'Not Found', {
+  'Content-Type': 'text/plain; charset=utf-8',
+})</code></pre>
+<ul><li><code>statusCode</code>：数字；</li><li><code>statusMessage</code>：可省略，默认用标准原因；</li><li>不传 statusMessage 时不要占位写 <code>undefined</code>。</li></ul>
+<h3 id="sec-21">6.4 <code>writeHead</code> 和 <code>setHeader</code> 的区别</h3>
+<p><code>setHeader</code> 是暂存：</p>
+<pre><code class="language-js">res.statusCode = 200
+res.setHeader('Content-Type', 'text/html; charset=utf-8')
+res.end('&lt;h1&gt;hello&lt;/h1&gt;')</code></pre>
+<p><code>writeHead</code> 是立即写头：</p>
+<pre><code class="language-js">res.writeHead(200, {
+  'Content-Type': 'text/html; charset=utf-8',
+})
+res.end('&lt;h1&gt;hello&lt;/h1&gt;')</code></pre>
+<p>如果先 <code>setHeader</code> 再 <code>writeHead</code>：</p>
+<ul><li>已设置的头会参与合并；</li><li>同名时 <code>writeHead</code> 传入的头优先；</li><li>不要两套混着写到自己也分不清。</li></ul>
+<p>推荐二选一：</p>
+<pre><code class="language-js"><span class="code-comment">// 风格 A：writeHead</span>
+res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' })
+res.end('ok')</code></pre>
+<pre><code class="language-js"><span class="code-comment">// 风格 B：statusCode + setHeader</span>
+res.statusCode = 200
+res.setHeader('Content-Type', 'text/plain; charset=utf-8')
+res.end('ok')</code></pre>
+<h3 id="sec-22">6.5 什么时候不能写</h3>
+<p>响应头一旦发送：</p>
+<pre><code class="language-js">res.writeHead(200)
+res.writeHead(404) <span class="code-comment">// 错</span></code></pre>
+<p>会报：</p>
+<pre><code class="language-text">ERR_HTTP_HEADERS_SENT</code></pre>
+<p><code>res.write()</code> / <code>res.end()</code> 之后通常也不能再 <code>writeHead</code>。</p>
+<p>判断：</p>
+<pre><code class="language-js">if (!res.headersSent) {
+  res.writeHead(500)
+}</code></pre>
+<h3 id="sec-23">6.6 不要手动乱设的头</h3>
+<p>Node 可能自动加：</p>
+<ul><li><code>Date</code></li><li><code>Connection</code></li><li><code>Transfer-Encoding: chunked</code></li><li><code>Content-Length</code>（某些情况）</li></ul>
+<p>不要随便重复设置，尤其是：</p>
+<ul><li><code>Content-Length</code> 与实际 body 字节数不一致；</li><li><code>Transfer-Encoding</code> 与 <code>Content-Length</code> 同时出现；</li><li><code>Connection: keep-alive</code> 手动乱设。</li></ul>
+<h3 id="sec-24">6.7 Content-Type 与 charset</h3>
+<p><code>writeHead</code> 不会自动给 <code>text/html</code> 加 <code>charset</code>。中文页面建议：</p>
+<pre><code class="language-js">res.writeHead(200, {
+  'Content-Type': 'text/html; charset=utf-8',
+})</code></pre>
+<p>JSON：</p>
+<pre><code class="language-js">const body = JSON.stringify({ ok: true })
+
+res.writeHead(200, {
+  'Content-Type': 'application/json; charset=utf-8',
+  'Content-Length': Buffer.byteLength(body),
+})
+
+res.end(body)</code></pre>
+<h3 id="sec-25">6.8 最小模板</h3>
+<pre><code class="language-js">const http = require('node:http')
+
+const server = http.createServer((req, res) =&gt; {
+  const body = '&lt;h1&gt;你好&lt;/h1&gt;'
+
+  res.writeHead(200, {
+    'Content-Type': 'text/html; charset=utf-8',
+    'Content-Length': Buffer.byteLength(body),
+  })
+
+  res.end(body)
+})
+
+server.listen(3000, () =&gt; {
+  console.log('http:<span class="code-comment">//127.0.0.1:3000')</span>
+})</code></pre>
+<hr>
+<h2 id="sec-26">7. <code>res.write()</code> 与 <code>res.end()</code></h2>
+<h3 id="sec-27">7.1 write</h3>
+<pre><code class="language-js">res.write('&lt;h1&gt;')
+res.write('hello')
+res.write('&lt;/h1&gt;')
+res.end()</code></pre>
+<ul><li>可多次调用；</li><li>返回 <code>false</code> 表示缓冲区满，应等 <code>'drain'</code>；</li><li>不要写完 <code>end()</code> 再写。</li></ul>
+<h3 id="sec-28">7.2 end</h3>
+<pre><code class="language-js">res.end('hello')</code></pre>
+<pre><code class="language-js">res.end()</code></pre>
+<pre><code class="language-js">res.end(Buffer.from('hello'))</code></pre>
+<ul><li>结束响应；</li><li>只能调用一次；</li><li>可以带最后一段 body；</li><li><code>write</code> + <code>end</code> 的内容会拼接。</li></ul>
+<h3 id="sec-29">7.3 推荐</h3>
+<p>简单响应直接用：</p>
+<pre><code class="language-js">res.end('&lt;h1&gt;你好&lt;/h1&gt;')</code></pre>
+<p>需要分块/流式才用多次 <code>write</code>。</p>
+<hr>
+<h2 id="sec-30">8. <code>http.request()</code> / <code>http.get()</code></h2>
+<h3 id="sec-31">8.1 get</h3>
+<pre><code class="language-js">const http = require('node:http')
+
+http.get('http:<span class="code-comment">//example.com', (res) =&gt; {</span>
+  console.log(res.statusCode)
+  console.log(res.headers)
+
+  res.setEncoding('utf8')
+  res.on('data', (chunk) =&gt; console.log(chunk))
+  res.on('end', () =&gt; console.log('done'))
+})</code></pre>
+<p><code>http.get()</code> 会自动 <code>req.end()</code>。</p>
+<h3 id="sec-32">8.2 request</h3>
+<pre><code class="language-js">const req = http.request(
+  {
+    hostname: 'example.com',
+    port: 80,
+    path: '/',
+    method: 'GET',
+    headers: {
+      'User-Agent': 'my-client',
+    },
+  },
+  (res) =&gt; {
+    console.log(res.statusCode)
+  }
+)
+
+req.on('error', (err) =&gt; {
+  console.error(err)
+})
+
+req.end()</code></pre>
+<p><code>http.request()</code> 不会自动结束，必须 <code>req.end()</code>。</p>
+<h3 id="sec-33">8.3 ClientRequest 方法</h3>
+<table><thead><tr><th>方法</th><th>作用</th></tr></thead><tbody><tr><td><code>req.write(chunk[, encoding][, callback])</code></td><td>写请求体</td></tr><tr><td><code>req.end([data][, encoding][, callback])</code></td><td>结束请求</td></tr><tr><td><code>req.setHeader(name, value)</code></td><td>设置请求头</td></tr><tr><td><code>req.getHeader(name)</code></td><td>读取请求头</td></tr><tr><td><code>req.removeHeader(name)</code></td><td>删除请求头</td></tr><tr><td><code>req.flushHeaders()</code></td><td>立即发送头</td></tr><tr><td><code>req.setTimeout(msecs[, callback])</code></td><td>超时</td></tr><tr><td><code>req.destroy([error])</code></td><td>销毁请求</td></tr><tr><td><code>req.abort()</code></td><td>已废弃，改用 <code>destroy()</code></td></tr><tr><td><code>req.setNoDelay([noDelay])</code></td><td>TCP Nagle</td></tr><tr><td><code>req.setSocketKeepAlive([enable][, initialDelay])</code></td><td>TCP keep-alive</td></tr></tbody></table>
+<h3 id="sec-34">8.4 ClientRequest 事件</h3>
+<table><thead><tr><th>事件</th><th>触发</th></tr></thead><tbody><tr><td><code>'response'</code></td><td>收到响应，<code>(res)</code></td></tr><tr><td><code>'socket'</code></td><td>分配 socket</td></tr><tr><td><code>'connect'</code></td><td>CONNECT 隧道</td></tr><tr><td><code>'upgrade'</code></td><td>Upgrade</td></tr><tr><td><code>'timeout'</code></td><td>超时</td></tr><tr><td><code>'error'</code></td><td>请求错误</td></tr><tr><td><code>'close'</code></td><td>请求关闭</td></tr></tbody></table>
+<h3 id="sec-35">8.5 常用 request options</h3>
+<table><thead><tr><th>选项</th><th>作用</th></tr></thead><tbody><tr><td><code>protocol</code></td><td><code>'http:'</code> / <code>'https:'</code></td></tr><tr><td><code>hostname</code> / <code>host</code></td><td>主机名</td></tr><tr><td><code>port</code></td><td>端口</td></tr><tr><td><code>path</code></td><td>路径 + 查询字符串</td></tr><tr><td><code>method</code></td><td>请求方法</td></tr><tr><td><code>headers</code></td><td>请求头对象</td></tr><tr><td><code>auth</code></td><td><code>user:password</code></td></tr><tr><td><code>agent</code></td><td>使用的 Agent，<code>false</code> 表示不复用</td></tr><tr><td><code>timeout</code></td><td>超时毫秒</td></tr><tr><td><code>family</code></td><td>IPv4/IPv6</td></tr><tr><td><code>lookup</code></td><td>自定义 DNS 解析</td></tr><tr><td><code>maxHeaderSize</code></td><td>最大响应头</td></tr><tr><td><code>insecureHTTPParser</code></td><td>宽松解析（不推荐）</td></tr><tr><td><code>signal</code></td><td>AbortSignal</td></tr></tbody></table>
+<hr>
+<h2 id="sec-36">9. <code>http.Agent</code></h2>
+<p><code>Agent</code> 负责连接复用。</p>
+<pre><code class="language-js">const agent = new http.Agent({
+  keepAlive: true,
+  maxSockets: 10,
+  maxFreeSockets: 5,
+})
+
+http.get({
+  hostname: 'example.com',
+  path: '/',
+  agent,
+}, (res) =&gt; {
+  <span class="code-comment">// ...</span>
+})</code></pre>
+<table><thead><tr><th>属性/方法</th><th>作用</th></tr></thead><tbody><tr><td><code>agent.maxSockets</code></td><td>每主机最大 socket</td></tr><tr><td><code>agent.maxFreeSockets</code></td><td>最大空闲 socket</td></tr><tr><td><code>agent.keepAlive</code></td><td>是否复用</td></tr><tr><td><code>agent.keepAliveMsecs</code></td><td>keep-alive 时间</td></tr><tr><td><code>agent.scheduling</code></td><td>调度策略</td></tr><tr><td><code>agent.requests</code></td><td>等待队列</td></tr><tr><td><code>agent.sockets</code></td><td>使用中的 socket</td></tr><tr><td><code>agent.freeSockets</code></td><td>空闲 socket</td></tr><tr><td><code>agent.destroy()</code></td><td>销毁所有 socket</td></tr></tbody></table>
+<hr>
+<h2 id="sec-37">10. 状态码与响应头速查</h2>
+<h3 id="sec-38">10.1 常见状态码</h3>
+<table><thead><tr><th>码</th><th>短语</th><th>常用场景</th></tr></thead><tbody><tr><td>200</td><td>OK</td><td>成功</td></tr><tr><td>201</td><td>Created</td><td>创建成功</td></tr><tr><td>204</td><td>No Content</td><td>成功但无 body</td></tr><tr><td>301/302</td><td>Moved Permanently/Found</td><td>重定向</td></tr><tr><td>304</td><td>Not Modified</td><td>缓存</td></tr><tr><td>400</td><td>Bad Request</td><td>参数/请求体错误</td></tr><tr><td>401</td><td>Unauthorized</td><td>未登录</td></tr><tr><td>403</td><td>Forbidden</td><td>无权限</td></tr><tr><td>404</td><td>Not Found</td><td>路径不存在</td></tr><tr><td>405</td><td>Method Not Allowed</td><td>方法不允许</td></tr><tr><td>409</td><td>Conflict</td><td>冲突</td></tr><tr><td>413</td><td>Payload Too Large</td><td>body 太大</td></tr><tr><td>415</td><td>Unsupported Media Type</td><td>Content-Type 不支持</td></tr><tr><td>422</td><td>Unprocessable Content</td><td>校验失败</td></tr><tr><td>429</td><td>Too Many Requests</td><td>限流</td></tr><tr><td>500</td><td>Internal Server Error</td><td>服务端错误</td></tr><tr><td>502/503</td><td>Bad Gateway/Service Unavailable</td><td>上游/服务不可用</td></tr></tbody></table>
+<pre><code class="language-js">console.log(http.STATUS_CODES[404]) <span class="code-comment">// Not Found</span></code></pre>
+<h3 id="sec-39">10.2 常见 Content-Type</h3>
+<table><thead><tr><th>内容</th><th>值</th></tr></thead><tbody><tr><td>HTML</td><td><code>text/html; charset=utf-8</code></td></tr><tr><td>纯文本</td><td><code>text/plain; charset=utf-8</code></td></tr><tr><td>JSON</td><td><code>application/json; charset=utf-8</code></td></tr><tr><td>表单</td><td><code>application/x-www-form-urlencoded</code></td></tr><tr><td>文件下载</td><td><code>application/octet-stream</code></td></tr><tr><td>表单文件</td><td><code>multipart/form-data; boundary=...</code></td></tr></tbody></table>
+<hr>
+<h2 id="sec-40">11. 速查卡</h2>
+<h3 id="sec-41">服务端最小</h3>
+<pre><code class="language-js">const http = require('node:http')
+
+const server = http.createServer((req, res) =&gt; {
+  res.writeHead(200, {
+    'Content-Type': 'text/html; charset=utf-8',
+  })
+  res.end('&lt;h1&gt;hello&lt;/h1&gt;')
+})
+
+server.listen(3000)</code></pre>
+<h3 id="sec-42">读请求体</h3>
+<pre><code class="language-js">req.setEncoding('utf8')
+let body = ''
+
+req.on('data', (chunk) =&gt; {
+  body += chunk
+})
+
+req.on('end', () =&gt; {
+  console.log(body)
+})</code></pre>
+<h3 id="sec-43">写响应头</h3>
+<pre><code class="language-js">res.writeHead(200, 'OK', {
+  'Content-Type': 'application/json; charset=utf-8',
+})</code></pre>
+<h3 id="sec-44">只设状态和头</h3>
+<pre><code class="language-js">res.statusCode = 404
+res.setHeader('Content-Type', 'text/plain; charset=utf-8')
+res.end('not found')</code></pre>
+<h3 id="sec-45">客户端 GET</h3>
+<pre><code class="language-js">http.get('http:<span class="code-comment">//127.0.0.1:3000', (res) =&gt; {</span>
+  res.setEncoding('utf8')
+  res.on('data', console.log)
+})</code></pre>
+<h3 id="sec-46">客户端 POST</h3>
+<pre><code class="language-js">const req = http.request({
+  hostname: '127.0.0.1',
+  port: 3000,
+  path: '/',
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+  },
+}, (res) =&gt; {
+  console.log(res.statusCode)
+})
+
+req.end(JSON.stringify({ name: 'Tom' }))</code></pre>
+<hr>
+<h2 id="sec-47">12. 一句话总结</h2>
+<blockquote><p><code>http.createServer()</code> 建服务，<code>request</code> 事件给 <code>req</code>/<code>res</code>；<code>res.writeHead()</code> 一次性写状态码和响应头，<code>res.setHeader()</code> 是暂存一套；<code>write()</code>/<code>end()</code> 写 body；<code>http.request()</code> 建客户端请求，<code>response</code> 事件拿响应。</p></blockquote>
+<p>更新时间：2026-12-10</p></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：自学/http模块自学/http模块-方法与属性总览.md</span></footer>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1796816390341"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1796816390341"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>

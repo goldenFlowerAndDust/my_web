@@ -1,0 +1,82 @@
+<!-- source: 自学/http模块自学/抓取.js -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>抓取 · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1796816390341">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1796816390341">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" href="../../../index.html?v=512b81e82b">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">http模块自学</span>
+      <h1>抓取</h1>
+      <div class="doc-meta">数据来源：自学/http模块自学/抓取.js · 创建 2026-12-10 · 更新于 2026-12-10 13:25</div>
+    </header>
+    <article class="doc"><pre class="node-sql"><code><span class="sql-keyword">const</span> <span class="sql-ident">http</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">'http'</span>);
+<span class="sql-keyword">const</span> <span class="sql-ident">Server</span> <span class="sql-operator">=</span> <span class="sql-ident">http</span>.<span class="sql-ident">createServer</span>().<span class="sql-ident">listen</span>(<span class="sql-number">3000</span>, () <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+    <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">'服务器已经开启'</span>)
+})
+
+
+<span class="sql-ident">Server</span>.<span class="sql-ident">on</span>(<span class="sql-string">'listening'</span>, () <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+        <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">'http://127.0.0.1:'</span> <span class="sql-operator">+</span> <span class="sql-ident">Server</span>.<span class="sql-ident">address</span>().<span class="sql-ident">port</span>)
+    })
+
+<span class="sql-ident">Server</span>.<span class="sql-ident">on</span>(<span class="sql-string">'request'</span>,(<span class="sql-ident">req</span>, <span class="sql-ident">res</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+    <span class="sql-comment">// 获取请求方法、url 和请求头</span>
+    <span class="sql-keyword">const</span> { <span class="sql-ident">method</span>, <span class="sql-ident">url</span>, <span class="sql-ident">headers</span> } <span class="sql-operator">=</span> <span class="sql-ident">req</span>
+
+    <span class="sql-comment">// 记录请求信息</span>
+    <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">`收到 ${method} 请求，路径：${url}`</span>)
+    <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">`请求头:`</span>, <span class="sql-ident">headers</span>)
+
+    <span class="sql-comment">// 根据请求方法处理</span>
+    <span class="sql-keyword">if</span> (<span class="sql-ident">method</span> <span class="sql-operator">=</span><span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">'GET'</span>) {
+        <span class="sql-ident">res</span>.<span class="sql-ident">writeHead</span>(<span class="sql-number">200</span>, { <span class="sql-string">'Content-Type'</span><span class="sql-operator">:</span> <span class="sql-string">'text/html;charset=utf-8'</span> })
+        <span class="sql-ident">res</span>.<span class="sql-ident">write</span>(<span class="sql-string">'&lt;h1 style=&quot;color:blue&quot;&gt;这是一个 GET 请求&lt;/h1&gt;'</span>)
+        <span class="sql-ident">res</span>.<span class="sql-ident">end</span>(<span class="sql-string">'这是一个 GET 请求\n'</span>)
+    } <span class="sql-keyword">else</span> <span class="sql-keyword">if</span> (<span class="sql-ident">method</span> <span class="sql-operator">=</span><span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">'POST'</span>) {
+        <span class="sql-keyword">let</span> <span class="sql-ident">body</span> <span class="sql-operator">=</span> <span class="sql-string">''</span>
+
+        <span class="sql-comment">// 收集 POST 数据</span>
+        <span class="sql-ident">req</span>.<span class="sql-ident">on</span>(<span class="sql-string">'data'</span>, <span class="sql-ident">chunk</span> <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+            <span class="sql-ident">body</span> <span class="sql-operator">+</span><span class="sql-operator">=</span> <span class="sql-ident">chunk</span>
+        })
+
+        <span class="sql-comment">// 数据收集完毕</span>
+        <span class="sql-ident">req</span>.<span class="sql-ident">on</span>(<span class="sql-string">'end'</span>, () <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+            <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">'POST 数据：'</span>, <span class="sql-ident">body</span>)
+            <span class="sql-ident">res</span>.<span class="sql-ident">writeHead</span>(<span class="sql-number">200</span>, { <span class="sql-string">'Content-Type'</span><span class="sql-operator">:</span> <span class="sql-string">'text/html;charset=utf-8'</span>})
+            <span class="sql-ident">res</span>.<span class="sql-ident">write</span>(<span class="sql-string">'&lt;h1&gt;这是一个 POST 请求&lt;/h1&gt;'</span>) <span class="sql-comment">// 还是没有识别标签。以及UTF-8格式</span>
+            <span class="sql-ident">res</span>.<span class="sql-ident">end</span>(<span class="sql-string">'数据已接收\n'</span>)
+        })
+    } <span class="sql-keyword">else</span> {
+        <span class="sql-ident">res</span>.<span class="sql-ident">writeHead</span>(<span class="sql-number">405</span>, { <span class="sql-string">'Content-type'</span><span class="sql-operator">:</span> <span class="sql-string">'text/plain'</span> })
+        <span class="sql-ident">res</span>.<span class="sql-ident">end</span>(<span class="sql-string">'方法不允许\n'</span>)
+    }
+})</code></pre></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：自学/http模块自学/抓取.js</span></footer>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1796816390341"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1796816390341"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>
