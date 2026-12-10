@@ -353,6 +353,20 @@
       .then((payload) => {
         if (token !== requestToken) return;
         docEl.innerHTML = payload.html;
+        /* 2026-12-09 知微修：正文相对路径按「源目录」写的，塞进 html/view.html 会 404；
+           按 content/YYYY/MM/DD/x.js → YYYY/MM/DD/ 把相对链接绝对化。 */
+        (() => {
+          const dir = String(doc.file || "").replace(/^content\//, "").replace(/\/[^/]+$/, "");
+          if (!dir) return;
+          const baseUrl = new URL(dir + "/", location.href);
+          docEl.querySelectorAll("[href],[src]").forEach((el) => {
+            for (const attr of ["href", "src"]) {
+              const value = el.getAttribute(attr);
+              if (!value || /^([a-z][a-z0-9+.-]*:|\/\/|#|\/)/i.test(value)) continue;
+              try { el.setAttribute(attr, new URL(value, baseUrl).href); } catch (error) { /* 保持原样 */ }
+            }
+          });
+        })();
         buildToc(payload.toc);
         enhance();
         setupScrollSpy();
