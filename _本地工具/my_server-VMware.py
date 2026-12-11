@@ -7,7 +7,10 @@ import threading
 import webbrowser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
+# 2026-12-11：脚本在 _本地工具\ 里，仓库根是上一层
 ROOT = os.path.dirname(os.path.abspath(__file__))
+if os.path.basename(ROOT) == '_本地工具':
+    ROOT = os.path.dirname(ROOT)
 PORT = int(os.environ.get("PORT", "8000"))
 NO_STORE = {".html", ".htm", ".js", ".css", ".json", ".jsonl"}
 

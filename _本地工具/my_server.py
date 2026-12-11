@@ -9,7 +9,12 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 
+# 2026-12-11：脚本在 _本地工具\ 里，仓库根是上一层
 ROOT = Path(__file__).resolve().parent
+if ROOT.name == '_本地工具':
+    ROOT = ROOT.parent
+# 2026-12-11：不管从哪双击/哪个工作目录启动，服务目录都锚定到仓库根
+os.chdir(ROOT)
 AI_ROOT = ROOT / "内容文件夹" / "AI答疑"
 TOOL_DIR = AI_ROOT / "英语答疑" / "engine" / "词素工具"
 IMPORTER = TOOL_DIR / "import_pending_words.py"
