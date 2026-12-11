@@ -2055,12 +2055,45 @@ def repair_word(word: str, hint: str = "") -> dict[str, Any]:
         backup_files.append(old_page_path)
     backup = backup_paths(backup_files)
 
-    if target.get("kind") == "core":
-        location = insert_into_word_page(analysis)
-        location.setdefault("file", "专升本英语核心词汇通关.html")
-        location.setdefault("target", new_category)
+    # 2026-12-08 知微修：重建前必须先把旧页挪开。
+    # 原因：insert_into_ci / insert_standalone_word_page 只看磁盘上页面是否存在，
+    # 存在且里面已有 data-word 就直接 raise（repair 必然 400）。
+    # 备份已在上面做过，这里改成「改名挪开」而不是直接删，失败可原样挪回。
+    _moved: list[tuple[Path, Path]] = []
+    for _p in list(old_paths) + ([old_page_path] if old_page_path else []):
+        try:
+            if _p and _p.exists():
+                _aside = _p.with_name(_p.name + ".repair-bak")
+                if _aside.exists():
+                    _aside.unlink()
+                _p.rename(_aside)
+                _moved.append((_p, _aside))
+        except OSError:
+            pass
+
+    try:
+        if target.get("kind") == "core":
+            location = insert_into_word_page(analysis)
+            location.setdefault("file", "专升本英语核心词汇通关.html")
+            location.setdefault("target", new_category)
+        else:
+            location = insert_into_ci(analysis)
+    except Exception:
+        # 重建失败：把挪开的旧页原样挪回，避免「页面消失」
+        for _p, _aside in _moved:
+            try:
+                if not _p.exists() and _aside.exists():
+                    _aside.rename(_p)
+            except OSError:
+                pass
+        raise
     else:
-        location = insert_into_ci(analysis)
+        for _p, _aside in _moved:
+            try:
+                if _aside.exists():
+                    _aside.unlink()
+            except OSError:
+                pass
 
     new_item = build_data_item(
         analysis,
@@ -2253,7 +2286,10 @@ def archive_word(word: str, hint: str = "", overwrite: bool = False, repair: boo
         data_before = load_data()
         category, item = find_data_item(data_before, word)
 
-        if not item:
+        # 2026-12-08 知微修：页面已存在时不做拼写校验。
+        # 页面能存在说明之前已经收录过（复数 bags/salts/soups 就是这种：页面在、库没记），
+        # 再拿词典校验一次会直接把复数判成错词，永远补不进去。
+        if not item and not page_file:
             ok_spelling, suggestions = check_spelling(word)
             if not ok_spelling:
                 raise spelling_error(word, suggestions)
@@ -2266,6 +2302,39 @@ def archive_word(word: str, hint: str = "", overwrite: bool = False, repair: boo
                     except (ArchiveError, OSError, ValueError):
                         pass
                 needs_repair = bool(page_file and not item)
+                if needs_repair:
+                    # 2026-12-08 知微修：页面在、库里没记录 → 只补写 data.json，不重建、不删任何页面。
+                    _analysis = analyze_word(word, hint)
+                    _dedicated = _standalone_page_path(_analysis)
+                    if _dedicated.exists():
+                        _rel = str(_dedicated.relative_to(BASE))
+                    else:
+                        _rel = page_file
+                    _loc = {
+                        "target": "词素 · 原子词" if _analysis.get("target", {}).get("kind") == "atom" else "词素 · 生词收录",
+                        "file": _rel.replace("\\", "/"),
+                        "created": False,
+                        "anchor": "word-" + word,
+                    }
+                    _data_result = append_data_item(_analysis, _loc, extra=True, source="repair")
+                    append_log({
+                        "word": word,
+                        "type": "repair",
+                        "target": _loc["target"],
+                        "file": _loc["file"],
+                        "schedule": _data_result.get("schedule", ""),
+                        "status": "repaired",
+                    })
+                    return {
+                        "ok": True,
+                        "exists": True,
+                        "needs_repair": False,
+                        "repaired": True,
+                        "word": word,
+                        "message": "页面已存在，已补写 data.json 记录（没有重建任何页面）。",
+                        "data": _data_result,
+                        "page_file": page_file,
+                    }
                 return {
                     "ok": True,
                     "exists": True,

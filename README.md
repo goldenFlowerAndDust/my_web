@@ -21,6 +21,58 @@
 
 ---
 
+## 上传政策（2026-12-11 起）
+
+**一句话：只要不涉及隐私，全部上传；只有视频不进 git，走 Release 附件。**
+
+| 类别 | 处理 |
+|---|---|
+| 笔记、HTML 页面、构建产物、脚本、配置（不含密钥） | ✅ 全传 |
+| 答疑归档、每日单词进度、词素页、添加日志 | ✅ 全传 |
+| 视频 `*.mp4` | ❌ 不进 git，走 [Release `video-v1`](https://github.com/goldenFlowerAndDust/my_web/releases/tag/video-v1)，清单在 `内容文件夹/视频清单/` |
+| 密钥/口令：`API.txt`、`密钥*.txt`、`*.env`、`口令.txt`、`*密码*.cmd` | ❌ `.gitignore` 已挡 |
+| 本地备份：`*.bak`、`*.bak-*`、`backups/`、`快照/` | ❌ 不上传 |
+| 同步凭据：`云端同步.json`、`同步状态.json` | ❌ 不上传 |
+
+每日自动归档（23:50）对本仓库执行 **`git add -A`**：除 `.gitignore` 里列的，全部提交推送。
+
+---
+
+## 在别的设备上拉取
+
+### 为什么看起来像「被拉黑」
+
+仓库是**公开**的（匿名 `git ls-remote` 可读，GitHub 侧没有禁用/归档）。真正原因是**体积**：
+
+- 仓库约 **3.26 GB**（含全部历史），完整 `clone` 要下 3 GB 以上；
+- 慢网/校园网下容易超时、限速，表现就像「拉不动 / 被拉黑」。
+
+### 推荐拉法
+
+```bash
+# 只要最新一版，不要历史（最省）
+git clone --depth 1 https://github.com/goldenFlowerAndDust/my_web.git
+
+# 只取需要的目录（最快）
+git clone --filter=blob:none --sparse https://github.com/goldenFlowerAndDust/my_web.git
+cd my_web
+git sparse-checkout set 内容文件夹/node.js 内容文件夹/专升本备考
+```
+
+已有仓库拉不动时：
+
+```bash
+git fetch --depth 1 origin main
+git reset --hard origin/main
+```
+
+### 视频怎么恢复
+
+- 页面默认走 Release 直链，本地/断网时回退到 `data-local` 指的本地 mp4；
+- 新设备要视频：按 `内容文件夹/视频清单/清单.json` 下载 Release 资源（114 个附件，约 3.2 GB），或跑清单里的 `拉取视频.mjs`。
+
+---
+
 ## 最近三天（2026-11-01 ~ 11-03）
 
 这三天主要完成了三件事：编程语言 AI、三个 AI 的统一目录、历史与同步闭环。

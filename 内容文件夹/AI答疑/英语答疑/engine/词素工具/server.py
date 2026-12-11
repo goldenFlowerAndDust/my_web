@@ -275,15 +275,30 @@ class Handler(SimpleHTTPRequestHandler):
                 result = check_word(word)
             elif path == "/api/analyze":
                 result = analyze_only(word, hint)
-            elif payload.get("overwrite") or payload.get("repair"):
-                result = archive_word(
-                    word,
-                    hint,
-                    overwrite=bool(payload.get("overwrite")),
-                    repair=bool(payload.get("repair")),
-                )
             else:
-                result = archive_word_pair(word, hint)
+                # 2026-12-08 知微修：/api/archive 也认 payload 里的 addedBy / source。
+                # 不加这段，repair 补录的条目没有 addedBy，统计「鱼加的」会漏掉它们。
+                old_by = word_archiver_module.FISH_WORD_ADDED_BY
+                old_source = word_archiver_module.FISH_WORD_SOURCE
+                req_by = str(payload.get("addedBy") or "").strip()
+                req_source = str(payload.get("source") or "").strip()
+                if req_by:
+                    word_archiver_module.FISH_WORD_ADDED_BY = req_by
+                if req_source:
+                    word_archiver_module.FISH_WORD_SOURCE = req_source
+                try:
+                    if payload.get("overwrite") or payload.get("repair"):
+                        result = archive_word(
+                            word,
+                            hint,
+                            overwrite=bool(payload.get("overwrite")),
+                            repair=bool(payload.get("repair")),
+                        )
+                    else:
+                        result = archive_word_pair(word, hint)
+                finally:
+                    word_archiver_module.FISH_WORD_ADDED_BY = old_by
+                    word_archiver_module.FISH_WORD_SOURCE = old_source
             self._send_json(200, result)
         except ArchiveError as exc:
             self._send_json(400, {"ok": False, "error": str(exc)})
