@@ -8,13 +8,13 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="theme-color" content="#425fe8">
 <title>构建需求 · 三角函数板块（内容侧 → 构建侧） · 专升本 笔记</title>
-<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1797071001763">
-<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1797071001763">
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1797085281841">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1797085281841">
 </head>
 <body class="reader-page">
 <header class="topbar">
-  <a class="topbar-back" href="../../../index.html?v=cd9dd8af19">← 目录</a>
-  <a class="topbar-back" href="../../../view.html?v=cd9dd8af19#doc=%E6%80%BB%E7%9B%AE%E5%BD%95">▤ 总目录</a>
+  <a class="topbar-back" href="../../../index.html?v=5d7a5242ef">← 目录</a>
+  <a class="topbar-back" href="../../../view.html?v=5d7a5242ef#doc=%E6%80%BB%E7%9B%AE%E5%BD%95">▤ 总目录</a>
   <span class="topbar-title">专升本 笔记</span>
   <div class="topbar-actions">
     <a class="icon-btn" href="../../../../../../自建本地网站/导航栏内容/专升本/数学/专升本数学.html" title="返回数学主页">← 数学主页</a>
@@ -26,7 +26,7 @@
     <header class="doc-head">
       <span class="card-tag">三角函数</span>
       <h1>构建需求 · 三角函数板块（内容侧 → 构建侧）</h1>
-      <div class="doc-meta">数据来源：数学/三角函数/构建需求-三角函数板块.md · 创建 2026-12-12 · 更新于 2026-12-12 13:28</div>
+      <div class="doc-meta">数据来源：数学/三角函数/构建需求-三角函数板块.md · 创建 2026-12-12 · 更新于 2026-12-12 14:15</div>
     </header>
     <article class="doc"><blockquote><p><strong>这份文件给谁</strong>：构建对话。<br><strong>一句话</strong>：三角函数板块已写完（10 篇讲义 + 9 组练习 = 28 篇 + 10 张图），请按下面 8 条要求构建并入站，最后照第 9 节逐条验收。</p></blockquote>
 <h2 id="sec-1">一、这次新增了什么</h2>
@@ -94,12 +94,20 @@ $$
 <h2 id="sec-11">十一、如果构建过程中发现异常</h2>
 <p>按「现象 → 我这边需要改什么」反馈即可，例如：</p>
 <ul><li>图不显示：告诉我哪个页面、哪张图、阅读页还是单篇页；</li><li>题号错位：告诉我哪一组、第几题；</li><li>摘要取了引用块：我把练习页顶部引用块改成普通段落；</li><li>公式红字：告诉我是哪条命令，我换写法。</li></ul>
-<p>内容这边随时配合改 md，构建侧坏了算你们的。</p></article>
+<p>内容这边随时配合改 md，构建侧坏了算你们的。</p>
+<hr>
+<h2 id="sec-12">追加（2026-12-12 晚）：公式里的 <code>&lt;</code> 会被当成 HTML 标签</h2>
+<p><strong>现象</strong>：练习08 答案第 11 题原文 <code>\$b\sin A&lt;a&lt;b\$</code>，页面上显示成「即 \$b\sin A两解」，<code>&lt;a</code> 之后的内容被吞掉。</p>
+<p><strong>原因</strong>：构建器抽取公式后原样回填 HTML，<code>&lt;</code> 后面紧跟字母时（<code>&lt;a</code>、<code>&lt;b</code>、<code>&lt;x</code>…）浏览器把它当标签开始，吞掉到下一个 <code>&gt;</code> 为止。</p>
+<p><strong>内容侧已处理</strong>：</p>
+<ul><li>三角函数全部 55 处公式里的 <code>&lt;</code> / <code>&gt;</code> 已改成 <code>\lt</code> / <code>\gt</code>（KaTeX、MathJax 都支持，渲染一致）；</li><li>修复前的页面截图留在 <code>共享配置\AI-screenshot\2026\12\12\05-练习08-答案页-修复前.png</code>；</li><li>构建侧重跑一次后，第 11 题应显示为「即 b·sin A &lt; a &lt; b，所以有两解」。</li></ul>
+<p><strong>建议构建侧加固（一次改，永久生效）</strong>：</p>
+<p>抽取公式后、回填前，把公式段里的 <code>&lt;</code> 转义成 <code>&amp;lt;</code>、<code>&gt;</code> 转义成 <code>&amp;gt;</code>（KaTeX 读的是 textContent，转义不影响渲染）。否则以后任何笔记写 <code>$a&lt;b$</code> 都会吞字，而且很难一眼看出来。</p></article>
   </div>
 </main>
 <footer class="page-footer"><span>专升本 · 笔记归档</span><span>数据来源：数学/三角函数/构建需求-三角函数板块.md</span></footer>
-<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1797071001763"></script>
-<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1797071001763"></script>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1797085281841"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1797085281841"></script>
 <script>
 try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
 </script>
