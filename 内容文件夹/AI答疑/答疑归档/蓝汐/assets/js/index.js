@@ -86,7 +86,7 @@
     "'": "&#39;",
   }[ch]));
 
-  const docCategory = (doc) => doc.category || "未分类";
+  const docCategory = (doc) => doc.categoryLabel || doc.category || "未分类";
   /* 有 area 的（专升本笔记）用顶层分类；没有的（答疑归档）退化成按 category 分组，
      仍保持「顶层分类 → 卡片」两层结构，只是不再多嵌一层小标题。 */
   const docArea = (doc) => doc.area || doc.category || "未分类";

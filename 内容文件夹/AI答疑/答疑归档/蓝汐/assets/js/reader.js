@@ -253,6 +253,46 @@
         }).catch(() => {});
       });
     });
+
+    setupLightbox();
+  };
+
+  /* ---------- 图片点击放大（手机上看细节用） ---------- */
+  const setupLightbox = () => {
+    if (!docEl || docEl.dataset.lightboxReady === "1") return;
+    docEl.dataset.lightboxReady = "1";
+
+    let overlay = null;
+    const onKey = (event) => { if (event.key === "Escape") close(); };
+    const close = () => {
+      if (!overlay) return;
+      overlay.remove();
+      overlay = null;
+      document.body.classList.remove("img-zoom-open");
+      document.removeEventListener("keydown", onKey);
+    };
+    const open = (src, alt) => {
+      close();
+      overlay = document.createElement("div");
+      overlay.className = "img-zoom";
+      overlay.setAttribute("role", "dialog");
+      overlay.setAttribute("aria-label", alt || "图片预览");
+      const img = document.createElement("img");
+      img.src = src;
+      img.alt = alt || "";
+      overlay.appendChild(img);
+      overlay.addEventListener("click", close);
+      document.body.appendChild(overlay);
+      document.body.classList.add("img-zoom-open");
+      document.addEventListener("keydown", onKey);
+    };
+
+    docEl.addEventListener("click", (event) => {
+      const img = event.target.closest("img");
+      if (!img) return;
+      event.preventDefault();
+      open(img.currentSrc || img.src, img.alt);
+    });
   };
 
   /* ---------- 翻页 ---------- */

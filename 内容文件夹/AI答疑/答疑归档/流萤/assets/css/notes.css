@@ -1386,3 +1386,28 @@ body { overflow-x: clip; }
   .result-info { margin-left: 0; }
   .grid { grid-template-columns: 1fr; }
 }
+
+
+/* ---------- 图片点击放大（2026-12-12 加） ---------- */
+.doc img { cursor: zoom-in; }
+body.img-zoom-open { overflow: hidden; }
+.img-zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2vmin;
+  background: rgba(12, 18, 32, 0.92);
+  cursor: zoom-out;
+}
+.img-zoom img {
+  max-width: 96vw;
+  max-height: 96vh;
+  width: auto;
+  height: auto;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+}
