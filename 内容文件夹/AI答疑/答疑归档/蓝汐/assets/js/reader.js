@@ -403,7 +403,12 @@
             for (const attr of ["href", "src"]) {
               const value = el.getAttribute(attr);
               if (!value || /^([a-z][a-z0-9+.-]*:|\/\/|#|\/)/i.test(value)) continue;
-              try { el.setAttribute(attr, new URL(value, baseUrl).href); } catch (error) { /* 保持原样 */ }
+              try {
+                /* 归档页的图写成 media/...（相对归档根），不能按 content 子目录解析；
+                   知识站的图写成 ../../../assets/...，仍按 content 目录解析。 */
+                const siteRootRef = /^(media|assets|content)\//i.test(value);
+                el.setAttribute(attr, new URL(value, siteRootRef ? location.href : baseUrl).href);
+              } catch (error) { /* 保持原样 */ }
             }
           });
         })();
