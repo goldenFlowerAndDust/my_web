@@ -1,0 +1,255 @@
+<!-- source: 数学/三角函数/10-公式总表与推导路线.md -->
+<!-- source-root: 专升本备考/DSH-woker -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>公式总表与推导路线 · 专升本 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1797071001763">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1797071001763">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" href="../../../index.html?v=cd9dd8af19">← 目录</a>
+  <a class="topbar-back" href="../../../view.html?v=cd9dd8af19#doc=%E6%80%BB%E7%9B%AE%E5%BD%95">▤ 总目录</a>
+  <span class="topbar-title">专升本 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../../自建本地网站/导航栏内容/专升本/数学/专升本数学.html" title="返回数学主页">← 数学主页</a>
+    <a class="icon-btn" href="../../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">三角函数</span>
+      <h1>公式总表与推导路线</h1>
+      <div class="doc-meta">数据来源：数学/三角函数/10-公式总表与推导路线.md · 创建 2026-12-12 · 更新于 2026-12-12 13:10</div>
+    </header>
+    <article class="doc"><blockquote><p>一句话：整套三角函数只有<strong>一个地基</strong>（单位圆定义）、<strong>一个主干</strong>（和差角公式），其余全是把它变形。背不下时，从主干往回推。</p></blockquote>
+<h2 id="sec-1">一、推导路线图</h2>
+<pre><code class="language-text">单位圆定义（sin=纵坐标，cos=横坐标）
+   ├─ 直角三角形定义（锐角特例）
+   ├─ 倒数关系、商数关系
+   ├─ 平方关系（勾股定理）
+   │     └─ 1+tan²=sec²、1+cot²=csc²（两边除 cos²、sin²）
+   ├─ 周期性、奇偶性
+   │     └─ 诱导公式（四组对称点 + 关于 y=x 的对称）
+   └─ 和差角公式 cos(α−β)（两点距离 + 余弦定理）
+         ├─ cos(α+β)、sin(α±β)、tan(α±β)
+         ├─ 二倍角（令 β=α）
+         │     ├─ 降幂公式（二倍角反解）
+         │     ├─ 半角公式（降幂里 α→α/2 再开方）
+         │     ├─ 万能公式（t=tan(α/2)）
+         │     └─ 三倍角（2α+α）
+         ├─ 辅助角公式（合一，用于最值/周期）
+         └─ 积化和差（和差角公式加减）
+               └─ 和差化积（代换 A=α+β，B=α−β）
+
+解三角形：正弦定理（作高）、余弦定理（向量）
+反三角函数：限制定义域后的反函数</code></pre>
+<p><strong>记住箭头方向</strong>：越往下越&quot;派生&quot;，所以考场上忘了下面的公式，可以花三十秒从上面推下来。</p>
+<h2 id="sec-2">二、定义与三条基本关系</h2>
+<p>定义（单位圆）：$\cos\theta=x$，$\sin\theta=y$，$\tan\theta=\dfrac{y}{x}$，$\cot\theta=\dfrac{x}{y}$，$\sec\theta=\dfrac1x$，$\csc\theta=\dfrac1y$。</p>
+<p>倒数关系：</p>
+<div class="math-display">
+$$
+\sin\theta\csc\theta=1\qquad \cos\theta\sec\theta=1\qquad \tan\theta\cot\theta=1
+$$
+</div>
+<p>商数关系：</p>
+<div class="math-display">
+$$
+\tan\theta=\frac{\sin\theta}{\cos\theta}\qquad \cot\theta=\frac{\cos\theta}{\sin\theta}
+$$
+</div>
+<p>平方关系：</p>
+<div class="math-display">
+$$
+\sin^2\theta+\cos^2\theta=1\qquad 1+\tan^2\theta=\sec^2\theta\qquad 1+\cot^2\theta=\csc^2\theta
+$$
+</div>
+<h2 id="sec-3">三、诱导公式（按对称性记）</h2>
+<p>关于 $x$ 轴（$- \theta$）：</p>
+<div class="math-display">
+$$
+\sin(-\theta)=-\sin\theta\qquad \cos(-\theta)=\cos\theta\qquad \tan(-\theta)=-\tan\theta
+$$
+</div>
+<p>关于 $y$ 轴（$\pi-\theta$）：</p>
+<div class="math-display">
+$$
+\sin(\pi-\theta)=\sin\theta\qquad \cos(\pi-\theta)=-\cos\theta\qquad \tan(\pi-\theta)=-\tan\theta
+$$
+</div>
+<p>关于原点（$\pi+\theta$）：</p>
+<div class="math-display">
+$$
+\sin(\pi+\theta)=-\sin\theta\qquad \cos(\pi+\theta)=-\cos\theta\qquad \tan(\pi+\theta)=\tan\theta
+$$
+</div>
+<p>关于 $y=x$（$\dfrac{\pi}{2}-\theta$）：</p>
+<div class="math-display">
+$$
+\sin\left(\frac{\pi}{2}-\theta\right)=\cos\theta\qquad \cos\left(\frac{\pi}{2}-\theta\right)=\sin\theta\qquad \tan\left(\frac{\pi}{2}-\theta\right)=\cot\theta
+$$
+</div>
+<p>口诀：<strong>奇变偶不变，符号看象限。</strong></p>
+<h2 id="sec-4">四、和差角</h2>
+<div class="math-display">
+$$
+\sin(\alpha\pm\beta)=\sin\alpha\cos\beta\pm\cos\alpha\sin\beta
+$$
+</div>
+<div class="math-display">
+$$
+\cos(\alpha\pm\beta)=\cos\alpha\cos\beta\mp\sin\alpha\sin\beta
+$$
+</div>
+<div class="math-display">
+$$
+\tan(\alpha\pm\beta)=\frac{\tan\alpha\pm\tan\beta}{1\mp\tan\alpha\tan\beta}
+$$
+</div>
+<h2 id="sec-5">五、倍角、降幂、半角、万能</h2>
+<p>二倍角：</p>
+<div class="math-display">
+$$
+\sin2\alpha=2\sin\alpha\cos\alpha
+$$
+</div>
+<div class="math-display">
+$$
+\cos2\alpha=\cos^2\alpha-\sin^2\alpha=2\cos^2\alpha-1=1-2\sin^2\alpha
+$$
+</div>
+<div class="math-display">
+$$
+\tan2\alpha=\frac{2\tan\alpha}{1-\tan^2\alpha}
+$$
+</div>
+<p>降幂：</p>
+<div class="math-display">
+$$
+\sin^2\alpha=\frac{1-\cos2\alpha}{2}\qquad \cos^2\alpha=\frac{1+\cos2\alpha}{2}\qquad \sin\alpha\cos\alpha=\frac{\sin2\alpha}{2}
+$$
+</div>
+<p>半角：</p>
+<div class="math-display">
+$$
+\sin\frac{\alpha}{2}=\pm\sqrt{\frac{1-\cos\alpha}{2}}\qquad \cos\frac{\alpha}{2}=\pm\sqrt{\frac{1+\cos\alpha}{2}}
+$$
+</div>
+<div class="math-display">
+$$
+\tan\frac{\alpha}{2}=\frac{\sin\alpha}{1+\cos\alpha}=\frac{1-\cos\alpha}{\sin\alpha}
+$$
+</div>
+<p>（万能）设 $t=\tan\dfrac{\alpha}{2}$：</p>
+<div class="math-display">
+$$
+\sin\alpha=\frac{2t}{1+t^2}\qquad \cos\alpha=\frac{1-t^2}{1+t^2}\qquad \tan\alpha=\frac{2t}{1-t^2}
+$$
+</div>
+<h2 id="sec-6">六、辅助角</h2>
+<div class="math-display">
+$$
+a\sin x+b\cos x=\sqrt{a^2+b^2}\sin(x+\varphi),\qquad \tan\varphi=\frac{b}{a}
+$$
+</div>
+<p>其中 $\varphi$ 与点 $(a,b)$ 同象限。</p>
+<h2 id="sec-7">七、积化和差与和差化积</h2>
+<p>积化和差：</p>
+<div class="math-display">
+$$
+\sin\alpha\cos\beta=\frac12\left[\sin(\alpha+\beta)+\sin(\alpha-\beta)\right]
+$$
+</div>
+<div class="math-display">
+$$
+\cos\alpha\sin\beta=\frac12\left[\sin(\alpha+\beta)-\sin(\alpha-\beta)\right]
+$$
+</div>
+<div class="math-display">
+$$
+\cos\alpha\cos\beta=\frac12\left[\cos(\alpha+\beta)+\cos(\alpha-\beta)\right]
+$$
+</div>
+<div class="math-display">
+$$
+\sin\alpha\sin\beta=\frac12\left[\cos(\alpha-\beta)-\cos(\alpha+\beta)\right]
+$$
+</div>
+<p>和差化积：</p>
+<div class="math-display">
+$$
+\sin A+\sin B=2\sin\frac{A+B}{2}\cos\frac{A-B}{2}
+$$
+</div>
+<div class="math-display">
+$$
+\sin A-\sin B=2\cos\frac{A+B}{2}\sin\frac{A-B}{2}
+$$
+</div>
+<div class="math-display">
+$$
+\cos A+\cos B=2\cos\frac{A+B}{2}\cos\frac{A-B}{2}
+$$
+</div>
+<div class="math-display">
+$$
+\cos A-\cos B=-2\sin\frac{A+B}{2}\sin\frac{A-B}{2}
+$$
+</div>
+<h2 id="sec-8">八、解三角形与反三角</h2>
+<p>正弦定理与余弦定理：</p>
+<div class="math-display">
+$$
+\frac{a}{\sin A}=\frac{b}{\sin B}=\frac{c}{\sin C}=2R
+$$
+</div>
+<div class="math-display">
+$$
+a^2=b^2+c^2-2bc\cos A\qquad \cos A=\frac{b^2+c^2-a^2}{2bc}
+$$
+</div>
+<p>面积：</p>
+<div class="math-display">
+$$
+S=\frac12ab\sin C\qquad S=\frac{abc}{4R}\qquad S=\sqrt{p(p-a)(p-b)(p-c)}
+$$
+</div>
+<p>反三角恒等式：</p>
+<div class="math-display">
+$$
+\arcsin x+\arccos x=\frac{\pi}{2}\qquad \arctan x+\operatorname{arccot}x=\frac{\pi}{2}
+$$
+</div>
+<div class="math-display">
+$$
+\arcsin(\sin x)=x\ \left(x\in\left[-\frac{\pi}{2},\frac{\pi}{2}\right]\right)
+$$
+</div>
+<h2 id="sec-9">九、使用顺序：拿到题先做什么</h2>
+<ol><li><strong>看角</strong>：能剥周期先剥（$2k\pi$、$k\pi$）；</li><li><strong>看函数名</strong>：切割化弦，把 $\tan$、$\sec$、$\csc$、$\cot$ 换成 $\sin$、$\cos$；</li><li><strong>看次数</strong>：有平方想降幂，有一次乘积想积化和差或二倍角；</li><li><strong>看结构</strong>：两个角有和差关系就凑整体（$\beta=(\alpha+\beta)-\alpha$）；</li><li><strong>看目标</strong>：求最值就合一（辅助角），求周期就化到 $A\sin(\omega x+\varphi)$ 形式。</li></ol>
+<h2 id="sec-10">十、易错清单</h2>
+<ul><li>$\cos(\alpha+\beta)$ 中间是<strong>减号</strong>，别写成加号；</li><li>半角开方的符号由 $\dfrac{\alpha}{2}$ 的象限决定，不是 $\alpha$；</li><li>$\tan\dfrac{\pi}{2}$ 不存在，涉及它的式子要单独讨论；</li><li>$\arcsin(\sin x)$ 只在主值区间等于 $x$；</li><li>$\sec$ 是 $\cos$ 的倒数，$\sec^2-\tan^2=1$，符号别记反；</li><li>已知 $\sin$ 求 $\cos$，漏掉 $\pm$；</li><li>齐次式除以 $\cos$ 时，先确认 $\cos\neq0$；</li><li>解三角形出现 SSA，别忘了第二解。</li></ul>
+<h2 id="sec-11">十一、这套笔记的阅读顺序</h2>
+<ul><li>定义与六个函数：<a href="../../../view.html?v=cd9dd8af19#doc=%E6%95%B0%E5%AD%A6%2F%E4%B8%89%E8%A7%92%E5%87%BD%E6%95%B0%2F01-%E4%BB%8E%E9%9B%B6%E5%BC%80%E5%A7%8B-%E5%85%AD%E4%B8%AA%E4%B8%89%E8%A7%92%E5%87%BD%E6%95%B0">从零开始：六个三角函数</a></li><li>同角化简：<a href="../../../view.html?v=cd9dd8af19#doc=%E6%95%B0%E5%AD%A6%2F%E4%B8%89%E8%A7%92%E5%87%BD%E6%95%B0%2F02-%E5%90%8C%E8%A7%92%E5%85%B3%E7%B3%BB%E4%B8%8E%E6%81%92%E7%AD%89%E5%8F%98%E5%BD%A2">同角关系与恒等变形</a></li><li>化任意角：<a href="../../../view.html?v=cd9dd8af19#doc=%E6%95%B0%E5%AD%A6%2F%E4%B8%89%E8%A7%92%E5%87%BD%E6%95%B0%2F03-%E8%AF%B1%E5%AF%BC%E5%85%AC%E5%BC%8F%E4%B8%8E%E6%8E%A8%E5%AF%BC">诱导公式与推导</a></li><li>和差角：<a href="../../../view.html?v=cd9dd8af19#doc=%E6%95%B0%E5%AD%A6%2F%E4%B8%89%E8%A7%92%E5%87%BD%E6%95%B0%2F04-%E5%92%8C%E5%B7%AE%E8%A7%92%E5%85%AC%E5%BC%8F%E4%B8%8E%E6%8E%A8%E5%AF%BC">和差角公式与推导</a></li><li>倍角半角：<a href="../../../view.html?v=cd9dd8af19#doc=%E6%95%B0%E5%AD%A6%2F%E4%B8%89%E8%A7%92%E5%87%BD%E6%95%B0%2F05-%E5%80%8D%E8%A7%92%E5%8D%8A%E8%A7%92%E4%B8%8E%E4%B8%87%E8%83%BD%E5%85%AC%E5%BC%8F">倍角、半角与万能公式</a></li><li>乘积化简：<a href="../../../view.html?v=cd9dd8af19#doc=%E6%95%B0%E5%AD%A6%2F%E4%B8%89%E8%A7%92%E5%87%BD%E6%95%B0%2F06-%E7%A7%AF%E5%8C%96%E5%92%8C%E5%B7%AE%E4%B8%8E%E5%92%8C%E5%B7%AE%E5%8C%96%E7%A7%AF">积化和差与和差化积</a></li><li>图象性质：<a href="../../../view.html?v=cd9dd8af19#doc=%E6%95%B0%E5%AD%A6%2F%E4%B8%89%E8%A7%92%E5%87%BD%E6%95%B0%2F07-%E5%9B%BE%E8%B1%A1%E4%B8%8E%E6%80%A7%E8%B4%A8">图象与性质：sin、cos、tan</a></li><li>三角形：<a href="../../../view.html?v=cd9dd8af19#doc=%E6%95%B0%E5%AD%A6%2F%E4%B8%89%E8%A7%92%E5%87%BD%E6%95%B0%2F08-%E8%A7%A3%E4%B8%89%E8%A7%92%E5%BD%A2-%E6%AD%A3%E5%BC%A6%E5%AE%9A%E7%90%86%E4%B8%8E%E4%BD%99%E5%BC%A6%E5%AE%9A%E7%90%86">解三角形：正弦定理与余弦定理</a></li><li>反三角：<a href="../../../view.html?v=cd9dd8af19#doc=%E6%95%B0%E5%AD%A6%2F%E4%B8%89%E8%A7%92%E5%87%BD%E6%95%B0%2F09-%E5%8F%8D%E4%B8%89%E8%A7%92%E5%87%BD%E6%95%B0">反三角函数</a></li></ul>
+<p><strong>配套练习</strong>：<code>数学/三角函数/练习/</code> 下有 9 组题（定义与特殊角、同角关系、诱导公式、和差角、倍角半角、积化和差、图象性质、解三角形、反三角），题目与答案分开，答案在每篇题目的顶部。从 <a href="../../../view.html?v=cd9dd8af19#doc=%E6%95%B0%E5%AD%A6%2F%E4%B8%89%E8%A7%92%E5%87%BD%E6%95%B0%2F%E7%BB%83%E4%B9%A0%2F%E7%BB%83%E4%B9%A001-%E5%AE%9A%E4%B9%89%E4%B8%8E%E7%89%B9%E6%AE%8A%E8%A7%92-%E9%A2%98%E7%9B%AE">练习01 · 定义与特殊角</a> 开始。</p>
+<h2 id="sec-12">十二、最后自测（综合）</h2>
+<ol><li>化简 $\dfrac{\sin(2\pi-\alpha)\cos(\pi+\alpha)}{\tan(\pi-\alpha)}$。</li><li>求 $y=2\sin^2x+\sqrt3\sin2x$ 的最小正周期与最小值。</li><li>已知 $\tan\alpha=2$，求 $\tan\left(2\alpha+\dfrac{\pi}{4}\right)$。</li><li>在 $\triangle ABC$ 中，$a=2$，$b=\sqrt3$，$B=60°$，求 $A$。</li><li>求 $\cos\left(\arcsin\dfrac35\right)$。</li></ol>
+<p>答案要点：</p>
+<ol><li>$\dfrac{(-\sin\alpha)(-\cos\alpha)}{-\tan\alpha}=-\cos^2\alpha$。</li><li>$y=1-\cos2x+\sqrt3\sin2x=1+2\sin\left(2x-\dfrac{\pi}{6}\right)$，周期 $\pi$，最小值 $-1$。</li><li>$\tan2\alpha=\dfrac{2\cdot2}{1-4}=-\dfrac43$，$\tan\left(2\alpha+\dfrac{\pi}{4}\right)=\dfrac{-4/3+1}{1+4/3}=-\dfrac17$。</li><li>$\sin A=\dfrac{a\sin B}{b}=\dfrac{2\cdot\frac{\sqrt3}{2}}{\sqrt3}=1$，所以 $A=90°$。</li><li>设 $\theta=\arcsin\dfrac35$，则 $\sin\theta=\dfrac35$，$\theta\in\left[0,\dfrac{\pi}{2}\right]$，$\cos\theta=\dfrac45$。</li></ol></article>
+  </div>
+</main>
+<footer class="page-footer"><span>专升本 · 笔记归档</span><span>数据来源：数学/三角函数/10-公式总表与推导路线.md</span></footer>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1797071001763"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1797071001763"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>

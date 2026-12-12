@@ -1,0 +1,222 @@
+<!-- source: 数学/三角函数/04-和差角公式与推导.md -->
+<!-- source-root: 专升本备考/DSH-woker -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>和差角公式与推导 · 专升本 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1797071001763">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1797071001763">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" href="../../../index.html?v=cd9dd8af19">← 目录</a>
+  <a class="topbar-back" href="../../../view.html?v=cd9dd8af19#doc=%E6%80%BB%E7%9B%AE%E5%BD%95">▤ 总目录</a>
+  <span class="topbar-title">专升本 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../../自建本地网站/导航栏内容/专升本/数学/专升本数学.html" title="返回数学主页">← 数学主页</a>
+    <a class="icon-btn" href="../../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">三角函数</span>
+      <h1>和差角公式与推导</h1>
+      <div class="doc-meta">数据来源：数学/三角函数/04-和差角公式与推导.md · 创建 2026-12-12 · 更新于 2026-12-12 11:05</div>
+    </header>
+    <article class="doc"><blockquote><p>一句话：<strong>所有和差角公式都从 $\cos(\alpha-\beta)$ 长出来</strong>。它的证明只用两件事：两点间的距离公式，和余弦定理。</p></blockquote>
+<h2 id="sec-1">一、$\cos(\alpha-\beta)$ 的推导</h2>
+<p><img src="../../../assets/数学/三角函数/06-和差角推导.svg" alt="单位圆上的两点与夹角" loading="lazy"></p>
+<p>在单位圆上取两点</p>
+<div class="math-display">
+$$
+A(\cos\alpha,\sin\alpha)\qquad B(\cos\beta,\sin\beta)
+$$
+</div>
+<p><strong>第一种算法</strong>：用两点距离公式。</p>
+<div class="math-display">
+$$
+|AB|^2=(\cos\alpha-\cos\beta)^2+(\sin\alpha-\sin\beta)^2
+$$
+</div>
+<p>展开：</p>
+<div class="math-display">
+$$
+|AB|^2=\cos^2\alpha-2\cos\alpha\cos\beta+\cos^2\beta+\sin^2\alpha-2\sin\alpha\sin\beta+\sin^2\beta
+$$
+</div>
+<p>用 $\sin^2\alpha+\cos^2\alpha=1$、$\sin^2\beta+\cos^2\beta=1$：</p>
+<div class="math-display">
+$$
+|AB|^2=2-2(\cos\alpha\cos\beta+\sin\alpha\sin\beta)
+$$
+</div>
+<p><strong>第二种算法</strong>：在三角形 $OAB$ 里用余弦定理。$OA=OB=1$，夹角为 $\alpha-\beta$：</p>
+<div class="math-display">
+$$
+|AB|^2=1^2+1^2-2\cdot1\cdot1\cdot\cos(\alpha-\beta)=2-2\cos(\alpha-\beta)
+$$
+</div>
+<p>两种算法结果相等，约去 $2$ 并移项：</p>
+<div class="math-display">
+$$
+\cos(\alpha-\beta)=\cos\alpha\cos\beta+\sin\alpha\sin\beta
+$$
+</div>
+<blockquote><p>也可以一句话说完：$A$、$B$ 是单位向量，它们的点积既等于 $\cos(\alpha-\beta)$，又等于坐标乘积之和。</p></blockquote>
+<h2 id="sec-2">二、$\cos(\alpha+\beta)$：把 $\beta$ 换成 $-\beta$</h2>
+<div class="math-display">
+$$
+\cos(\alpha+\beta)=\cos(\alpha-(-\beta))=\cos\alpha\cos(-\beta)+\sin\alpha\sin(-\beta)
+$$
+</div>
+<p>用偶函数 $\cos(-\beta)=\cos\beta$、奇函数 $\sin(-\beta)=-\sin\beta$：</p>
+<div class="math-display">
+$$
+\cos(\alpha+\beta)=\cos\alpha\cos\beta-\sin\alpha\sin\beta
+$$
+</div>
+<h2 id="sec-3">三、$\sin(\alpha\pm\beta)$：借 $\dfrac{\pi}{2}$</h2>
+<p>用 $\sin x=\cos\left(\dfrac{\pi}{2}-x\right)$：</p>
+<div class="math-display">
+$$
+\sin(\alpha+\beta)=\cos\left(\frac{\pi}{2}-(\alpha+\beta)\right)=\cos\left(\left(\frac{\pi}{2}-\alpha\right)-\beta\right)
+$$
+</div>
+<p>套刚推出的差角公式：</p>
+<div class="math-display">
+$$
+=\cos\left(\frac{\pi}{2}-\alpha\right)\cos\beta+\sin\left(\frac{\pi}{2}-\alpha\right)\sin\beta
+$$
+</div>
+<p>再用 $\cos\left(\dfrac{\pi}{2}-\alpha\right)=\sin\alpha$、$\sin\left(\dfrac{\pi}{2}-\alpha\right)=\cos\alpha$：</p>
+<div class="math-display">
+$$
+\sin(\alpha+\beta)=\sin\alpha\cos\beta+\cos\alpha\sin\beta
+$$
+</div>
+<p>把 $\beta$ 换成 $-\beta$ 得</p>
+<div class="math-display">
+$$
+\sin(\alpha-\beta)=\sin\alpha\cos\beta-\cos\alpha\sin\beta
+$$
+</div>
+<h2 id="sec-4">四、$\tan(\alpha\pm\beta)$：用正切的定义</h2>
+<div class="math-display">
+$$
+\tan(\alpha+\beta)=\frac{\sin(\alpha+\beta)}{\cos(\alpha+\beta)}=\frac{\sin\alpha\cos\beta+\cos\alpha\sin\beta}{\cos\alpha\cos\beta-\sin\alpha\sin\beta}
+$$
+</div>
+<p>分子分母同除以 $\cos\alpha\cos\beta$（要求 $\cos\alpha\neq0$、$\cos\beta\neq0$）：</p>
+<div class="math-display">
+$$
+\tan(\alpha+\beta)=\frac{\tan\alpha+\tan\beta}{1-\tan\alpha\tan\beta}
+$$
+</div>
+<p>同理</p>
+<div class="math-display">
+$$
+\tan(\alpha-\beta)=\frac{\tan\alpha-\tan\beta}{1+\tan\alpha\tan\beta}
+$$
+</div>
+<p><strong>适用条件</strong>：$\alpha$、$\beta$、$\alpha\pm\beta$ 的正切都要存在，分母不能为 $0$。做题时如果遇到 $\dfrac{\pi}{2}$，直接换用 $\sin$、$\cos$ 形式，别硬用 $\tan$。</p>
+<h2 id="sec-5">五、四个公式放在一起</h2>
+<div class="math-display">
+$$
+\cos(\alpha\pm\beta)=\cos\alpha\cos\beta\mp\sin\alpha\sin\beta
+$$
+</div>
+<div class="math-display">
+$$
+\sin(\alpha\pm\beta)=\sin\alpha\cos\beta\pm\cos\alpha\sin\beta
+$$
+</div>
+<div class="math-display">
+$$
+\tan(\alpha\pm\beta)=\frac{\tan\alpha\pm\tan\beta}{1\mp\tan\alpha\tan\beta}
+$$
+</div>
+<p>记忆要点：</p>
+<ul><li>$\cos$ 的符号&quot;反&quot;（$\cos(\alpha+\beta)$ 中间是减号），$\sin$ 的符号&quot;顺&quot;；</li><li>$\cos$ 展开是&quot;同名相乘&quot;（$\cos\cos$、$\sin\sin$），$\sin$ 展开是&quot;异名相乘&quot;（$\sin\cos$）；</li><li>$\tan$ 的分母符号与分子相反。</li></ul>
+<h2 id="sec-6">六、辅助角公式</h2>
+<p>形如 $a\sin x+b\cos x$ 的式子可以合成一个正弦：</p>
+<div class="math-display">
+$$
+a\sin x+b\cos x=\sqrt{a^2+b^2}\left(\frac{a}{\sqrt{a^2+b^2}}\sin x+\frac{b}{\sqrt{a^2+b^2}}\cos x\right)
+$$
+</div>
+<p>令 $\cos\varphi=\dfrac{a}{\sqrt{a^2+b^2}}$、$\sin\varphi=\dfrac{b}{\sqrt{a^2+b^2}}$，则括号里正好是 $\sin(x+\varphi)$：</p>
+<div class="math-display">
+$$
+a\sin x+b\cos x=\sqrt{a^2+b^2}\sin(x+\varphi)
+$$
+</div>
+<p>其中 $\varphi$ 由 $\tan\varphi=\dfrac{b}{a}$ 且与点 $(a,b)$ 同象限确定。</p>
+<p>例：$\sqrt3\sin x+\cos x$。</p>
+<p>$\sqrt{3+1}=2$，$\cos\varphi=\dfrac{\sqrt3}{2}$、$\sin\varphi=\dfrac12$，所以 $\varphi=\dfrac{\pi}{6}$：</p>
+<div class="math-display">
+$$
+\sqrt3\sin x+\cos x=2\sin\left(x+\frac{\pi}{6}\right)
+$$
+</div>
+<p>这个公式的用途只有一个：<strong>把两项合成一项，才能求最值、求周期、定单调区间</strong>。</p>
+<h2 id="sec-7">七、例题</h2>
+<p><strong>例 1</strong>：已知 $\sin\alpha=\dfrac35$，$\alpha$ 在第二象限；$\cos\beta=-\dfrac{5}{13}$，$\beta$ 在第三象限。求 $\sin(\alpha+\beta)$、$\cos(\alpha-\beta)$。</p>
+<p>先补全：</p>
+<ul><li>$\alpha$ 第二象限，$\cos\alpha=-\dfrac45$；</li><li>$\beta$ 第三象限，$\sin\beta=-\dfrac{12}{13}$。</li></ul>
+<div class="math-display">
+$$
+\sin(\alpha+\beta)=\frac35\cdot\left(-\frac{5}{13}\right)+\left(-\frac45\right)\cdot\left(-\frac{12}{13}\right)=-\frac3{13}+\frac{48}{65}=\frac{33}{65}
+$$
+</div>
+<div class="math-display">
+$$
+\cos(\alpha-\beta)=\left(-\frac45\right)\cdot\left(-\frac{5}{13}\right)+\frac35\cdot\left(-\frac{12}{13}\right)=\frac4{13}-\frac{36}{65}=-\frac{16}{65}
+$$
+</div>
+<p><strong>例 2</strong>：求 $\tan15°$。</p>
+<div class="math-display">
+$$
+\tan15°=\tan(45°-30°)=\frac{1-\frac{\sqrt3}{3}}{1+\frac{\sqrt3}{3}}=\frac{3-\sqrt3}{3+\sqrt3}=2-\sqrt3
+$$
+</div>
+<p>（最后一步分母有理化：分子分母同乘 $3-\sqrt3$。）</p>
+<p><strong>例 3</strong>：化简 $\sin x+\sqrt3\cos x$。</p>
+<div class="math-display">
+$$
+=2\left(\frac12\sin x+\frac{\sqrt3}{2}\cos x\right)=2\sin\left(x+\frac{\pi}{3}\right)
+$$
+</div>
+<p><strong>例 4</strong>：已知 $\alpha$、$\beta$ 都是锐角，$\cos\alpha=\dfrac17$，$\cos(\alpha+\beta)=-\dfrac{11}{14}$，求 $\cos\beta$。</p>
+<p>$\beta=(\alpha+\beta)-\alpha$：</p>
+<div class="math-display">
+$$
+\cos\beta=\cos((\alpha+\beta)-\alpha)=\cos(\alpha+\beta)\cos\alpha+\sin(\alpha+\beta)\sin\alpha
+$$
+</div>
+<p>$\sin\alpha=\sqrt{1-\frac1{49}}=\dfrac{4\sqrt3}{7}$；$\sin(\alpha+\beta)=\sqrt{1-\frac{121}{196}}=\dfrac{5\sqrt3}{14}$（$\alpha+\beta$ 在第二象限，取正）。</p>
+<div class="math-display">
+$$
+\cos\beta=\left(-\frac{11}{14}\right)\cdot\frac17+\frac{5\sqrt3}{14}\cdot\frac{4\sqrt3}{7}=-\frac{11}{98}+\frac{60}{98}=\frac12
+$$
+</div>
+<p>所以 $\beta=60°$。</p>
+<blockquote><p>例 4 的关键动作：<strong>把要求的角写成已知角的和差</strong>。看到 $\beta$、$(\alpha+\beta)$、$\alpha$ 三个角，先想 $\beta=(\alpha+\beta)-\alpha$。</p></blockquote>
+<h2 id="sec-8">八、自测</h2>
+<ol><li>求 $\sin75°$、$\cos75°$。</li><li>化简 $\sin\left(\dfrac{\pi}{3}+\theta\right)-\sin\left(\dfrac{\pi}{3}-\theta\right)$。</li><li>已知 $\tan\alpha=2$，$\tan\beta=3$，求 $\tan(\alpha+\beta)$。</li><li>把 $3\sin x-4\cos x$ 化为一个正弦，并求它的最大值。</li></ol>
+<p>答案要点：</p>
+<ol><li>$\sin75°=\dfrac{\sqrt6+\sqrt2}{4}$，$\cos75°=\dfrac{\sqrt6-\sqrt2}{4}$。</li><li>$2\cos\dfrac{\pi}{3}\sin\theta=\sin\theta$。</li><li>$\dfrac{2+3}{1-6}=-1$。</li><li>$5\sin(x-\varphi)$，其中 $\cos\varphi=\dfrac35$、$\sin\varphi=\dfrac45$；最大值 $5$。</li></ol></article>
+  </div>
+</main>
+<footer class="page-footer"><span>专升本 · 笔记归档</span><span>数据来源：数学/三角函数/04-和差角公式与推导.md</span></footer>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1797071001763"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1797071001763"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>

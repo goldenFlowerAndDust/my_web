@@ -708,7 +708,7 @@ const collectSubject = (subject) => {
       docDate: meta.date || "",
       html: isSql
         ? rendered.html
-        : rebaseHtml(highlightCodeComments(rendered.html), path.dirname(full), slug),
+        : rebaseHtml(highlightCodeComments(rendered.html), path.dirname(full), path.dirname(relative).split(path.sep).join("/")),
       toc: rendered.toc,
       chars: body.replace(/\s/g, "").length,
       updated: stat.mtime.toISOString().slice(0, 10),
@@ -960,12 +960,15 @@ const docs = collectSubject(subject);
 /* 复制各细分类的 assets/ 到 html/assets/<slug>/ */
 const copyAssets = (docs) => {
   const copied = [];
+  const seen = new Set();
   for (const doc of docs) {
-    const dir = path.join(ROOT, path.dirname(doc.source));
+    const categoryDir = path.dirname(doc.source).split(path.sep).join("/");
+    if (seen.has(categoryDir)) continue;
+    seen.add(categoryDir);
+    const dir = path.join(ROOT, categoryDir);
     const assetDir = path.join(dir, "assets");
     if (!fs.existsSync(assetDir)) continue;
-    const destDir = path.join(OUTPUT_DIR, "assets", doc.slug);
-    fs.mkdirSync(destDir, { recursive: true });
+    const destDir = path.join(OUTPUT_DIR, "assets", categoryDir);
     const stack = [""];
     while (stack.length) {
       const rel = stack.pop();
@@ -987,15 +990,21 @@ const copiedAssets = copyAssets(docs);
 const pruneAssets = (docs) => {
   const dir = path.join(OUTPUT_DIR, "assets");
   if (!fs.existsSync(dir)) return 0;
-  const keep = new Set(docs.map((doc) => doc.slug));
+  const keep = new Set(docs.map((doc) => path.dirname(doc.source).split(path.sep).join("/")));
+  /* slug 带斜杠（数学/三角函数/xxx），只能按相对路径判断；只看第一层会把 数学/ 整棵删掉 */
+  const isKept = (rel) => keep.has(rel) || [...keep].some((slug) => slug.startsWith(rel + "/"));
   let removed = 0;
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
-    if (keep.has(entry.name)) continue;
-    fs.rmSync(path.join(dir, entry.name), { recursive: true, force: true });
-    removed += 1;
-  }
-  /* 空了就把 assets 根目录也去掉，别留空壳 */
+  const walk = (abs, rel) => {
+    for (const entry of fs.readdirSync(abs, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      const childRel = rel ? rel + "/" + entry.name : entry.name;
+      const childAbs = path.join(abs, entry.name);
+      if (isKept(childRel)) { walk(childAbs, childRel); continue; }
+      fs.rmSync(childAbs, { recursive: true, force: true });
+      removed += 1;
+    }
+  };
+  walk(dir, "");
   try {
     if (fs.readdirSync(dir).length === 0) fs.rmdirSync(dir);
   } catch { /* 忽略 */ }

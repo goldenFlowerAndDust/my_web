@@ -1,0 +1,162 @@
+<!-- source: 数学/三角函数/09-反三角函数.md -->
+<!-- source-root: 专升本备考/DSH-woker -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>反三角函数 · 专升本 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1797071001763">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1797071001763">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" href="../../../index.html?v=cd9dd8af19">← 目录</a>
+  <a class="topbar-back" href="../../../view.html?v=cd9dd8af19#doc=%E6%80%BB%E7%9B%AE%E5%BD%95">▤ 总目录</a>
+  <span class="topbar-title">专升本 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../../自建本地网站/导航栏内容/专升本/数学/专升本数学.html" title="返回数学主页">← 数学主页</a>
+    <a class="icon-btn" href="../../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">三角函数</span>
+      <h1>反三角函数</h1>
+      <div class="doc-meta">数据来源：数学/三角函数/09-反三角函数.md · 创建 2026-12-12 · 更新于 2026-12-12 11:12</div>
+    </header>
+    <article class="doc"><blockquote><p>一句话：<strong>反三角函数是&quot;已知三角函数值，反过来求角&quot;</strong>。因为 $\sin$、$\cos$ 不是一一对应，必须先把定义域切出一小段单调区间，才谈得上反函数。</p></blockquote>
+<h2 id="sec-1">一、为什么不能直接反</h2>
+<p>$y=\sin x$ 在整个 $\mathbb{R}$ 上不是单射：$\sin\dfrac{\pi}{6}=\sin\dfrac{5\pi}{6}=\dfrac12$，一个 $y$ 对应无数个 $x$。</p>
+<p>要定义反函数，只能<strong>限制定义域</strong>，让函数在这一段上严格单调。数学上选的那一段叫<strong>主值区间</strong>：</p>
+<ul><li>$\sin$ 取 $\left[-\dfrac{\pi}{2},\dfrac{\pi}{2}\right]$；</li><li>$\cos$ 取 $[0,\pi]$；</li><li>$\tan$ 取 $\left(-\dfrac{\pi}{2},\dfrac{\pi}{2}\right)$；</li><li>$\cot$ 取 $(0,\pi)$。</li></ul>
+<p>在各自的区间上，函数严格单调且取遍值域，于是可以定义反函数。</p>
+<h2 id="sec-2">二、四个反三角函数的定义</h2>
+<p><img src="../../../assets/数学/三角函数/10-反三角函数图象.svg" alt="arcsin、arccos、arctan 的主值图象" loading="lazy"></p>
+<ul><li>$y=\arcsin x$：定义域 $[-1,1]$，值域 $\left[-\dfrac{\pi}{2},\dfrac{\pi}{2}\right]$，单调递增，奇函数；</li><li>$y=\arccos x$：定义域 $[-1,1]$，值域 $[0,\pi]$，单调递减，非奇非偶；</li><li>$y=\arctan x$：定义域 $\mathbb{R}$，值域 $\left(-\dfrac{\pi}{2},\dfrac{\pi}{2}\right)$，单调递增，奇函数；</li><li>$y=\operatorname{arccot} x$：定义域 $\mathbb{R}$，值域 $(0,\pi)$，单调递减，非奇非偶。</li></ul>
+<p>它们的图象就是原函数在主值区间上的那段曲线<strong>沿直线 $y=x$ 翻折</strong>得到，所以：</p>
+<ul><li>$\arcsin$ 的图象过 $(0,0)$、$\left(\dfrac12,\dfrac{\pi}{6}\right)$、$(1,\dfrac{\pi}{2})$；</li><li>$\arccos$ 的图象过 $(0,\dfrac{\pi}{2})$、$(1,0)$、$(-1,\pi)$；</li><li>$\arctan$ 的图象过 $(0,0)$、$(1,\dfrac{\pi}{4})$，两条水平渐近线 $y=\pm\dfrac{\pi}{2}$。</li></ul>
+<h2 id="sec-3">三、常用值（必须熟）</h2>
+<div class="math-display">
+$$
+\arcsin0=0\qquad \arcsin\frac12=\frac{\pi}{6}\qquad \arcsin\frac{\sqrt2}{2}=\frac{\pi}{4}\qquad \arcsin\frac{\sqrt3}{2}=\frac{\pi}{3}\qquad \arcsin1=\frac{\pi}{2}
+$$
+</div>
+<div class="math-display">
+$$
+\arccos0=\frac{\pi}{2}\qquad \arccos\frac12=\frac{\pi}{3}\qquad \arccos\frac{\sqrt2}{2}=\frac{\pi}{4}\qquad \arccos1=0\qquad \arccos(-1)=\pi
+$$
+</div>
+<div class="math-display">
+$$
+\arctan0=0\qquad \arctan\frac{\sqrt3}{3}=\frac{\pi}{6}\qquad \arctan1=\frac{\pi}{4}\qquad \arctan\sqrt3=\frac{\pi}{3}
+$$
+</div>
+<p>负数用奇偶性：$\arcsin(-x)=-\arcsin x$，$\arctan(-x)=-\arctan x$；而 $\arccos(-x)=\pi-\arccos x$。</p>
+<h2 id="sec-4">四、两条&quot;抵消&quot;规则</h2>
+<p><strong>由外到内</strong>（一定成立）：</p>
+<div class="math-display">
+$$
+\sin(\arcsin x)=x\qquad \cos(\arccos x)=x
+$$
+</div>
+<p>前提是 $x$ 在定义域内（$|x|\le1$）。这个方向永远安全，因为先算 $\arcsin x$ 得到一个角，再取 $\sin$ 一定回到 $x$。</p>
+<p><strong>由内到外</strong>（只在主值区间内成立）：</p>
+<div class="math-display">
+$$
+\arcsin(\sin x)=x\quad\text{当且仅当}\ x\in\left[-\frac{\pi}{2},\frac{\pi}{2}\right]
+$$
+</div>
+<p>超出区间就要先&quot;折&quot;回主值区间。做法：用诱导公式把角化成主值区间内的角，再算。</p>
+<p>例：</p>
+<div class="math-display">
+$$
+\arcsin\left(\sin\frac{5\pi}{6}\right)
+$$
+</div>
+<p>$\dfrac{5\pi}{6}\notin\left[-\dfrac{\pi}{2},\dfrac{\pi}{2}\right]$，先算 $\sin\dfrac{5\pi}{6}=\dfrac12$，所以</p>
+<div class="math-display">
+$$
+\arcsin\frac12=\frac{\pi}{6}
+$$
+</div>
+<p>再如</p>
+<div class="math-display">
+$$
+\arccos\left(\cos\frac{4\pi}{3}\right)=\arccos\left(-\frac12\right)=\frac{2\pi}{3}
+$$
+</div>
+<div class="math-display">
+$$
+\arctan\left(\tan\frac{3\pi}{4}\right)=\arctan(-1)=-\frac{\pi}{4}
+$$
+</div>
+<blockquote><p>这类题的标准动作：<strong>先算里面的函数值，再判断外面反三角函数的值域</strong>，不要直接&quot;抵消&quot;。</p></blockquote>
+<h2 id="sec-5">五、三条恒等式</h2>
+<p><strong>互余关系</strong>：</p>
+<div class="math-display">
+$$
+\arcsin x+\arccos x=\frac{\pi}{2}\qquad (|x|\le1)
+$$
+</div>
+<div class="math-display">
+$$
+\arctan x+\operatorname{arccot}x=\frac{\pi}{2}\qquad (x\in\mathbb{R})
+$$
+</div>
+<p><strong>倒数关系</strong>：</p>
+<div class="math-display">
+$$
+\arctan x+\arctan\frac1x=\frac{\pi}{2}\quad(x>0)\qquad \arctan x+\arctan\frac1x=-\frac{\pi}{2}\quad(x<0)
+$$
+</div>
+<p>第二条的符号来自 $\arctan$ 是奇函数、值域关于原点对称。</p>
+<p><strong>和差角在反三角里的写法</strong>（了解）：</p>
+<div class="math-display">
+$$
+\arctan x+\arctan y=\arctan\frac{x+y}{1-xy}\quad(xy<1)
+$$
+</div>
+<p>$xy>1$ 时要加或减 $\pi$，专升本题里遇到会给出范围，按范围调整。</p>
+<h2 id="sec-6">六、用途</h2>
+<ul><li><strong>由值求角</strong>：已知 $\sin\theta=\dfrac12$，在指定范围内求 $\theta$；</li><li><strong>积分结果回代</strong>：不定积分里换元 $x=a\sin t$ 后，要写 $t=\arcsin\dfrac{x}{a}$，这是前一篇<a href="../../../view.html?v=cd9dd8af19#doc=%E6%95%B0%E5%AD%A6%2F%E4%B8%8D%E5%AE%9A%E7%A7%AF%E5%88%86%2F%E4%B8%8D%E5%AE%9A%E7%A7%AF%E5%88%86%E7%AC%AC%E4%BA%8C%E7%B1%BB%E6%8D%A2%E5%85%83%E6%B3%95">不定积分第二类换元法</a>里反复出现的动作；</li><li><strong>表示非特殊角</strong>：$\theta=\arctan2$ 这种写法就是把&quot;一个 63.4° 的角&quot;准确表示出来。</li></ul>
+<h2 id="sec-7">七、例题</h2>
+<p><strong>例 1</strong>：求 $\arcsin\dfrac{\sqrt3}{2}+\arccos\left(-\dfrac12\right)$。</p>
+<p>$\arcsin\dfrac{\sqrt3}{2}=\dfrac{\pi}{3}$；$\arccos\left(-\dfrac12\right)=\pi-\arccos\dfrac12=\pi-\dfrac{\pi}{3}=\dfrac{2\pi}{3}$。</p>
+<p>和 $=\pi$。</p>
+<p><strong>例 2</strong>：求 $\arctan1+\arctan2+\arctan3$。</p>
+<p>先算后两项：$\arctan2+\arctan3$，此时 $xy=6>1$，用公式会跨分支，直接取近似不严谨。改用恒等式：</p>
+<div class="math-display">
+$$
+\arctan2+\arctan3=\pi+\arctan\frac{2+3}{1-6}=\pi+\arctan(-1)=\pi-\frac{\pi}{4}=\frac{3\pi}{4}
+$$
+</div>
+<p>（因为 $2$、$3$ 都大于 $1$，它们的和角在 $\left(\dfrac{\pi}{2},\pi\right)$ 内，所以取 $\pi$ 加。）</p>
+<p>再加上 $\arctan1=\dfrac{\pi}{4}$，得 $\pi$。</p>
+<p><strong>例 3</strong>：已知 $\sin\theta=\dfrac35$，$\theta\in\left(\dfrac{\pi}{2},\pi\right)$，用反三角函数表示 $\theta$。</p>
+<p>$\theta$ 不在主值区间内，先找主值：$\arcsin\dfrac35\in\left(0,\dfrac{\pi}{2}\right)$，而 $\sin\left(\pi-\arcsin\dfrac35\right)=\dfrac35$，且 $\pi-\arcsin\dfrac35\in\left(\dfrac{\pi}{2},\pi\right)$，所以</p>
+<div class="math-display">
+$$
+\theta=\pi-\arcsin\frac35
+$$
+</div>
+<p><strong>例 4</strong>：求 $\arccos\left(\sin\dfrac{\pi}{6}\right)$。</p>
+<p>$\sin\dfrac{\pi}{6}=\dfrac12$，$\arccos\dfrac12=\dfrac{\pi}{3}$。</p>
+<blockquote><p>这里也可以走互余：$\sin\dfrac{\pi}{6}=\cos\dfrac{\pi}{3}$，$\arccos\left(\cos\dfrac{\pi}{3}\right)=\dfrac{\pi}{3}$（$\dfrac{\pi}{3}\in[0,\pi]$）。</p></blockquote>
+<h2 id="sec-8">八、自测</h2>
+<ol><li>求 $\arcsin\left(-\dfrac12\right)$、$\arccos0$、$\arctan(-1)$。</li><li>求 $\arcsin\left(\sin\dfrac{7\pi}{6}\right)$。</li><li>求 $\arccos\left(\cos\dfrac{5\pi}{6}\right)$。</li><li>证明 $\arcsin x+\arccos x=\dfrac{\pi}{2}$（提示：设 $\alpha=\arcsin x$，算 $\cos\alpha$）。</li></ol>
+<p>答案要点：</p>
+<ol><li>$-\dfrac{\pi}{6}$；$\dfrac{\pi}{2}$；$-\dfrac{\pi}{4}$。</li><li>$\sin\dfrac{7\pi}{6}=-\dfrac12$，$\arcsin\left(-\dfrac12\right)=-\dfrac{\pi}{6}$。</li><li>$\cos\dfrac{5\pi}{6}=-\dfrac{\sqrt3}{2}$，$\arccos\left(-\dfrac{\sqrt3}{2}\right)=\dfrac{5\pi}{6}$。</li><li>设 $\alpha=\arcsin x\in\left[-\dfrac{\pi}{2},\dfrac{\pi}{2}\right]$，则 $\sin\alpha=x$，$\cos\alpha=\sqrt{1-x^2}\ge0$，所以 $\alpha=\dfrac{\pi}{2}-\arccos x$，移项即得。</li></ol></article>
+  </div>
+</main>
+<footer class="page-footer"><span>专升本 · 笔记归档</span><span>数据来源：数学/三角函数/09-反三角函数.md</span></footer>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1797071001763"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1797071001763"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>
