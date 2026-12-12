@@ -103,6 +103,7 @@ if (!write) {
 }
 
 let done = 0
+const figBundles = []
 const ledgerLines = []
 for (const item of plan) {
   if (item.unchanged) continue
@@ -116,7 +117,43 @@ for (const item of plan) {
   }
   fs.writeFileSync(item.targetMd, content, 'utf8')
   done += 1
+
+  /* 当日画图副本：<题目记录>\<年>\<月>\<日>\画图\<文件名>.svg + 清单 */
+  const srcFull = path.join(SRC, item.rel)
+  const dayDir = path.dirname(srcFull)
+  const figDir = path.join(dayDir, "画图")
+  const svgs = item.copied.filter((img) => /\.svg$/i.test(img.name))
+  if (svgs.length) {
+    fs.mkdirSync(figDir, { recursive: true })
+    for (const img of svgs) {
+      fs.copyFileSync(img.from, path.join(figDir, img.name))
+    }
+    figBundles.push({
+      dayDir,
+      rows: svgs.map((img) => "| " + img.name + " | " + fs.statSync(img.from).size + " B | " + item.rel + " |"),
+    })
+  }
   ledgerLines.push(`| ${item.rel} | ${new Date().toISOString().slice(0, 16).replace('T', ' ')} | ${path.relative(DST, item.targetMd).split(path.sep).join('/')} | 同步 ${item.copied.length} 张图 |`)
+}
+
+/* 每个日期目录写一份画图清单 */
+const seenDays = new Set()
+for (const b of figBundles) {
+  if (seenDays.has(b.dayDir)) continue
+  seenDays.add(b.dayDir)
+  const all = figBundles.filter((x) => x.dayDir === b.dayDir).flatMap((x) => x.rows)
+  const md = [
+    "# 当日画图副本",
+    "",
+    "> 本目录由同步脚本自动生成：当前日期的 SVG 副本，便于回看与归档。",
+    "> 真源仍在同日期目录的 assets\\ 下，这里只是当天副本。",
+    "",
+    "| 文件 | 大小 | 被哪篇 md 引用 |",
+    "|---|---|---|",
+    ...all,
+    "",
+  ].join("\n")
+  fs.writeFileSync(path.join(b.dayDir, "画图", "清单.md"), md, "utf8")
 }
 
 if (ledgerLines.length) {
