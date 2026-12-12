@@ -17,6 +17,8 @@ check 会做：XML 能否解析 / 必要属性 / 禁用标签 / 文件大小 / �
 """
 
 import argparse
+import hashlib
+import json
 import os
 import pathlib
 import re
@@ -193,6 +195,26 @@ def cmd_check(args):
         except Exception as exc:  # noqa: BLE001
             problems.append(f"截图失败：{exc}")
 
+    if not problems and args.ledger:
+        record = {
+            "file": path.name,
+            "bytes": size,
+            "sha256": hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16],
+            "checked_at": __import__("datetime").datetime.now().strftime("%Y-%m-%d %H:%M"),
+            "size": list(dims) if dims else None,
+        }
+        ledger_path = pathlib.Path(args.ledger)
+        ledger_path.parent.mkdir(parents=True, exist_ok=True)
+        data = {}
+        if ledger_path.exists():
+            try:
+                data = json.loads(ledger_path.read_text(encoding="utf-8"))
+            except Exception:
+                data = {}
+        data[record["file"]] = record
+        ledger_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"台账      {ledger_path}（{record['sha256']}）")
+
     if problems:
         print("\n问题：")
         for item in problems:
@@ -219,6 +241,7 @@ def main():
     p_check = sub.add_parser("check", help="检查规范并截图自查")
     p_check.add_argument("path")
     p_check.add_argument("--keep", default="", help="截图另存为这个路径（默认放临时目录）")
+    p_check.add_argument("--ledger", default="", help="通过后把记录写入这个 JSON 清单（如 画图/清单.json）")
     p_check.set_defaults(func=cmd_check)
 
     args = parser.parse_args()
