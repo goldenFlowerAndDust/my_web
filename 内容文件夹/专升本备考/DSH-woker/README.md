@@ -39,12 +39,14 @@ DSH-woker/
 │  ├─ 说明.md                       ← 使用说明
 │  ├─ 文档/                         ← 实施记录
 │  └─ _legacy/20261129-旧版共享配置/ ← 改前备份，可删
-├─ html/                            ← 自动生成
+├─ html/                            ← 自动生成（不要手改）
 │  ├─ index.html                    ← 目录页
 │  ├─ view.html                     ← 阅读页（按需加载正文）
-│  ├─ doc-<hash>.html               ← 每篇笔记的独立页面
-│  ├─ data.js / data.json           ← 索引（元数据 + buildId + 科目主页映射）
-│  └─ content/<hash>.js             ← 正文，每篇一个
+│  ├─ data.js / data.json           ← 索引（元数据 + buildId + 科目主页映射 + catalog）
+│  ├─ YYYY/MM/DD/doc-<hash>.html    ← 每篇笔记的独立页面（按创建日期分目录）
+│  ├─ content/YYYY/MM/DD/<hash>.js  ← 正文，每篇一个
+│  ├─ assets/<slug>/                ← 笔记图片资源（构建自动复制，源删了自动清）
+│  └─ _meta/file-times.json         ← 双时间清单（创建/更新，构建不刷新创建时间）
 ├─ 英语/  语法/ 后缀/ 词根/ 构词/      ← 源笔记
 ├─ 数学/  公式速查/ 不定积分/
 ├─ 信息技术/                        ← 暂无笔记（含跳转页 index.html）
@@ -101,17 +103,19 @@ window.DSH_INDEX = {
     area: "英语", category: "语法", short: "语法",
     summary: "……", headings: "词性标注说明 一、一个形式……",
     chars: 11017, updated: "2026-11-16", kind: "笔记",
-    file: "content/xxxx.js",          // 正文
-    htmlFile: "doc-xxxx.html"         // 单篇页
+    file: "content/2026/11/16/xxxx.js",   // 正文
+    htmlFile: "2026/11/16/doc-xxxx.html"  // 单篇页
   }]
 };
 ```
 
-### 4.2 正文 `html/content/<hash>.js`
+### 4.2 正文 `html/content/YYYY/MM/DD/<hash>.js`
 
 ```js
-window.__DSH_DOC = { slug, source, title, area, category, short, html, toc, chars, updated };
+window.__DSH_DOC = { slug, source, title, area, category, categoryLabel, tags, short, html, toc, chars, created, updated, updatedFull };
 ```
+
+`categoryLabel` 是分类显示别名（配置 `categoryAliases`），`tags` 来自 frontmatter，缺省为空。
 
 正文是**预渲染好的 HTML**，阅读页不再解析 Markdown，直接把 `html` 注入。
 
@@ -119,13 +123,17 @@ window.__DSH_DOC = { slug, source, title, area, category, short, html, toc, char
 
 ## 5. 构建做了什么
 
-1. 扫盘：递归找 `DSH-woker` 下所有 `.md`，跳过 `exclude` 里的目录；根目录 `.md` 不收；
-2. 分类：一级文件夹 = `area`，第一层子文件夹 = `category`；文件直接放在一级文件夹里时 `category = area`；
-3. 转 HTML：自写转换器（标题/列表/引用/代码/表格/公式/任务框），同时收集 h2/h3 生成 `toc`，第一个 `# 标题` 作为 `title`；
-4. 写正文：`content/<sha1(slug) 前10位>.js`；写单篇页 `doc-<hash>.html`；
-5. 写索引：`data.js`（含 buildId、areaPages）+ `data.json`；
-6. 写页面：`index.html`、`view.html`；
-7. 清理上一轮生成物（只删 `html/` 里匹配 `doc-*.html`、`index.html`、`view.html`、`data.*`、`content/*.js` 的文件）。
+1. 扫盘：递归找 `DSH-woker` 下所有 `.md`，跳过 `exclude` 里的目录；根目录 `.md` 默认不收（`总目录.md` 例外，见下）；
+2. 分类：一级文件夹 = `area`，第一层子文件夹 = `category`；文件直接放在一级文件夹里时 `category = area`；未配置的新分类自动排在后面；
+3. 读 frontmatter（可选）：`title / summary / date / tags / order`，剥掉后不参与正文与字数统计；
+4. 转 HTML：自写转换器（标题/列表/引用/代码/表格/公式/任务框），收集 h2/h3 生成 `toc`，第一个 `# 标题`（或 frontmatter `title`）作为标题；
+5. 资源：把各细分类 `assets/` 复制到 `html/assets/<slug>/`，正文里的 `assets/...` 改写成阅读页可达路径；
+6. 排序：同分类内 `order` 小的在前，没写的排后面；分类之间按 `groupOrder`；
+7. 总目录（可选）：根目录 `总目录.md` 收录为特殊笔记（slug=`总目录`，排第一），并在目录页/正文页顶部加入口；顺带检查里面的 md 链接，指向不存在的文件会在构建日志里报出来；
+8. 写正文：`content/YYYY/MM/DD/<sha1(slug) 前10位>.js`；写单篇页 `YYYY/MM/DD/doc-<hash>.html`（目录按**创建日期**）；
+9. 写索引：`data.js`（含 buildId、areaPages、catalog）+ `data.json`；md 互链里的 `?v=` 用内容指纹 buildId；
+10. 写页面：`index.html`、`view.html`；
+11. 清理：上一轮生成物里这次不存在的正文页/正文数据/资源目录会删掉（日志会打印清理数量）。
 
 ---
 
@@ -169,7 +177,7 @@ md 写作约定：
 - 窄屏页内目录是左下角 ☰ 抽屉；右下角只有 ↑ 回到顶部；
 - **slug 找不到直接报「找不到这篇笔记」**，不回退到第一篇。
 
-**单篇页 `html/doc-*.html`**
+**单篇页 `html/YYYY/MM/DD/doc-*.html`**
 
 - 无脚本可读；顶部 `← 目录` / `← <科目>主页` / `⌂ 主页`。
 

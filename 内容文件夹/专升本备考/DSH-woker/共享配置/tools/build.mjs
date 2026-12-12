@@ -28,6 +28,7 @@ const SITE_HOME = path
   .join("/");
 /* 每次构建的唯一标记：给 data.js 加查询串，防止浏览器拿旧的索引数据 */
 let BUILD_ID = String(Date.now());
+const INITIAL_BUILD_ID = BUILD_ID; /* 正文里 md 链接先写这个，算完内容指纹后统一替换 */
 const ASSET_VERSION = (() => {
   const files = [
     path.join(SHARED_DIR, "css", "notes.css"),
@@ -55,6 +56,11 @@ const AREAS = (CFG.areas || []).map((area) => ({
     : SITE_HOME,
 }));
 const AREA_ORDER = AREAS.map((area) => area.name);
+
+/* 分类显示别名（可选）：配置.json 里 categoryAliases = { "构词": "构词法" }。
+   只影响显示，不改文件夹名、不影响 slug。 */
+const CATEGORY_ALIASES = CFG.categoryAliases || {};
+const categoryLabelOf = (name) => CATEGORY_ALIASES[String(name || '')] || name;
 
 const areaHome = (name) => (AREAS.find((area) => area.name === name) || {}).home || SITE_HOME;
 
@@ -532,7 +538,7 @@ const summarize = (markdown) => {
 /* 生成的 HTML 都放在 DSH-woker/html/ 根下；把 Markdown 里相对源文件的
    图片/附件路径重写成“从 html 目录到源目录”的相对路径。
    指向 .md/.sql 的链接改写成阅读页 view.html#doc=…，不直接打开源文件。 */
-const rebaseHtml = (html, sourceDir) => html.replace(/\b(src|href)="([^"]+)"/g, (whole, attr, url) => {
+const rebaseHtml = (html, sourceDir, assetSlug = "") => html.replace(/\b(src|href)="([^"]+)"/g, (whole, attr, url) => {
   if (!url || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#|\/)/i.test(url)) return whole;
   const hashAt = url.indexOf("#");
   const suffix = hashAt >= 0 ? url.slice(hashAt) : "";
@@ -540,6 +546,13 @@ const rebaseHtml = (html, sourceDir) => html.replace(/\b(src|href)="([^"]+)"/g, 
 
   let decoded = clean;
   try { decoded = decodeURIComponent(clean); } catch (error) { /* 保持原样 */ }
+
+  /* 图片/附件约定：放在 <科目>/<细分类>/assets/ 下，md 里写 assets/xxx.png。
+     构建时复制到 html/assets/<slug>/，阅读页在 html/YYYY/MM/DD/ 下退三级引用。 */
+  const assetMatch = /^\.?\/?assets\/(.+)$/.exec(decoded);
+  if (assetMatch && assetSlug) {
+    return `${attr}="../../../assets/${assetSlug}/${assetMatch[1]}${suffix}"`;
+  }
 
   const target = path.resolve(sourceDir, decoded);
   const rootRelative = path.relative(ROOT, target).split(path.sep).join("/");
@@ -646,6 +659,20 @@ const sqlSummary = (sql) => {
   return lines.find((line) => !line.startsWith("/*") && !line.startsWith("*") && !line.startsWith("*/")) || "SQL 文件";
 };
 
+/* 可选 frontmatter：首行 --- 包起来的键值对。
+   支持 title / summary / date / tags / order，其余键忽略。
+   没有 frontmatter 时原样返回，行为与以前一致。 */
+const parseFrontmatter = (raw) => {
+  const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(raw);
+  if (!m) return { meta: {}, body: raw };
+  const meta = {};
+  for (const line of m[1].split(/\r?\n/)) {
+    const mm = /^([A-Za-z_][\w-]*)\s*:\s*(.*)$/.exec(line.trim());
+    if (mm) meta[mm[1].toLowerCase()] = mm[2].replace(/^["']|["']$/g, '').trim();
+  }
+  return { meta, body: raw.slice(m[0].length) };
+};
+
 const collectSubject = (subject) => {
   const dir = path.join(ROOT, subject.dir);
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
@@ -658,26 +685,32 @@ const collectSubject = (subject) => {
     const full = path.join(dir, relative);
     const rawText = fs.readFileSync(full, "utf8");
     const isSql = /\.sql$/i.test(relative);
+    const { meta, body } = isSql ? { meta: {}, body: rawText } : parseFrontmatter(rawText);
     const { area, category, short } = describePath(relative);
     const slug = relative.replace(/\\/g, "/").replace(/\.(md|sql)$/i, "");
     const stat = fs.statSync(full);
     const rendered = isSql
       ? { html: renderSql(rawText), toc: [], title: path.basename(relative, ".sql"), summary: sqlSummary(rawText) }
-      : (() => { const r = renderMarkdown(rawText); return { ...r, summary: summarize(rawText) }; })();
+      : (() => { const r = renderMarkdown(body); return { ...r, summary: summarize(body) }; })();
+    const manualOrder = meta.order !== undefined && meta.order !== "" ? Number(meta.order) : NaN;
 
     return {
       slug,
       source: relative.split(path.sep).join("/"),
-      title: rendered.title || path.basename(relative, path.extname(relative)),
+      title: meta.title || rendered.title || path.basename(relative, path.extname(relative)),
       area,
       category,
+      categoryLabel: categoryLabelOf(category),
       short,
-      summary: rendered.summary,
+      summary: meta.summary || rendered.summary,
+      tags: meta.tags ? String(meta.tags).split(/[,，\s]+/).filter(Boolean) : [],
+      manualOrder,
+      docDate: meta.date || "",
       html: isSql
         ? rendered.html
-        : rebaseHtml(highlightCodeComments(rendered.html), path.dirname(full)),
+        : rebaseHtml(highlightCodeComments(rendered.html), path.dirname(full), slug),
       toc: rendered.toc,
-      chars: rawText.replace(/\s/g, "").length,
+      chars: body.replace(/\s/g, "").length,
       updated: stat.mtime.toISOString().slice(0, 10),
       mtime: stat.mtime.toISOString(),
       birthtime: stat.birthtime ? stat.birthtime.toISOString() : "",
@@ -700,6 +733,10 @@ const collectSubject = (subject) => {
     const nb = lessonRankOf(b.category);
     if (na !== nb) return na - nb;
     if (a.category !== b.category) return a.category.localeCompare(b.category, "zh-CN");
+    /* 同分类内：写了 order 的按 order 先排，没写的排后面按标题 */
+    const ao = Number.isFinite(a.manualOrder) ? a.manualOrder : Infinity;
+    const bo = Number.isFinite(b.manualOrder) ? b.manualOrder : Infinity;
+    if (ao !== bo) return ao - bo;
     return a.title.localeCompare(b.title, "zh-CN");
   });
 
@@ -738,6 +775,7 @@ const buildIndex = (subject, docs, version) => `${head(`${subject.name} · DSH �
   <header class="hero">
     <div class="hero-nav">
       <a class="hero-back" href="${subject.siteHome}">⌂ 网站主页</a>
+${CATALOG_ACTIVE ? `      <a class="hero-back hero-catalog" href="view.html?v=${BUILD_ID}#doc=${encodeURIComponent(CATALOG_ACTIVE)}">▤ 总目录</a>` : ""}
 ${subject.areas
   .map((area) => `      <a class="hero-back" href="${area.home}">← ${area.label}主页</a>`)
   .join("\n")}
@@ -918,7 +956,109 @@ for (const name of fs.readdirSync(OUTPUT_DIR)) {
 
 const subject = SUBJECTS[0];
 const docs = collectSubject(subject);
+
+/* 复制各细分类的 assets/ 到 html/assets/<slug>/ */
+const copyAssets = (docs) => {
+  const copied = [];
+  for (const doc of docs) {
+    const dir = path.join(ROOT, path.dirname(doc.source));
+    const assetDir = path.join(dir, "assets");
+    if (!fs.existsSync(assetDir)) continue;
+    const destDir = path.join(OUTPUT_DIR, "assets", doc.slug);
+    fs.mkdirSync(destDir, { recursive: true });
+    const stack = [""];
+    while (stack.length) {
+      const rel = stack.pop();
+      for (const entry of fs.readdirSync(path.join(assetDir, rel), { withFileTypes: true })) {
+        const relPath = path.join(rel, entry.name);
+        if (entry.isDirectory()) { stack.push(relPath); continue; }
+        const to = path.join(destDir, relPath);
+        fs.mkdirSync(path.dirname(to), { recursive: true });
+        fs.copyFileSync(path.join(assetDir, relPath), to);
+        copied.push(path.relative(ROOT, to).split(path.sep).join("/"));
+      }
+    }
+  }
+  return copied;
+};
+const copiedAssets = copyAssets(docs);
+
+/* 清理过期资源目录：源笔记删了，html/assets/<slug>/ 也跟着删 */
+const pruneAssets = (docs) => {
+  const dir = path.join(OUTPUT_DIR, "assets");
+  if (!fs.existsSync(dir)) return 0;
+  const keep = new Set(docs.map((doc) => doc.slug));
+  let removed = 0;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    if (keep.has(entry.name)) continue;
+    fs.rmSync(path.join(dir, entry.name), { recursive: true, force: true });
+    removed += 1;
+  }
+  /* 空了就把 assets 根目录也去掉，别留空壳 */
+  try {
+    if (fs.readdirSync(dir).length === 0) fs.rmdirSync(dir);
+  } catch { /* 忽略 */ }
+  return removed;
+};
+const prunedAssets = pruneAssets(docs);
 docs.forEach((doc, index) => { doc.order = index; });
+
+/* 总目录（可选）：根目录的「总目录.md」由内容侧维护，构建时当成一篇特殊笔记收录，
+   并在目录页顶部给它一个跳转入口。文件不存在就什么都不做。 */
+const CATALOG_FILE = CFG.catalog || "总目录.md";
+const CATALOG_SLUG = CATALOG_FILE.replace(/\.md$/i, "");
+const collectCatalog = () => {
+  const full = path.join(ROOT, CATALOG_FILE);
+  if (!fs.existsSync(full)) return null;
+  const rawText = fs.readFileSync(full, "utf8");
+  const { meta, body } = parseFrontmatter(rawText);
+  const stat = fs.statSync(full);
+  const rendered = renderMarkdown(body);
+  /* 统计总目录里的 md 链接，指向不存在文件的要报出来，别静默 */
+  const linkRe = /\]\(([^)\s]+?\.md)(?:#[^)]*)?\)/g;
+  let catalogLinks = 0;
+  const catalogMissing = [];
+  for (let m = linkRe.exec(body); m; m = linkRe.exec(body)) {
+    catalogLinks += 1;
+    const rel = m[1].trim();
+    if (!fs.existsSync(path.resolve(ROOT, rel))) catalogMissing.push(rel);
+  }
+
+  return {
+    slug: CATALOG_SLUG,
+    source: CATALOG_FILE,
+    title: meta.title || rendered.title || "总目录",
+    area: "总目录",
+    category: "总目录",
+    categoryLabel: "总目录",
+    short: "总目录",
+    summary: meta.summary || summarize(body),
+    tags: ["总目录"],
+    manualOrder: -1,
+    docDate: meta.date || "",
+    html: rebaseHtml(highlightCodeComments(rendered.html), ROOT, CATALOG_SLUG),
+    toc: rendered.toc,
+    chars: body.replace(/\\s/g, "").length,
+    updated: stat.mtime.toISOString().slice(0, 10),
+    mtime: stat.mtime.toISOString(),
+    birthtime: stat.birthtime ? stat.birthtime.toISOString() : "",
+    hash: crypto.createHash("sha256").update(rawText, "utf8").digest("hex"),
+    catalogLinks,
+    catalogMissing,
+    kind: "笔记",
+    order: 0,
+  };
+};
+const catalogDoc = collectCatalog();
+const CATALOG_ACTIVE = catalogDoc ? CATALOG_SLUG : "";
+if (catalogDoc) {
+  console.log(`  总目录 ${catalogDoc.catalogLinks} 条链接` + (catalogDoc.catalogMissing.length ? `，未解析：${catalogDoc.catalogMissing.join(", ")}` : "，全部有效"));
+}
+if (catalogDoc) {
+  docs.unshift(catalogDoc);
+  docs.forEach((doc, index) => { doc.order = index; });
+}
 
 /* 双时间：createdAt 第一次创建，updatedAt 最后一次内容变化。
    清单持久化，构建本身不刷新创建时间。 */
@@ -947,6 +1087,8 @@ const withSource = (html, source) => `<!-- source: ${source} -->\n<!-- source-ro
 const sourceComment = (source) => `<!-- source: ${source} -->\n<!-- source-root: 专升本备考/DSH-woker -->\n`;
 
 const indexDocs = docs.map((doc) => {
+  /* md 互链里的 v= 用内容指纹（构建号），不是启动时间戳 */
+  doc.html = String(doc.html).split("view.html?v=" + INITIAL_BUILD_ID).join("view.html?v=" + BUILD_ID);
   const id = docId(doc.slug);
   const [cy, cm, cd] = doc.created.split("-");
   const dateDir = `${cy}/${cm}/${cd}`;
@@ -958,6 +1100,8 @@ const indexDocs = docs.map((doc) => {
     title: doc.title,
     area: doc.area,
     category: doc.category,
+    categoryLabel: doc.categoryLabel,
+    tags: doc.tags,
     short: doc.short,
     html: doc.html,
     toc: doc.toc,
@@ -975,6 +1119,7 @@ const indexDocs = docs.map((doc) => {
 <body class="reader-page">
 <header class="topbar">
   <a class="topbar-back" href="index.html?v=${BUILD_ID}">← 目录</a>
+  ${CATALOG_ACTIVE && doc.slug !== CATALOG_ACTIVE ? `<a class="topbar-back" href="../../../view.html?v=${BUILD_ID}#doc=${encodeURIComponent(CATALOG_ACTIVE)}">▤ 总目录</a>` : ""}
   <span class="topbar-title">专升本 笔记</span>
   <div class="topbar-actions">
     <a class="icon-btn" href="../../../${areaHome(doc.area)}" title="返回${doc.area}主页">← ${doc.area}主页</a>
@@ -1010,6 +1155,8 @@ try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",di
     title: doc.title,
     area: doc.area,
     category: doc.category,
+    categoryLabel: doc.categoryLabel,
+    tags: doc.tags,
     short: doc.short,
     summary: doc.summary,
     headings: doc.toc.map((item) => item.text).join(" "),
@@ -1023,6 +1170,31 @@ try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",di
   };
 });
 
+/* 清理上一轮留下、这次已不存在的正文页与正文数据（测试/改名/删除都会留下孤儿） */
+const pruneStaleDocPages = (indexDocs) => {
+  const keepPages = new Set(indexDocs.map((doc) => doc.htmlFile));
+  const keepData = new Set(indexDocs.map((doc) => doc.file));
+  let removed = 0;
+  const walkDir = (dir, rel = "") => {
+    if (!fs.existsSync(dir)) return;
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const relPath = rel ? rel + "/" + entry.name : entry.name;
+      if (entry.isDirectory()) { walkDir(path.join(dir, entry.name), relPath); continue; }
+      const isDocPage = /^doc-[a-f0-9]+\.html$/i.test(entry.name);
+      const isDocData = /\.js$/i.test(entry.name) && rel.startsWith("content/");
+      if (!isDocPage && !isDocData) continue;
+      const list = isDocPage ? keepPages : keepData;
+      if (list.has(relPath)) continue;
+      fs.unlinkSync(path.join(dir, entry.name));
+      removed += 1;
+    }
+  };
+  walkDir(OUTPUT_DIR);
+  return removed;
+};
+const prunedDocs = pruneStaleDocPages(indexDocs);
+if (prunedDocs) console.log(`  - 清理过期正文 ${prunedDocs} 个`);
+
 const data = {
   sourceRoot: CFG.sourceRoot || ".",
   generatedFrom: "共享配置/配置.json",
@@ -1034,6 +1206,7 @@ const data = {
     AREAS.map((area) => [area.name, { label: area.label, home: area.home }])
   ),
   areas: AREAS.map((area) => area.name),
+  catalog: CATALOG_ACTIVE,
   buildId: BUILD_ID,
   docs: indexDocs,
 };
@@ -1043,4 +1216,5 @@ writeIfChanged(path.join(OUTPUT_DIR, "index.html"), withSource(buildIndex(subjec
 const viewHtml = buildView(subject).replace("</head>", `<script>if (!location.hash.startsWith("#doc=")) location.replace("index.html?v=${BUILD_ID}");</script></head>`);
 writeIfChanged(path.join(OUTPUT_DIR, "view.html"), withSource(viewHtml, "共享配置/配置.json"));
 
+if (copiedAssets.length) console.log(`  + 复制资源 ${copiedAssets.length} 个 → html/assets/`);
 console.log(`✓ 专升本：${docs.length} 篇，输出 ${path.relative(ROOT, OUTPUT_DIR)}/，索引 ${(fs.statSync(path.join(OUTPUT_DIR, "data.js")).size / 1024).toFixed(1)} KB`);
