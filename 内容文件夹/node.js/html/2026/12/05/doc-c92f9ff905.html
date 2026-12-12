@@ -27,9 +27,9 @@
       <h1>从第四次作业开始：MySQL 连接池知识总览</h1>
       <div class="doc-meta">数据来源：作业/第四次作业/从第四次作业开始-MySQL连接池知识总览.md · 创建 2026-12-05 · 更新于 2026-12-08 08:14</div>
     </header>
-    <article class="doc"><blockquote><p>总目录与阅读路线：<a href="../../../view.html?v=1796955954833#doc=%E4%BD%9C%E4%B8%9A%2F%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A%2F00-MySQL%E4%BD%9C%E4%B8%9A%E7%AC%94%E8%AE%B0%E5%AF%BC%E8%88%AA">00-MySQL作业笔记导航.md</a><br>上一篇：<a href="../../../view.html?v=1796955954833#doc=%E4%BD%9C%E4%B8%9A%2F%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A%2FNode%E6%A8%A1%E5%9D%97%E5%AF%BC%E5%85%A5%E5%AF%BC%E5%87%BA%E4%B8%8Emjs%E5%8C%BA%E5%88%AB">Node模块导入导出与mjs区别.md</a><br>下一篇：<a href="../../../view.html?v=1796955954833#doc=%E4%BD%9C%E4%B8%9A%2F%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A%2FMySQL%E5%8F%82%E6%95%B0%E5%8C%96%E6%9F%A5%E8%AF%A2%E4%B8%8ESQL%E6%B3%A8%E5%85%A5">MySQL参数化查询与SQL注入.md</a></p></blockquote>
+    <article class="doc"><blockquote><p>总目录与阅读路线：<a href="../../../view.html?v=1797040241679#doc=%E4%BD%9C%E4%B8%9A%2F%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A%2F00-MySQL%E4%BD%9C%E4%B8%9A%E7%AC%94%E8%AE%B0%E5%AF%BC%E8%88%AA">00-MySQL作业笔记导航.md</a><br>上一篇：<a href="../../../view.html?v=1797040241679#doc=%E4%BD%9C%E4%B8%9A%2F%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A%2FNode%E6%A8%A1%E5%9D%97%E5%AF%BC%E5%85%A5%E5%AF%BC%E5%87%BA%E4%B8%8Emjs%E5%8C%BA%E5%88%AB">Node模块导入导出与mjs区别.md</a><br>下一篇：<a href="../../../view.html?v=1797040241679#doc=%E4%BD%9C%E4%B8%9A%2F%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A%2FMySQL%E5%8F%82%E6%95%B0%E5%8C%96%E6%9F%A5%E8%AF%A2%E4%B8%8ESQL%E6%B3%A8%E5%85%A5">MySQL参数化查询与SQL注入.md</a></p></blockquote>
 <blockquote><p>读者：我自己<br>项目：<code>D:\GitHub\my_web\内容文件夹\node.js\作业\第四次作业</code><br>用途：从“能跑”到“知道为什么能跑”，把连接池这一条链路串起来。<br>相关文档：</p>
-<ul><li>SQL 注入、<code>?</code> / <code>:name</code>、<code>SET ?</code>、插入结果：<a href="../../../view.html?v=1796955954833#doc=%E4%BD%9C%E4%B8%9A%2F%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A%2FMySQL%E5%8F%82%E6%95%B0%E5%8C%96%E6%9F%A5%E8%AF%A2%E4%B8%8ESQL%E6%B3%A8%E5%85%A5">MySQL参数化查询与SQL注入.md</a></li><li>Node 模块与 <code>.mjs</code> / <code>.js</code>：<a href="../../../view.html?v=1796955954833#doc=%E4%BD%9C%E4%B8%9A%2F%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A%2FNode%E6%A8%A1%E5%9D%97%E5%AF%BC%E5%85%A5%E5%AF%BC%E5%87%BA%E4%B8%8Emjs%E5%8C%BA%E5%88%AB">Node模块导入导出与mjs区别.md</a></li><li>问题流水账：<a href="../../../view.html?v=1796955954833#doc=%E4%BD%9C%E4%B8%9A%2F%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A%2F%E9%97%AE%E9%A2%98%E8%AE%B0%E5%BD%95">问题记录.md</a></li></ul></blockquote>
+<ul><li>SQL 注入、<code>?</code> / <code>:name</code>、<code>SET ?</code>、插入结果：<a href="../../../view.html?v=1797040241679#doc=%E4%BD%9C%E4%B8%9A%2F%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A%2FMySQL%E5%8F%82%E6%95%B0%E5%8C%96%E6%9F%A5%E8%AF%A2%E4%B8%8ESQL%E6%B3%A8%E5%85%A5">MySQL参数化查询与SQL注入.md</a></li><li>Node 模块与 <code>.mjs</code> / <code>.js</code>：<a href="../../../view.html?v=1797040241679#doc=%E4%BD%9C%E4%B8%9A%2F%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A%2FNode%E6%A8%A1%E5%9D%97%E5%AF%BC%E5%85%A5%E5%AF%BC%E5%87%BA%E4%B8%8Emjs%E5%8C%BA%E5%88%AB">Node模块导入导出与mjs区别.md</a></li><li>问题流水账：<a href="../../../view.html?v=1797040241679#doc=%E4%BD%9C%E4%B8%9A%2F%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A%2F%E9%97%AE%E9%A2%98%E8%AE%B0%E5%BD%95">问题记录.md</a></li></ul></blockquote>
 <h2 id="sec-1">读法</h2>
 <ul><li>第一次读：第 1～5 章，先跑通并理解池。</li><li>出问题：第 6～8 章，按连接链路排查。</li><li>复习：第 9～12 章，看踩坑、自测和速查。</li><li>本文只讲连接池；SQL 怎么写、返回值怎么看，去另一份文档。</li></ul>
 <hr>
@@ -150,7 +150,7 @@ try {
 export default pool</code></pre>
 <ul><li><code>.mjs</code> 一定按 ESM；</li><li><code>.js</code> 默认 CommonJS；</li><li><code>&quot;type&quot;: &quot;module&quot;</code> 可让 <code>.js</code> 按 ESM。</li></ul>
 <p>CommonJS / ESM 的完整对比、<code>require</code>、<code>module.exports</code>、<code>.cjs</code>、顶层 await、<code>__dirname</code>：</p>
-<blockquote><p>看 <a href="../../../view.html?v=1796955954833#doc=%E4%BD%9C%E4%B8%9A%2F%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A%2FNode%E6%A8%A1%E5%9D%97%E5%AF%BC%E5%85%A5%E5%AF%BC%E5%87%BA%E4%B8%8Emjs%E5%8C%BA%E5%88%AB">Node模块导入导出与mjs区别.md</a>。</p></blockquote>
+<blockquote><p>看 <a href="../../../view.html?v=1797040241679#doc=%E4%BD%9C%E4%B8%9A%2F%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A%2FNode%E6%A8%A1%E5%9D%97%E5%AF%BC%E5%85%A5%E5%AF%BC%E5%87%BA%E4%B8%8Emjs%E5%8C%BA%E5%88%AB">Node模块导入导出与mjs区别.md</a>。</p></blockquote>
 <p>这里只记住本项目用法：</p>
 <pre><code class="language-js">import pool from './题目-模块mysq-练习建立连接池l.mjs'</code></pre>
 <h3 id="sec-11">4.2 import / export 速览</h3>
@@ -782,7 +782,7 @@ try {
 <hr>
 <h2 id="sec-53">13. 一句话总结</h2>
 <blockquote><p><strong>Node 用 ESM 组织代码，用 async/await 控制流程；mysql2 用 createPool 管理连接，用 pool.query 自动借还；MySQL 要先启动服务、通过认证、找对库和表；池在最外层 end，连接用完 release。</strong></p></blockquote>
-<p>下一步：<a href="../../../view.html?v=1796955954833#doc=%E4%BD%9C%E4%B8%9A%2F%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A%2FMySQL%E5%8F%82%E6%95%B0%E5%8C%96%E6%9F%A5%E8%AF%A2%E4%B8%8ESQL%E6%B3%A8%E5%85%A5">MySQL参数化查询与SQL注入.md</a>  返回：<a href="../../../view.html?v=1796955954833#doc=%E4%BD%9C%E4%B8%9A%2F%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A%2F00-MySQL%E4%BD%9C%E4%B8%9A%E7%AC%94%E8%AE%B0%E5%AF%BC%E8%88%AA">00-MySQL作业笔记导航.md</a></p>
+<p>下一步：<a href="../../../view.html?v=1797040241679#doc=%E4%BD%9C%E4%B8%9A%2F%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A%2FMySQL%E5%8F%82%E6%95%B0%E5%8C%96%E6%9F%A5%E8%AF%A2%E4%B8%8ESQL%E6%B3%A8%E5%85%A5">MySQL参数化查询与SQL注入.md</a>  返回：<a href="../../../view.html?v=1797040241679#doc=%E4%BD%9C%E4%B8%9A%2F%E7%AC%AC%E5%9B%9B%E6%AC%A1%E4%BD%9C%E4%B8%9A%2F00-MySQL%E4%BD%9C%E4%B8%9A%E7%AC%94%E8%AE%B0%E5%AF%BC%E8%88%AA">00-MySQL作业笔记导航.md</a></p>
 <p>更新时间：2026-12-08</p></article>
   </div>
 </main>
