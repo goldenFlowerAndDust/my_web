@@ -145,7 +145,7 @@ for (const b of figBundles) {
   for (const name of names) {
     const rec = ledger[name] || {}
     const refs = figBundles.filter((x) => x.dayDir === b.dayDir && x.svgs.includes(name)).map((x) => x.rel)
-    rows.push("| " + name + " | " + (rec.bytes ? rec.bytes + " B" : "—") + " | " + (rec.sha256 || "未校验") + " | " + refs.join("<br>") + " | " + (rec.checked_at || "—") + " |")
+    rows.push("| " + name + " | " + refs.join("<br>") + " | " + (rec.bytes ? rec.bytes + " B" : "—") + " | " + (rec.hash8 || (rec.sha256 ? rec.sha256.slice(0, 8) : "未校验")) + " | " + (rec.mtime || "—") + " | " + (rec.checked_at || "—") + " |")
   }
   const md = [
     "# 当日画图清单",
@@ -153,8 +153,8 @@ for (const b of figBundles) {
     "> 只记清单，不存副本；真源在同日期目录的 assets\\ 下。",
     "> sha256 由 svg-kit check --ledger 写入，sync 只补“被哪篇引用”。",
     "",
-    "| 文件 | 大小 | sha256 | 被哪篇 md 引用 | 校验时间 |",
-    "|---|---|---|---|---|",
+    "| 文件 | 来源 md | 大小 | sha256(前8) | SVG 生成时间(mtime) | 校验时间 |",
+    "|---|---|---|---|---|---|",
     ...rows,
     "",
   ].join("\n")

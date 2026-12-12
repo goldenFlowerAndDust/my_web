@@ -196,11 +196,16 @@ def cmd_check(args):
             problems.append(f"截图失败：{exc}")
 
     if not problems and args.ledger:
+        import datetime as _dt
+        mtime = _dt.datetime.fromtimestamp(path.stat().st_mtime)
         record = {
             "file": path.name,
             "bytes": size,
-            "sha256": hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16],
-            "checked_at": __import__("datetime").datetime.now().strftime("%Y-%m-%d %H:%M"),
+            "sha256": hashlib.sha256(raw.encode("utf-8")).hexdigest(),
+            "hash8": hashlib.sha256(raw.encode("utf-8")).hexdigest()[:8],
+            "checked_at": _dt.datetime.now().strftime("%Y-%m-%d %H:%M"),
+            "mtime": mtime.strftime("%Y-%m-%d %H:%M"),
+            "date": mtime.strftime("%Y-%m-%d"),
             "size": list(dims) if dims else None,
         }
         ledger_path = pathlib.Path(args.ledger)

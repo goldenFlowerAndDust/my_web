@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="440" viewBox="0 0 820 440" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif">
+  <title>飞书队列闸门：同会话排队</title>
+  <rect x="0.5" y="0.5" width="819" height="439" rx="16" fill="#ffffff" stroke="#dfe6f5"/>
+  <text x="24" y="34" font-size="15" fill="#1f2a44" font-weight="700">飞书队列闸门：同会话排队</text>
+  <text x="24" y="56" font-size="12.5" fill="#6b7896">同一个会话：1 条在跑 + 3 条排队 = 4；第 5 条被拒，并明确回一句</text>
+
+  <!-- 左侧：一批消息 -->
+  <g font-size="12.5" fill="#1f2a44">
+    <rect x="28" y="84" width="118" height="30" rx="8" fill="#eef3ff" stroke="#dfe6f5"/>
+    <text x="40" y="104">消息 ①</text>
+    <rect x="28" y="124" width="118" height="30" rx="8" fill="#ffffff" stroke="#dfe6f5"/>
+    <text x="40" y="144">消息 ②</text>
+    <rect x="28" y="164" width="118" height="30" rx="8" fill="#ffffff" stroke="#dfe6f5"/>
+    <text x="40" y="184">消息 ③</text>
+    <rect x="28" y="204" width="118" height="30" rx="8" fill="#ffffff" stroke="#dfe6f5"/>
+    <text x="40" y="224">消息 ④</text>
+    <rect x="28" y="340" width="118" height="30" rx="8" fill="#fff5f5" stroke="#dc2626"/>
+    <text x="40" y="360">消息 ⑤</text>
+  </g>
+
+  <!-- 箭头：①—④ 进队列 -->
+  <g stroke="#9aa6c4" stroke-width="1.6" fill="none">
+    <path d="M146 99 L240 99"/>
+    <path d="M146 139 L240 139"/>
+    <path d="M146 179 L240 179"/>
+    <path d="M146 219 L240 219"/>
+  </g>
+  <g fill="#9aa6c4">
+    <polygon points="240,99 232,95 232,103"/>
+    <polygon points="240,139 232,135 232,143"/>
+    <polygon points="240,179 232,175 232,183"/>
+    <polygon points="240,219 232,215 232,223"/>
+  </g>
+
+  <!-- 队列容器 -->
+  <rect x="246" y="70" width="214" height="250" rx="14" fill="#eef3ff" stroke="#dfe6f5"/>
+  <text x="258" y="92" font-size="12" fill="#6b7896">同一会话（串行）</text>
+
+  <!-- 正在跑 -->
+  <rect x="258" y="100" width="190" height="54" rx="10" fill="#ffffff" stroke="#425fe8" stroke-width="2"/>
+  <text x="353" y="124" font-size="13.5" fill="#1f2a44" text-anchor="middle">① 正在跑</text>
+  <text x="353" y="143" font-size="11.5" fill="#425fe8" text-anchor="middle">inflight = 1</text>
+
+  <!-- 排队三条 -->
+  <g font-size="12.5" fill="#1f2a44">
+    <rect x="258" y="172" width="190" height="34" rx="8" fill="#ffffff" stroke="#9aa6c4"/>
+    <text x="353" y="193" text-anchor="middle">② 排队</text>
+    <rect x="258" y="214" width="190" height="34" rx="8" fill="#ffffff" stroke="#9aa6c4"/>
+    <text x="353" y="235" text-anchor="middle">③ 排队</text>
+    <rect x="258" y="256" width="190" height="34" rx="8" fill="#ffffff" stroke="#9aa6c4"/>
+    <text x="353" y="277" text-anchor="middle">④ 排队</text>
+  </g>
+  <g font-size="11" fill="#6b7896">
+    <text x="464" y="193">pending = 1</text>
+    <text x="464" y="235">pending = 2</text>
+    <text x="464" y="277">pending = 3</text>
+    <text x="464" y="126">上限 3</text>
+  </g>
+
+  <!-- 第五条被拒 -->
+  <path d="M146 355 L512 355" stroke="#dc2626" stroke-width="1.6" fill="none" stroke-dasharray="6 4"/>
+  <polygon points="512,355 504,351 504,359" fill="#dc2626"/>
+  <rect x="520" y="330" width="272" height="50" rx="10" fill="#fff5f5" stroke="#dc2626"/>
+  <text x="656" y="352" font-size="12.5" fill="#dc2626" text-anchor="middle">⑤ 撞上限：拒收</text>
+  <text x="656" y="370" font-size="11" fill="#6b7896" text-anchor="middle">回一句「前面还有 3 条，按顺序来」</text>
+
+  <!-- 右侧说明 -->
+  <g font-size="11.5" fill="#6b7896">
+    <text x="520" y="120">同一会话只跑一条，</text>
+    <text x="520" y="140">别的会话可以并行，</text>
+    <text x="520" y="160">全局最多 3 条同时跑。</text>
+  </g>
+
+  <!-- 结论 -->
+  <text x="24" y="412" font-size="13" fill="#1f2a44">闸门只做三件事：按会话排队、全局限并发、超上限就明确拒收——不静默丢消息。</text>
+</svg>
