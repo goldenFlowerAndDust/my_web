@@ -225,9 +225,7 @@
         window.renderMathInElement(docEl, {
           delimiters: [
             { left: "$$", right: "$$", display: true },
-            { left: "\\[", right: "\\]", display: true },
             { left: "$", right: "$", display: false },
-            { left: "\\(", right: "\\)", display: false },
           ],
           throwOnError: false,
           ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"],
@@ -235,6 +233,15 @@
       } catch (error) {
         /* 公式出错不影响正文 */
       }
+    }
+
+    /* MathJax：负责 \( \) 行内与 \[ \] 块级（KaTeX 只负责 $ / $$） */
+    if (window.MathJax && MathJax.startup && MathJax.startup.promise) {
+      MathJax.startup.promise
+        .then(() => { if (MathJax.typesetClear) MathJax.typesetClear([docEl]); return MathJax.typesetPromise([docEl]); })
+        .catch(() => {});
+    } else if (window.MathJax && MathJax.typesetPromise) {
+      MathJax.typesetPromise([docEl]).catch(() => {});
     }
 
     docEl.querySelectorAll("pre").forEach((pre) => {

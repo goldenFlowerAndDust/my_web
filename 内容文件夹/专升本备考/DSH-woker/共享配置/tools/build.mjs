@@ -107,10 +107,10 @@ const inline = (text) => {
     return "\u0000" + (codes.length - 1) + "\u0000";
   });
 
-  /* 行内公式先抽出来，避免被转义或误伤成斜体 */
+  /* 公式先抽出来（$…$ 与 \(…\)/\[…\]），避免被转义或误伤成斜体 */
   const maths = [];
-  s = s.replace(/\$([^$\n]+)\$/g, (_, inner) => {
-    maths.push("$" + inner + "$");
+  s = s.replace(/\$\$[\s\S]+?\$\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]|(?<!\\)\$[^$\n]+?(?<!\\)\$/g, (m) => {
+    maths.push(m);
     return "\u0001" + (maths.length - 1) + "\u0001";
   });
 
@@ -127,7 +127,35 @@ const inline = (text) => {
   s = s.replace(/~~([^~]+)~~/g, "<del>$1</del>");
 
   s = s.replace(/\u0000(\d+)\u0000/g, (_, index) => `<code>${codes[Number(index)]}</code>`);
-  return s.replace(/\u0001(\d+)\u0001/g, (_, index) => maths[Number(index)]);
+  return s.replace(/\u0001(\d+)\u0001/g, (_, index) => escapeHtml(maths[Number(index)]));
+};
+
+/* 表格行按 | 切；代码/公式里的 | 与转义 \| 不切（2026-12-15 从归档侧搬来） */
+const splitTableRow = (row) => {
+  let s = String(row).trim();
+  if (s.startsWith("|")) s = s.slice(1);
+  if (s.endsWith("|")) s = s.slice(0, -1);
+  const codeMasks = [];
+  const mathMasks = [];
+  s = s.replace(/`[^`]*`/g, (m) => {
+    codeMasks.push(m);
+    return "\u0004" + (codeMasks.length - 1) + "\u0004";
+  });
+  s = s.replace(/\$\$[\s\S]+?\$\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]|(?<!\\)\$[^$\n]+?(?<!\\)\$/g, (m) => {
+    mathMasks.push(m);
+    return "\u0002" + (mathMasks.length - 1) + "\u0002";
+  });
+  s = s.replace(/\\\|/g, "\u0003");
+  return s
+    .split("|")
+    .map((cell) =>
+      cell
+        .replace(/\u0003/g, "|")
+        // 表格内代码 span 里的 \| 也要还原成 |（GFM 语义）；公式里的 \| 是 LaTeX 范数，不能动
+        .replace(/\u0004(\d+)\u0004/g, (_, index) => codeMasks[Number(index)].replace(/\\\|/g, "|"))
+        .replace(/\u0002(\d+)\u0002/g, (_, index) => mathMasks[Number(index)])
+        .trim()
+    );
 };
 
 const stripInline = (text) =>
@@ -264,10 +292,11 @@ const normalizeMathBody = (body) => {
 
 const normalizeMathInMarkdown = (markdown) => {
   let text = String(markdown || "").replace(/\r\n?/g, "\n");
+  // 2026-12-15：代码围栏与行内代码里的 $ 不参与公式归一化（否则 \、\$.ajax 会被转义）
+  const codeMasks = [];
+  text = text.replace(/(^|\n)(`{3,}|~{3,})[^\n]*\n[\s\S]*?\n\2[^\n]*(?=\n|$)/g, (m) => { codeMasks.push(m); return "\u0000C" + (codeMasks.length - 1) + "\u0000"; });
+  text = text.replace(/`[^`\n]+`/g, (m) => { codeMasks.push(m); return "\u0000C" + (codeMasks.length - 1) + "\u0000"; });
 
-  // 1) \[ \] / \( \) → $$ / $（用函数替换，避免 $ 在替换串里有特殊含义）
-  text = text.replace(/(?<!\\)\\\[/g, () => "$$").replace(/(?<!\\)\\\]/g, () => "$$");
-  text = text.replace(/(?<!\\)\\\(/g, () => "$").replace(/(?<!\\)\\\)/g, () => "$");
 
   // 2) 先把块级 $$…$$ 整段抽出，用占位符保护，避免和行内公式互相干扰
   const blocks = [];
@@ -306,7 +335,7 @@ const normalizeMathInMarkdown = (markdown) => {
     .join("\n");
 
   // 5) 还原块级公式：统一成独占三行的写法
-  return text.replace(/\u0000B(\d+)\u0000/g, (_, index) => "\n$$\n" + blocks[Number(index)] + "\n$$\n");
+  return text.replace(/\u0000B(\d+)\u0000/g, (_, index) => "\n$$\n" + blocks[Number(index)] + "\n$$\n").replace(/\u0000C(\d+)\u0000/g, (_, index) => codeMasks[Number(index)]);
 };
 
 const renderMarkdown = (markdown, options = {}) => {
@@ -331,7 +360,7 @@ const renderMarkdown = (markdown, options = {}) => {
     }
 
     /* 代码块 */
-    const fence = /^```\s*([\w-]*)\s*$/.exec(line);
+    const fence = /^```\s*([^\s`]*)\s*$/.exec(line);
     if (fence) {
       const lang = fence[1];
       const buffer = [];
@@ -419,13 +448,7 @@ const renderMarkdown = (markdown, options = {}) => {
 
     /* 表格 */
     if (isTableStart(i)) {
-      const readRow = (row) =>
-        row
-          .trim()
-          .replace(/^\|/, "")
-          .replace(/\|$/, "")
-          .split("|")
-          .map((cell) => cell.trim());
+      const readRow = (row) => splitTableRow(row);
 
       const head = readRow(lines[i]);
       i += 2;
@@ -683,7 +706,7 @@ const collectSubject = (subject) => {
 
   const docs = files.map((relative) => {
     const full = path.join(dir, relative);
-    const rawText = fs.readFileSync(full, "utf8");
+    const rawText = fs.readFileSync(full, "utf8").replace(/^\uFEFF/, "");
     const isSql = /\.sql$/i.test(relative);
     const { meta, body } = isSql ? { meta: {}, body: rawText } : parseFrontmatter(rawText);
     const { area, category, short } = describePath(relative);
@@ -918,6 +941,8 @@ const buildView = (subject) => `${head(`阅读 · ${subject.name} · DSH 笔记`
 </footer>
 
 <script src="./data.js?v=${BUILD_ID}"></script>
+<script>window.MathJax = { tex: { inlineMath: [['\\\\(', '\\\\)']], displayMath: [['\\\\[', '\\\\]']], processEscapes: true }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'math', 'annotation', 'annotation-xml', 'mjx-container'] }, chtml: { scale: 1.0 } };</script>
+<script src="../共享配置/vendor/mathjax/es5/tex-chtml-full.js?v=${ASSET_VERSION}"></script>
 <script src="../共享配置/vendor/katex/katex.min.js?v=${ASSET_VERSION}"></script>
 <script src="../共享配置/vendor/katex/auto-render.min.js?v=${ASSET_VERSION}"></script>
 <script src="../共享配置/js/reader.js?v=${ASSET_VERSION}"></script>
@@ -1146,6 +1171,8 @@ const indexDocs = docs.map((doc) => {
   </div>
 </main>
 <footer class="page-footer"><span>专升本 · 笔记归档</span><span>数据来源：${escapeHtml(doc.source)}</span></footer>
+<script>window.MathJax = { tex: { inlineMath: [['\\\\(', '\\\\)']], displayMath: [['\\\\[', '\\\\]']], processEscapes: true }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'math', 'annotation', 'annotation-xml', 'mjx-container'] }, chtml: { scale: 1.0 } };</script>
+<script src="../共享配置/vendor/mathjax/es5/tex-chtml-full.js?v=${ASSET_VERSION}"></script>
 <script src="../共享配置/vendor/katex/katex.min.js?v=${ASSET_VERSION}"></script>
 <script src="../共享配置/vendor/katex/auto-render.min.js?v=${ASSET_VERSION}"></script>
 <script>

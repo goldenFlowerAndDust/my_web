@@ -1,0 +1,234 @@
+<!-- source: 课堂/第十三节课——mongodb/chapter7/DuDa_Manage/routes/admin.js -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>admin · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1797312184393">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1797312184393">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" href="../../../index.html?v=e26ac05312">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">第十三节课——mongodb</span>
+      <h1>admin</h1>
+      <div class="doc-meta">数据来源：课堂/第十三节课——mongodb/chapter7/DuDa_Manage/routes/admin.js · 创建 2026-12-15 · 更新于 2025-07-07 08:40</div>
+    </header>
+    <article class="doc"><pre class="node-sql"><code><span class="sql-keyword">var</span> <span class="sql-ident">express</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">'express'</span>);
+<span class="sql-keyword">var</span> <span class="sql-ident">router</span> <span class="sql-operator">=</span> <span class="sql-ident">express</span>.<span class="sql-ident">Router</span>();
+<span class="sql-keyword">var</span> <span class="sql-ident">db</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">'../db.js'</span>);
+<span class="sql-keyword">var</span> <span class="sql-ident">md5</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">'md5-node'</span>);
+<span class="sql-keyword">var</span> <span class="sql-ident">multiparty</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">'multiparty'</span>);  <span class="sql-comment">// 事先已安装</span>
+
+<span class="sql-comment">/* GET home page. */</span>
+<span class="sql-ident">router</span>.<span class="sql-keyword">get</span>(<span class="sql-string">'/login'</span>, <span class="sql-keyword">function</span>(<span class="sql-ident">req</span>, <span class="sql-ident">res</span>, <span class="sql-ident">next</span>) {
+  <span class="sql-ident">res</span>.<span class="sql-ident">render</span>(<span class="sql-string">'login'</span>);
+});
+
+<span class="sql-comment">//提交登录信息</span>
+<span class="sql-ident">router</span>.<span class="sql-ident">post</span>(<span class="sql-string">'/doLogin'</span>, <span class="sql-keyword">function</span>(<span class="sql-ident">req</span>, <span class="sql-ident">res</span>, <span class="sql-ident">next</span>) {
+  <span class="sql-keyword">const</span> <span class="sql-ident">userName</span> <span class="sql-operator">=</span> <span class="sql-ident">req</span>.<span class="sql-ident">body</span>.<span class="sql-ident">username</span>;
+  <span class="sql-keyword">const</span> <span class="sql-ident">pass</span> <span class="sql-operator">=</span> <span class="sql-ident">md5</span>(<span class="sql-ident">req</span>.<span class="sql-ident">body</span>.<span class="sql-ident">password</span>);
+  <span class="sql-keyword">var</span> <span class="sql-ident">sql</span> <span class="sql-operator">=</span> <span class="sql-string">&quot;select * from admin where user_name=? and password=?&quot;</span>;
+  <span class="sql-keyword">var</span> <span class="sql-ident">sqlParam</span> <span class="sql-operator">=</span>[<span class="sql-ident">userName</span>,<span class="sql-ident">pass</span>];
+  <span class="sql-ident">db</span>.<span class="sql-ident">conn</span>.<span class="sql-ident">query</span>(<span class="sql-ident">sql</span>,<span class="sql-ident">sqlParam</span>,<span class="sql-keyword">function</span>(<span class="sql-ident">err</span>,<span class="sql-ident">result</span>){
+  	<span class="sql-keyword">if</span>(<span class="sql-ident">err</span>){
+			<span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">err</span>);
+			<span class="sql-keyword">return</span>;
+	}
+  	<span class="sql-keyword">if</span>(<span class="sql-ident">result</span> <span class="sql-operator">&amp;</span><span class="sql-operator">&amp;</span> <span class="sql-ident">result</span>.<span class="sql-ident">length</span><span class="sql-operator">&gt;</span><span class="sql-number">0</span>){ <span class="sql-comment">// 账号合法，在admin表中存在</span>
+  		<span class="sql-ident">req</span>.<span class="sql-ident">session</span>.<span class="sql-ident">userInfo</span> <span class="sql-operator">=</span> <span class="sql-ident">result</span>[<span class="sql-number">0</span>]; <span class="sql-comment">// 合法账号信息存入session，是否登录标识</span>
+  		<span class="sql-ident">req</span>.<span class="sql-ident">app</span>.<span class="sql-ident">locals</span>[<span class="sql-string">'userInfo'</span>]<span class="sql-operator">=</span><span class="sql-ident">req</span>.<span class="sql-ident">session</span>.<span class="sql-ident">userInfo</span>.<span class="sql-ident">user_name</span>;
+  		<span class="sql-ident">res</span>.<span class="sql-ident">redirect</span>(<span class="sql-string">'/admin/product'</span>); <span class="sql-comment">// 进入后台首页  		</span>
+  	}<span class="sql-keyword">else</span>{ <span class="sql-comment">// 账号不合法</span>
+  		<span class="sql-ident">res</span>.<span class="sql-ident">send</span>(<span class="sql-string">&quot;&lt;script&gt;alert('登录失败');location.href='/admin/login';&lt;/script&gt;&quot;</span>);
+  	}
+  });
+});
+
+<span class="sql-comment">// 退出登录</span>
+<span class="sql-ident">router</span>.<span class="sql-keyword">get</span>(<span class="sql-string">'/logout'</span>, <span class="sql-keyword">function</span>(<span class="sql-ident">req</span>, <span class="sql-ident">res</span>, <span class="sql-ident">next</span>) {
+  <span class="sql-ident">req</span>.<span class="sql-ident">session</span>.<span class="sql-ident">destroy</span>(<span class="sql-keyword">function</span>(<span class="sql-ident">err</span>){
+  	<span class="sql-keyword">if</span>(<span class="sql-ident">err</span>){
+			<span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">err</span>);
+			<span class="sql-keyword">return</span>;
+	}
+  	<span class="sql-ident">res</span>.<span class="sql-ident">redirect</span>(<span class="sql-string">'/admin/login'</span>);
+  })
+});
+
+
+<span class="sql-comment">// 定义登录验证中间件</span>
+<span class="sql-keyword">function</span> <span class="sql-ident">authenLogin</span>(<span class="sql-ident">req</span>,<span class="sql-ident">res</span>,<span class="sql-ident">next</span>){
+	<span class="sql-keyword">if</span>(<span class="sql-ident">req</span>.<span class="sql-ident">session</span>.<span class="sql-ident">userInfo</span>){ <span class="sql-comment">// 有登录成功</span>
+		<span class="sql-ident">next</span>();  <span class="sql-comment">// 执行下一个中间件</span>
+	}<span class="sql-keyword">else</span>{ <span class="sql-comment">// 未登录</span>
+		<span class="sql-ident">res</span>.<span class="sql-ident">redirect</span>(<span class="sql-string">'/admin/login'</span>);
+	}
+}
+
+<span class="sql-comment">// 后台首页</span>
+<span class="sql-ident">router</span>.<span class="sql-keyword">get</span>(<span class="sql-string">'/product'</span>, <span class="sql-ident">authenLogin</span>, <span class="sql-keyword">function</span>(<span class="sql-ident">req</span>, <span class="sql-ident">res</span>, <span class="sql-ident">next</span>) {
+	<span class="sql-comment">// 分页显示商品，5要素</span>
+	<span class="sql-comment">// 1. 记录总数</span>
+	<span class="sql-keyword">var</span> <span class="sql-ident">sumSQL</span> <span class="sql-operator">=</span> <span class="sql-string">&quot;select count(*) as recordCount from product&quot;</span>;
+	<span class="sql-ident">db</span>.<span class="sql-ident">conn</span>.<span class="sql-ident">query</span>(<span class="sql-ident">sumSQL</span>,<span class="sql-keyword">function</span>(<span class="sql-ident">err</span>,<span class="sql-ident">result</span>){
+		<span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">result</span>);
+		<span class="sql-keyword">var</span> <span class="sql-ident">recordCount</span> <span class="sql-operator">=</span> <span class="sql-ident">result</span>[<span class="sql-number">0</span>].<span class="sql-ident">recordCount</span>;
+		<span class="sql-comment">// 2. 每页显示条数</span>
+		<span class="sql-keyword">var</span> <span class="sql-ident">pageSize</span><span class="sql-operator">=</span><span class="sql-number">3</span>;
+		<span class="sql-comment">// 3. 页码个数</span>
+		<span class="sql-keyword">var</span> <span class="sql-ident">pageCount</span><span class="sql-operator">=</span><span class="sql-function">Math</span>.<span class="sql-ident">ceil</span>(<span class="sql-ident">recordCount</span><span class="sql-operator">/</span><span class="sql-ident">pageSize</span>);
+		<span class="sql-comment">// 4. 当前页码</span>
+		<span class="sql-keyword">var</span> <span class="sql-ident">page</span><span class="sql-operator">=</span><span class="sql-ident">req</span>.<span class="sql-ident">query</span>.<span class="sql-ident">page</span> <span class="sql-operator">|</span><span class="sql-operator">|</span> <span class="sql-number">1</span>; <span class="sql-comment">// 取地址栏参数page，没有则默认为1</span>
+		<span class="sql-keyword">var</span> <span class="sql-ident">start</span><span class="sql-operator">=</span>(<span class="sql-ident">page</span><span class="sql-operator">-</span><span class="sql-number">1</span>)<span class="sql-operator">*</span><span class="sql-ident">pageSize</span>;
+		<span class="sql-comment">// 5.分页查询语句</span>
+		<span class="sql-keyword">var</span> <span class="sql-ident">strSQL</span><span class="sql-operator">=</span><span class="sql-string">&quot;select * from product order by id desc limit &quot;</span> <span class="sql-operator">+</span> <span class="sql-ident">start</span> <span class="sql-operator">+</span><span class="sql-string">&quot;, &quot;</span> <span class="sql-operator">+</span> <span class="sql-ident">pageSize</span>;
+		<span class="sql-ident">db</span>.<span class="sql-ident">conn</span>.<span class="sql-ident">query</span>(<span class="sql-ident">strSQL</span>,<span class="sql-keyword">function</span>(<span class="sql-ident">err</span>,<span class="sql-ident">result</span>){
+			<span class="sql-ident">res</span>.<span class="sql-ident">render</span>(<span class="sql-string">'product/index'</span>,{<span class="sql-ident">list</span><span class="sql-operator">:</span><span class="sql-ident">result</span>, <span class="sql-ident">yemashu</span><span class="sql-operator">:</span><span class="sql-ident">pageCount</span>, <span class="sql-ident">page</span><span class="sql-operator">:</span><span class="sql-ident">page</span>});
+		})
+	});
+	
+});
+
+
+<span class="sql-comment">// 添加商品</span>
+<span class="sql-ident">router</span>.<span class="sql-keyword">get</span>(<span class="sql-string">'/add'</span>,<span class="sql-ident">authenLogin</span>, <span class="sql-keyword">function</span>(<span class="sql-ident">req</span>, <span class="sql-ident">res</span>, <span class="sql-ident">next</span>) {
+		<span class="sql-ident">res</span>.<span class="sql-ident">render</span>(<span class="sql-string">'product/productadd'</span>);
+});
+
+<span class="sql-comment">// 提交商品信息</span>
+<span class="sql-ident">router</span>.<span class="sql-ident">post</span>(<span class="sql-string">'/doAdd'</span>,<span class="sql-ident">authenLogin</span>, <span class="sql-keyword">function</span>(<span class="sql-ident">req</span>, <span class="sql-ident">res</span>, <span class="sql-ident">next</span>) {
+		<span class="sql-keyword">const</span> <span class="sql-ident">form</span><span class="sql-operator">=</span><span class="sql-keyword">new</span> <span class="sql-ident">multiparty</span>.<span class="sql-ident">Form</span>();
+		<span class="sql-ident">form</span>.<span class="sql-ident">uploadDir</span><span class="sql-operator">=</span><span class="sql-string">&quot;public/upload&quot;</span>;
+		<span class="sql-ident">form</span>.<span class="sql-ident">parse</span>(<span class="sql-ident">req</span>,<span class="sql-keyword">function</span>(<span class="sql-ident">err</span>,<span class="sql-ident">fields</span>,<span class="sql-ident">files</span>){
+			<span class="sql-keyword">const</span> <span class="sql-ident">title</span><span class="sql-operator">=</span><span class="sql-ident">fields</span>.<span class="sql-ident">title</span>[<span class="sql-number">0</span>];
+			<span class="sql-keyword">const</span> <span class="sql-ident">cat_id</span><span class="sql-operator">=</span><span class="sql-ident">fields</span>.<span class="sql-ident">cat_id</span>[<span class="sql-number">0</span>];
+			<span class="sql-keyword">const</span> <span class="sql-ident">price</span><span class="sql-operator">=</span><span class="sql-ident">fields</span>.<span class="sql-ident">price</span>[<span class="sql-number">0</span>];
+			<span class="sql-keyword">const</span> <span class="sql-ident">keywords</span><span class="sql-operator">=</span><span class="sql-ident">fields</span>.<span class="sql-ident">keywords</span>[<span class="sql-number">0</span>];
+			<span class="sql-keyword">const</span> <span class="sql-ident">description</span><span class="sql-operator">=</span><span class="sql-ident">fields</span>.<span class="sql-ident">description</span>[<span class="sql-number">0</span>];
+			<span class="sql-keyword">const</span> <span class="sql-ident">add_time</span><span class="sql-operator">=</span><span class="sql-keyword">new</span> <span class="sql-function">Date</span>();
+			<span class="sql-comment">// 处理图片</span>
+			<span class="sql-keyword">const</span> <span class="sql-ident">pic</span><span class="sql-operator">=</span><span class="sql-ident">files</span>.<span class="sql-ident">pic</span>[<span class="sql-number">0</span>].<span class="sql-ident">path</span>.<span class="sql-ident">substr</span>(<span class="sql-number">7</span>);  <span class="sql-comment">// 去掉控件自带的前缀/public</span>
+			<span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">pic</span>);
+			<span class="sql-keyword">var</span> <span class="sql-ident">sql</span><span class="sql-operator">=</span><span class="sql-string">&quot;insert into product (name,cat_id,price,image,keywords,add_time,content) values(?,?,?,?,?,?,?)&quot;</span>;
+			<span class="sql-keyword">var</span> <span class="sql-ident">sqlParam</span><span class="sql-operator">=</span>[<span class="sql-ident">title</span>,<span class="sql-ident">cat_id</span>,<span class="sql-ident">price</span>,<span class="sql-ident">pic</span>,<span class="sql-ident">keywords</span>,<span class="sql-ident">add_time</span>,<span class="sql-ident">description</span>];
+			<span class="sql-ident">db</span>.<span class="sql-ident">conn</span>.<span class="sql-ident">query</span>(<span class="sql-ident">sql</span>,<span class="sql-ident">sqlParam</span>,<span class="sql-keyword">function</span>(<span class="sql-ident">err</span>,<span class="sql-ident">result</span>){
+				<span class="sql-keyword">if</span>(<span class="sql-ident">err</span>){
+					<span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">err</span>);
+					<span class="sql-keyword">return</span>;
+				}
+				<span class="sql-ident">res</span>.<span class="sql-ident">redirect</span>(<span class="sql-string">'/admin/product'</span>);
+			});
+		})
+});
+
+<span class="sql-comment">// 商品搜索</span>
+<span class="sql-ident">router</span>.<span class="sql-keyword">get</span>(<span class="sql-string">'/search'</span>,<span class="sql-ident">authenLogin</span>, <span class="sql-keyword">function</span>(<span class="sql-ident">req</span>, <span class="sql-ident">res</span>, <span class="sql-ident">next</span>) {
+	<span class="sql-keyword">var</span> <span class="sql-ident">key</span><span class="sql-operator">=</span><span class="sql-ident">req</span>.<span class="sql-ident">query</span>.<span class="sql-ident">key</span>; <span class="sql-comment">// key为搜索框name值</span>
+	<span class="sql-keyword">var</span> <span class="sql-ident">strSQL</span><span class="sql-operator">=</span><span class="sql-string">&quot;select * from product where name like ? order by id desc&quot;</span>;
+	<span class="sql-keyword">var</span> <span class="sql-ident">sqlParam</span><span class="sql-operator">=</span>[<span class="sql-string">'%'</span><span class="sql-operator">+</span><span class="sql-ident">key</span><span class="sql-operator">+</span><span class="sql-string">'%'</span>];
+	<span class="sql-ident">db</span>.<span class="sql-ident">conn</span>.<span class="sql-ident">query</span>(<span class="sql-ident">strSQL</span>,<span class="sql-ident">sqlParam</span>,<span class="sql-keyword">function</span>(<span class="sql-ident">err</span>,<span class="sql-ident">result</span>){
+		<span class="sql-keyword">if</span>(<span class="sql-ident">err</span>){
+					<span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">err</span>);
+					<span class="sql-keyword">return</span>;
+		}
+		<span class="sql-ident">res</span>.<span class="sql-ident">render</span>(<span class="sql-string">'product/index'</span>,{<span class="sql-ident">list</span><span class="sql-operator">:</span><span class="sql-ident">result</span>, <span class="sql-ident">page</span><span class="sql-operator">:</span><span class="sql-operator">-</span><span class="sql-number">1</span>,<span class="sql-ident">yemashu</span><span class="sql-operator">:</span><span class="sql-operator">-</span><span class="sql-number">1</span>});
+	});
+});
+
+<span class="sql-comment">// 商品修改</span>
+<span class="sql-ident">router</span>.<span class="sql-keyword">get</span>(<span class="sql-string">'/edit'</span>, <span class="sql-ident">authenLogin</span>,<span class="sql-keyword">function</span>(<span class="sql-ident">req</span>, <span class="sql-ident">res</span>, <span class="sql-ident">next</span>) {
+	<span class="sql-keyword">const</span> <span class="sql-ident">id</span><span class="sql-operator">=</span><span class="sql-ident">req</span>.<span class="sql-ident">query</span>.<span class="sql-ident">id</span>;  <span class="sql-comment">//获取地址栏参数id</span>
+	<span class="sql-keyword">var</span> <span class="sql-ident">sql</span><span class="sql-operator">=</span><span class="sql-string">&quot;select * from product where id=?&quot;</span>;
+	<span class="sql-keyword">var</span> <span class="sql-ident">sqlParam</span><span class="sql-operator">=</span>[<span class="sql-ident">id</span>];
+	<span class="sql-ident">db</span>.<span class="sql-ident">conn</span>.<span class="sql-ident">query</span>(<span class="sql-ident">sql</span>,<span class="sql-ident">sqlParam</span>,<span class="sql-keyword">function</span>(<span class="sql-ident">err</span>,<span class="sql-ident">result</span>){
+		<span class="sql-keyword">if</span>(<span class="sql-ident">err</span>){
+					<span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">err</span>);
+					<span class="sql-keyword">return</span>;
+		}
+		<span class="sql-ident">res</span>.<span class="sql-ident">render</span>(<span class="sql-string">&quot;product/productedit&quot;</span>,{<span class="sql-ident">item</span><span class="sql-operator">:</span><span class="sql-ident">result</span>[<span class="sql-number">0</span>]});
+	});
+});
+
+<span class="sql-comment">// 商品修改提交</span>
+<span class="sql-ident">router</span>.<span class="sql-ident">post</span>(<span class="sql-string">'/doEdit'</span>,<span class="sql-ident">authenLogin</span>, <span class="sql-keyword">function</span>(<span class="sql-ident">req</span>, <span class="sql-ident">res</span>, <span class="sql-ident">next</span>) {
+   <span class="sql-keyword">const</span> <span class="sql-ident">form</span><span class="sql-operator">=</span><span class="sql-keyword">new</span> <span class="sql-ident">multiparty</span>.<span class="sql-ident">Form</span>();
+   <span class="sql-ident">form</span>.<span class="sql-ident">uploadDir</span><span class="sql-operator">=</span><span class="sql-string">&quot;public/upload&quot;</span>;
+   <span class="sql-ident">form</span>.<span class="sql-ident">parse</span>(<span class="sql-ident">req</span>,<span class="sql-keyword">function</span>(<span class="sql-ident">err</span>,<span class="sql-ident">fields</span>,<span class="sql-ident">files</span>){
+   	<span class="sql-keyword">const</span> <span class="sql-ident">id</span><span class="sql-operator">=</span><span class="sql-ident">fields</span>.<span class="sql-ident">_id</span>[<span class="sql-number">0</span>];
+   	<span class="sql-keyword">const</span> <span class="sql-ident">title</span><span class="sql-operator">=</span><span class="sql-ident">fields</span>.<span class="sql-ident">title</span>[<span class="sql-number">0</span>];
+   	<span class="sql-keyword">const</span> <span class="sql-ident">cat_id</span><span class="sql-operator">=</span><span class="sql-ident">fields</span>.<span class="sql-ident">cat_id</span>[<span class="sql-number">0</span>];
+   	<span class="sql-keyword">const</span> <span class="sql-ident">price</span><span class="sql-operator">=</span><span class="sql-ident">fields</span>.<span class="sql-ident">price</span>[<span class="sql-number">0</span>];
+   	<span class="sql-keyword">const</span> <span class="sql-ident">keywords</span><span class="sql-operator">=</span><span class="sql-ident">fields</span>.<span class="sql-ident">keywords</span>[<span class="sql-number">0</span>];
+   	<span class="sql-keyword">const</span> <span class="sql-ident">description</span><span class="sql-operator">=</span><span class="sql-ident">fields</span>.<span class="sql-ident">description</span>[<span class="sql-number">0</span>];
+   	<span class="sql-comment">// 获取图片</span>
+   	<span class="sql-keyword">const</span> <span class="sql-ident">originalFilename</span><span class="sql-operator">=</span><span class="sql-ident">files</span>.<span class="sql-ident">pic</span>[<span class="sql-number">0</span>].<span class="sql-ident">originalFilename</span>;
+   	<span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">originalFilename</span>);
+	<span class="sql-comment">// 上传图片要去掉public/，以保证和其他商品图片路径同级</span>
+    <span class="sql-comment">// public\\upload\\4HILqP1NYGMRlnt7plWLiB9T.jpg</span>
+   	<span class="sql-keyword">const</span> <span class="sql-ident">pic</span><span class="sql-operator">=</span><span class="sql-ident">files</span>.<span class="sql-ident">pic</span>[<span class="sql-number">0</span>].<span class="sql-ident">path</span>.<span class="sql-ident">substr</span>(<span class="sql-number">7</span>); <span class="sql-comment">// 去掉上传自带的/public</span>
+   	
+             <span class="sql-comment">// 将商品新信息更新到表中</span>
+       <span class="sql-keyword">var</span> <span class="sql-ident">uploadPic</span><span class="sql-operator">=</span><span class="sql-ident">files</span>.<span class="sql-ident">pic</span>[<span class="sql-number">0</span>].<span class="sql-ident">originalFilename</span>; <span class="sql-comment">// 判读用户是否上传图片的标志</span>
+       <span class="sql-keyword">if</span>(<span class="sql-ident">uploadPic</span>.<span class="sql-ident">length</span><span class="sql-operator">&gt;</span><span class="sql-number">0</span>){  <span class="sql-comment">// 用户上传了图片             </span>
+            <span class="sql-keyword">var</span> <span class="sql-ident">picture</span><span class="sql-operator">=</span><span class="sql-ident">files</span>.<span class="sql-ident">pic</span>[<span class="sql-number">0</span>].<span class="sql-ident">path</span>.<span class="sql-ident">substr</span>(<span class="sql-number">7</span>);   <span class="sql-comment">// upload\\4HILqP1NYGMRlnt7plWLiB9T.jpg</span>
+            <span class="sql-keyword">var</span> <span class="sql-ident">sql</span><span class="sql-operator">=</span><span class="sql-string">&quot;update product set cat_id=?,name=?,price=?,content=?,image=?,keywords=? where id=?&quot;</span>;
+            <span class="sql-keyword">var</span> <span class="sql-ident">sqlParam</span><span class="sql-operator">=</span>[<span class="sql-ident">cat_id</span>,<span class="sql-ident">title</span>,<span class="sql-ident">price</span>,<span class="sql-ident">description</span>,<span class="sql-ident">pic</span>,<span class="sql-ident">keywords</span>,<span class="sql-ident">id</span>];
+       }<span class="sql-keyword">else</span>{ <span class="sql-comment">// 用户没有修改图片</span>
+            <span class="sql-keyword">var</span> <span class="sql-ident">sql</span><span class="sql-operator">=</span><span class="sql-string">&quot;update product set cat_id=?,name=?,price=?,content=?,keywords=? where id=?&quot;</span>;
+            <span class="sql-keyword">var</span> <span class="sql-ident">sqlParam</span><span class="sql-operator">=</span>[<span class="sql-ident">cat_id</span>,<span class="sql-ident">title</span>,<span class="sql-ident">price</span>,<span class="sql-ident">description</span>,<span class="sql-ident">keywords</span>,<span class="sql-ident">id</span>];
+       }
+
+       <span class="sql-ident">db</span>.<span class="sql-ident">conn</span>.<span class="sql-ident">query</span>(<span class="sql-ident">sql</span>,<span class="sql-ident">sqlParam</span>,<span class="sql-keyword">function</span>(<span class="sql-ident">err</span>,<span class="sql-ident">result</span>){
+         <span class="sql-keyword">if</span>(<span class="sql-ident">err</span>){
+            <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">err</span>);
+            <span class="sql-keyword">return</span>;
+         }
+         <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">result</span>);
+         <span class="sql-comment">//res.send('商品修改成功！');</span>
+         <span class="sql-ident">res</span>.<span class="sql-ident">redirect</span>(<span class="sql-string">'/admin/product'</span>);
+      }); 
+   });
+});
+
+<span class="sql-comment">// 商品删除</span>
+<span class="sql-ident">router</span>.<span class="sql-keyword">get</span>(<span class="sql-string">'/delete'</span>,<span class="sql-ident">authenLogin</span>, <span class="sql-keyword">function</span>(<span class="sql-ident">req</span>, <span class="sql-ident">res</span>, <span class="sql-ident">next</span>) {
+	 <span class="sql-keyword">var</span> <span class="sql-ident">id</span><span class="sql-operator">=</span><span class="sql-ident">req</span>.<span class="sql-ident">query</span>.<span class="sql-ident">id</span>;
+	 <span class="sql-keyword">var</span> <span class="sql-ident">sql</span><span class="sql-operator">=</span><span class="sql-string">&quot;delete from product where id=?&quot;</span>;
+	 <span class="sql-keyword">var</span> <span class="sql-ident">sqlParam</span><span class="sql-operator">=</span>[<span class="sql-ident">id</span>];
+	 <span class="sql-ident">db</span>.<span class="sql-ident">conn</span>.<span class="sql-ident">query</span>(<span class="sql-ident">sql</span>,<span class="sql-ident">sqlParam</span>,<span class="sql-keyword">function</span>(<span class="sql-ident">err</span>,<span class="sql-ident">result</span>){
+	 	 <span class="sql-keyword">if</span>(<span class="sql-ident">err</span>){
+					<span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">err</span>);
+					<span class="sql-keyword">return</span>;
+		 }
+	 	 <span class="sql-ident">res</span>.<span class="sql-ident">redirect</span>(<span class="sql-string">'/admin/product'</span>); <span class="sql-comment">// 重新进入列表首页，刷新页面效果</span>
+	 });
+});
+<span class="sql-function">module</span>.<span class="sql-function">exports</span> <span class="sql-operator">=</span> <span class="sql-ident">router</span>;
+</code></pre></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：课堂/第十三节课——mongodb/chapter7/DuDa_Manage/routes/admin.js</span></footer>
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], processEscapes: true }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'math', 'annotation', 'annotation-xml', 'mjx-container'] }, chtml: { scale: 1.0 } };</script>
+<script src="../../../../共享配置/vendor/mathjax/es5/tex-chtml-full.js?v=1797312184393"></script>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1797312184393"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1797312184393"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>

@@ -8,8 +8,8 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="theme-color" content="#425fe8">
 <title>构建需求 · 三角函数板块（内容侧 → 构建侧） · 专升本 笔记</title>
-<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1797093943972">
-<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1797093943972">
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1797312184393">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1797312184393">
 </head>
 <body class="reader-page">
 <header class="topbar">
@@ -69,20 +69,7 @@
 <h2 id="sec-5">五、图片（第 4 条要求）</h2>
 <ul><li>10 张图都是手写 SVG，放在 <code>数学/三角函数/assets/</code>；6 篇讲义引用它们：01、03、04、07、08、09；</li><li>需要复制到 <code>html/assets/&lt;slug&gt;/</code> 并把 <code>src</code> 改写成阅读页可解析的相对路径；<strong>阅读页与单篇页层级不同</strong>（<code>view.html</code> 在 <code>html/</code> 根，<code>doc-*.html</code> 在 <code>html/YYYY/MM/DD/</code>），两条路径都要能显示；</li><li>SVG 按图片处理（<code>&lt;img&gt;</code>），不要当 HTML 内联解析；建议保留 <code>loading=&quot;lazy&quot;</code>；</li><li>图内文字是中文 + 希腊字母，字体依赖系统字体，请不要改 SVG 内容。</li></ul>
 <h2 id="sec-6">六、公式（第 5 条要求）</h2>
-<ul><li>全部独立公式 `</li></ul>
-<div class="math-display">
-$$
-…
-$$
-</div>
-<p><code> 都成对、整块（我在生成时已按构建器要求写过单行 </code></p>
-<div class="math-display">
-$$
-…
-$$
-</div>
-<p>`，构建器会规范成三行块）；</p>
-<ul><li>用到的命令：<code>\dfrac</code>、<code>\left[ \right]</code>、<code>\operatorname{arccot}</code>、<code>\mathbb{R}</code>、<code>\begin{aligned}</code>、<code>\tag{1}</code>；</li><li>其中 <code>\tag{1}</code>–<code>\tag{4}</code> 只出现在讲义 06 与练习 06 的和差角公式编号里。本地 KaTeX 已实测支持；<strong>如果你们换了渲染器，请确认 <code>\tag</code> 不报错</strong>，否则那几行会变红字；</li><li>请保持 <code>throwOnError: false</code>，单条公式出错不能把整段正文吞掉。</li></ul>
+<ul><li>全部独立公式 <code>$$ … $$</code> 都成对、整块（我在生成时已按构建器要求写过单行 <code>$$…$$</code>，构建器会规范成三行块）；</li><li>用到的命令：<code>\dfrac</code>、<code>\left[ \right]</code>、<code>\operatorname{arccot}</code>、<code>\mathbb{R}</code>、<code>\begin{aligned}</code>、<code>\tag{1}</code>；</li><li>其中 <code>\tag{1}</code>–<code>\tag{4}</code> 只出现在讲义 06 与练习 06 的和差角公式编号里。本地 KaTeX 已实测支持；<strong>如果你们换了渲染器，请确认 <code>\tag</code> 不报错</strong>，否则那几行会变红字；</li><li>请保持 <code>throwOnError: false</code>，单条公式出错不能把整段正文吞掉。</li></ul>
 <h2 id="sec-7">七、摘要与卡片（第 6 条要求，影响观感）</h2>
 <ul><li>每篇 frontmatter 都写了 <code>summary</code>（一句话），<strong>优先用 frontmatter 的 summary 做卡片摘要</strong>；</li><li>如果退回到&quot;正文第一段&quot;，练习页的卡片摘要会取到顶部引用块（<code>答案：…</code>），星标分类信息也会被引用块顶掉，建议避免；</li><li>卡片标题建议保留「练习01 · 定义与特殊角（题目）」这种带板块名的写法，答案卡的「（答案）」也保留，便于区分；</li><li>建议（可选，不做也行）：答案卡的 <code>card-tag</code> 加一个「答案」角标或淡色样式，扫读时更容易区分题目与答案。</li></ul>
 <h2 id="sec-8">八、搜索与筛选（第 7 条要求）</h2>
@@ -97,7 +84,7 @@ $$
 <p>内容这边随时配合改 md，构建侧坏了算你们的。</p>
 <hr>
 <h2 id="sec-12">追加（2026-12-12 晚）：公式里的 <code>&lt;</code> 会被当成 HTML 标签</h2>
-<p><strong>现象</strong>：练习08 答案第 11 题原文 <code>\$b\sin A&lt;a&lt;b\$</code>，页面上显示成「即 \$b\sin A两解」，<code>&lt;a</code> 之后的内容被吞掉。</p>
+<p><strong>现象</strong>：练习08 答案第 11 题原文 <code>$b\sin A&lt;a&lt;b$</code>，页面上显示成「即 \$b\sin A两解」，<code>&lt;a</code> 之后的内容被吞掉。</p>
 <p><strong>原因</strong>：构建器抽取公式后原样回填 HTML，<code>&lt;</code> 后面紧跟字母时（<code>&lt;a</code>、<code>&lt;b</code>、<code>&lt;x</code>…）浏览器把它当标签开始，吞掉到下一个 <code>&gt;</code> 为止。</p>
 <p><strong>内容侧已处理</strong>：</p>
 <ul><li>三角函数全部 55 处公式里的 <code>&lt;</code> / <code>&gt;</code> 已改成 <code>\lt</code> / <code>\gt</code>（KaTeX、MathJax 都支持，渲染一致）；</li><li>修复前的页面截图留在 <code>共享配置\AI-screenshot\2026\12\12\05-练习08-答案页-修复前.png</code>；</li><li>构建侧重跑一次后，第 11 题应显示为「即 b·sin A &lt; a &lt; b，所以有两解」。</li></ul>
@@ -106,8 +93,10 @@ $$
   </div>
 </main>
 <footer class="page-footer"><span>专升本 · 笔记归档</span><span>数据来源：数学/三角函数/构建需求-三角函数板块.md</span></footer>
-<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1797093943972"></script>
-<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1797093943972"></script>
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], processEscapes: true }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'math', 'annotation', 'annotation-xml', 'mjx-container'] }, chtml: { scale: 1.0 } };</script>
+<script src="../../../../共享配置/vendor/mathjax/es5/tex-chtml-full.js?v=1797312184393"></script>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1797312184393"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1797312184393"></script>
 <script>
 try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
 </script>

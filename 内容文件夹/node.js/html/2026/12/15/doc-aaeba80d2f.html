@@ -1,0 +1,59 @@
+<!-- source: 课堂/第十三节课——mongodb/chapter7/DuDa_Manage/db.js -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>db · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1797312184393">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1797312184393">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" href="../../../index.html?v=e26ac05312">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">第十三节课——mongodb</span>
+      <h1>db</h1>
+      <div class="doc-meta">数据来源：课堂/第十三节课——mongodb/chapter7/DuDa_Manage/db.js · 创建 2026-12-15 · 更新于 2024-07-20 07:12</div>
+    </header>
+    <article class="doc"><pre class="node-sql"><code><span class="sql-comment">// mysql第三方模块必须先安装</span>
+<span class="sql-keyword">var</span> <span class="sql-ident">mysql</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">'mysql'</span>); <span class="sql-comment">//引入 mysql 模块</span>
+<span class="sql-comment">//创建数据库连接对象</span>
+<span class="sql-keyword">var</span> <span class="sql-ident">conn</span> <span class="sql-operator">=</span> <span class="sql-ident">mysql</span>.<span class="sql-ident">createConnection</span>({ 
+	 <span class="sql-ident">host</span> <span class="sql-operator">:</span> <span class="sql-string">'localhost'</span>, 
+	 <span class="sql-ident">user</span> <span class="sql-operator">:</span> <span class="sql-string">'root'</span>, 
+	 <span class="sql-ident">password</span> <span class="sql-operator">:</span> <span class="sql-string">''</span>, <span class="sql-comment">// 注意根据环境配置修改密码</span>
+	 <span class="sql-ident">database</span> <span class="sql-operator">:</span> <span class="sql-string">'DuDaInfo'</span> 
+}); 
+<span class="sql-comment">//建立数据库连接</span>
+<span class="sql-ident">conn</span>.<span class="sql-ident">connect</span>(<span class="sql-keyword">function</span>(<span class="sql-ident">err</span>){ 
+	 <span class="sql-keyword">if</span>(<span class="sql-ident">err</span>){ 
+	 <span class="sql-function">console</span>.<span class="sql-ident">error</span>(<span class="sql-string">'数据库连接失败！ '</span> <span class="sql-operator">+</span> <span class="sql-ident">err</span>.<span class="sql-ident">message</span>); 
+	 <span class="sql-keyword">return</span>; 
+	 } 
+}); 
+<span class="sql-comment">//把创建的 conn 对象暴露出去，以供其他文件调用</span>
+<span class="sql-function">module</span>.<span class="sql-function">exports</span>.<span class="sql-ident">conn</span> <span class="sql-operator">=</span> <span class="sql-ident">conn</span>;</code></pre></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：课堂/第十三节课——mongodb/chapter7/DuDa_Manage/db.js</span></footer>
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], processEscapes: true }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'math', 'annotation', 'annotation-xml', 'mjx-container'] }, chtml: { scale: 1.0 } };</script>
+<script src="../../../../共享配置/vendor/mathjax/es5/tex-chtml-full.js?v=1797312184393"></script>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1797312184393"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1797312184393"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>

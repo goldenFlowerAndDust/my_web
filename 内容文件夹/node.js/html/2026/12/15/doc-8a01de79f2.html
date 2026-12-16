@@ -1,0 +1,281 @@
+<!-- source: 课堂/第十三节课——mongodb/chapter7/DuDa_Manage/public/images/global.js -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>global · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1797312184393">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1797312184393">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" href="../../../index.html?v=e26ac05312">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">第十三节课——mongodb</span>
+      <h1>global</h1>
+      <div class="doc-meta">数据来源：课堂/第十三节课——mongodb/chapter7/DuDa_Manage/public/images/global.js · 创建 2026-12-15 · 更新于 2024-07-20 05:22</div>
+    </header>
+    <article class="doc"><pre class="node-sql"><code><span class="sql-comment">/**</span>
+<span class="sql-comment"> +----------------------------------------------------------</span>
+<span class="sql-comment"> * 下拉菜单</span>
+<span class="sql-comment"> +----------------------------------------------------------</span>
+<span class="sql-comment"> */</span>
+<span class="sql-ident">$</span>(<span class="sql-keyword">function</span>() {
+    <span class="sql-comment">/* 主导航 */</span>
+    <span class="sql-ident">$</span>(<span class="sql-string">&quot;#header .mainNav li&quot;</span>).<span class="sql-ident">hover</span>(<span class="sql-keyword">function</span>() {
+        <span class="sql-ident">$</span>(<span class="sql-keyword">this</span>).<span class="sql-ident">addClass</span>(<span class="sql-string">&quot;hover&quot;</span>);
+        <span class="sql-ident">$</span>(<span class="sql-string">'ul:first'</span>, <span class="sql-keyword">this</span>).<span class="sql-ident">css</span>(<span class="sql-string">'display'</span>, <span class="sql-string">'block'</span>);
+    },
+    <span class="sql-keyword">function</span>() {
+        <span class="sql-ident">$</span>(<span class="sql-keyword">this</span>).<span class="sql-ident">removeClass</span>(<span class="sql-string">&quot;hover&quot;</span>);
+        <span class="sql-ident">$</span>(<span class="sql-string">'ul:first'</span>, <span class="sql-keyword">this</span>).<span class="sql-ident">css</span>(<span class="sql-string">'display'</span>, <span class="sql-string">'none'</span>);
+    });
+    <span class="sql-comment">/* 顶部导航 */</span>
+    <span class="sql-ident">$</span>(<span class="sql-string">&quot;ul.topNav li.parent&quot;</span>).<span class="sql-ident">hover</span>(<span class="sql-keyword">function</span>() {
+        <span class="sql-ident">$</span>(<span class="sql-keyword">this</span>).<span class="sql-ident">addClass</span>(<span class="sql-string">&quot;hover&quot;</span>);
+        <span class="sql-ident">$</span>(<span class="sql-string">'ul:first'</span>, <span class="sql-keyword">this</span>).<span class="sql-ident">css</span>(<span class="sql-string">'display'</span>, <span class="sql-string">'block'</span>);
+    },
+    <span class="sql-keyword">function</span>() {
+        <span class="sql-ident">$</span>(<span class="sql-keyword">this</span>).<span class="sql-ident">removeClass</span>(<span class="sql-string">&quot;hover&quot;</span>);
+        <span class="sql-ident">$</span>(<span class="sql-string">'ul:first'</span>, <span class="sql-keyword">this</span>).<span class="sql-ident">css</span>(<span class="sql-string">'display'</span>, <span class="sql-string">'none'</span>);
+    });
+});
+
+<span class="sql-comment">/**</span>
+<span class="sql-comment"> +----------------------------------------------------------</span>
+<span class="sql-comment"> * 刷新验证码</span>
+<span class="sql-comment"> +----------------------------------------------------------</span>
+<span class="sql-comment"> */</span>
+<span class="sql-keyword">function</span> <span class="sql-ident">refreshimage</span>() {
+    <span class="sql-keyword">var</span> <span class="sql-ident">cap</span> <span class="sql-operator">=</span> <span class="sql-ident">document</span>.<span class="sql-ident">getElementById</span>(<span class="sql-string">&quot;vcode&quot;</span>);
+    <span class="sql-ident">cap</span>.<span class="sql-ident">src</span> <span class="sql-operator">=</span> <span class="sql-ident">cap</span>.<span class="sql-ident">src</span> <span class="sql-operator">+</span> <span class="sql-string">'?'</span>;
+}
+
+<span class="sql-comment">/**</span>
+<span class="sql-comment"> +----------------------------------------------------------</span>
+<span class="sql-comment"> * 搜索框的鼠标交互事件</span>
+<span class="sql-comment"> +----------------------------------------------------------</span>
+<span class="sql-comment"> */</span>
+<span class="sql-keyword">function</span> <span class="sql-ident">formClick</span>(<span class="sql-ident">name</span>, <span class="sql-ident">text</span>) {
+    <span class="sql-keyword">var</span> <span class="sql-ident">obj</span> <span class="sql-operator">=</span> <span class="sql-ident">name</span>;
+    <span class="sql-keyword">if</span> (<span class="sql-keyword">typeof</span>(<span class="sql-ident">name</span>) <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">&quot;string&quot;</span>) <span class="sql-ident">obj</span> <span class="sql-operator">=</span> <span class="sql-ident">document</span>.<span class="sql-ident">getElementById</span>(<span class="sql-ident">id</span>);
+    <span class="sql-keyword">if</span> (<span class="sql-ident">obj</span>.<span class="sql-ident">value</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-ident">text</span>) {
+        <span class="sql-ident">obj</span>.<span class="sql-ident">value</span> <span class="sql-operator">=</span> <span class="sql-string">&quot;&quot;</span>;
+    }
+    <span class="sql-ident">obj</span>.<span class="sql-ident">onblur</span> <span class="sql-operator">=</span> <span class="sql-keyword">function</span>() {
+        <span class="sql-keyword">if</span> (<span class="sql-ident">obj</span>.<span class="sql-ident">value</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">&quot;&quot;</span>) {
+            <span class="sql-ident">obj</span>.<span class="sql-ident">value</span> <span class="sql-operator">=</span> <span class="sql-ident">text</span>;
+        }
+    }
+}
+
+<span class="sql-comment">/**</span>
+<span class="sql-comment"> +----------------------------------------------------------</span>
+<span class="sql-comment"> * 更新购物车数量</span>
+<span class="sql-comment"> +----------------------------------------------------------</span>
+<span class="sql-comment"> */</span>
+<span class="sql-keyword">function</span> <span class="sql-ident">changeNumber</span>(<span class="sql-ident">product_id</span>, <span class="sql-ident">calculate</span>, <span class="sql-ident">root_url</span>) {
+    <span class="sql-keyword">var</span> <span class="sql-ident">item_id</span> <span class="sql-operator">=</span> <span class="sql-ident">document</span>.<span class="sql-ident">getElementById</span>(<span class="sql-string">&quot;number_&quot;</span> <span class="sql-operator">+</span> <span class="sql-ident">product_id</span>);
+   
+    <span class="sql-keyword">if</span> (<span class="sql-ident">calculate</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">'add'</span>) {
+        <span class="sql-ident">item_id</span>.<span class="sql-ident">value</span><span class="sql-operator">+</span><span class="sql-operator">+</span>;
+    } <span class="sql-keyword">else</span> {
+        <span class="sql-keyword">if</span> (<span class="sql-ident">item_id</span>.<span class="sql-ident">value</span> <span class="sql-operator">&gt;</span> <span class="sql-number">1</span>) {
+            <span class="sql-ident">item_id</span>.<span class="sql-ident">value</span><span class="sql-operator">-</span><span class="sql-operator">-</span>;
+        }
+    }
+    
+    <span class="sql-ident">changePrice</span>(<span class="sql-ident">product_id</span>, <span class="sql-ident">item_id</span>.<span class="sql-ident">value</span>, <span class="sql-ident">root_url</span>);
+}
+
+<span class="sql-comment">/**</span>
+<span class="sql-comment"> +----------------------------------------------------------</span>
+<span class="sql-comment"> * 更新购物车价格</span>
+<span class="sql-comment"> +----------------------------------------------------------</span>
+<span class="sql-comment"> */</span>
+<span class="sql-keyword">function</span> <span class="sql-ident">changePrice</span>(<span class="sql-ident">product_id</span>, <span class="sql-ident">number</span>, <span class="sql-ident">root_url</span>) {
+    <span class="sql-keyword">if</span> (<span class="sql-ident">number</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">0</span>) {
+        <span class="sql-ident">document</span>.<span class="sql-ident">getElementById</span>(<span class="sql-string">&quot;number_&quot;</span> <span class="sql-operator">+</span> <span class="sql-ident">product_id</span>).<span class="sql-ident">value</span> <span class="sql-operator">=</span> <span class="sql-number">1</span>;
+        <span class="sql-keyword">var</span> <span class="sql-ident">number</span> <span class="sql-operator">=</span> <span class="sql-number">1</span>;
+    }
+    <span class="sql-ident">$</span>.<span class="sql-ident">ajax</span>({
+        <span class="sql-ident">type</span><span class="sql-operator">:</span> <span class="sql-string">&quot;POST&quot;</span>,
+        <span class="sql-ident">url</span><span class="sql-operator">:</span> <span class="sql-ident">root_url</span> <span class="sql-operator">+</span> <span class="sql-string">'order.php?rec=update'</span>,
+        <span class="sql-ident">data</span><span class="sql-operator">:</span> {<span class="sql-string">&quot;product_id&quot;</span><span class="sql-operator">:</span><span class="sql-ident">product_id</span>, <span class="sql-string">&quot;number&quot;</span><span class="sql-operator">:</span><span class="sql-ident">number</span>},
+        <span class="sql-ident">dataType</span><span class="sql-operator">:</span> <span class="sql-string">&quot;json&quot;</span>,
+        <span class="sql-ident">success</span><span class="sql-operator">:</span> <span class="sql-keyword">function</span>(<span class="sql-ident">order</span>) {
+            <span class="sql-ident">$</span>(<span class="sql-string">&quot;#subtotal_&quot;</span> <span class="sql-operator">+</span> <span class="sql-ident">product_id</span>).<span class="sql-ident">html</span>(<span class="sql-ident">order</span>.<span class="sql-ident">subtotal</span>);
+            <span class="sql-ident">$</span>(<span class="sql-string">&quot;#total&quot;</span>).<span class="sql-ident">html</span>(<span class="sql-ident">order</span>.<span class="sql-ident">total</span>);
+            <span class="sql-ident">$</span>(<span class="sql-string">&quot;#product_amount&quot;</span>).<span class="sql-ident">html</span>(<span class="sql-ident">order</span>.<span class="sql-ident">product_amount</span>);
+        }
+    });
+}
+
+<span class="sql-comment">/**</span>
+<span class="sql-comment"> +----------------------------------------------------------</span>
+<span class="sql-comment"> * 更新快递费</span>
+<span class="sql-comment"> +----------------------------------------------------------</span>
+<span class="sql-comment"> */</span>
+<span class="sql-keyword">function</span> <span class="sql-ident">changeShipping</span>(<span class="sql-ident">unique_id</span>, <span class="sql-ident">root_url</span>) {
+    <span class="sql-ident">$</span>.<span class="sql-ident">ajax</span>({
+        <span class="sql-ident">type</span><span class="sql-operator">:</span> <span class="sql-string">&quot;POST&quot;</span>,
+        <span class="sql-ident">url</span><span class="sql-operator">:</span> <span class="sql-ident">root_url</span> <span class="sql-operator">+</span> <span class="sql-string">'order.php?rec=change_shipping'</span>,
+        <span class="sql-ident">data</span><span class="sql-operator">:</span> {<span class="sql-string">&quot;unique_id&quot;</span><span class="sql-operator">:</span><span class="sql-ident">unique_id</span>},
+        <span class="sql-ident">dataType</span><span class="sql-operator">:</span> <span class="sql-string">&quot;json&quot;</span>,
+        <span class="sql-ident">success</span><span class="sql-operator">:</span> <span class="sql-keyword">function</span>(<span class="sql-ident">order</span>) {
+            <span class="sql-ident">$</span>(<span class="sql-string">&quot;#shipping_fee&quot;</span>).<span class="sql-ident">html</span>(<span class="sql-ident">order</span>.<span class="sql-ident">shipping_fee</span>);
+            <span class="sql-ident">$</span>(<span class="sql-string">&quot;.order_amount&quot;</span>).<span class="sql-ident">html</span>(<span class="sql-ident">order</span>.<span class="sql-ident">order_amount</span>)
+        }
+    });
+}
+
+<span class="sql-comment">/**</span>
+<span class="sql-comment"> +----------------------------------------------------------</span>
+<span class="sql-comment"> * 表单提交</span>
+<span class="sql-comment"> +----------------------------------------------------------</span>
+<span class="sql-comment"> */</span>
+<span class="sql-keyword">function</span> <span class="sql-ident">douSubmit</span>(<span class="sql-ident">form_id</span>) {
+    <span class="sql-keyword">var</span> <span class="sql-ident">formParam</span> <span class="sql-operator">=</span> <span class="sql-ident">$</span>(<span class="sql-string">&quot;#&quot;</span><span class="sql-operator">+</span><span class="sql-ident">form_id</span>).<span class="sql-ident">serialize</span>(); <span class="sql-comment">//序列化表格内容为字符串</span>
+    
+    <span class="sql-ident">$</span>.<span class="sql-ident">ajax</span>({
+        <span class="sql-ident">type</span><span class="sql-operator">:</span> <span class="sql-string">&quot;POST&quot;</span>,
+        <span class="sql-ident">url</span><span class="sql-operator">:</span> <span class="sql-ident">$</span>(<span class="sql-string">&quot;#&quot;</span><span class="sql-operator">+</span><span class="sql-ident">form_id</span>).<span class="sql-ident">attr</span>(<span class="sql-string">&quot;action&quot;</span>)<span class="sql-operator">+</span><span class="sql-string">'&amp;do=callback'</span>,
+        <span class="sql-ident">data</span><span class="sql-operator">:</span> <span class="sql-ident">formParam</span>,
+        <span class="sql-ident">dataType</span><span class="sql-operator">:</span> <span class="sql-string">&quot;json&quot;</span>,
+        <span class="sql-ident">success</span><span class="sql-operator">:</span> <span class="sql-keyword">function</span>(<span class="sql-ident">form</span>) {
+            <span class="sql-keyword">if</span> (<span class="sql-operator">!</span><span class="sql-ident">form</span>) {
+                <span class="sql-ident">$</span>(<span class="sql-string">&quot;#&quot;</span><span class="sql-operator">+</span><span class="sql-ident">form_id</span>).<span class="sql-ident">submit</span>();
+            } <span class="sql-keyword">else</span> {
+                <span class="sql-keyword">for</span>(<span class="sql-keyword">var</span> <span class="sql-ident">key</span> <span class="sql-keyword">in</span> <span class="sql-ident">form</span>) {
+                    <span class="sql-ident">$</span>(<span class="sql-string">&quot;#&quot;</span><span class="sql-operator">+</span><span class="sql-ident">key</span>).<span class="sql-ident">html</span>(<span class="sql-ident">form</span>[<span class="sql-ident">key</span>]);
+                }
+            }
+        }
+    });
+}
+
+<span class="sql-comment">/**</span>
+<span class="sql-comment"> +----------------------------------------------------------</span>
+<span class="sql-comment"> * 弹出窗口</span>
+<span class="sql-comment"> +----------------------------------------------------------</span>
+<span class="sql-comment"> */</span>
+<span class="sql-keyword">function</span> <span class="sql-ident">douBox</span>(<span class="sql-ident">page</span>) {
+    <span class="sql-ident">$</span>.<span class="sql-ident">ajax</span>({
+        <span class="sql-ident">type</span><span class="sql-operator">:</span> <span class="sql-string">&quot;GET&quot;</span>,
+        <span class="sql-ident">url</span><span class="sql-operator">:</span> <span class="sql-ident">page</span>,
+        <span class="sql-ident">data</span><span class="sql-operator">:</span> <span class="sql-string">&quot;if_check=1&quot;</span>,
+        <span class="sql-ident">dataType</span><span class="sql-operator">:</span> <span class="sql-string">&quot;html&quot;</span>,
+        <span class="sql-ident">success</span><span class="sql-operator">:</span> <span class="sql-keyword">function</span>(<span class="sql-ident">html</span>) {
+            <span class="sql-ident">$</span>(<span class="sql-ident">document</span>.<span class="sql-ident">body</span>).<span class="sql-ident">append</span>(<span class="sql-ident">html</span>);
+        }
+    });
+}
+
+<span class="sql-comment">/**</span>
+<span class="sql-comment"> +----------------------------------------------------------</span>
+<span class="sql-comment"> * 清空对象内HTML</span>
+<span class="sql-comment"> +----------------------------------------------------------</span>
+<span class="sql-comment"> */</span>
+<span class="sql-keyword">function</span> <span class="sql-ident">douRemove</span>(<span class="sql-ident">target</span>) {
+    <span class="sql-keyword">var</span> <span class="sql-ident">obj</span> <span class="sql-operator">=</span> <span class="sql-ident">document</span>.<span class="sql-ident">getElementById</span>(<span class="sql-ident">target</span>);
+    <span class="sql-ident">obj</span>.<span class="sql-ident">parentNode</span>.<span class="sql-ident">removeChild</span>(<span class="sql-ident">obj</span>);
+}
+
+<span class="sql-comment">/**</span>
+<span class="sql-comment"> +----------------------------------------------------------</span>
+<span class="sql-comment"> * 收藏本站</span>
+<span class="sql-comment"> +----------------------------------------------------------</span>
+<span class="sql-comment"> */</span>
+<span class="sql-keyword">function</span> <span class="sql-ident">AddFavorite</span>(<span class="sql-ident">url</span>, <span class="sql-ident">title</span>) {
+    <span class="sql-keyword">try</span> {
+        <span class="sql-ident">window</span>.<span class="sql-ident">external</span>.<span class="sql-ident">addFavorite</span>(<span class="sql-ident">url</span>, <span class="sql-ident">title</span>)
+    } <span class="sql-keyword">catch</span>(<span class="sql-ident">e</span>) {
+        <span class="sql-keyword">try</span> {
+            <span class="sql-ident">window</span>.<span class="sql-ident">sidebar</span>.<span class="sql-ident">addPanel</span>(<span class="sql-ident">title</span>, <span class="sql-ident">url</span>, <span class="sql-string">&quot;&quot;</span>)
+        } <span class="sql-keyword">catch</span>(<span class="sql-ident">e</span>) {
+            <span class="sql-ident">alert</span>(<span class="sql-string">&quot;加入收藏失败，请使用Ctrl+D进行添加&quot;</span>)
+        }
+    }
+}
+
+<span class="sql-comment">/**</span>
+<span class="sql-comment"> +----------------------------------------------------------</span>
+<span class="sql-comment"> * 在线客服</span>
+<span class="sql-comment"> +----------------------------------------------------------</span>
+<span class="sql-comment"> */</span>
+<span class="sql-ident">$</span>(<span class="sql-ident">document</span>).<span class="sql-ident">ready</span>(<span class="sql-keyword">function</span>(<span class="sql-ident">e</span>) {
+    <span class="sql-comment">// 右侧滚动</span>
+    <span class="sql-ident">$</span>(<span class="sql-string">&quot;#onlineService&quot;</span>).<span class="sql-ident">css</span>(<span class="sql-string">&quot;right&quot;</span>, <span class="sql-string">&quot;0px&quot;</span>);
+
+    <span class="sql-comment">// 弹出窗口</span>
+    <span class="sql-keyword">var</span> <span class="sql-ident">button_toggle</span> <span class="sql-operator">=</span> <span class="sql-keyword">true</span>;
+    <span class="sql-ident">$</span>(<span class="sql-string">&quot;.onlineIcon&quot;</span>).<span class="sql-ident">live</span>(<span class="sql-string">&quot;mouseover&quot;</span>,
+    <span class="sql-keyword">function</span>() {
+        <span class="sql-ident">button_toggle</span> <span class="sql-operator">=</span> <span class="sql-keyword">false</span>;
+        <span class="sql-ident">$</span>(<span class="sql-string">&quot;#pop&quot;</span>).<span class="sql-ident">show</span>();
+    }).<span class="sql-ident">live</span>(<span class="sql-string">&quot;mouseout&quot;</span>,
+    <span class="sql-keyword">function</span>() {
+        <span class="sql-ident">button_toggle</span> <span class="sql-operator">=</span> <span class="sql-keyword">true</span>;
+        <span class="sql-ident">hideRightTip</span>()
+    });
+    <span class="sql-ident">$</span>(<span class="sql-string">&quot;#pop&quot;</span>).<span class="sql-ident">live</span>(<span class="sql-string">&quot;mouseover&quot;</span>,
+    <span class="sql-keyword">function</span>() {
+        <span class="sql-ident">button_toggle</span> <span class="sql-operator">=</span> <span class="sql-keyword">false</span>;
+        <span class="sql-ident">$</span>(<span class="sql-keyword">this</span>).<span class="sql-ident">show</span>()
+    }).<span class="sql-ident">live</span>(<span class="sql-string">&quot;mouseout&quot;</span>,
+    <span class="sql-keyword">function</span>() {
+        <span class="sql-ident">button_toggle</span> <span class="sql-operator">=</span> <span class="sql-keyword">true</span>;
+        <span class="sql-ident">hideRightTip</span>()
+    });
+    <span class="sql-keyword">function</span> <span class="sql-ident">hideRightTip</span>() {
+        <span class="sql-function">setTimeout</span>(<span class="sql-keyword">function</span>() {
+            <span class="sql-keyword">if</span> (<span class="sql-ident">button_toggle</span>) <span class="sql-ident">$</span>(<span class="sql-string">&quot;#pop&quot;</span>).<span class="sql-ident">hide</span>()
+        },
+        <span class="sql-number">500</span>)
+    }
+
+    <span class="sql-comment">// 返回顶部</span>
+    <span class="sql-ident">$</span>(<span class="sql-string">&quot;.goTop&quot;</span>).<span class="sql-ident">live</span>(<span class="sql-string">&quot;click&quot;</span>,
+    <span class="sql-keyword">function</span>() {
+        <span class="sql-keyword">var</span> <span class="sql-ident">_this</span> <span class="sql-operator">=</span> <span class="sql-ident">$</span>(<span class="sql-keyword">this</span>);
+        <span class="sql-ident">$</span>(<span class="sql-string">'html,body'</span>).<span class="sql-ident">animate</span>({
+            <span class="sql-ident">scrollTop</span><span class="sql-operator">:</span> <span class="sql-number">0</span>
+        },
+        <span class="sql-number">500</span>,
+        <span class="sql-keyword">function</span>() {
+            <span class="sql-ident">_this</span>.<span class="sql-ident">hide</span>()
+        })
+    });
+    <span class="sql-ident">$</span>(<span class="sql-ident">window</span>).<span class="sql-ident">scroll</span>(<span class="sql-keyword">function</span>() {
+        <span class="sql-keyword">var</span> <span class="sql-ident">htmlTop</span> <span class="sql-operator">=</span> <span class="sql-ident">$</span>(<span class="sql-ident">document</span>).<span class="sql-ident">scrollTop</span>();
+        <span class="sql-keyword">if</span> (<span class="sql-ident">htmlTop</span> <span class="sql-operator">&gt;</span> <span class="sql-number">0</span>) {
+            <span class="sql-ident">$</span>(<span class="sql-string">&quot;.goTop&quot;</span>).<span class="sql-ident">show</span>()
+        } <span class="sql-keyword">else</span> {
+            <span class="sql-ident">$</span>(<span class="sql-string">&quot;.goTop&quot;</span>).<span class="sql-ident">hide</span>()
+        }
+    })
+});</code></pre></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：课堂/第十三节课——mongodb/chapter7/DuDa_Manage/public/images/global.js</span></footer>
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], processEscapes: true }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'math', 'annotation', 'annotation-xml', 'mjx-container'] }, chtml: { scale: 1.0 } };</script>
+<script src="../../../../共享配置/vendor/mathjax/es5/tex-chtml-full.js?v=1797312184393"></script>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1797312184393"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1797312184393"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>

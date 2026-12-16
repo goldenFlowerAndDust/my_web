@@ -8,12 +8,12 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="theme-color" content="#425fe8">
 <title>从零到跑通：学生管理系统（手把手实操版） · Node.js 笔记</title>
-<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1796816390341">
-<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1796816390341">
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1797312184393">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1797312184393">
 </head>
 <body class="reader-page">
 <header class="topbar">
-  <a class="topbar-back" href="../../../index.html?v=cb3af54615">← 目录</a>
+  <a class="topbar-back" href="../../../index.html?v=e26ac05312">← 目录</a>
   <span class="topbar-title">Node.js 笔记</span>
   <div class="topbar-actions">
     <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
@@ -563,14 +563,14 @@ const server = http.createServer((req, res) =&gt; {
 <span class="code-comment">// 启动失败（比如端口被占）时，给一句人话</span>
 server.on('error', (err) =&gt; {
     if (err.code === 'EADDRINUSE') {
-        console.error(`端口 \${PORT} 被占用了：关掉占用端口的程序，或换端口`)
+        console.error(`端口 ${PORT} 被占用了：关掉占用端口的程序，或换端口`)
     } else {
         console.error('[启动失败]', err)
     }
 })
 
 server.listen(PORT, () =&gt; {
-    console.log(`学生管理系统已启动：http:<span class="code-comment">//localhost:\${PORT}`)</span>
+    console.log(`学生管理系统已启动：http:<span class="code-comment">//localhost:${PORT}`)</span>
     console.log('按 Ctrl + C 停止')
 })</code></pre>
 <h2 id="sec-84">4.4 启动</h2>
@@ -693,12 +693,12 @@ async function handleApi(req, res, pathname, searchParams) {
         const offset = (page - 1) * size
 
         const whereSql = kw ? 'WHERE students_id LIKE ? OR name LIKE ? OR class_name LIKE ?' : ''
-        const like = `%\${kw}%`
+        const like = `%${kw}%`
         const whereParams = kw ? [like, like, like] : []
 
         <span class="code-comment">// 先算总数（用于算总页数）</span>
         const [countRows] = await conn.query(
-            `SELECT COUNT(*) AS total FROM students \${whereSql}`,
+            `SELECT COUNT(*) AS total FROM students ${whereSql}`,
             whereParams
         )
         const total = countRows[0].total
@@ -706,7 +706,7 @@ async function handleApi(req, res, pathname, searchParams) {
         <span class="code-comment">// 再取当前页的数据</span>
         const [rows] = await conn.query(
             `SELECT id, students_id, name, gender, age, class_name, created_at
-               FROM students \${whereSql}
+               FROM students ${whereSql}
               ORDER BY id DESC
               LIMIT ? OFFSET ?`,
             [...whereParams, size, offset]
@@ -722,7 +722,7 @@ async function handleApi(req, res, pathname, searchParams) {
     }
 
     <span class="code-comment">// 其他 /api/ 开头的地址</span>
-    return sendJson(res, 404, { error: `接口不存在：${req.method}${pathname}` })
+    return sendJson(res, 404, { error: `接口不存在：${req.method} ${pathname}` })
 }
 
 <span class="code-comment">// ---------- 静态文件 ----------</span>
@@ -780,14 +780,14 @@ const server = http.createServer((req, res) =&gt; {
 
 server.on('error', (err) =&gt; {
     if (err.code === 'EADDRINUSE') {
-        console.error(`端口 \${PORT} 被占用了：改 .env 里的 PORT，或关掉占用端口的程序`)
+        console.error(`端口 ${PORT} 被占用了：改 .env 里的 PORT，或关掉占用端口的程序`)
     } else {
         console.error('[启动失败]', err)
     }
 })
 
 server.listen(PORT, () =&gt; {
-    console.log(`学生管理系统已启动：http:<span class="code-comment">//localhost:\${PORT}`)</span>
+    console.log(`学生管理系统已启动：http:<span class="code-comment">//localhost:${PORT}`)</span>
     console.log('按 Ctrl + C 停止')
 })</code></pre>
 <h2 id="sec-100">5.4 启动并看日志</h2>
@@ -822,7 +822,7 @@ u.searchParams.get('page')     <span class="code-comment">// ?page=2 → '2'（�
 const whereParams = kw ? [like, like, like] : []</code></pre>
 <p>千万不要拼字符串：</p>
 <pre><code class="language-js"><span class="code-comment">// ❌ 危险写法</span>
-`WHERE name LIKE '%\${kw}%'`</code></pre>
+`WHERE name LIKE '%${kw}%'`</code></pre>
 <p>如果 <code>kw</code> 是 <code>' OR 1=1 --</code>，SQL 就变成别的意思了（SQL 注入）。<code>?</code> 交给驱动转义，是标准做法。</p>
 <h3 id="sec-109">④ 为什么查两次</h3>
 <ol><li><code>COUNT(*)</code> 算总数 → 算总页数 <code>pages</code>；</li><li>再查当前页的 5 条。</li></ol>
@@ -1141,15 +1141,15 @@ function renderRows(list) {
 
     tbody.innerHTML = list.map((s) =&gt; `
         &lt;tr&gt;
-            &lt;td&gt;\${esc(s.students_id)}&lt;/td&gt;
-            &lt;td&gt;\${esc(s.name)}&lt;/td&gt;
-            &lt;td&gt;\${esc(s.gender)}&lt;/td&gt;
-            &lt;td&gt;\${esc(s.age ?? '-')}&lt;/td&gt;
-            &lt;td&gt;\${esc(s.class_name ?? '-')}&lt;/td&gt;
-            &lt;td&gt;\${esc(String(s.created_at ?? '').slice(0, 16))}&lt;/td&gt;
+            &lt;td&gt;${esc(s.students_id)}&lt;/td&gt;
+            &lt;td&gt;${esc(s.name)}&lt;/td&gt;
+            &lt;td&gt;${esc(s.gender)}&lt;/td&gt;
+            &lt;td&gt;${esc(s.age ?? '-')}&lt;/td&gt;
+            &lt;td&gt;${esc(s.class_name ?? '-')}&lt;/td&gt;
+            &lt;td&gt;${esc(String(s.created_at ?? '').slice(0, 16))}&lt;/td&gt;
             &lt;td class=&quot;col-op&quot;&gt;
-                &lt;button class=&quot;op edit&quot; data-id=&quot;\${s.id}&quot;&gt;编辑&lt;/button&gt;
-                &lt;button class=&quot;op del&quot; data-id=&quot;\${s.id}&quot;&gt;删除&lt;/button&gt;
+                &lt;button class=&quot;op edit&quot; data-id=&quot;${s.id}&quot;&gt;编辑&lt;/button&gt;
+                &lt;button class=&quot;op del&quot; data-id=&quot;${s.id}&quot;&gt;删除&lt;/button&gt;
             &lt;/td&gt;
         &lt;/tr&gt;`).join('')
 }
@@ -1282,15 +1282,15 @@ function renderRows(list) {
 
     tbody.innerHTML = list.map((s) =&gt; `
         &lt;tr&gt;
-            &lt;td&gt;\${esc(s.students_id)}&lt;/td&gt;
-            &lt;td&gt;\${esc(s.name)}&lt;/td&gt;
-            &lt;td&gt;\${esc(s.gender)}&lt;/td&gt;
-            &lt;td&gt;\${esc(s.age ?? '-')}&lt;/td&gt;
-            &lt;td&gt;\${esc(s.class_name ?? '-')}&lt;/td&gt;
-            &lt;td&gt;\${esc(String(s.created_at ?? '').slice(0, 16))}&lt;/td&gt;
+            &lt;td&gt;${esc(s.students_id)}&lt;/td&gt;
+            &lt;td&gt;${esc(s.name)}&lt;/td&gt;
+            &lt;td&gt;${esc(s.gender)}&lt;/td&gt;
+            &lt;td&gt;${esc(s.age ?? '-')}&lt;/td&gt;
+            &lt;td&gt;${esc(s.class_name ?? '-')}&lt;/td&gt;
+            &lt;td&gt;${esc(String(s.created_at ?? '').slice(0, 16))}&lt;/td&gt;
             &lt;td class=&quot;col-op&quot;&gt;
-                &lt;button class=&quot;op edit&quot; data-id=&quot;\${s.id}&quot;&gt;编辑&lt;/button&gt;
-                &lt;button class=&quot;op del&quot; data-id=&quot;\${s.id}&quot;&gt;删除&lt;/button&gt;
+                &lt;button class=&quot;op edit&quot; data-id=&quot;${s.id}&quot;&gt;编辑&lt;/button&gt;
+                &lt;button class=&quot;op del&quot; data-id=&quot;${s.id}&quot;&gt;删除&lt;/button&gt;
             &lt;/td&gt;
         &lt;/tr&gt;`).join('')
 }
@@ -1541,18 +1541,18 @@ async function handleApi(req, res, pathname, searchParams) {
         const offset = (page - 1) * size
 
         const whereSql = kw ? 'WHERE students_id LIKE ? OR name LIKE ? OR class_name LIKE ?' : ''
-        const like = `%\${kw}%`
+        const like = `%${kw}%`
         const whereParams = kw ? [like, like, like] : []
 
         const [countRows] = await conn.query(
-            `SELECT COUNT(*) AS total FROM students \${whereSql}`,
+            `SELECT COUNT(*) AS total FROM students ${whereSql}`,
             whereParams
         )
         const total = countRows[0].total
 
         const [rows] = await conn.query(
             `SELECT id, students_id, name, gender, age, class_name, created_at
-               FROM students \${whereSql}
+               FROM students ${whereSql}
               ORDER BY id DESC
               LIMIT ? OFFSET ?`,
             [...whereParams, size, offset]
@@ -1587,7 +1587,7 @@ async function handleApi(req, res, pathname, searchParams) {
     }
 
     <span class="code-comment">// 其他 /api/ 开头的地址</span>
-    return sendJson(res, 404, { error: `接口不存在：${req.method}${pathname}` })
+    return sendJson(res, 404, { error: `接口不存在：${req.method} ${pathname}` })
 }
 
 <span class="code-comment">// ---------- 静态文件 ----------</span>
@@ -1645,14 +1645,14 @@ const server = http.createServer((req, res) =&gt; {
 
 server.on('error', (err) =&gt; {
     if (err.code === 'EADDRINUSE') {
-        console.error(`端口 \${PORT} 被占用了：改 .env 里的 PORT，或关掉占用端口的程序`)
+        console.error(`端口 ${PORT} 被占用了：改 .env 里的 PORT，或关掉占用端口的程序`)
     } else {
         console.error('[启动失败]', err)
     }
 })
 
 server.listen(PORT, () =&gt; {
-    console.log(`学生管理系统已启动：http:<span class="code-comment">//localhost:\${PORT}`)</span>
+    console.log(`学生管理系统已启动：http:<span class="code-comment">//localhost:${PORT}`)</span>
     console.log('按 Ctrl + C 停止')
 })</code></pre>
 <h2 id="sec-169">9.3 重启，并先用 Console 测接口（先别改前端）</h2>
@@ -1795,15 +1795,15 @@ function renderRows(list) {
 
     tbody.innerHTML = list.map((s) =&gt; `
         &lt;tr&gt;
-            &lt;td&gt;\${esc(s.students_id)}&lt;/td&gt;
-            &lt;td&gt;\${esc(s.name)}&lt;/td&gt;
-            &lt;td&gt;\${esc(s.gender)}&lt;/td&gt;
-            &lt;td&gt;\${esc(s.age ?? '-')}&lt;/td&gt;
-            &lt;td&gt;\${esc(s.class_name ?? '-')}&lt;/td&gt;
-            &lt;td&gt;\${esc(String(s.created_at ?? '').slice(0, 16))}&lt;/td&gt;
+            &lt;td&gt;${esc(s.students_id)}&lt;/td&gt;
+            &lt;td&gt;${esc(s.name)}&lt;/td&gt;
+            &lt;td&gt;${esc(s.gender)}&lt;/td&gt;
+            &lt;td&gt;${esc(s.age ?? '-')}&lt;/td&gt;
+            &lt;td&gt;${esc(s.class_name ?? '-')}&lt;/td&gt;
+            &lt;td&gt;${esc(String(s.created_at ?? '').slice(0, 16))}&lt;/td&gt;
             &lt;td class=&quot;col-op&quot;&gt;
-                &lt;button class=&quot;op edit&quot; data-id=&quot;\${s.id}&quot;&gt;编辑&lt;/button&gt;
-                &lt;button class=&quot;op del&quot; data-id=&quot;\${s.id}&quot;&gt;删除&lt;/button&gt;
+                &lt;button class=&quot;op edit&quot; data-id=&quot;${s.id}&quot;&gt;编辑&lt;/button&gt;
+                &lt;button class=&quot;op del&quot; data-id=&quot;${s.id}&quot;&gt;删除&lt;/button&gt;
             &lt;/td&gt;
         &lt;/tr&gt;`).join('')
 }
@@ -2070,18 +2070,18 @@ async function handleApi(req, res, pathname, searchParams) {
         const offset = (page - 1) * size
 
         const whereSql = kw ? 'WHERE students_id LIKE ? OR name LIKE ? OR class_name LIKE ?' : ''
-        const like = `%\${kw}%`
+        const like = `%${kw}%`
         const whereParams = kw ? [like, like, like] : []
 
         const [countRows] = await conn.query(
-            `SELECT COUNT(*) AS total FROM students \${whereSql}`,
+            `SELECT COUNT(*) AS total FROM students ${whereSql}`,
             whereParams
         )
         const total = countRows[0].total
 
         const [rows] = await conn.query(
             `SELECT id, students_id, name, gender, age, class_name, created_at
-               FROM students \${whereSql}
+               FROM students ${whereSql}
               ORDER BY id DESC
               LIMIT ? OFFSET ?`,
             [...whereParams, size, offset]
@@ -2116,7 +2116,7 @@ async function handleApi(req, res, pathname, searchParams) {
     }
 
     <span class="code-comment">// 4) 修改 / 5) 删除：/api/students/数字</span>
-    const matched = pathname.match(/^\/api\/students\/(\d+)\$/)
+    const matched = pathname.match(/^\/api\/students\/(\d+)$/)
     if (matched) {
         const id = Number(matched[1])
 
@@ -2152,7 +2152,7 @@ async function handleApi(req, res, pathname, searchParams) {
     }
 
     <span class="code-comment">// 其他 /api/ 开头的地址</span>
-    return sendJson(res, 404, { error: `接口不存在：${req.method}${pathname}` })
+    return sendJson(res, 404, { error: `接口不存在：${req.method} ${pathname}` })
 }
 
 <span class="code-comment">// ---------- 静态文件 ----------</span>
@@ -2210,14 +2210,14 @@ const server = http.createServer((req, res) =&gt; {
 
 server.on('error', (err) =&gt; {
     if (err.code === 'EADDRINUSE') {
-        console.error(`端口 \${PORT} 被占用了：改 .env 里的 PORT，或关掉占用端口的程序`)
+        console.error(`端口 ${PORT} 被占用了：改 .env 里的 PORT，或关掉占用端口的程序`)
     } else {
         console.error('[启动失败]', err)
     }
 })
 
 server.listen(PORT, () =&gt; {
-    console.log(`学生管理系统已启动：http:<span class="code-comment">//localhost:\${PORT}`)</span>
+    console.log(`学生管理系统已启动：http:<span class="code-comment">//localhost:${PORT}`)</span>
     console.log('按 Ctrl + C 停止')
 })</code></pre>
 <h2 id="sec-195">10.3 重启，用 Console 测修改 + 删除</h2>
@@ -2291,8 +2291,8 @@ server.listen(PORT, () =&gt; {
     .then(d =&gt; console.log(d.total))   <span class="code-comment">// 10</span></code></pre>
 <h2 id="sec-202">10.4 后端的几个关键点</h2>
 <h3 id="sec-203">① 为什么用正则匹配 id</h3>
-<pre><code class="language-js">const matched = pathname.match(/^\/api\/students\/(\d+)\$/)</code></pre>
-<ul><li><code>^...\$</code>：整条路径必须完全匹配；</li><li><code>\d+</code>：一个或多个数字；</li><li><code>/api/students/abc</code> 不匹配 → 落到最后的 404；</li><li><code>/api/students/12/</code> 也不匹配（多了斜杠）。</li></ul>
+<pre><code class="language-js">const matched = pathname.match(/^\/api\/students\/(\d+)$/)</code></pre>
+<ul><li><code>^...$</code>：整条路径必须完全匹配；</li><li><code>\d+</code>：一个或多个数字；</li><li><code>/api/students/abc</code> 不匹配 → 落到最后的 404；</li><li><code>/api/students/12/</code> 也不匹配（多了斜杠）。</li></ul>
 <p>比 <code>if (pathname.startsWith('/api/students/'))</code> 安全：后者会把 <code>/api/students/abc</code> 也当成修改，然后 <code>Number('abc')</code> 变成 <code>NaN</code>。</p>
 <h3 id="sec-204">② <code>id</code> 从哪来</h3>
 <pre><code class="language-js">const id = Number(matched[1])</code></pre>
@@ -2385,15 +2385,15 @@ function renderRows(list) {
 
     tbody.innerHTML = list.map((s) =&gt; `
         &lt;tr&gt;
-            &lt;td&gt;\${esc(s.students_id)}&lt;/td&gt;
-            &lt;td&gt;\${esc(s.name)}&lt;/td&gt;
-            &lt;td&gt;\${esc(s.gender)}&lt;/td&gt;
-            &lt;td&gt;\${esc(s.age ?? '-')}&lt;/td&gt;
-            &lt;td&gt;\${esc(s.class_name ?? '-')}&lt;/td&gt;
-            &lt;td&gt;\${esc(String(s.created_at ?? '').slice(0, 16))}&lt;/td&gt;
+            &lt;td&gt;${esc(s.students_id)}&lt;/td&gt;
+            &lt;td&gt;${esc(s.name)}&lt;/td&gt;
+            &lt;td&gt;${esc(s.gender)}&lt;/td&gt;
+            &lt;td&gt;${esc(s.age ?? '-')}&lt;/td&gt;
+            &lt;td&gt;${esc(s.class_name ?? '-')}&lt;/td&gt;
+            &lt;td&gt;${esc(String(s.created_at ?? '').slice(0, 16))}&lt;/td&gt;
             &lt;td class=&quot;col-op&quot;&gt;
-                &lt;button class=&quot;op edit&quot; data-id=&quot;\${s.id}&quot;&gt;编辑&lt;/button&gt;
-                &lt;button class=&quot;op del&quot; data-id=&quot;\${s.id}&quot;&gt;删除&lt;/button&gt;
+                &lt;button class=&quot;op edit&quot; data-id=&quot;${s.id}&quot;&gt;编辑&lt;/button&gt;
+                &lt;button class=&quot;op del&quot; data-id=&quot;${s.id}&quot;&gt;删除&lt;/button&gt;
             &lt;/td&gt;
         &lt;/tr&gt;`).join('')
 }
@@ -2665,15 +2665,15 @@ function renderRows(list) {
 
     tbody.innerHTML = list.map((s) =&gt; `
         &lt;tr&gt;
-            &lt;td&gt;\${esc(s.students_id)}&lt;/td&gt;
-            &lt;td&gt;\${esc(s.name)}&lt;/td&gt;
-            &lt;td&gt;\${esc(s.gender)}&lt;/td&gt;
-            &lt;td&gt;\${esc(s.age ?? '-')}&lt;/td&gt;
-            &lt;td&gt;\${esc(s.class_name ?? '-')}&lt;/td&gt;
-            &lt;td&gt;\${esc(String(s.created_at ?? '').slice(0, 16))}&lt;/td&gt;
+            &lt;td&gt;${esc(s.students_id)}&lt;/td&gt;
+            &lt;td&gt;${esc(s.name)}&lt;/td&gt;
+            &lt;td&gt;${esc(s.gender)}&lt;/td&gt;
+            &lt;td&gt;${esc(s.age ?? '-')}&lt;/td&gt;
+            &lt;td&gt;${esc(s.class_name ?? '-')}&lt;/td&gt;
+            &lt;td&gt;${esc(String(s.created_at ?? '').slice(0, 16))}&lt;/td&gt;
             &lt;td class=&quot;col-op&quot;&gt;
-                &lt;button class=&quot;op edit&quot; data-id=&quot;\${s.id}&quot;&gt;编辑&lt;/button&gt;
-                &lt;button class=&quot;op del&quot; data-id=&quot;\${s.id}&quot;&gt;删除&lt;/button&gt;
+                &lt;button class=&quot;op edit&quot; data-id=&quot;${s.id}&quot;&gt;编辑&lt;/button&gt;
+                &lt;button class=&quot;op del&quot; data-id=&quot;${s.id}&quot;&gt;删除&lt;/button&gt;
             &lt;/td&gt;
         &lt;/tr&gt;`).join('')
 }
@@ -3218,12 +3218,12 @@ app.use(express.static(path.join(__dirname, 'public')))
 app.get('/api/students', async (req, res, next) =&gt; {
     try {
         const kw = String(req.query.kw || '').trim()
-        const like = `%\${kw}%`
+        const like = `%${kw}%`
         const where = kw ? 'WHERE students_id LIKE ? OR name LIKE ? OR class_name LIKE ?' : ''
         const params = kw ? [like, like, like] : []
 
         const [rows] = await pool.query(
-            `SELECT * FROM students \${where} ORDER BY id DESC LIMIT 5 OFFSET 0`,
+            `SELECT * FROM students ${where} ORDER BY id DESC LIMIT 5 OFFSET 0`,
             params
         )
         res.json({ list: rows })
@@ -3238,7 +3238,7 @@ app.use((err, req, res, next) =&gt; {
     res.status(500).json({ error: '服务器内部错误' })
 })
 
-app.listen(PORT, () =&gt; console.log(`http:<span class="code-comment">//localhost:\${PORT}`))</span></code></pre>
+app.listen(PORT, () =&gt; console.log(`http:<span class="code-comment">//localhost:${PORT}`))</span></code></pre>
 <p>对比一下你写的：</p>
 <ul><li>不用自己收 body；</li><li>不用自己判断静态/接口；</li><li>不用自己写 MIME；</li><li>不用自己拼正则；</li><li>但<strong>路由、校验、SQL、错误语义还是你自己写</strong>。</li></ul>
 <p><strong>框架省的是样板代码，不省业务逻辑。</strong> 这也是为什么先学原生 http 值得。</p>
@@ -3256,8 +3256,10 @@ node --env-file=.env server.js</code></pre>
   </div>
 </main>
 <footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：课堂/第十二节课——完整项目/学生管理系统/从零到跑通-手把手步骤.md</span></footer>
-<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1796816390341"></script>
-<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1796816390341"></script>
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], processEscapes: true }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'math', 'annotation', 'annotation-xml', 'mjx-container'] }, chtml: { scale: 1.0 } };</script>
+<script src="../../../../共享配置/vendor/mathjax/es5/tex-chtml-full.js?v=1797312184393"></script>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1797312184393"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1797312184393"></script>
 <script>
 try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
 </script>

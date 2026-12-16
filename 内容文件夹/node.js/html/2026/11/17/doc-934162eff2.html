@@ -8,12 +8,12 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="theme-color" content="#425fe8">
 <title>全栈知识点串联复习 · Node.js 笔记</title>
-<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1796816390341">
-<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1796816390341">
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1797312184393">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1797312184393">
 </head>
 <body class="reader-page">
 <header class="topbar">
-  <a class="topbar-back" href="../../../index.html?v=cb3af54615">← 目录</a>
+  <a class="topbar-back" href="../../../index.html?v=e26ac05312">← 目录</a>
   <span class="topbar-title">Node.js 笔记</span>
   <div class="topbar-actions">
     <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
@@ -88,7 +88,7 @@
 <h3 id="sec-15">事件</h3>
 <table><thead><tr><th>写法</th><th>作用</th></tr></thead><tbody><tr><td><code>btn.addEventListener('click', load)</code></td><td>点击时调用 <code>load</code></td></tr><tr><td><code>input.addEventListener('keydown', e =&gt; ...)</code></td><td>按键</td></tr><tr><td><code>e.key === 'Enter'</code></td><td>判断按的是回车</td></tr></tbody></table>
 <h3 id="sec-16">异步与网络</h3>
-<table><thead><tr><th>知识点</th><th>作用</th><th>关键点</th></tr></thead><tbody><tr><td><code>fetch(url)</code></td><td>发请求</td><td>返回 <strong>Promise&lt;Response&gt;</strong></td></tr><tr><td><code>await fetch(...)</code></td><td>等响应头回来</td><td>此时 body 还没读完</td></tr><tr><td><code>res.ok</code></td><td><code>status</code> 在 200~299</td><td>判断成败</td></tr><tr><td><code>res.status</code></td><td>状态码数字</td><td></td></tr><tr><td><code>res.headers.get('content-type')</code></td><td>读响应头</td><td></td></tr><tr><td><code>await res.json()</code></td><td>读 body 并解析成对象</td><td><strong>第二次 await</strong></td></tr><tr><td><code>await res.text()</code></td><td>读 body 成纯文本</td><td></td></tr><tr><td><code>async</code> / <code>await</code></td><td>用同步写法写异步</td><td><code>await</code> 只能在 async 函数里</td></tr><tr><td><code>try / catch / finally</code></td><td>捕获错误 + 收尾</td><td><code>finally</code> 恢复按钮</td></tr><tr><td><code>encodeURIComponent(s)</code></td><td>把中文等字符编码进 URL</td><td><code>?kw=张</code> → <code>%E5%BC%A0</code></td></tr><tr><td>模板字符串 `<code> </code>%${kw}%<code> </code>`</td><td>\text{拼字符串}</td><td>\text{反引号} + <code>${}</code></td></tr><tr><td><code>??</code></td><td>空值兜底（null/undefined 才生效）</td><td><code>s[key] ?? ''</code></td></tr><tr><td>`</td><td></td><td>`</td><td>假值兜底（0/''/false 也算）</td><td>`req.query.kw</td><td></td><td>''`</td></tr><tr><td><code>for...of</code></td><td>遍历数组元素</td><td><code>for (const s of rows)</code></td></tr></tbody></table>
+<table><thead><tr><th>知识点</th><th>作用</th><th>关键点</th></tr></thead><tbody><tr><td><code>fetch(url)</code></td><td>发请求</td><td>返回 <strong>Promise&lt;Response&gt;</strong></td></tr><tr><td><code>await fetch(...)</code></td><td>等响应头回来</td><td>此时 body 还没读完</td></tr><tr><td><code>res.ok</code></td><td><code>status</code> 在 200~299</td><td>判断成败</td></tr><tr><td><code>res.status</code></td><td>状态码数字</td><td></td></tr><tr><td><code>res.headers.get('content-type')</code></td><td>读响应头</td><td></td></tr><tr><td><code>await res.json()</code></td><td>读 body 并解析成对象</td><td><strong>第二次 await</strong></td></tr><tr><td><code>await res.text()</code></td><td>读 body 成纯文本</td><td></td></tr><tr><td><code>async</code> / <code>await</code></td><td>用同步写法写异步</td><td><code>await</code> 只能在 async 函数里</td></tr><tr><td><code>try / catch / finally</code></td><td>捕获错误 + 收尾</td><td><code>finally</code> 恢复按钮</td></tr><tr><td><code>encodeURIComponent(s)</code></td><td>把中文等字符编码进 URL</td><td><code>?kw=张</code> → <code>%E5%BC%A0</code></td></tr><tr><td>模板字符串 `<code> </code>%${kw}%<code> </code>`</td><td>拼字符串</td><td>反引号 + <code>${}</code></td></tr><tr><td><code>??</code></td><td>空值兜底（null/undefined 才生效）</td><td><code>s[key] ?? ''</code></td></tr><tr><td><code>||</code></td><td>假值兜底（0/''/false 也算）</td><td><code>req.query.kw || ''</code></td></tr><tr><td><code>for...of</code></td><td>遍历数组元素</td><td><code>for (const s of rows)</code></td></tr></tbody></table>
 <h2 id="sec-17">2.4 Node.js / CommonJS —— 服务器端的运行环境</h2>
 <table><thead><tr><th>知识点</th><th>作用</th><th>注意</th></tr></thead><tbody><tr><td><code>require('模块')</code></td><td>引入模块</td><td>内置直接写名字，本地要写 <code>./</code></td></tr><tr><td><code>module.exports = x</code></td><td>导出，别人 require 拿到的就是它</td><td>一个文件一个出口</td></tr><tr><td><code>exports.a = 1</code></td><td>挂属性（指向 module.exports）</td><td>整体重新赋值 <code>exports = {}</code> 会失效</td></tr><tr><td><code>__dirname</code></td><td><strong>当前脚本所在目录</strong>（绝对路径）</td><td>拼文件路径就用它</td></tr><tr><td><code>__filename</code></td><td>当前脚本完整路径</td><td></td></tr><tr><td><code>process.cwd()</code></td><td><strong>启动 node 时所在目录</strong></td><td>会变，不可靠</td></tr><tr><td><code>path.join(a, b)</code></td><td>拼接路径，自动处理分隔符</td><td>拼磁盘路径</td></tr><tr><td><code>path.resolve(a, b)</code></td><td>拼成绝对路径</td><td>依赖 cwd</td></tr><tr><td><code>path.dirname</code> / <code>basename</code> / <code>extname</code></td><td>取目录 / 文件名 / 后缀</td><td>改后缀时用</td></tr><tr><td><code>fs.readFile(p, 'utf-8', cb)</code></td><td>异步读文件（回调）</td><td>err 在前</td></tr><tr><td><code>fs.readFileSync(p, 'utf-8')</code></td><td>同步读，直接返回内容</td><td>出错抛异常</td></tr><tr><td><code>fs.promises.readFile(p)</code></td><td>Promise 版</td><td>可 await</td></tr><tr><td><code>http.createServer(cb)</code></td><td>建 HTTP 服务（原生）</td><td>Express 底层就是它</td></tr><tr><td><code>server.listen(端口, cb)</code></td><td>监听端口</td><td>端口被占报 EADDRINUSE</td></tr><tr><td><code>res.writeHead(状态码, 头)</code></td><td>发状态码 + 响应头（只一次）</td><td></td></tr><tr><td><code>res.end(内容)</code></td><td>发 body 并结束（只一次）</td><td></td></tr><tr><td><code>process.argv</code></td><td>命令行参数</td><td><code>node a.js 参数</code></td></tr></tbody></table>
 <h3 id="sec-18">Node 的两种模块格式（你现在用的是哪种）</h3>
@@ -141,8 +141,10 @@
   </div>
 </main>
 <footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：课堂/第十一节课——express/全栈知识点串联复习.md</span></footer>
-<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1796816390341"></script>
-<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1796816390341"></script>
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], processEscapes: true }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'math', 'annotation', 'annotation-xml', 'mjx-container'] }, chtml: { scale: 1.0 } };</script>
+<script src="../../../../共享配置/vendor/mathjax/es5/tex-chtml-full.js?v=1797312184393"></script>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1797312184393"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1797312184393"></script>
 <script>
 try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
 </script>

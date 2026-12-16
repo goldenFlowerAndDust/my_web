@@ -8,12 +8,12 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="theme-color" content="#425fe8">
 <title>第一次学习 MySQL 模块 · Node.js 笔记</title>
-<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1796816390341">
-<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1796816390341">
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1797312184393">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1797312184393">
 </head>
 <body class="reader-page">
 <header class="topbar">
-  <a class="topbar-back" href="../../../index.html?v=cb3af54615">← 目录</a>
+  <a class="topbar-back" href="../../../index.html?v=e26ac05312">← 目录</a>
   <span class="topbar-title">Node.js 笔记</span>
   <div class="topbar-actions">
     <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
@@ -190,10 +190,10 @@ try {
     step = '添加商品';      const [add]  = await conn.query(sql2)
     step = '修改商品';      const [upd]  = await conn.query(sql3)
 } catch (err) {
-    console.error(`❌ 步骤：\${step}`)
+    console.error(`❌ 步骤：${step}`)
     console.error(`   类型：${err.code} (${err.errno})`)
-    console.error(`   描述：\${err.message}`)
-    if (err.sql) console.error(`   SQL：\${err.sql}`)
+    console.error(`   描述：${err.message}`)
+    if (err.sql) console.error(`   SQL：${err.sql}`)
 }</code></pre>
 <h3 id="sec-17">错误码速查</h3>
 <table><thead><tr><th>code</th><th>errno</th><th>含义</th><th>常见原因</th></tr></thead><tbody><tr><td><code>ER_PARSE_ERROR</code></td><td>1064</td><td>语法错误</td><td>FROM 写成 FORM、少逗号、少引号</td></tr><tr><td><code>ER_BAD_FIELD_ERROR</code></td><td>1054</td><td>字段不存在</td><td>列名拼错</td></tr><tr><td><code>ER_NO_SUCH_TABLE</code></td><td>1146</td><td>表不存在</td><td>库没选对 / 表名错</td></tr><tr><td><code>ER_BAD_DB_ERROR</code></td><td>1049</td><td>库不存在</td><td><code>database</code> 配置错</td></tr><tr><td><code>ER_DUP_ENTRY</code></td><td>1062</td><td>主键重复</td><td>INSERT 已存在的 id</td></tr><tr><td><code>ER_TRUNCATED_WRONG_VALUE</code></td><td>1292</td><td>值类型不对</td><td>日期没加引号</td></tr><tr><td><code>ER_ACCESS_DENIED_ERROR</code></td><td>1045</td><td>认证失败</td><td>用户/密码/host</td></tr><tr><td><code>ECONNREFUSED</code></td><td>—</td><td>连不上</td><td>服务没启动</td></tr></tbody></table>
@@ -235,8 +235,10 @@ node manage-async.js</code></pre>
   </div>
 </main>
 <footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：课堂/第十节课——MySQL模块/第一次学习MySQL模块.md</span></footer>
-<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1796816390341"></script>
-<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1796816390341"></script>
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], processEscapes: true }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'math', 'annotation', 'annotation-xml', 'mjx-container'] }, chtml: { scale: 1.0 } };</script>
+<script src="../../../../共享配置/vendor/mathjax/es5/tex-chtml-full.js?v=1797312184393"></script>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1797312184393"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1797312184393"></script>
 <script>
 try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
 </script>

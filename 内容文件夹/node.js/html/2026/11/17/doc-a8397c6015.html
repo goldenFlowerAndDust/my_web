@@ -8,12 +8,12 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="theme-color" content="#425fe8">
 <title>外部插件与依赖清单 · Node.js 笔记</title>
-<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1796816390341">
-<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1796816390341">
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1797312184393">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1797312184393">
 </head>
 <body class="reader-page">
 <header class="topbar">
-  <a class="topbar-back" href="../../../index.html?v=cb3af54615">← 目录</a>
+  <a class="topbar-back" href="../../../index.html?v=e26ac05312">← 目录</a>
   <span class="topbar-title">Node.js 笔记</span>
   <div class="topbar-actions">
     <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
@@ -51,13 +51,13 @@ npm ls --depth=0</code></pre>
 <h3 id="sec-6">2.3 mysql —— 旧驱动</h3>
 <table><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td>版本</td><td>2.18.1</td></tr><tr><td>作用</td><td>老的 MySQL 驱动，<strong>只有回调，没有 Promise</strong>，且不支持 MySQL 8 默认认证方式</td></tr><tr><td>安装</td><td><code>npm install mysql@2.18.1</code></td></tr><tr><td>用在哪</td><td>第十节课早期（后来换成了 mysql2）</td></tr><tr><td>备注</td><td>新项目不要用；报 <code>ER_NOT_SUPPORTED_AUTH_MODE</code> 就是它</td></tr></tbody></table>
 <h3 id="sec-7">2.4 jquery —— 前端 DOM / AJAX 库</h3>
-<table><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td>版本</td><td>4.0.0</td></tr><tr><td>作用</td><td><code>$()</code> \text{选择器}、<code>$.ajax</code> 发请求</td></tr><tr><td>安装</td><td><code>npm install jquery</code></td></tr><tr><td>官网</td><td>https://jquery.com/</td></tr><tr><td>用在哪</td><td><code>课堂\第九节课——通过HTTP与URL模块，将静态资源改为动态资源</code></td></tr><tr><td>页面引用</td><td><code>&lt;script src=&quot;node_modules/jquery/dist/jquery.min.js&quot;&gt;&lt;/script&gt;</code> <strong>必须引 dist，不能引 src</strong></td></tr><tr><td>备注</td><td>4.x 的 <code>dist/jquery.slim.min.js</code> <strong>不含 ajax</strong>，别引错</td></tr></tbody></table>
+<table><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td>版本</td><td>4.0.0</td></tr><tr><td>作用</td><td><code>$()</code> 选择器、<code>$.ajax</code> 发请求</td></tr><tr><td>安装</td><td><code>npm install jquery</code></td></tr><tr><td>官网</td><td>https://jquery.com/</td></tr><tr><td>用在哪</td><td><code>课堂\第九节课——通过HTTP与URL模块，将静态资源改为动态资源</code></td></tr><tr><td>页面引用</td><td><code>&lt;script src=&quot;node_modules/jquery/dist/jquery.min.js&quot;&gt;&lt;/script&gt;</code> <strong>必须引 dist，不能引 src</strong></td></tr><tr><td>备注</td><td>4.x 的 <code>dist/jquery.slim.min.js</code> <strong>不含 ajax</strong>，别引错</td></tr></tbody></table>
 <h3 id="sec-8">2.5 moment —— 日期处理</h3>
 <table><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td>版本</td><td>2.31.0</td></tr><tr><td>作用</td><td>日期解析、格式化、多语言</td></tr><tr><td>安装</td><td><code>npm install moment</code></td></tr><tr><td>官网</td><td>https://momentjs.com/</td></tr><tr><td>用在哪</td><td><code>课堂\第二节课</code></td></tr><tr><td>备注</td><td>Node 里要<strong>额外</strong> <code>require('moment/locale/zh-cn')</code> 中文才生效；官方已进入维护模式，新项目可用 dayjs</td></tr></tbody></table>
 <h3 id="sec-9">2.6 fs —— ❌ 误装的空壳包</h3>
 <table><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td>版本</td><td>0.0.1-security</td></tr><tr><td>装它会发生什么</td><td>什么也不会发生；它是 npm 官方的“占位包”，没有代码</td></tr><tr><td>为什么不该装</td><td><code>fs</code> 是 <strong>Node 内置模块</strong>，<code>require('fs')</code> 走内置，跟这个包无关</td></tr><tr><td>怎么删</td><td>在该目录执行 <code>npm uninstall fs</code></td></tr><tr><td>用在哪</td><td><code>课堂\第三节课\package.json</code></td></tr></tbody></table>
 <h3 id="sec-10">2.7 ajax —— ❌ 曾经装过，已卸载</h3>
-<table><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td>版本</td><td>0.0.4</td></tr><tr><td>当时的误会</td><td>以为 <code>npm i ajax</code> 就能用 <code>$.ajax</code>, \text{其实} <code>$</code> 来自 jQuery</td></tr><tr><td>实际情况</td><td>它是 CommonJS 的服务端小工具，浏览器里连 <code>require</code> 都没有</td></tr><tr><td>现状</td><td>已卸载，改用 jQuery</td></tr></tbody></table>
+<table><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td>版本</td><td>0.0.4</td></tr><tr><td>当时的误会</td><td>以为 <code>npm i ajax</code> 就能用 <code>$.ajax</code>，其实 <code>$</code> 来自 jQuery</td></tr><tr><td>实际情况</td><td>它是 CommonJS 的服务端小工具，浏览器里连 <code>require</code> 都没有</td></tr><tr><td>现状</td><td>已卸载，改用 jQuery</td></tr></tbody></table>
 <hr>
 <h2 id="sec-11">三、运行时与数据库软件</h2>
 <h3 id="sec-12">3.1 Node.js</h3>
@@ -88,7 +88,7 @@ npm ls --depth=0             # 当前目录装了哪些包
 npm view express version     # 最新版本是多少</code></pre>
 <pre><code class="language-powershell"># 查所有已安装软件（PowerShell）
 Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*' |
-  Where-Object { \$_.DisplayName } |
+  Where-Object { $_.DisplayName } |
   Select-Object DisplayName, DisplayVersion | Sort-Object DisplayName</code></pre>
 <pre><code class="language-sql">-- 查 MySQL 版本
 SELECT VERSION();</code></pre>
@@ -106,8 +106,10 @@ SELECT VERSION();</code></pre>
   </div>
 </main>
 <footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：模块总览/Node项目外部依赖清单.md</span></footer>
-<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1796816390341"></script>
-<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1796816390341"></script>
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], processEscapes: true }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'math', 'annotation', 'annotation-xml', 'mjx-container'] }, chtml: { scale: 1.0 } };</script>
+<script src="../../../../共享配置/vendor/mathjax/es5/tex-chtml-full.js?v=1797312184393"></script>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1797312184393"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1797312184393"></script>
 <script>
 try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
 </script>

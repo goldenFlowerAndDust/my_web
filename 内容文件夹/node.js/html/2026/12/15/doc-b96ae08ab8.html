@@ -1,0 +1,106 @@
+<!-- source: 课堂/第十三节课——mongodb/chapter7/自己写的/DUDa_Manage/使用mongodb连接数据库.mjs -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>使用mongodb连接数据库 · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1797312184393">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1797312184393">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" href="../../../index.html?v=e26ac05312">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">第十三节课——mongodb</span>
+      <h1>使用mongodb连接数据库</h1>
+      <div class="doc-meta">数据来源：课堂/第十三节课——mongodb/chapter7/自己写的/DUDa_Manage/使用mongodb连接数据库.mjs · 创建 2026-12-15 · 更新于 2026-12-16 01:40</div>
+    </header>
+    <article class="doc"><pre class="node-sql"><code><span class="sql-keyword">import</span> {<span class="sql-ident">MongoClient</span>} <span class="sql-keyword">from</span> <span class="sql-string">'mongodb'</span>
+
+<span class="sql-keyword">const</span> <span class="sql-ident">url</span> <span class="sql-operator">=</span> <span class="sql-string">'mongodb://127.0.0.1:27017'</span>
+
+<span class="sql-keyword">const</span> <span class="sql-ident">AppName</span> <span class="sql-operator">=</span> <span class="sql-string">'myMongoDB'</span> <span class="sql-comment">/*新建数据库名*/</span>
+
+<span class="sql-keyword">const</span> <span class="sql-ident">collectionName</span> <span class="sql-operator">=</span> <span class="sql-string">'user'</span> <span class="sql-comment">/*新建集合名*/</span>
+
+<span class="sql-keyword">const</span> <span class="sql-ident">client</span> <span class="sql-operator">=</span> <span class="sql-keyword">new</span> <span class="sql-ident">MongoClient</span>(<span class="sql-ident">url</span>) <span class="sql-comment">// 创建连接对象，类似mysql的createPool——连接池</span>
+
+<span class="sql-keyword">try</span>{
+    <span class="sql-keyword">await</span> <span class="sql-ident">client</span>.<span class="sql-ident">connect</span>() <span class="sql-comment">// 连上数据库</span>
+    <span class="sql-keyword">const</span> <span class="sql-ident">db</span> <span class="sql-operator">=</span> <span class="sql-ident">client</span>.<span class="sql-ident">db</span>(<span class="sql-ident">AppName</span>) <span class="sql-comment">// 类似 use 数据库 ——&gt;但是只有切换，没有创建</span>
+    <span class="sql-comment">// 总结：</span>
+    <span class="sql-comment">// 1.new MongoClient()——创建连接对象(类似连mysql接池)</span>
+    <span class="sql-comment">// 2.通过连接池.db('数据库名')——选择数据库</span>
+    <span class="sql-comment">// 3. (1)：通过数据库对象.collection('集合名')——选择集合</span>
+    <span class="sql-comment">//    (2)：通过数据库对象.createCollection()——显式创建集合。数据库不存在会同时创建。数据库的数据来源于[数据库对象]</span>
+    <span class="sql-comment">// 4. 数据库和集合：隐式创建方法：在非查询状态，自动创建。比如：插入数据：insetOne()。。。</span>
+    <span class="sql-comment">// const users = await db.collection(collectionName) // 选择集合，不会创建，不在会报错。</span>
+    <span class="sql-comment">// 监听集合是否创建</span>
+    <span class="sql-keyword">const</span> <span class="sql-ident">exists</span> <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">db</span>.<span class="sql-ident">listCollections</span>({<span class="sql-ident">name</span><span class="sql-operator">:</span> <span class="sql-ident">collectionName</span>}).<span class="sql-ident">toArray</span>()
+    <span class="sql-keyword">const</span> <span class="sql-ident">users</span> <span class="sql-operator">=</span> <span class="sql-ident">exists</span>.<span class="sql-ident">length</span>
+        <span class="sql-operator">?</span> <span class="sql-ident">db</span>.<span class="sql-ident">collection</span>(<span class="sql-ident">collectionName</span>)
+        <span class="sql-operator">:</span> <span class="sql-keyword">await</span> <span class="sql-ident">db</span>.<span class="sql-ident">createCollection</span>(<span class="sql-ident">collectionName</span>) <span class="sql-comment">// 显式创建集合，只需要传参集合名字。数据库不存在会根据，数据库对象自动创建()</span>
+    <span class="sql-comment">// 插入一条数据（一）</span>
+    <span class="sql-keyword">const</span> <span class="sql-ident">newTxt</span> <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">users</span>.<span class="sql-ident">insertOne</span>({<span class="sql-string">'name'</span><span class="sql-operator">:</span><span class="sql-string">'张三'</span>}) <span class="sql-comment">//id由系统负责</span>
+    <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">newTxt</span>)
+    <span class="sql-comment">// 查询校验+插入</span>
+    <span class="sql-keyword">const</span> <span class="sql-ident">mapExists</span> <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">users</span>.<span class="sql-ident">find</span>({<span class="sql-string">'name'</span><span class="sql-operator">:</span><span class="sql-string">'王五'</span>})
+    <span class="sql-keyword">if</span> (<span class="sql-operator">!</span><span class="sql-ident">mapExists</span>) {
+        <span class="sql-keyword">const</span> <span class="sql-ident">newTxT</span> <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">users</span>.<span class="sql-ident">insertOne</span>({<span class="sql-ident">_id</span><span class="sql-operator">:</span><span class="sql-string">'wangwu'</span>,<span class="sql-string">'name'</span><span class="sql-operator">:</span><span class="sql-string">'王五'</span>},{<span class="sql-ident">forceServerObjectId</span><span class="sql-operator">:</span><span class="sql-keyword">false</span>})
+        <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">newTxT</span>)
+    }
+    <span class="sql-comment">// 插入多条数据 方法：insertMany()——第一个参数是数组，数组内是对应集合信息。第二个参数类似设置——可写可不写</span>
+    <span class="sql-keyword">const</span> <span class="sql-ident">TxtContents</span> <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">users</span>.<span class="sql-ident">insertMany</span>([
+        {<span class="sql-string">'name'</span><span class="sql-operator">:</span><span class="sql-string">'老六'</span>,<span class="sql-string">'年龄'</span><span class="sql-operator">:</span><span class="sql-number">18</span>,<span class="sql-string">'地址'</span><span class="sql-operator">:</span><span class="sql-string">'江西省吉安市'</span>},
+        {<span class="sql-string">'name'</span><span class="sql-operator">:</span><span class="sql-string">'老七'</span>,<span class="sql-string">'年龄'</span><span class="sql-operator">:</span><span class="sql-number">25</span>,<span class="sql-string">'地址'</span><span class="sql-operator">:</span><span class="sql-string">'江西省吉安市'</span>},
+        {<span class="sql-string">'name'</span><span class="sql-operator">:</span><span class="sql-string">'老八'</span>,<span class="sql-string">'年龄'</span><span class="sql-operator">:</span><span class="sql-number">13</span>,<span class="sql-string">'地址'</span><span class="sql-operator">:</span><span class="sql-string">'江西省吉安市'</span>},
+
+    ])
+    <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">TxtContents</span>)
+
+    <span class="sql-comment">// 更新数据：同样updateOne() 和 updateMany()——同样效果，修改单条/多条，并且注意：第一个条件就是筛选-必须指定</span>
+    <span class="sql-keyword">const</span> <span class="sql-ident">refer</span> <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">users</span>.<span class="sql-ident">updateOne</span>({<span class="sql-string">'name'</span><span class="sql-operator">:</span><span class="sql-string">'张三'</span>},{<span class="sql-ident">$set</span><span class="sql-operator">:</span>{<span class="sql-string">'年龄'</span><span class="sql-operator">:</span><span class="sql-number">66</span>,<span class="sql-string">'地址'</span><span class="sql-operator">:</span><span class="sql-string">'江西省宜春市'</span>}})
+    <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">refer</span>)
+
+    <span class="sql-keyword">const</span> <span class="sql-ident">refers</span> <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">users</span>.<span class="sql-ident">updateMany</span>(
+        {
+            <span class="sql-ident">$or</span><span class="sql-operator">:</span>[
+                {<span class="sql-string">'name'</span><span class="sql-operator">:</span><span class="sql-string">'王五'</span>},
+                {<span class="sql-string">'name'</span><span class="sql-operator">:</span><span class="sql-string">'老八'</span>}
+            ]
+        },
+        {<span class="sql-ident">$set</span><span class="sql-operator">:</span>{<span class="sql-string">'地址'</span><span class="sql-operator">:</span><span class="sql-string">'江西省上饶市'</span>}}
+    )
+    <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">refers</span>)
+    <span class="sql-comment">// 删除集合 方法：drop()删除集合——&gt;前提是必须制定要删除的集合。users——上面指定：user集合</span>
+    <span class="sql-comment">// await users.drop()</span>
+} <span class="sql-keyword">catch</span>(<span class="sql-ident">error</span>){
+    <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">error</span>.<span class="sql-ident">message</span>)
+} <span class="sql-keyword">finally</span>{
+    <span class="sql-comment">// 关闭连接对象(连接池)</span>
+    <span class="sql-keyword">await</span> <span class="sql-ident">client</span>.<span class="sql-ident">close</span>()
+}</code></pre></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：课堂/第十三节课——mongodb/chapter7/自己写的/DUDa_Manage/使用mongodb连接数据库.mjs</span></footer>
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], processEscapes: true }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'math', 'annotation', 'annotation-xml', 'mjx-container'] }, chtml: { scale: 1.0 } };</script>
+<script src="../../../../共享配置/vendor/mathjax/es5/tex-chtml-full.js?v=1797312184393"></script>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1797312184393"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1797312184393"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>

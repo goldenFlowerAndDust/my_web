@@ -1,0 +1,204 @@
+<!-- source: 课堂/第十三节课——mongodb/chapter7/DuDaInfo.sql -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>DuDaInfo · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1797312184393">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1797312184393">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" href="../../../index.html?v=e26ac05312">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">第十三节课——mongodb</span>
+      <h1>DuDaInfo</h1>
+      <div class="doc-meta">数据来源：课堂/第十三节课——mongodb/chapter7/DuDaInfo.sql · 创建 2026-12-15 · 更新于 2026-12-15 07:30</div>
+    </header>
+    <article class="doc"><pre class="node-sql"><code><span class="sql-comment">/* 创建数据库  */</span>
+<span class="sql-keyword">CREATE</span> <span class="sql-keyword">DATABASE</span> <span class="sql-keyword">if</span> <span class="sql-keyword">not</span> <span class="sql-keyword">exists</span> <span class="sql-ident">DuDaInfo</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-ident">CHARACTER</span> <span class="sql-keyword">SET</span> <span class="sql-ident">utf8</span>;
+
+<span class="sql-comment">/* 指定默认数据库  */</span>
+<span class="sql-keyword">USE</span> <span class="sql-ident">DuDaInfo</span>;
+
+
+
+<span class="sql-keyword">SET</span> <span class="sql-ident">FOREIGN_KEY_CHECKS</span><span class="sql-operator">=</span><span class="sql-number">0</span>;
+
+<span class="sql-comment">-- ----------------------------</span>
+<span class="sql-comment">-- Table structure for admin</span>
+<span class="sql-comment">-- ----------------------------</span>
+<span class="sql-keyword">DROP</span> <span class="sql-keyword">TABLE</span> <span class="sql-keyword">IF</span> <span class="sql-keyword">EXISTS</span> <span class="sql-string">`admin`</span>;
+<span class="sql-keyword">CREATE</span> <span class="sql-keyword">TABLE</span> <span class="sql-string">`admin`</span> (
+  <span class="sql-string">`user_id`</span> <span class="sql-ident">smallint</span>(<span class="sql-number">5</span>) <span class="sql-ident">unsigned</span> <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">AUTO_INCREMENT</span>,
+  <span class="sql-string">`user_name`</span> <span class="sql-ident">varchar</span>(<span class="sql-number">60</span>) <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-string">''</span>,
+  <span class="sql-string">`email`</span> <span class="sql-ident">varchar</span>(<span class="sql-number">60</span>) <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-string">''</span>,
+  <span class="sql-string">`password`</span> <span class="sql-ident">varchar</span>(<span class="sql-number">32</span>) <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-string">''</span>,
+  <span class="sql-string">`action_list`</span> <span class="sql-ident">text</span> <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span>,
+  <span class="sql-string">`add_time`</span> <span class="sql-ident">int</span>(<span class="sql-number">11</span>) <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-number">0</span>,
+  <span class="sql-string">`last_login`</span> <span class="sql-ident">int</span>(<span class="sql-number">11</span>) <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-number">0</span>,
+  <span class="sql-string">`last_ip`</span> <span class="sql-ident">varchar</span>(<span class="sql-number">15</span>) <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-string">''</span>,
+  <span class="sql-keyword">PRIMARY</span> <span class="sql-keyword">KEY</span> (<span class="sql-string">`user_id`</span>)
+) <span class="sql-ident">ENGINE</span><span class="sql-operator">=</span><span class="sql-ident">MyISAM</span> <span class="sql-keyword">AUTO_INCREMENT</span><span class="sql-operator">=</span><span class="sql-number">2</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-ident">CHARSET</span><span class="sql-operator">=</span><span class="sql-ident">utf8</span>;
+
+<span class="sql-comment">-- ----------------------------</span>
+<span class="sql-comment">-- Records of admin</span>
+<span class="sql-comment">-- ----------------------------</span>
+<span class="sql-keyword">INSERT</span> <span class="sql-keyword">INTO</span> <span class="sql-string">`admin`</span> <span class="sql-keyword">VALUES</span> (<span class="sql-string">'1'</span>, <span class="sql-string">'admin'</span>, <span class="sql-string">''</span>, <span class="sql-string">'e10adc3949ba59abbe56e057f20f883e'</span>, <span class="sql-string">'ALL'</span>, <span class="sql-string">'1525579374'</span>, <span class="sql-string">'1525579396'</span>, <span class="sql-string">'127.0.0.1'</span>);
+
+<span class="sql-comment">-- ----------------------------</span>
+<span class="sql-comment">-- Table structure for config</span>
+<span class="sql-comment">-- ----------------------------</span>
+<span class="sql-keyword">DROP</span> <span class="sql-keyword">TABLE</span> <span class="sql-keyword">IF</span> <span class="sql-keyword">EXISTS</span> <span class="sql-string">`config`</span>;
+<span class="sql-keyword">CREATE</span> <span class="sql-keyword">TABLE</span> <span class="sql-string">`config`</span> (
+  <span class="sql-string">`name`</span> <span class="sql-ident">varchar</span>(<span class="sql-number">80</span>) <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span>,
+  <span class="sql-string">`value`</span> <span class="sql-ident">text</span> <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span>,
+  <span class="sql-string">`type`</span> <span class="sql-ident">varchar</span>(<span class="sql-number">10</span>) <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-string">''</span>,
+  <span class="sql-string">`sort`</span> <span class="sql-ident">tinyint</span>(<span class="sql-number">3</span>) <span class="sql-ident">unsigned</span> <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-number">1</span>
+) <span class="sql-ident">ENGINE</span><span class="sql-operator">=</span><span class="sql-ident">MyISAM</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-ident">CHARSET</span><span class="sql-operator">=</span><span class="sql-ident">utf8</span>;
+
+
+<span class="sql-comment">-- ----------------------------</span>
+<span class="sql-comment">-- Table structure for news</span>
+<span class="sql-comment">-- ----------------------------</span>
+<span class="sql-keyword">DROP</span> <span class="sql-keyword">TABLE</span> <span class="sql-keyword">IF</span> <span class="sql-keyword">EXISTS</span> <span class="sql-string">`news`</span>;
+<span class="sql-keyword">CREATE</span> <span class="sql-keyword">TABLE</span> <span class="sql-string">`news`</span> (
+  <span class="sql-string">`id`</span> <span class="sql-ident">mediumint</span>(<span class="sql-number">8</span>) <span class="sql-ident">unsigned</span> <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">AUTO_INCREMENT</span>,
+  <span class="sql-string">`cat_id`</span> <span class="sql-ident">smallint</span>(<span class="sql-number">5</span>) <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-number">0</span>,
+  <span class="sql-string">`title`</span> <span class="sql-ident">varchar</span>(<span class="sql-number">150</span>) <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-string">''</span>,
+  <span class="sql-string">`content`</span> <span class="sql-ident">longtext</span> <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span>,
+  <span class="sql-string">`image`</span> <span class="sql-ident">varchar</span>(<span class="sql-number">255</span>) <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-string">''</span>,
+  <span class="sql-string">`click`</span> <span class="sql-ident">smallint</span>(<span class="sql-number">6</span>) <span class="sql-ident">unsigned</span> <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-number">0</span>,
+  <span class="sql-string">`keywords`</span> <span class="sql-ident">varchar</span>(<span class="sql-number">50</span>) <span class="sql-keyword">DEFAULT</span> <span class="sql-keyword">NULL</span>,
+  <span class="sql-string">`add_time`</span> <span class="sql-ident">varchar</span>(<span class="sql-number">50</span>) <span class="sql-keyword">DEFAULT</span> <span class="sql-keyword">NULL</span>,
+  <span class="sql-string">`sort`</span> <span class="sql-ident">tinyint</span>(<span class="sql-number">1</span>) <span class="sql-ident">unsigned</span> <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-number">0</span>,
+  <span class="sql-keyword">PRIMARY</span> <span class="sql-keyword">KEY</span> (<span class="sql-string">`id`</span>)
+) <span class="sql-ident">ENGINE</span><span class="sql-operator">=</span><span class="sql-ident">MyISAM</span> <span class="sql-keyword">AUTO_INCREMENT</span><span class="sql-operator">=</span><span class="sql-number">11</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-ident">CHARSET</span><span class="sql-operator">=</span><span class="sql-ident">utf8</span>;
+
+<span class="sql-comment">-- ----------------------------</span>
+<span class="sql-comment">-- Records of news</span>
+<span class="sql-comment">-- ----------------------------</span>
+<span class="sql-keyword">INSERT</span> <span class="sql-keyword">INTO</span> <span class="sql-string">`news`</span> <span class="sql-keyword">VALUES</span> (<span class="sql-string">'1'</span>, <span class="sql-string">'2'</span>, <span class="sql-string">'党支部成员补种景观树'</span>, <span class="sql-string">'党支部成员补种景观树党支部成员补种景观树&lt;br /&gt;\r\n&lt;br /&gt;'</span>, <span class="sql-string">''</span>, <span class="sql-string">'10'</span>, <span class="sql-string">'党支部活动'</span>, <span class="sql-string">'2022-12-10'</span>, <span class="sql-string">'0'</span>);
+<span class="sql-keyword">INSERT</span> <span class="sql-keyword">INTO</span> <span class="sql-string">`news`</span> <span class="sql-keyword">VALUES</span> (<span class="sql-string">'2'</span>, <span class="sql-string">'1'</span>, <span class="sql-string">'热烈祝贺我公司顺利通过省高新技术企业认定'</span>, <span class="sql-string">'热烈祝贺我公司顺利通过省高新技术企业认定热烈祝贺我公司顺利通过省高新技术企业认定&lt;br /&gt;\r\n&lt;br /&gt;\r\n'</span>, <span class="sql-string">''</span>, <span class="sql-string">'9'</span>, <span class="sql-string">'企业标准认证'</span>, <span class="sql-string">'2022-12-21'</span>, <span class="sql-string">'0'</span>);
+<span class="sql-keyword">INSERT</span> <span class="sql-keyword">INTO</span> <span class="sql-string">`news`</span> <span class="sql-keyword">VALUES</span> (<span class="sql-string">'3'</span>, <span class="sql-string">'2'</span>, <span class="sql-string">'公司组织员工积极参与运动会'</span>, <span class="sql-string">'公司组织员工积极参与运动会公司组织员工积极参与运动会'</span>, <span class="sql-string">''</span>, <span class="sql-string">'8'</span>, <span class="sql-string">'公司运动会'</span>, <span class="sql-string">'2022-12-31'</span>, <span class="sql-string">'0'</span>);
+<span class="sql-keyword">INSERT</span> <span class="sql-keyword">INTO</span> <span class="sql-string">`news`</span> <span class="sql-keyword">VALUES</span> (<span class="sql-string">'4'</span>, <span class="sql-string">'1'</span>, <span class="sql-string">'匠心专注，严格抽检中获五星好评'</span>, <span class="sql-string">'匠心专注，严格抽检中获五星好评匠心专注，严格抽检中获五星好评&lt;br /&gt;'</span>, <span class="sql-string">''</span>, <span class="sql-string">'7'</span>, <span class="sql-string">'抽检合格'</span>, <span class="sql-string">'2023-01-22'</span>, <span class="sql-string">'0'</span>);
+<span class="sql-keyword">INSERT</span> <span class="sql-keyword">INTO</span> <span class="sql-string">`news`</span> <span class="sql-keyword">VALUES</span> (<span class="sql-string">'5'</span>, <span class="sql-string">'1'</span>, <span class="sql-string">'企业质量诚信经营承诺书'</span>, <span class="sql-string">'企业质量诚信经营承诺书企业质量诚信经营承诺书&lt;br /&gt;'</span>, <span class="sql-string">''</span>, <span class="sql-string">'11'</span>, <span class="sql-string">'承诺书'</span>, <span class="sql-string">'2023-02-01'</span>, <span class="sql-string">'0'</span>);
+
+<span class="sql-comment">-- ----------------------------</span>
+<span class="sql-comment">-- Table structure for news_category</span>
+<span class="sql-comment">-- ----------------------------</span>
+<span class="sql-keyword">DROP</span> <span class="sql-keyword">TABLE</span> <span class="sql-keyword">IF</span> <span class="sql-keyword">EXISTS</span> <span class="sql-string">`news_category`</span>;
+<span class="sql-keyword">CREATE</span> <span class="sql-keyword">TABLE</span> <span class="sql-string">`news_category`</span> (
+  <span class="sql-string">`cat_id`</span> <span class="sql-ident">smallint</span>(<span class="sql-number">5</span>) <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">AUTO_INCREMENT</span>,
+  <span class="sql-string">`unique_id`</span> <span class="sql-ident">varchar</span>(<span class="sql-number">30</span>) <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-string">''</span>,
+  <span class="sql-string">`cat_name`</span> <span class="sql-ident">varchar</span>(<span class="sql-number">255</span>) <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-string">''</span>,
+  <span class="sql-string">`keywords`</span> <span class="sql-ident">varchar</span>(<span class="sql-number">255</span>) <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-string">''</span>,
+  <span class="sql-string">`description`</span> <span class="sql-ident">varchar</span>(<span class="sql-number">255</span>) <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-string">''</span>,
+  <span class="sql-string">`parent_id`</span> <span class="sql-ident">smallint</span>(<span class="sql-number">5</span>) <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-number">0</span>,
+  <span class="sql-string">`sort`</span> <span class="sql-ident">tinyint</span>(<span class="sql-number">1</span>) <span class="sql-ident">unsigned</span> <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-number">50</span>,
+  <span class="sql-keyword">PRIMARY</span> <span class="sql-keyword">KEY</span> (<span class="sql-string">`cat_id`</span>)
+) <span class="sql-ident">ENGINE</span><span class="sql-operator">=</span><span class="sql-ident">MyISAM</span> <span class="sql-keyword">AUTO_INCREMENT</span><span class="sql-operator">=</span><span class="sql-number">3</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-ident">CHARSET</span><span class="sql-operator">=</span><span class="sql-ident">utf8</span>;
+
+<span class="sql-comment">-- ----------------------------</span>
+<span class="sql-comment">-- Records of news_category</span>
+<span class="sql-comment">-- ----------------------------</span>
+<span class="sql-keyword">INSERT</span> <span class="sql-keyword">INTO</span> <span class="sql-string">`news_category`</span> <span class="sql-keyword">VALUES</span> (<span class="sql-string">'1'</span>, <span class="sql-string">'company'</span>, <span class="sql-string">'行业新闻'</span>, <span class="sql-string">'行业新闻'</span>, <span class="sql-string">'行业最新新闻在此发布'</span>, <span class="sql-string">'0'</span>, <span class="sql-string">'10'</span>);
+<span class="sql-keyword">INSERT</span> <span class="sql-keyword">INTO</span> <span class="sql-string">`news_category`</span> <span class="sql-keyword">VALUES</span> (<span class="sql-string">'2'</span>, <span class="sql-string">'industry'</span>, <span class="sql-string">'公司活动'</span>, <span class="sql-string">'公司活动'</span>, <span class="sql-string">'公司举办的各类活动'</span>, <span class="sql-string">'0'</span>, <span class="sql-string">'20'</span>);
+
+<span class="sql-comment">-- ----------------------------</span>
+<span class="sql-comment">-- Table structure for page</span>
+<span class="sql-comment">-- ----------------------------</span>
+<span class="sql-keyword">DROP</span> <span class="sql-keyword">TABLE</span> <span class="sql-keyword">IF</span> <span class="sql-keyword">EXISTS</span> <span class="sql-string">`page`</span>;
+<span class="sql-keyword">CREATE</span> <span class="sql-keyword">TABLE</span> <span class="sql-string">`page`</span> (
+  <span class="sql-string">`id`</span> <span class="sql-ident">mediumint</span>(<span class="sql-number">8</span>) <span class="sql-ident">unsigned</span> <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">AUTO_INCREMENT</span>,
+  <span class="sql-string">`page_name`</span> <span class="sql-ident">varchar</span>(<span class="sql-number">150</span>) <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-string">''</span>,
+  <span class="sql-string">`parent_id`</span> <span class="sql-ident">smallint</span>(<span class="sql-number">5</span>) <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-number">0</span>,
+  <span class="sql-string">`content`</span> <span class="sql-ident">longtext</span> <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span>,
+  <span class="sql-string">`keywords`</span> <span class="sql-ident">varchar</span>(<span class="sql-number">255</span>) <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-string">''</span>,
+  <span class="sql-string">`description`</span> <span class="sql-ident">varchar</span>(<span class="sql-number">255</span>) <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-string">''</span>,
+  <span class="sql-keyword">PRIMARY</span> <span class="sql-keyword">KEY</span> (<span class="sql-string">`id`</span>)
+) <span class="sql-ident">ENGINE</span><span class="sql-operator">=</span><span class="sql-ident">MyISAM</span> <span class="sql-keyword">AUTO_INCREMENT</span><span class="sql-operator">=</span><span class="sql-number">7</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-ident">CHARSET</span><span class="sql-operator">=</span><span class="sql-ident">utf8</span>;
+
+<span class="sql-comment">-- ----------------------------</span>
+<span class="sql-comment">-- Records of page</span>
+<span class="sql-comment">-- ----------------------------</span>
+<span class="sql-keyword">INSERT</span> <span class="sql-keyword">INTO</span> <span class="sql-string">`page`</span> <span class="sql-keyword">VALUES</span> (<span class="sql-string">'1'</span>, <span class="sql-string">'公司简介'</span>, <span class="sql-string">'0'</span>, <span class="sql-string">'&lt;img src=\&quot;/images/gsjj.jpg\&quot; &gt;&lt;p&gt;都达科技股份有限公司于2010年成立于常州，距上海2小时车程，是一个技术专业化、管理科学化、人员年轻化的现代化民营企业。品质、安全、创新是我们永远追求的目标。我们秉承客户的满意就是企业发展的追求，坚持世界的也是中国的，用最安全、最优质的理念服务于我们的客户。我们坚信没有落后的产业，只有落后的产品，我们始终以创造、创新为发展方向，不断推出适合消费者的新产品！&lt;/p&gt;\r\n\r\n					&lt;img src=\&quot;/images/ggjj2.jpg\&quot; &gt;&lt;p&gt;我司厂房占地面积2万多平方米，拥有全自动化生产线和无尘车间，拥有6条生产线及全套的生产检测设备。现有员工90名，其中技术人员10名，另外聘用研究员、高级工程师2名，作为公司的长期技术顾问。以成为客户满意的汽车零部件制造商为目标。所有的零件都是全新制造的。全新的高品质的控制阀能满足几乎所有的汽车空调压缩机的需求。都达通过并严格按照&lt;strong&gt;ISO9001：2011，IATF16949TUV&lt;/strong&gt;\r\n						质量体系标准控制质量，拥有17种专利。保质保量和客户满意度为我们赢得了声誉和品牌价值。自动化的生产和检测设备确保所有产品出厂前都要经过严格的检测。成熟的产品研发团队和专业的实验室能确保研发的新产品满足客户的全部要求。都达自主研发的控制阀已经&lt;em&gt;获得国家17项实用新型专利&lt;/em&gt;&lt;/p&gt;\r\n\r\n					&lt;p&gt;稳定的质量，有竞争力的成本，齐全的产品，快速的运输，所有这些都为客户满意度和业务增长提供支持。我们真诚的邀请您随时访问我们的网站和工厂。&lt;/p&gt;'</span>, <span class="sql-string">'公司简介'</span>, <span class="sql-string">'企业简介'</span>);
+<span class="sql-keyword">INSERT</span> <span class="sql-keyword">INTO</span> <span class="sql-string">`page`</span> <span class="sql-keyword">VALUES</span> (<span class="sql-string">'2'</span>, <span class="sql-string">'联系我们'</span>, <span class="sql-string">'0'</span>, <span class="sql-string">'通信地址：&lt;br /&gt;\r\n江苏省常州市武进区，邮编：213164&lt;br /&gt;\r\n&lt;br /&gt;\r\n\r\n客服邮箱：&lt;br /&gt;\r\n&lt;span&gt;DuDa@email.com&lt;/span&gt;&lt;br /&gt;\r\n&lt;br /&gt;\r\n\r\n客服电话：&lt;br /&gt;\r\n&lt;span&gt;DuDa&lt;/span&gt;咨询电话为 0519-8633XXXX。&lt;br /&gt;\r\n客服电话工作时间：周一至周日 8:00-20:00。&lt;br /&gt;\r\n节假日不休息，随时为您服务。&lt;br /&gt;\r\n&lt;br /&gt;'</span>, <span class="sql-string">'联系我们'</span>, <span class="sql-string">'联系我们'</span>);
+<span class="sql-keyword">INSERT</span> <span class="sql-keyword">INTO</span> <span class="sql-string">`page`</span> <span class="sql-keyword">VALUES</span> (<span class="sql-string">'3'</span>, <span class="sql-string">'人才招聘'</span>, <span class="sql-string">'0'</span>, <span class="sql-string">'&lt;p&gt;任职要求:&lt;/p&gt;\r\n&lt;p&gt;1．年龄25-35岁，本科及以上学历，机械设计或机电一体化专业；&lt;/p&gt;\r\n&lt;p&gt;2．具有根据项目要求独立研发设计的能力；&lt;/p&gt;\r\n&lt;p&gt;3．具有良好的沟通表达能力，团队协作能力与主动精神；&lt;/p&gt;\r\n&lt;p&gt;4．工作积极，做事细心有条理，态度端正，团结同事。&lt;/p&gt;'</span>, <span class="sql-string">'人才招聘'</span>, <span class="sql-string">'人才招聘'</span>);
+
+<span class="sql-comment">-- ----------------------------</span>
+<span class="sql-comment">-- Table structure for product</span>
+<span class="sql-comment">-- ----------------------------</span>
+<span class="sql-keyword">DROP</span> <span class="sql-keyword">TABLE</span> <span class="sql-keyword">IF</span> <span class="sql-keyword">EXISTS</span> <span class="sql-string">`product`</span>;
+<span class="sql-keyword">CREATE</span> <span class="sql-keyword">TABLE</span> <span class="sql-string">`product`</span> (
+  <span class="sql-string">`id`</span> <span class="sql-ident">mediumint</span>(<span class="sql-number">8</span>) <span class="sql-ident">unsigned</span> <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">AUTO_INCREMENT</span>,
+  <span class="sql-string">`name`</span> <span class="sql-ident">varchar</span>(<span class="sql-number">150</span>) <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-string">''</span>,
+  <span class="sql-string">`cat_id`</span> <span class="sql-ident">smallint</span>(<span class="sql-number">5</span>) <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-number">0</span>,
+  <span class="sql-string">`size`</span> <span class="sql-ident">varchar</span>(<span class="sql-number">20</span>) <span class="sql-keyword">DEFAULT</span> <span class="sql-keyword">NULL</span>,
+  <span class="sql-string">`price`</span> <span class="sql-ident">decimal</span>(<span class="sql-number">10</span>,<span class="sql-number">2</span>) <span class="sql-ident">unsigned</span> <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-number">0.00</span>,
+  <span class="sql-string">`image`</span> <span class="sql-ident">varchar</span>(<span class="sql-number">100</span>) <span class="sql-keyword">DEFAULT</span> <span class="sql-keyword">NULL</span>,
+  <span class="sql-string">`content`</span> <span class="sql-ident">longtext</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-keyword">NULL</span>,
+  <span class="sql-string">`keywords`</span> <span class="sql-ident">varchar</span>(<span class="sql-number">255</span>) <span class="sql-keyword">DEFAULT</span> <span class="sql-string">''</span>,
+  <span class="sql-string">`add_time`</span> <span class="sql-function">date</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-keyword">NULL</span>,
+  <span class="sql-string">`sort`</span> <span class="sql-ident">tinyint</span>(<span class="sql-number">1</span>) <span class="sql-ident">unsigned</span> <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-number">0</span>,
+  <span class="sql-keyword">PRIMARY</span> <span class="sql-keyword">KEY</span> (<span class="sql-string">`id`</span>)
+) <span class="sql-ident">ENGINE</span><span class="sql-operator">=</span><span class="sql-ident">MyISAM</span> <span class="sql-keyword">AUTO_INCREMENT</span><span class="sql-operator">=</span><span class="sql-number">37</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-ident">CHARSET</span><span class="sql-operator">=</span><span class="sql-ident">utf8</span>;
+
+<span class="sql-comment">-- ----------------------------</span>
+<span class="sql-comment">-- Records of product</span>
+<span class="sql-comment">-- ----------------------------</span>
+<span class="sql-keyword">INSERT</span> <span class="sql-keyword">INTO</span> <span class="sql-string">`product`</span> <span class="sql-keyword">VALUES</span> (<span class="sql-string">'1'</span>, <span class="sql-string">'PC008-1 BENZ.with diodeXXX'</span>, <span class="sql-string">'1'</span>, <span class="sql-string">'93mm'</span>, <span class="sql-string">'1999.00'</span>, <span class="sql-string">'images/pro-1.jpg'</span>, <span class="sql-string">'PC008-1 BENZ.with diodeXXX'</span>, <span class="sql-string">'PC008-1 BENZ.with diode'</span>, <span class="sql-string">'2022-10-11'</span>, <span class="sql-string">'10'</span>);
+<span class="sql-keyword">INSERT</span> <span class="sql-keyword">INTO</span> <span class="sql-string">`product`</span> <span class="sql-keyword">VALUES</span> (<span class="sql-string">'2'</span>, <span class="sql-string">'PC008-3A'</span>, <span class="sql-string">'1'</span>, <span class="sql-string">'101mm'</span>, <span class="sql-string">'599.00'</span>, <span class="sql-string">'images/pro-2.jpg'</span>, <span class="sql-string">'PC008-3A'</span>, <span class="sql-string">'PC008-3A'</span>, <span class="sql-string">'2022-10-15'</span>, <span class="sql-string">'10'</span>);
+<span class="sql-keyword">INSERT</span> <span class="sql-keyword">INTO</span> <span class="sql-string">`product`</span> <span class="sql-keyword">VALUES</span> (<span class="sql-string">'3'</span>, <span class="sql-string">'PC009-6 with diode'</span>, <span class="sql-string">'2'</span>, <span class="sql-string">'94mm'</span>, <span class="sql-string">'1399.00'</span>, <span class="sql-string">'images/pro-3.jpg'</span>, <span class="sql-string">'PC009-6 with diode'</span>, <span class="sql-string">'PC009-6 with diode'</span>, <span class="sql-string">'2022-11-15'</span>, <span class="sql-string">'10'</span>);
+<span class="sql-keyword">INSERT</span> <span class="sql-keyword">INTO</span> <span class="sql-string">`product`</span> <span class="sql-keyword">VALUES</span> (<span class="sql-string">'4'</span>, <span class="sql-string">'PC009-3ZZ'</span>, <span class="sql-string">'2'</span>, <span class="sql-string">'101mm'</span>, <span class="sql-string">'999.00'</span>, <span class="sql-string">'images/pro-4.jpg'</span>, <span class="sql-string">'PC009-3ZZ'</span>, <span class="sql-string">'PC009-3ZZ'</span>, <span class="sql-string">'2022-12-31'</span>, <span class="sql-string">'10'</span>);
+<span class="sql-keyword">INSERT</span> <span class="sql-keyword">INTO</span> <span class="sql-string">`product`</span> <span class="sql-keyword">VALUES</span> (<span class="sql-string">'5'</span>, <span class="sql-string">'HUAWEI Mate 50'</span>, <span class="sql-string">'3'</span>, <span class="sql-string">'256G'</span>, <span class="sql-string">'5699.00'</span>, <span class="sql-string">'images/pro-5.png'</span>, <span class="sql-string">'首款搭载超光变XMAGE影像的华为手机,开启移动影像新体验,根据场景智能选择..'</span>, <span class="sql-string">'HUAWEI Mate 50'</span>, <span class="sql-string">'2023-01-01'</span>, <span class="sql-string">'10'</span>);
+<span class="sql-keyword">INSERT</span> <span class="sql-keyword">INTO</span> <span class="sql-string">`product`</span> <span class="sql-keyword">VALUES</span> (<span class="sql-string">'6'</span>, <span class="sql-string">'HUAWEI Mate Xs 2'</span>, <span class="sql-string">'3'</span>, <span class="sql-string">'512G'</span>, <span class="sql-string">'11999.00'</span>, <span class="sql-string">'images/pro-6.png'</span>, <span class="sql-string">'典藏版 北斗卫星消息 鸿蒙手机'</span>, <span class="sql-string">'HUAWEI Mate Xs 2'</span>, <span class="sql-string">'2023-01-15'</span>, <span class="sql-string">'0'</span>);
+<span class="sql-keyword">INSERT</span> <span class="sql-keyword">INTO</span> <span class="sql-string">`product`</span> <span class="sql-keyword">VALUES</span> (<span class="sql-string">'7'</span>, <span class="sql-string">'HUAWEI MateBook'</span>, <span class="sql-string">'3'</span>, <span class="sql-string">'16G'</span>, <span class="sql-string">'9999.00'</span>, <span class="sql-string">'images/pro-7.png'</span>, <span class="sql-string">'英特尔Evo 12代酷睿 i7 16GB 1TB 14.2英寸3.1K原色全面屏 深空灰'</span>, <span class="sql-string">'HUAWEI MateBook X Pro 2022'</span>, <span class="sql-string">'2023-02-01'</span>, <span class="sql-string">'0'</span>);
+<span class="sql-keyword">INSERT</span> <span class="sql-keyword">INTO</span> <span class="sql-string">`product`</span> <span class="sql-keyword">VALUES</span> (<span class="sql-string">'8'</span>, <span class="sql-string">'零温感智能记忆棉枕头'</span>, <span class="sql-string">'4'</span>, <span class="sql-string">'HUAWEI HiLink'</span>, <span class="sql-string">'339.00'</span>, <span class="sql-string">'images/pro-8.png'</span>, <span class="sql-string">'智能监测睡眠分析，慢回弹记忆棉，面料亲肤透气，手机APP控制，贴合人体颈部。'</span>, <span class="sql-string">'家居零温感智能记忆棉枕头RH-Z01'</span>, <span class="sql-string">'2023-02-15'</span>, <span class="sql-string">'0'</span>);
+<span class="sql-keyword">INSERT</span> <span class="sql-keyword">INTO</span> <span class="sql-string">`product`</span> <span class="sql-keyword">VALUES</span> (<span class="sql-string">'31'</span>, <span class="sql-string">'温湿度传感器'</span>, <span class="sql-string">'4'</span>, <span class="sql-keyword">null</span>, <span class="sql-string">'88.00'</span>, <span class="sql-string">'images/pro-9.png'</span>, <span class="sql-string">'汽车配件最新版PC999-888ZZZ'</span>, <span class="sql-string">'PC999-888ZZZ'</span>, <span class="sql-string">'2023-03-21'</span>, <span class="sql-string">'0'</span>);
+
+<span class="sql-comment">-- ----------------------------</span>
+<span class="sql-comment">-- Table structure for product_category</span>
+<span class="sql-comment">-- ----------------------------</span>
+<span class="sql-keyword">DROP</span> <span class="sql-keyword">TABLE</span> <span class="sql-keyword">IF</span> <span class="sql-keyword">EXISTS</span> <span class="sql-string">`product_category`</span>;
+<span class="sql-keyword">CREATE</span> <span class="sql-keyword">TABLE</span> <span class="sql-string">`product_category`</span> (
+  <span class="sql-string">`cat_id`</span> <span class="sql-ident">smallint</span>(<span class="sql-number">5</span>) <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">AUTO_INCREMENT</span>,
+  <span class="sql-string">`cat_name`</span> <span class="sql-ident">varchar</span>(<span class="sql-number">255</span>) <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-string">''</span>,
+  <span class="sql-string">`keywords`</span> <span class="sql-ident">varchar</span>(<span class="sql-number">255</span>) <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-string">''</span>,
+  <span class="sql-string">`parent_id`</span> <span class="sql-ident">smallint</span>(<span class="sql-number">5</span>) <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-number">0</span>,
+  <span class="sql-string">`sort`</span> <span class="sql-ident">tinyint</span>(<span class="sql-number">1</span>) <span class="sql-ident">unsigned</span> <span class="sql-keyword">NOT</span> <span class="sql-keyword">NULL</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-number">50</span>,
+  <span class="sql-keyword">PRIMARY</span> <span class="sql-keyword">KEY</span> (<span class="sql-string">`cat_id`</span>)
+) <span class="sql-ident">ENGINE</span><span class="sql-operator">=</span><span class="sql-ident">MyISAM</span> <span class="sql-keyword">AUTO_INCREMENT</span><span class="sql-operator">=</span><span class="sql-number">6</span> <span class="sql-keyword">DEFAULT</span> <span class="sql-ident">CHARSET</span><span class="sql-operator">=</span><span class="sql-ident">utf8</span>;
+
+<span class="sql-comment">-- ----------------------------</span>
+<span class="sql-comment">-- Records of product_category</span>
+<span class="sql-comment">-- ----------------------------</span>
+<span class="sql-keyword">INSERT</span> <span class="sql-keyword">INTO</span> <span class="sql-string">`product_category`</span> <span class="sql-keyword">VALUES</span> (<span class="sql-string">'1'</span>, <span class="sql-string">'汽车配件'</span>, <span class="sql-string">'汽车配件'</span>, <span class="sql-string">'0'</span>, <span class="sql-string">'10'</span>);
+<span class="sql-keyword">INSERT</span> <span class="sql-keyword">INTO</span> <span class="sql-string">`product_category`</span> <span class="sql-keyword">VALUES</span> (<span class="sql-string">'2'</span>, <span class="sql-string">'轮船配件'</span>, <span class="sql-string">'轮船配件'</span>, <span class="sql-string">'0'</span>, <span class="sql-string">'20'</span>);
+<span class="sql-keyword">INSERT</span> <span class="sql-keyword">INTO</span> <span class="sql-string">`product_category`</span> <span class="sql-keyword">VALUES</span> (<span class="sql-string">'3'</span>, <span class="sql-string">'数码产品'</span>, <span class="sql-string">'数码产品'</span>, <span class="sql-string">'0'</span>, <span class="sql-string">'30'</span>);
+<span class="sql-keyword">INSERT</span> <span class="sql-keyword">INTO</span> <span class="sql-string">`product_category`</span> <span class="sql-keyword">VALUES</span> (<span class="sql-string">'4'</span>, <span class="sql-string">'家居用品'</span>, <span class="sql-string">'家居用品'</span>, <span class="sql-string">'0'</span>, <span class="sql-string">'40'</span>);
+</code></pre></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：课堂/第十三节课——mongodb/chapter7/DuDaInfo.sql</span></footer>
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], processEscapes: true }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'math', 'annotation', 'annotation-xml', 'mjx-container'] }, chtml: { scale: 1.0 } };</script>
+<script src="../../../../共享配置/vendor/mathjax/es5/tex-chtml-full.js?v=1797312184393"></script>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1797312184393"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1797312184393"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>

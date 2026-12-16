@@ -8,12 +8,12 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="theme-color" content="#425fe8">
 <title>学生管理系统 · 工程文档 · Node.js 笔记</title>
-<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1796816390341">
-<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1796816390341">
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1797312184393">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1797312184393">
 </head>
 <body class="reader-page">
 <header class="topbar">
-  <a class="topbar-back" href="../../../index.html?v=cb3af54615">← 目录</a>
+  <a class="topbar-back" href="../../../index.html?v=e26ac05312">← 目录</a>
   <span class="topbar-title">Node.js 笔记</span>
   <div class="topbar-actions">
     <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
@@ -156,7 +156,7 @@ editingId === 9     →  表单是“编辑”，按钮文字「保存修改」
 <h3 id="sec-27">8.2 CSS（★★）</h3>
 <table><thead><tr><th>知识点</th><th>掌握标准</th><th>本项目位置</th></tr></thead><tbody><tr><td>盒模型 + <code>box-sizing: border-box</code></td><td>知道宽高含不含 padding/border</td><td>style.css 第一行</td></tr><tr><td>Flex</td><td>能用 <code>display:flex</code> + <code>gap</code> 做一行工具栏</td><td><code>.toolbar</code></td></tr><tr><td>Grid</td><td>能用 <code>repeat(auto-fit, minmax(...))</code> 做自适应表单</td><td><code>.grid</code></td></tr><tr><td>选择器：元素/类/后代/伪类</td><td>能写出 <code>tbody tr:hover</code> 这种组合</td><td>表格悬停</td></tr><tr><td><code>:focus</code></td><td>输入框聚焦高亮</td><td>input:focus</td></tr><tr><td><code>button:disabled</code></td><td>请求期间按钮变灰</td><td>提交时禁用</td></tr><tr><td>居中：<code>max-width</code> + <code>margin: 0 auto</code></td><td>页面主体居中</td><td><code>.wrap</code></td></tr></tbody></table>
 <h3 id="sec-28">8.3 JavaScript 语言（★★★）</h3>
-<table><thead><tr><th>知识点</th><th>掌握标准</th><th>本项目位置</th></tr></thead><tbody><tr><td><code>const</code> / <code>let</code></td><td>知道什么时候用哪个，默认 const</td><td>全项目</td></tr><tr><td>模板字符串</td><td>能拼多行 HTML 并插值</td><td>renderRows</td></tr><tr><td>解构</td><td><code>const [rows] = ...</code>、<code>const { sno, name } = req.body</code></td><td>前后端都有</td></tr><tr><td>展开运算符</td><td><code>{ ...options, method }</code>、<code>[...params, size, offset]</code></td><td>api()、分页 SQL</td></tr><tr><td><code>??</code> 与 `\</td><td>\</td><td>` 的区别</td><td><code>??</code> 只兜 null/undefined；`\</td><td>\</td><td>` 连 0 和 '' 都兜</td><td><code>s.age ?? '-'</code></td></tr><tr><td>数组 <code>map</code></td><td>能把数组变成另一组东西（这里是 HTML 串）</td><td>renderRows</td></tr><tr><td>数组 <code>find</code></td><td>按条件找一条</td><td>startEdit</td></tr><tr><td><code>String.prototype.trim</code></td><td>去首尾空格</td><td>表单取值</td></tr><tr><td><code>URLSearchParams</code></td><td>拼查询串，省去手动 encode</td><td>load()</td></tr><tr><td><code>async</code> / <code>await</code></td><td>知道 await 只能在 async 函数里</td><td>全部接口调用</td></tr><tr><td><code>try / catch / finally</code></td><td><code>finally</code> 用来恢复按钮状态</td><td>表单提交</td></tr><tr><td><code>JSON.stringify</code> / <code>JSON.parse</code></td><td>知道什么时候要序列化</td><td>fetch body / res.json</td></tr><tr><td>事件对象 <code>e.target</code> / <code>e.preventDefault</code></td><td>能拿到触发元素并阻止默认行为</td><td>表单、表格按钮</td></tr></tbody></table>
+<table><thead><tr><th>知识点</th><th>掌握标准</th><th>本项目位置</th></tr></thead><tbody><tr><td><code>const</code> / <code>let</code></td><td>知道什么时候用哪个，默认 const</td><td>全项目</td></tr><tr><td>模板字符串</td><td>能拼多行 HTML 并插值</td><td>renderRows</td></tr><tr><td>解构</td><td><code>const [rows] = ...</code>、<code>const { sno, name } = req.body</code></td><td>前后端都有</td></tr><tr><td>展开运算符</td><td><code>{ ...options, method }</code>、<code>[...params, size, offset]</code></td><td>api()、分页 SQL</td></tr><tr><td><code>??</code> 与 <code>||</code> 的区别</td><td><code>??</code> 只兜 null/undefined；<code>||</code> 连 0 和 '' 都兜</td><td><code>s.age ?? '-'</code></td></tr><tr><td>数组 <code>map</code></td><td>能把数组变成另一组东西（这里是 HTML 串）</td><td>renderRows</td></tr><tr><td>数组 <code>find</code></td><td>按条件找一条</td><td>startEdit</td></tr><tr><td><code>String.prototype.trim</code></td><td>去首尾空格</td><td>表单取值</td></tr><tr><td><code>URLSearchParams</code></td><td>拼查询串，省去手动 encode</td><td>load()</td></tr><tr><td><code>async</code> / <code>await</code></td><td>知道 await 只能在 async 函数里</td><td>全部接口调用</td></tr><tr><td><code>try / catch / finally</code></td><td><code>finally</code> 用来恢复按钮状态</td><td>表单提交</td></tr><tr><td><code>JSON.stringify</code> / <code>JSON.parse</code></td><td>知道什么时候要序列化</td><td>fetch body / res.json</td></tr><tr><td>事件对象 <code>e.target</code> / <code>e.preventDefault</code></td><td>能拿到触发元素并阻止默认行为</td><td>表单、表格按钮</td></tr></tbody></table>
 <h3 id="sec-29">8.4 浏览器 API（★★★）</h3>
 <table><thead><tr><th>知识点</th><th>掌握标准</th><th>本项目位置</th></tr></thead><tbody><tr><td><code>document.getElementById</code></td><td>能取到元素</td><td>app.js 顶部</td></tr><tr><td><code>element.value</code></td><td>读输入框内容</td><td>表单取值</td></tr><tr><td><code>addEventListener</code></td><td>能绑 click / submit / keydown</td><td>全项目</td></tr><tr><td><code>event Delegation</code>（事件委托）</td><td>会绑父元素 + <code>closest()</code></td><td>表格操作按钮</td></tr><tr><td><code>fetch(url, options)</code></td><td>会发 GET / POST / PUT / DELETE</td><td>api()</td></tr><tr><td><code>response.ok</code> / <code>response.status</code></td><td>会判断失败</td><td>api()</td></tr><tr><td><code>response.json()</code></td><td>知道它返回 Promise，要 await</td><td>api()</td></tr><tr><td><code>confirm()</code></td><td>删除前二次确认</td><td>删除</td></tr><tr><td><code>scrollTo</code></td><td>编辑时回到表单</td><td>startEdit</td></tr></tbody></table>
 <h3 id="sec-30">8.5 网络 / HTTP（★★★）</h3>
@@ -237,8 +237,10 @@ Get-CimInstance Win32_Process -Filter &quot;ProcessId=12345&quot; | Select-Objec
   </div>
 </main>
 <footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：课堂/第十二节课——完整项目/学生管理系统/工程文档.md</span></footer>
-<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1796816390341"></script>
-<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1796816390341"></script>
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], processEscapes: true }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'math', 'annotation', 'annotation-xml', 'mjx-container'] }, chtml: { scale: 1.0 } };</script>
+<script src="../../../../共享配置/vendor/mathjax/es5/tex-chtml-full.js?v=1797312184393"></script>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1797312184393"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1797312184393"></script>
 <script>
 try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
 </script>

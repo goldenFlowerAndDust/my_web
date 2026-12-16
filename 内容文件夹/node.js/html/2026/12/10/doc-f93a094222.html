@@ -8,12 +8,12 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="theme-color" content="#425fe8">
 <title>抓取.js 代码评判：好处、坏处与改进 · Node.js 笔记</title>
-<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1796816390341">
-<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1796816390341">
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1797312184393">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1797312184393">
 </head>
 <body class="reader-page">
 <header class="topbar">
-  <a class="topbar-back" href="../../../index.html?v=cb3af54615">← 目录</a>
+  <a class="topbar-back" href="../../../index.html?v=e26ac05312">← 目录</a>
   <span class="topbar-title">Node.js 笔记</span>
   <div class="topbar-actions">
     <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
@@ -27,7 +27,7 @@
       <h1>抓取.js 代码评判：好处、坏处与改进</h1>
       <div class="doc-meta">数据来源：自学/http模块自学/抓取.js-代码评判.md · 创建 2026-12-10 · 更新于 2026-12-10 13:36</div>
     </header>
-    <article class="doc"><blockquote><p>读者：我自己<br>项目：<code>D:\GitHub\my_web\内容文件夹\node.js\自学\http模块自学</code><br>评判对象：<a href="../自学/http模块自学/抓取.js">抓取.js</a><br>API 参考：<a href="../../../view.html?v=1797177049575#doc=%E8%87%AA%E5%AD%A6%2Fhttp%E6%A8%A1%E5%9D%97%E8%87%AA%E5%AD%A6%2Fhttp%E6%A8%A1%E5%9D%97-%E6%96%B9%E6%B3%95%E4%B8%8E%E5%B1%9E%E6%80%A7%E6%80%BB%E8%A7%88">http模块-方法与属性总览.md</a></p></blockquote>
+    <article class="doc"><blockquote><p>读者：我自己<br>项目：<code>D:\GitHub\my_web\内容文件夹\node.js\自学\http模块自学</code><br>评判对象：<a href="../自学/http模块自学/抓取.js">抓取.js</a><br>API 参考：<a href="../../../view.html?v=1797398668057#doc=%E8%87%AA%E5%AD%A6%2Fhttp%E6%A8%A1%E5%9D%97%E8%87%AA%E5%AD%A6%2Fhttp%E6%A8%A1%E5%9D%97-%E6%96%B9%E6%B3%95%E4%B8%8E%E5%B1%9E%E6%80%A7%E6%80%BB%E8%A7%88">http模块-方法与属性总览.md</a></p></blockquote>
 <h2 id="sec-1">1. 这份代码在做什么</h2>
 <pre><code class="language-text">http.createServer() → 监听 3000
   GET  → 返回一段 HTML
@@ -181,7 +181,7 @@ Server.on('listening', () =&gt; {
 <p>不是错误，但可以只留一个：</p>
 <pre><code class="language-js">server.listen(3000, () =&gt; {
   const { port } = server.address()
-  console.log(`http:<span class="code-comment">//127.0.0.1:\${port}`)</span>
+  console.log(`http:<span class="code-comment">//127.0.0.1:${port}`)</span>
 })</code></pre>
 <h3 id="sec-13">3.10 没有路由/URL 解析</h3>
 <p>当前只看 <code>method</code>，不看 <code>url</code> 的具体路径：</p>
@@ -189,7 +189,7 @@ Server.on('listening', () =&gt; {
   <span class="code-comment">// 所有 GET 都返回同一段</span>
 }</code></pre>
 <p>这只是 demo，不是问题。  要继续学，可以加：</p>
-<pre><code class="language-js">const url = new URL(req.url, `http:<span class="code-comment">//\${req.headers.host}`)</span>
+<pre><code class="language-js">const url = new URL(req.url, `http:<span class="code-comment">//${req.headers.host}`)</span>
 console.log(url.pathname)</code></pre>
 <h3 id="sec-14">3.11 HEAD/OPTIONS 等没有单独处理</h3>
 <p>当前：</p>
@@ -243,7 +243,7 @@ function escapeHtml(value) {
 const server = http.createServer((req, res) =&gt; {
   const { method, url } = req
 
-  console.log(`收到 ${method} \text{请求}, \text{路径}$：{url}`)
+  console.log(`收到 ${method} 请求，路径：${url}`)
 
   if (method === 'GET') {
     const body = `
@@ -252,7 +252,7 @@ const server = http.createServer((req, res) =&gt; {
       &lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;GET&lt;/title&gt;&lt;/head&gt;
       &lt;body&gt;
         &lt;h1 style=&quot;color:blue&quot;&gt;这是一个 GET 请求&lt;/h1&gt;
-        &lt;p&gt;路径：\${escapeHtml(url)}&lt;/p&gt;
+        &lt;p&gt;路径：${escapeHtml(url)}&lt;/p&gt;
       &lt;/body&gt;
       &lt;/html&gt;
     `
@@ -292,7 +292,7 @@ const server = http.createServer((req, res) =&gt; {
         &lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;POST&lt;/title&gt;&lt;/head&gt;
         &lt;body&gt;
           &lt;h1&gt;这是一个 POST 请求&lt;/h1&gt;
-          &lt;pre&gt;\${escapeHtml(body)}&lt;/pre&gt;
+          &lt;pre&gt;${escapeHtml(body)}&lt;/pre&gt;
         &lt;/body&gt;
         &lt;/html&gt;
       `
@@ -327,7 +327,7 @@ server.on('error', (err) =&gt; {
 })
 
 server.listen(3000, () =&gt; {
-  console.log(`http:<span class="code-comment">//127.0.0.1:\${server.address().port}`)</span>
+  console.log(`http:<span class="code-comment">//127.0.0.1:${server.address().port}`)</span>
 })</code></pre>
 <p>注意：这段改进版也没有处理所有生产问题，只是把入门版的主要坑补上。</p>
 <hr>
@@ -348,8 +348,10 @@ server.listen(3000, () =&gt; {
   </div>
 </main>
 <footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：自学/http模块自学/抓取.js-代码评判.md</span></footer>
-<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1796816390341"></script>
-<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1796816390341"></script>
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], processEscapes: true }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'math', 'annotation', 'annotation-xml', 'mjx-container'] }, chtml: { scale: 1.0 } };</script>
+<script src="../../../../共享配置/vendor/mathjax/es5/tex-chtml-full.js?v=1797312184393"></script>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1797312184393"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1797312184393"></script>
 <script>
 try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
 </script>
