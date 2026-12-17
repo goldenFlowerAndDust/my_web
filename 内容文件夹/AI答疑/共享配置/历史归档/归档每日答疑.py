@@ -320,6 +320,13 @@ def fix_math_punctuation(text: str) -> str:
     - 只剩标点的空公式块整块删掉
     """
     t = str(text or "")
+    fence_masks: list[str] = []
+    # 2026-12-15：代码围栏里的内容不做公式标点/符号归一（别动代码示例）
+    t = re.sub(
+        r"```[\s\S]*?```",
+        lambda m: (fence_masks.append(m.group(0)) or f"\u0004F{len(fence_masks) - 1}\u0004"),
+        t,
+    )
     punct = "：，；！？。、（）【】“”‘’"
     table = str.maketrans({
         "：": ":", "，": ", ", "；": "; ", "！": "!", "？": "?",
@@ -401,23 +408,23 @@ def fix_math_punctuation(text: str) -> str:
         result.append(text[last:])
         return "".join(result)
 
-    return pad(t)
+    t = pad(t)
+    return re.sub(r"\u0004F(\d+)\u0004", lambda m: fence_masks[int(m.group(1))], t)
 
 
 def normalize_math(text: str) -> str:
-    """统一公式定界符为 $ / $$。
+    r"""把 \(...\)/\[...\] 统一成 $ / $$。
 
-    AI 回答里既有 $...$，也有 LaTeX 标准的 \\(...\\) 与 \\[...\\]；
-    md 阅读器和网页阅读器对后者的支持不一致，所以生成 md 时统一。
+    2026-12-15 主人定：以 LaTeX（$/$$）为主，归档 md 也统一成 $（Typora 1.9.5 只认 $）。
     代码块（```）内不处理，避免破坏代码示例。
     """
     t = str(text or "")
     parts = re.split(r"(```[\s\S]*?```)", t)
-    for i in range(0, len(parts), 2):          # 偶数索引是代码块之外的正文
+    for i in range(0, len(parts), 2):
         seg = parts[i]
-        seg = re.sub(r"(?<!\\)\\\[", "$$", seg)   # \[ -> $$（跳过 \\[ 换行）
+        seg = re.sub(r"(?<!\\)\\\[", "$$", seg)
         seg = re.sub(r"(?<!\\)\\\]", "$$", seg)
-        seg = re.sub(r"(?<!\\)\\\(", "$", seg)    # \( -> $
+        seg = re.sub(r"(?<!\\)\\\(", "$", seg)
         seg = re.sub(r"(?<!\\)\\\)", "$", seg)
         parts[i] = seg
     return "".join(parts)
@@ -616,14 +623,62 @@ def build_markdown(label: str, date: str, conversations: list[dict]) -> str:
 INLINE_CODE = re.compile(r"`([^`]+)`")
 BOLD = re.compile(r"\*\*([^*]+)\*\*")
 ITALIC = re.compile(r"(?<!\*)\*([^*]+)\*(?!\*)")
+# 2026-12-15：公式整体先抽占位，防止 $a*b*c$ 里的 * 被当强调吃掉；代码 span 同法
+MATH_SPAN = re.compile(r"\$\$[\s\S]+?\$\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]|(?<!\\)\$[^\n$]+?(?<!\\)\$")
 
 
 def inline(text: str) -> str:
-    out = html_mod.escape(text, quote=False)
-    out = INLINE_CODE.sub(lambda m: "<code>" + m.group(1) + "</code>", out)
+    codes: list[str] = []
+    maths: list[str] = []
+    s = INLINE_CODE.sub(
+        lambda m: (codes.append(m.group(1)) or f"\x00{len(codes) - 1}\x00"),
+        text,
+    )
+    s = MATH_SPAN.sub(
+        lambda m: (maths.append(m.group(0)) or f"\x01{len(maths) - 1}\x01"),
+        s,
+    )
+    out = html_mod.escape(s, quote=False)
     out = BOLD.sub(lambda m: "<strong>" + m.group(1) + "</strong>", out)
     out = ITALIC.sub(lambda m: "<em>" + m.group(1) + "</em>", out)
+    out = re.sub(r"\x01(\d+)\x01", lambda m: html_mod.escape(maths[int(m.group(1))], quote=False), out)
+    out = re.sub(
+        r"\x00(\d+)\x00",
+        lambda m: "<code>" + html_mod.escape(codes[int(m.group(1))], quote=False) + "</code>",
+        out,
+    )
     return out
+
+
+def split_table_row(line: str) -> list[str]:
+    """表格行按 | 切；代码/公式里的 | 与转义 \\| 不切；代码 span 里的 \\| 还原成 |。"""
+    s = line.strip()
+    if s.startswith("|"):
+        s = s[1:]
+    if s.endswith("|"):
+        s = s[:-1]
+    code_masks: list[str] = []
+    math_masks: list[str] = []
+    s = re.sub(
+        r"`[^`]*`",
+        lambda m: (code_masks.append(m.group(0)) or f"\x04{len(code_masks) - 1}\x04"),
+        s,
+    )
+    s = re.sub(
+        r"\$\$[\s\S]+?\$\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]|(?<!\\)\$[^$\n]+?(?<!\\)\$",
+        lambda m: (math_masks.append(m.group(0)) or f"\x02{len(math_masks) - 1}\x02"),
+        s,
+    )
+    s = s.replace("\\|", "\x03")
+    cells = [c.replace("\x03", "|") for c in s.split("|")]
+    return [
+        re.sub(
+            r"\x04(\d+)\x04",
+            lambda m: code_masks[int(m.group(1))].replace("\\|", "|"),
+            re.sub(r"\x02(\d+)\x02", lambda m: math_masks[int(m.group(1))], c),
+        ).strip()
+        for c in cells
+    ]
 
 
 def md_to_html(md: str) -> tuple[str, list[dict]]:
@@ -713,6 +768,25 @@ def md_to_html(md: str) -> tuple[str, list[dict]]:
             out.append("<li>" + inline(m.group(1).strip()) + "</li>")
             i += 1
             continue
+
+        # 2026-12-15：表格（此前表格会被当普通段落，竖线原样显示）
+        if "|" in line and i + 1 < len(lines):
+            sep = lines[i + 1].strip()
+            if re.match(r"^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?$", sep):
+                flush_para(); close_list()
+                head = split_table_row(line)
+                i += 2
+                rows = []
+                while i < len(lines) and "|" in lines[i] and lines[i].strip():
+                    rows.append(split_table_row(lines[i]))
+                    i += 1
+                th = "".join(f"<th>{inline(c)}</th>" for c in head)
+                tbody = "".join(
+                    "<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>"
+                    for r in rows
+                )
+                out.append(f"<table><thead><tr>{th}</tr></thead><tbody>{tbody}</tbody></table>")
+                continue
 
         para.append(line.strip()); i += 1
 
@@ -852,6 +926,8 @@ def build_view(cfg: dict) -> str:
 </footer>
 
 <script src="./data.js"></script>
+<script src="{DSH}/vendor/mathjax/config.js?v={ASSET_V}"></script>
+<script src="{DSH}/vendor/mathjax/es5/tex-chtml-full.js?v={ASSET_V}"></script>
 <script src="{DSH}/vendor/katex/katex.min.js?v={ASSET_V}"></script>
 <script src="{DSH}/vendor/katex/auto-render.min.js?v={ASSET_V}"></script>
 <script src="{DSH}/js/reader.js?v={ASSET_V}"></script>

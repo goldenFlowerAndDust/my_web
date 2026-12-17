@@ -260,10 +260,18 @@
     }
 
     function inline(value) {
-        return value
+        var maths = [];
+        var text = String(value == null ? "" : value);
+        // 2026-12-15：先把公式整段抽成占位符，免得 * / ** 被当强调吃掉
+        text = text.replace(/(?<!\\)\$\$[\s\S]+?(?<!\\)\$\$|(?<!\\)\$[^$\n]+?(?<!\\)\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]/g, function (m) {
+            maths.push(m);
+            return "\u0001" + (maths.length - 1) + "\u0001";
+        });
+        text = text
             .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
             .replace(/`([^`]+)`/g, "<code>$1</code>")
             .replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
+        return text.replace(/\u0001(\d+)\u0001/g, function (_, index) { return maths[Number(index)]; });
     }
 
     function normalizeBareMathNotation(value) {
@@ -528,9 +536,7 @@
             window.renderMathInElement(container, {
                 delimiters: [
                     { left: "$$", right: "$$", display: true },
-                    { left: "\\[", right: "\\]", display: true },
-                    { left: "$", right: "$", display: false },
-                    { left: "\\(", right: "\\)", display: false }
+                    { left: "$", right: "$", display: false }
                 ],
                 throwOnError: false,
                 strict: false,
@@ -538,6 +544,19 @@
             });
         } catch (error) {
             // 单个公式错误不能影响整页。
+        }
+        // 2026-12-15：\( \) 与 \[ \] 交给本地 MathJax（KaTeX 只认 $ / $$）
+        try {
+            var mj = window.MathJax;
+            if (mj) {
+                var runMJ = function () {
+                    if (mj.typesetPromise) mj.typesetPromise([container]).catch(function () {});
+                };
+                if (mj.startup && mj.startup.promise) mj.startup.promise.then(runMJ).catch(function () {});
+                else runMJ();
+            }
+        } catch (e2) {
+            // MathJax 缺失或未就绪时静默
         }
     }
 
