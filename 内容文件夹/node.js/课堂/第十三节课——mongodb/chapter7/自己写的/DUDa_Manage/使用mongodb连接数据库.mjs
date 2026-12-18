@@ -57,6 +57,7 @@ try{
     console.log(refers)
     // 删除集合 方法：drop()删除集合——>前提是必须制定要删除的集合。users——上面指定：user集合
     // await users.drop()
+    // await users.drop()
 } catch(error){
     console.log(error.message)
 } finally{
