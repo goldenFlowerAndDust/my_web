@@ -33,7 +33,7 @@ def _asset_version() -> str:
     """共享 css/js 的最新修改时间，作为 ?v= 版本号，避免浏览器吃旧缓存。"""
     root = (AI / ".." / "专升本备考" / "DSH-woker" / "共享配置").resolve()
     latest = 0
-    for rel in ("css/notes.css", "js/index.js", "js/reader.js"):
+    for rel in ("css/notes.css", "js/index.js", "js/reader.js", "js/paper.js"):
         try:
             latest = max(latest, int((root / rel).stat().st_mtime * 1000))
         except OSError:
@@ -819,6 +819,7 @@ def head(title: str) -> str:
 <title>{html_mod.escape(title)}</title>
 <link rel="stylesheet" href="{DSH}/vendor/katex/katex.min.css?v={ASSET_V}">
 <link rel="stylesheet" href="{DSH}/css/notes.css?v={ASSET_V}">
+<script src="{DSH}/js/paper.js?v={ASSET_V}" defer></script>
 <style>{EXTRA_CSS}</style>
 </head>"""
 

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Node.js Buffer · 内存结构示意</title>
+<style>
+  :root{
+    --ink:#142238;
+    --muted:#66758b;
+    --line:#d8cdbc;
+    --paper:#f6f1e7;
+    --card:#fffdf8;
+    --teal:#0c8b8b;
+    --teal-soft:#d9f0eb;
+    --orange:#e3734d;
+    --orange-soft:#fde6d7;
+    --yellow:#f3c95b;
+    --mono:"Cascadia Code","Consolas","Microsoft YaHei",monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;width:1600px;height:1100px;overflow:hidden;}
+  body{
+    position:relative;
+    font-family:"Microsoft YaHei","Segoe UI",sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 94% 3%, rgba(243,201,91,.28) 0 120px, transparent 121px),
+      radial-gradient(circle at 0 100%, rgba(12,139,139,.12) 0 230px, transparent 231px),
+      var(--paper);
+  }
+  .wrap{padding:54px 68px 44px;}
+  .topline{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+  .kicker{font-size:19px;font-weight:700;letter-spacing:2px;color:var(--teal);}
+  .badge{border:2px solid var(--ink);border-radius:999px;padding:8px 20px;font-size:18px;font-weight:700;background:var(--yellow);}
+  h1{font-size:60px;line-height:1.16;letter-spacing:1px;margin:0 0 14px;font-weight:800;}
+  h1 span{color:var(--teal);}
+  .sub{font-size:25px;line-height:1.5;color:var(--muted);margin:0 0 25px;}
+  .sub b{color:var(--ink);}
+  .codebar{display:flex;align-items:center;gap:20px;margin-bottom:28px;}
+  .code{font-family:var(--mono);font-size:27px;background:var(--ink);color:#f8fafc;border-radius:16px;padding:17px 28px;letter-spacing:.3px;box-shadow:0 7px 0 rgba(20,34,56,.12);}
+  .code .k{color:#8edbd1;}
+  .code .s{color:#f7c26d;}
+  .arrow{font-size:30px;color:var(--teal);font-weight:700;white-space:nowrap;}
+
+  .board{background:var(--card);border:2px solid var(--line);border-radius:28px;padding:25px 30px 23px;box-shadow:0 12px 0 rgba(117,98,73,.08);}
+  .legend{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;}
+  .legend strong{font-size:21px;letter-spacing:.5px;}
+  .legend span{font-size:19px;color:var(--muted);}
+  .idxrow,.cells{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;}
+  .idxrow{padding:0 6px 5px;}
+  .idx{text-align:center;font-family:var(--mono);font-size:22px;color:var(--muted);font-weight:700;}
+  .cell{position:relative;height:157px;border-radius:17px;border:2px solid var(--ink);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 5px 0 #d7cbbb;}
+  .cell.you{background:linear-gradient(145deg,#eefaf7,#d9f0eb);border-color:#0c7c7c;box-shadow:0 5px 0 #a6d8d0;}
+  .cell.hao{background:linear-gradient(145deg,#fff7e5,#fde6d7);border-color:#b85231;box-shadow:0 5px 0 #e8b59c;}
+  .cell .hex{font-family:var(--mono);font-size:60px;font-weight:800;line-height:1;letter-spacing:1px;}
+  .cell.you .hex{color:#076c6c;}
+  .cell.hao .hex{color:#b64a2a;}
+  .cell .dec{margin-top:10px;font-family:var(--mono);font-size:16px;color:var(--muted);}
+  .glyphrow{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:16px;}
+  .glyph{display:flex;align-items:center;justify-content:center;gap:16px;border-radius:13px;padding:9px 12px;font-size:26px;font-weight:700;}
+  .glyph.you{background:var(--teal-soft);color:#075e5e;}
+  .glyph.hao{background:var(--orange-soft);color:#963a1c;}
+  .glyph small{font-family:var(--mono);font-size:17px;font-weight:500;opacity:.82;}
+  .glyph .big{font-size:37px;line-height:1;}
+
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:20px;}
+  .card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:19px 25px 17px;min-height:124px;}
+  .card .lab{font-family:var(--mono);font-size:19px;color:var(--muted);margin-bottom:5px;}
+  .card .val{font-family:var(--mono);font-size:36px;font-weight:800;line-height:1.1;}
+  .card .desc{font-size:18px;color:var(--muted);margin-top:6px;}
+  .card .teal{color:var(--teal);} .card .orange{color:var(--orange);}
+  .card .val.small{font-size:31px;}
+  .footer{margin-top:17px;display:flex;justify-content:space-between;align-items:center;font-size:20px;color:var(--muted);}
+  .footer b{color:var(--ink);}
+  .tip{display:flex;align-items:center;gap:12px;}
+  .dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--teal);}
+  .page{font-family:var(--mono);font-size:17px;letter-spacing:1px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topline">
+    <span class="kicker">NODE.JS 学习笔记 · BUFFER</span>
+    <span class="badge">内存里的字节容器</span>
+  </div>
+  <h1>Buffer 是怎么<span>存数据</span>的？</h1>
+  <p class="sub">类似数组，但每个元素只放 <b>0–255 的字节</b>；一整段<b>连续的内存</b>，长度在创建时固定。</p>
+
+  <div class="codebar">
+    <div class="code"><span class="k">const</span> buf = Buffer.<span class="k">from</span>(<span class="s">'你好'</span>, <span class="s">'utf8'</span>)</div>
+    <div class="arrow">→ UTF-8 字节 →</div>
+  </div>
+
+  <div class="board">
+    <div class="legend">
+      <strong>一段连续的字节序列</strong>
+      <span>buf.length = 6　|　1 格 = 1 字节 = 8 bit</span>
+    </div>
+    <div class="idxrow">
+      <div class="idx">buf[0]</div><div class="idx">buf[1]</div><div class="idx">buf[2]</div><div class="idx">buf[3]</div><div class="idx">buf[4]</div><div class="idx">buf[5]</div>
+    </div>
+    <div class="cells">
+      <div class="cell you"><div class="hex">E4</div><div class="dec">0xE4 · 228</div></div>
+      <div class="cell you"><div class="hex">BD</div><div class="dec">0xBD · 189</div></div>
+      <div class="cell you"><div class="hex">A0</div><div class="dec">0xA0 · 160</div></div>
+      <div class="cell hao"><div class="hex">E5</div><div class="dec">0xE5 · 229</div></div>
+      <div class="cell hao"><div class="hex">A5</div><div class="dec">0xA5 · 165</div></div>
+      <div class="cell hao"><div class="hex">BD</div><div class="dec">0xBD · 189</div></div>
+    </div>
+    <div class="glyphrow">
+      <div class="glyph you"><span class="big">你</span><span>占 3 个字节</span><small>U+4F60</small></div>
+      <div class="glyph hao"><span class="big">好</span><span>占 3 个字节</span><small>U+597D</small></div>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="lab">buf.length</div><div class="val teal">6</div><div class="desc">总字节数；创建后固定，不能随意伸缩</div></div>
+    <div class="card"><div class="lab">buf[0]</div><div class="val orange">228</div><div class="desc">读出来是一个字节的十进制值（0xE4）</div></div>
+    <div class="card"><div class="lab">buf.toString('hex')</div><div class="val small">e4bda0e5a5bd</div><div class="desc">把整段内存按十六进制读出来</div></div>
+  </div>
+
+  <div class="footer">
+    <div class="tip"><span class="dot"></span><span><b>Buffer 不是普通数组：</b>每格只放 1 个字节；UTF-8 下一个汉字通常占 3 个字节。</span></div>
+    <div class="page">Buffer · 01 / 01</div>
+  </div>
+</div>
+</body>
+</html>

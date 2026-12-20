@@ -1,0 +1,3 @@
+// source: 哔哩哔哩学习-node.js/Buffer/-Buffer-介绍与创建.js
+// source-root: node.js
+window.__DSH_DOC = {"slug":"哔哩哔哩学习-node.js/Buffer/-Buffer-介绍与创建","source":"哔哩哔哩学习-node.js/Buffer/-Buffer-介绍与创建.js","title":"-Buffer-介绍与创建","area":"哔哩哔哩学习-node.js","category":"Buffer","short":"Buffer","html":"<pre class=\"node-sql\"><code><span class=\"sql-comment\">// Buffer 中文译为 【缓冲区】，是一个类似于 Array 的对象，</span>\n<span class=\"sql-comment\">// 用于表示固定长度的字节序列</span>\n<span class=\"sql-comment\">// 换句话说，Buffer就是一段固定长度的内存空间，用于处理二进制数据</span>\n\n</code></pre>","toc":[],"chars":84,"created":"2026-12-20","updated":"2026-12-20 09:17","theme":"bili-study"};

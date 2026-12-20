@@ -280,6 +280,10 @@
     const hash = window.location.hash;
     if (!force && hash && !hash.startsWith(DOC_PREFIX)) return;
 
+    /* 2026-12-20：view.html 是共用壳，当前文档的主题由这里动态决定。
+       每次换篇先清掉旧主题；加载成功后再按 payload.theme 设置。 */
+    delete root.dataset.docTheme;
+
     const slug = slugFromHash();
     let index = 0;
     if (slug) {
@@ -336,6 +340,8 @@
       .then((payload) => {
         if (token !== requestToken) return;
         docEl.innerHTML = payload.html;
+        if (payload.theme || doc.theme) root.dataset.docTheme = payload.theme || doc.theme;
+        else delete root.dataset.docTheme;
         /* 2026-12-09 知微修：正文里的相对路径是按「源目录」写的，直接塞进 html/view.html 会 404。
            这里按正文页所在目录（content/YYYY/MM/DD/x.js → YYYY/MM/DD/）把相对链接绝对化，
            这样 .md 链接（../../../view.html#doc=…）和图片都能指回正确位置。 */
@@ -343,8 +349,8 @@
           const dir = String(doc.file || "").replace(/^content\//, "").replace(/\/[^/]+$/, "");
           if (!dir) return;
           const baseUrl = new URL(dir + "/", location.href);
-          docEl.querySelectorAll("[href],[src]").forEach((el) => {
-            for (const attr of ["href", "src"]) {
+          docEl.querySelectorAll("[href],[src],[poster]").forEach((el) => {
+            for (const attr of ["href", "src", "poster"]) {
               const value = el.getAttribute(attr);
               if (!value || /^([a-z][a-z0-9+.-]*:|\/\/|#|\/)/i.test(value)) continue;
               try { el.setAttribute(attr, new URL(value, baseUrl).href); } catch (error) { /* 保持原样 */ }
@@ -359,6 +365,7 @@
       })
       .catch((error) => {
         if (token !== requestToken) return;
+        delete root.dataset.docTheme;
         docEl.innerHTML = `<blockquote><p>${error.message}</p></blockquote>`;
       });
   };

@@ -1,0 +1,208 @@
+/* ==========================================================================
+   bili-study · 哔哩哔哩学习-node.js 专属阅读皮肤
+   只作用于 html[data-doc-theme="bili-study"]；默认页面/其它 area 不命中。
+   与 共享配置/css/notes.css 叠加使用，不修改原样式。
+   ========================================================================== */
+
+html[data-doc-theme="bili-study"] {
+  --bili-paper: #faf7f0;
+  --bili-panel: #fffdf8;
+  --bili-ink: #2f3b4a;
+  --bili-muted: #5d6b7c;
+  --bili-line: #d9d0c0;
+  --bili-soft: #f3ecdf;
+  --bili-link: #0b6f7c;
+  --bili-h1: #1f5a45;
+  --bili-h2: #23517b;
+  --bili-h3: #a54b23;
+  --bili-h4: #64468a;
+  --bili-h5: #0c7070;
+  --bili-h6: #93345b;
+  --bili-quote-bg: #edf5ef;
+  --bili-quote-border: #6da998;
+  --bili-code-bg: #f4ebd9;
+  --bili-code-text: #8f4b22;
+  --bili-pre-bg: #f5f1e8;
+  --bili-pre-text: #2f3b4a;
+  --bili-th-bg: #e6eef0;
+  --bili-td-border: #d8d0c0;
+  --doc-size: 17.5px;
+}
+
+html[data-doc-theme="bili-study"][data-size="s"] { --doc-size: 16px; }
+html[data-doc-theme="bili-study"][data-size="m"] { --doc-size: 17.5px; }
+html[data-doc-theme="bili-study"][data-size="l"] { --doc-size: 19px; }
+
+/* 深色底线：只求能读，不精修 */
+html[data-doc-theme="bili-study"][data-theme="dark"] {
+  --bili-paper: #131c26;
+  --bili-panel: #17222d;
+  --bili-ink: #dbe5ec;
+  --bili-muted: #a7b8c7;
+  --bili-line: #31404d;
+  --bili-soft: #1b2834;
+  --bili-link: #7ad4dc;
+  --bili-h1: #8ed8ba;
+  --bili-h2: #96c4ef;
+  --bili-h3: #f3aa7e;
+  --bili-h4: #c6a5ef;
+  --bili-h5: #7edbd1;
+  --bili-h6: #f0a1bf;
+  --bili-quote-bg: #1a2f2b;
+  --bili-quote-border: #4a9e8e;
+  --bili-code-bg: #26313c;
+  --bili-code-text: #f0c797;
+  --bili-pre-bg: #0f1a24;
+  --bili-pre-text: #d7e3ef;
+  --bili-th-bg: #20303d;
+  --bili-td-border: #31404d;
+}
+
+html[data-doc-theme="bili-study"] body {
+  background: var(--bili-paper) !important;
+  color: var(--bili-ink);
+}
+
+html[data-doc-theme="bili-study"] .doc-wrap {
+  background: var(--bili-panel);
+  border-color: var(--bili-line);
+  box-shadow: 0 18px 50px rgba(80, 60, 30, 0.08);
+}
+
+html[data-doc-theme="bili-study"] .doc {
+  color: var(--bili-ink);
+  font-size: var(--doc-size);
+  line-height: 1.85;
+}
+
+/* 六档标题：每档一色一大小 */
+html[data-doc-theme="bili-study"] .doc h1,
+html[data-doc-theme="bili-study"] .doc h2,
+html[data-doc-theme="bili-study"] .doc h3,
+html[data-doc-theme="bili-study"] .doc h4,
+html[data-doc-theme="bili-study"] .doc h5,
+html[data-doc-theme="bili-study"] .doc h6 {
+  font-weight: 800;
+}
+
+html[data-doc-theme="bili-study"] .doc h1 {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #e5f1ea, rgba(229, 241, 234, 0));
+  color: var(--bili-h1);
+  font-size: 40px;
+  line-height: 1.28;
+}
+
+html[data-doc-theme="bili-study"] .doc h2 {
+  padding-left: 14px;
+  border-left: 4px solid var(--bili-h2);
+  border-bottom: 1px solid #c7d4de;
+  color: var(--bili-h2);
+  font-size: 32px;
+  line-height: 1.35;
+}
+
+html[data-doc-theme="bili-study"] .doc h3 {
+  color: var(--bili-h3);
+  font-size: 27px;
+  line-height: 1.4;
+}
+
+html[data-doc-theme="bili-study"] .doc h4 {
+  color: var(--bili-h4);
+  font-size: 23px;
+}
+
+html[data-doc-theme="bili-study"] .doc h5 {
+  color: var(--bili-h5);
+  font-size: 21px;
+}
+
+html[data-doc-theme="bili-study"] .doc h6 {
+  color: var(--bili-h6);
+  font-size: 19px;
+}
+
+html[data-doc-theme="bili-study"] .doc p { margin: 0.88em 0; }
+html[data-doc-theme="bili-study"] .doc strong { color: var(--bili-h5); }
+html[data-doc-theme="bili-study"] .doc em { color: var(--bili-muted); }
+html[data-doc-theme="bili-study"] .doc a { color: var(--bili-link); }
+
+html[data-doc-theme="bili-study"] .doc blockquote {
+  padding: 11px 20px;
+  border-left: 4px solid var(--bili-quote-border);
+  border-radius: 0 10px 10px 0;
+  background: var(--bili-quote-bg);
+  color: var(--bili-ink);
+}
+
+html[data-doc-theme="bili-study"] .doc code {
+  border-color: var(--bili-line);
+  background: var(--bili-code-bg);
+  color: var(--bili-code-text);
+}
+
+html[data-doc-theme="bili-study"] .doc pre {
+  padding: 16px 20px;
+  border: 1px solid var(--bili-line);
+  border-radius: 12px;
+  background: var(--bili-pre-bg);
+  color: var(--bili-pre-text);
+}
+
+html[data-doc-theme="bili-study"] .doc pre code {
+  color: inherit;
+  background: transparent;
+  border: 0;
+}
+
+html[data-doc-theme="bili-study"] .doc pre .code-comment { color: #7c8a99; }
+html[data-doc-theme="bili-study"][data-theme="dark"] .doc pre .code-comment { color: #91a6b8; }
+
+html[data-doc-theme="bili-study"] .doc table {
+  font-size: 0.96em;
+}
+
+html[data-doc-theme="bili-study"] .doc th,
+html[data-doc-theme="bili-study"] .doc td {
+  padding: 9px 13px;
+  border: 1px solid var(--bili-td-border);
+}
+
+html[data-doc-theme="bili-study"] .doc th {
+  background: var(--bili-th-bg);
+  color: var(--bili-h2);
+}
+
+html[data-doc-theme="bili-study"] .doc tr:nth-child(2n) {
+  background: var(--bili-soft);
+}
+
+html[data-doc-theme="bili-study"] .doc hr {
+  background: var(--bili-line);
+}
+
+html[data-doc-theme="bili-study"] .doc img {
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(47, 59, 74, 0.12);
+}
+
+/* 窄屏底线：标题缩一点，不掉出屏幕 */
+@media (max-width: 760px) {
+  html[data-doc-theme="bili-study"] .doc h1 { font-size: 32px; }
+  html[data-doc-theme="bili-study"] .doc h2 { font-size: 27px; }
+  html[data-doc-theme="bili-study"] .doc h3 { font-size: 24px; }
+  html[data-doc-theme="bili-study"] .doc h4 { font-size: 22px; }
+  html[data-doc-theme="bili-study"] .doc h5 { font-size: 20px; }
+  html[data-doc-theme="bili-study"] .doc h6 { font-size: 18px; }
+}
+
+/* 米白开关在 bili-study 皮肤上的同一色系：默认已是暖纸，开启后再往米白压一档。 */
+html[data-doc-theme="bili-study"][data-paper="1"]:not([data-theme="dark"]) {
+  --bili-paper: #f8f1e1;
+  --bili-panel: #fffbf1;
+  --bili-soft: #f1e6d1;
+  --bili-line: #d6c6a8;
+}

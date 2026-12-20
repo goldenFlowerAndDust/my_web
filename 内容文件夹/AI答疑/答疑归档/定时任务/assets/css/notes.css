@@ -1411,3 +1411,30 @@ body.img-zoom-open { overflow: hidden; }
   background: #fff;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
 }
+
+/* ==========================================================================
+   米白阅读背景开关（2026-12-20）
+   html[data-paper="1"] 由 共享配置/js/paper.js 设置；仅作用于非深色。
+   ========================================================================== */
+html[data-paper="1"]:not([data-theme="dark"]) {
+  --bg: #f8f1e1;
+  --bg-soft: #f0e5d0;
+  --surface: rgba(255, 252, 243, 0.92);
+  --surface-solid: #fffbf1;
+  --surface-soft: #f4ebd8;
+  --text: #332e26;
+  --muted: #6d6253;
+  --faint: #948875;
+  --line: rgba(78, 60, 34, 0.13);
+  --line-strong: rgba(78, 60, 34, 0.22);
+}
+html[data-paper="1"]:not([data-theme="dark"]) body {
+  background:
+    radial-gradient(circle at 8% -5%, rgba(213, 171, 93, 0.14), transparent 34rem),
+    radial-gradient(circle at 96% 6%, rgba(157, 145, 105, 0.12), transparent 32rem),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg-soft) 60%, var(--bg) 100%);
+  background-attachment: fixed;
+}
+html[data-paper="1"]:not([data-theme="dark"]) .toolbar { background: rgba(255, 250, 239, 0.86); }
+html[data-paper="1"]:not([data-theme="dark"]) .reader-page .topbar { background: rgba(255, 250, 239, 0.86); }
+.icon-btn.paper-toggle[aria-pressed="true"] { color: var(--primary); border-color: var(--primary); }

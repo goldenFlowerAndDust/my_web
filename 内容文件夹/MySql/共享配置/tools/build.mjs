@@ -15,6 +15,14 @@ const SITE_HOME = CFG.siteHome || path
   .join("/");
 /* 版本号取内容指纹，不用时间戳：内容没变，生成物就完全一致，配合 writeIfChanged 保住原 mtime */
 let BUILD_ID = String(Date.now());
+/* 2026-12-20：给 CSS/米白开关 JS 用 mtime 版本号，避免换色后仍吃旧缓存。 */
+const ASSET_VERSION = (() => {
+  let latest = 0;
+  for (const rel of ["共享配置/css/mysql-notes.css", "共享配置/js/paper.js"]) {
+    try { latest = Math.max(latest, fs.statSync(path.join(ROOT, rel)).mtimeMs); } catch { /* 文件缺失时忽略 */ }
+  }
+  return String(Math.floor(latest));
+})();
 
 const escapeHtml = (value) => String(value ?? "")
   .replace(/&/g, "&amp;")
@@ -226,7 +234,8 @@ const htmlHead = (title) => `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>${escapeHtml(title)}</title>
-<link rel="stylesheet" href="../共享配置/css/mysql-notes.css?v=${BUILD_ID}">
+<link rel="stylesheet" href="../共享配置/css/mysql-notes.css?v=${ASSET_VERSION}">
+<script src="../共享配置/js/paper.js?v=${ASSET_VERSION}" defer></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("programmingTutor.theme")||"dark"}catch(e){}</script>
 </head>`;
 

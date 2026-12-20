@@ -34,6 +34,7 @@ const ASSET_VERSION = (() => {
     path.join(SHARED_DIR, "css", "notes.css"),
     path.join(SHARED_DIR, "js", "index.js"),
     path.join(SHARED_DIR, "js", "reader.js"),
+    path.join(SHARED_DIR, "js", "paper.js"),
   ];
   let latest = 0;
   for (const file of files) {
@@ -790,7 +791,7 @@ const head = (title, extra = "") => `<!DOCTYPE html>
 <title>${title}</title>
 <link rel="stylesheet" href="../共享配置/vendor/katex/katex.min.css?v=${ASSET_VERSION}">
 <link rel="stylesheet" href="../共享配置/css/notes.css?v=${ASSET_VERSION}">
-${extra}</head>`;
+${extra}<script src="../共享配置/js/paper.js?v=${ASSET_VERSION}" defer></script></head>`;
 
 const buildIndex = (subject, docs, version) => `${head(`${subject.name} · DSH 笔记`)}
 <body class="index-page">

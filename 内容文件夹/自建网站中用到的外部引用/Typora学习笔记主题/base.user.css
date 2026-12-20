@@ -1,0 +1,361 @@
+/* ============================================================
+   知微 · 学习笔记主题（Typora base.user.css）
+   暖白纸感 / 六档彩色标题 / 17.5px 正文 / 懒人提醒标签
+   安装：复制到 Typora 的 themes 文件夹，重启 Typora。
+   这个文件只改样子，不改 Markdown 内容，也不依赖外部字体。
+   ============================================================ */
+
+:root {
+  --zw-paper: #faf7f0;
+  --zw-paper-soft: #f4eee2;
+  --zw-ink: #2f3b4a;
+  --zw-muted: #5d6b7c;
+  --zw-line: #d9d0c0;
+
+  /* 六档标题：颜色、大小都独立 */
+  --zw-h1: #1f5a45;
+  --zw-h2: #23517b;
+  --zw-h3: #a54b23;
+  --zw-h4: #64468a;
+  --zw-h5: #0c7070;
+  --zw-h6: #93345b;
+
+  --zw-link: #0b6f7c;
+  --zw-teal-soft: #e6f3ef;
+  --zw-amber-soft: #fff2be;
+  --zw-code-bg: #f4ebd9;
+  --zw-code-block: #f5f1e8;
+  --zw-mono: "Cascadia Code", "Consolas", "Microsoft YaHei", monospace;
+}
+
+/* ---------- 页面底色与正文 ---------- */
+
+html,
+body {
+  background-color: var(--zw-paper);
+}
+
+body {
+  font-family: "Microsoft YaHei", "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif;
+  color: var(--zw-ink);
+  line-height: 1.85;
+  -webkit-font-smoothing: antialiased;
+}
+
+#write {
+  max-width: 860px !important;
+  margin: 0 auto;
+  padding: 42px 46px 110px;
+  color: var(--zw-ink);
+  background-color: var(--zw-paper);
+  font-size: 17.5px;
+  line-height: 1.85;
+  letter-spacing: 0.012em;
+  word-wrap: break-word;
+}
+
+#write p {
+  margin: 0.88em 0;
+}
+
+#write ::selection {
+  color: #2a251a;
+  background: #f6dc91;
+}
+
+/* ---------- 六档标题：一档一色一尺寸 ---------- */
+
+#write h1,
+#write h2,
+#write h3,
+#write h4,
+#write h5,
+#write h6 {
+  font-family: "Microsoft YaHei", "Segoe UI", "PingFang SC", sans-serif;
+  font-weight: 800;
+  cursor: text;
+}
+
+#write h1 {
+  margin: 1.25em 0 0.7em;
+  padding: 10px 16px;
+  border-bottom: none;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #e5f1ea, rgba(229, 241, 234, 0));
+  color: var(--zw-h1);
+  font-size: 40px;
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+}
+
+#write h2 {
+  margin: 1.55em 0 0.65em;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #c7d4de;
+  color: var(--zw-h2);
+  font-size: 32px;
+  line-height: 1.35;
+}
+
+#write h3 {
+  margin: 1.45em 0 0.55em;
+  color: var(--zw-h3);
+  font-size: 27px;
+  line-height: 1.4;
+}
+
+#write h4 {
+  margin: 1.3em 0 0.45em;
+  color: var(--zw-h4);
+  font-size: 23px;
+  line-height: 1.45;
+}
+
+#write h5 {
+  margin: 1.2em 0 0.4em;
+  color: var(--zw-h5);
+  font-size: 21px;
+  line-height: 1.45;
+}
+
+#write h6 {
+  margin: 1.15em 0 0.35em;
+  color: var(--zw-h6);
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+/* ---------- 段落里的重点与懒人提醒标签 ---------- */
+
+#write a {
+  color: var(--zw-link);
+  text-decoration: underline;
+  text-decoration-color: #93c5c9;
+  text-underline-offset: 3px;
+}
+
+#write p strong,
+#write li strong {
+  color: #1d4e55;
+  font-weight: 700;
+}
+
+#write p em,
+#write li em {
+  color: #405a70;
+}
+
+/* 荧光笔重点 */
+#write mark {
+  padding: 1px 5px;
+  border-radius: 5px;
+  color: #5a3900;
+  background: linear-gradient(120deg, #fff1a8, #ffe6a2);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* 易错 / 警示 */
+#write u {
+  padding-bottom: 1px;
+  color: #9f2d20;
+  text-decoration: none;
+  border-bottom: 2px solid #e08a70;
+}
+
+/* 术语 / 快捷键小胶囊 */
+#write kbd {
+  display: inline-block;
+  padding: 1px 7px;
+  border: 1px solid #b7ccda;
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  color: #1f4e65;
+  background: #eef4f8;
+  font-family: var(--zw-mono);
+  font-size: 0.86em;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* 小备注 */
+#write small {
+  color: var(--zw-muted);
+  font-size: 0.85em;
+}
+
+/* 已废弃 / 旧说法 */
+#write del {
+  color: #7b8591;
+  text-decoration-thickness: 1.5px;
+}
+
+/* 裸 span：不写 style 的提醒小标签。只挑没有 style/class 的 span，旧的行内颜色不受影响。 */
+#write span:not([style]):not([class]) {
+  padding: 1px 6px;
+  border-radius: 5px;
+  color: #0f5c55;
+  background: #e1f3ef;
+  font-weight: 600;
+}
+
+/* ---------- 引用块 / 折叠提示 ---------- */
+
+#write blockquote {
+  margin: 1.1em 0;
+  padding: 11px 20px;
+  border-left: 4px solid #6da998;
+  border-radius: 0 10px 10px 0;
+  color: #40584d;
+  background: #edf5ef;
+  font-style: normal;
+}
+
+#write blockquote p {
+  margin: 0.35em 0;
+}
+
+#write blockquote blockquote {
+  margin: 0.6em 0;
+  background: #e5f0e9;
+}
+
+#write details {
+  margin: 1.1em 0;
+  padding: 10px 16px;
+  border: 1px solid #cbdcd4;
+  border-radius: 10px;
+  background: #f4f9f4;
+}
+
+#write summary {
+  color: #2c5c4e;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ---------- 列表与分割线 ---------- */
+
+#write ul,
+#write ol {
+  padding-left: 1.8em;
+}
+
+#write li {
+  margin: 0.3em 0;
+}
+
+#write ul li::marker {
+  color: #4d8b7d;
+  font-weight: 700;
+}
+
+#write ol li::marker {
+  color: #9a5a2c;
+  font-weight: 700;
+}
+
+#write .md-task-list-item > input {
+  accent-color: #0d8076;
+}
+
+#write hr {
+  width: 100%;
+  height: 0;
+  margin: 2em 0;
+  border: 0;
+  border-top: 1px solid var(--zw-line);
+  background: none;
+}
+
+/* ---------- 行内代码与代码块 ---------- */
+
+#write code,
+#write tt {
+  padding: 1px 5px;
+  border: 1px solid #eadcc1;
+  border-radius: 5px;
+  color: #8f4b22;
+  background: var(--zw-code-bg);
+  font-family: var(--zw-mono);
+  font-size: 0.9em;
+}
+
+#write .md-fences {
+  margin: 1.1em 0;
+  padding: 16px 20px;
+  border: 1px solid #e0d7c7;
+  border-radius: 12px;
+  background: var(--zw-code-block);
+  box-shadow: 0 4px 14px rgba(100, 78, 45, 0.07);
+  font-size: 0.9em;
+  line-height: 1.68;
+}
+
+#write .md-fences pre,
+#write .md-fences code {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: inherit;
+  background: transparent;
+  font-size: inherit;
+}
+
+/* ---------- 表格 ---------- */
+
+#write table {
+  width: 100%;
+  margin: 1.15em 0;
+  border-collapse: collapse;
+  border-spacing: 0;
+  font-size: 0.96em;
+}
+
+#write table th {
+  padding: 9px 13px;
+  border: 1px solid #c4d2d8;
+  color: #26465a;
+  background: #e6eef0;
+  font-weight: 700;
+}
+
+#write table td {
+  padding: 9px 13px;
+  border: 1px solid #d8d0c0;
+}
+
+#write table tr {
+  border: 0;
+  background: transparent;
+}
+
+#write table tr:nth-child(2n) {
+  background: #f5f1e7;
+}
+
+/* ---------- 图片与打印 ---------- */
+
+#write img {
+  max-width: 100%;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(47, 59, 74, 0.12);
+}
+
+#write p img {
+  display: block;
+  margin: 0.6em auto;
+}
+
+@media print {
+  html,
+  body,
+  #write {
+    background: #ffffff !important;
+  }
+
+  #write {
+    max-width: none !important;
+    padding: 0;
+  }
+}

@@ -17,6 +17,20 @@ const ROOT = path.resolve(HERE, "..", "..");
 const SHARED_DIR = path.join(ROOT, "共享配置");
 const CFG = JSON.parse(fs.readFileSync(path.join(SHARED_DIR, "配置.json"), "utf8"));
 const OUTPUT_DIR = path.join(ROOT, CFG.output || "html");
+/* 根相对资源路径（/...）的基准：最近的 git 仓库根，不是盘符根。 */
+const REPO_ROOT = (() => {
+  let dir = ROOT;
+  while (dir) {
+    if (fs.existsSync(path.join(dir, ".git"))) return dir;
+    const parent = path.dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  return path.resolve(ROOT, "..", "..");
+})();
+const AREA_THEME = { "哔哩哔哩学习-node.js": "bili-study" };
+const themeForArea = (area) => AREA_THEME[area] || "";
+const pathProblems = [];
 /* 网站主页：my_web/index.html（从 html/ 出发的相对路径） */
 const SITE_HOME = path
   .relative(OUTPUT_DIR, path.resolve(ROOT, "..", "..", "index.html"))
@@ -39,8 +53,10 @@ const writeIfChanged = (file, text) => {
 const ASSET_VERSION = (() => {
   const files = [
     path.join(SHARED_DIR, "css", "notes.css"),
+    path.join(SHARED_DIR, "css", "notes-bili-study.css"),
     path.join(SHARED_DIR, "js", "index.js"),
     path.join(SHARED_DIR, "js", "reader.js"),
+    path.join(SHARED_DIR, "js", "paper.js"),
   ];
   let latest = 0;
   for (const file of files) {
@@ -106,6 +122,13 @@ const inline = (text) => {
     return "\u0001" + (maths.length - 1) + "\u0001";
   });
 
+  /* 2026-12-20：允许笔记里的常见行内 HTML 标签原样通过（Buffer 图的 <img>、行内 <span style> 等）。 */
+  const rawHtml = [];
+  s = s.replace(/<\/?(?:span|img|video|source|br|kbd|mark|u|small|del|strong|em|sub|sup|details|summary)\b[^>\n]*>/gi, (tag) => {
+    rawHtml.push(tag);
+    return "\u0002" + (rawHtml.length - 1) + "\u0002";
+  });
+
   s = escapeHtml(s);
 
   s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, src) => `<img src="${src}" alt="${alt}" loading="lazy">`);
@@ -118,6 +141,7 @@ const inline = (text) => {
   s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
   s = s.replace(/~~([^~]+)~~/g, "<del>$1</del>");
 
+  s = s.replace(/\u0002(\d+)\u0002/g, (_, index) => rawHtml[Number(index)]);
   s = s.replace(/\u0000(\d+)\u0000/g, (_, index) => `<code>${codes[Number(index)]}</code>`);
   return s.replace(/\u0001(\d+)\u0001/g, (_, index) => escapeHtml(maths[Number(index)]));
 };
@@ -543,36 +567,100 @@ const summarize = (markdown) => {
   return "";
 };
 
-/* 生成的 HTML 都放在 node.js/html/ 根下；把 Markdown 里相对源文件的
-   图片/附件路径重写成“从 html 目录到源目录”的相对路径。
-   指向 .md/.sql 的链接改写成阅读页 view.html#doc=…，不直接打开源文件。 */
-const rebaseHtml = (html, sourceDir) => html.replace(/\b(src|href)="([^"]+)"/g, (whole, attr, url) => {
-  if (!url || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#|\/)/i.test(url)) return whole;
-  const hashAt = url.indexOf("#");
-  const suffix = hashAt >= 0 ? url.slice(hashAt) : "";
-  const clean = hashAt >= 0 ? url.slice(0, hashAt) : url;
+/* 生成的 HTML 落在 html/YYYY/MM/DD/ 这一层；把 Markdown 里相对源文件的
+   图片/附件路径重写成“从这篇 doc 自己的日期目录到源目录”的相对路径。
+   reader.js 用 doc.file（content/YYYY/MM/DD/x.js）算出同样的日期目录基准。
+   指向 .md/.sql 的链接仍改成 ../../../view.html#doc=…，不打开源文件。 */
+const rebaseHtml = (html, sourceDir, outDir, sourceLabel = "") => {
+  /* 代码块/行内代码里的 src=/href= 是示例，不是资源引用：先占位，最后原样还回。 */
+  const codeSlots = [];
+  let result = String(html).replace(/<pre><code\b[^>]*>[\s\S]*?<\/code><\/pre>|<code\b[^>]*>[\s\S]*?<\/code>/gi, (whole) => {
+    const token = "\u0003ZWCODE" + codeSlots.length + "\u0003";
+    codeSlots.push(whole);
+    return token;
+  });
 
-  let decoded = clean;
-  try { decoded = decodeURIComponent(clean); } catch (error) { /* 保持原样 */ }
+  result = result.replace(/(?<![\w-])(src|href|poster)\s*=\s*(['"])([\s\S]*?)\2/gi, (whole, attr, quote, url) => {
+    if (!url) return whole;
+    if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(url)) return whole;
 
-  const target = path.resolve(sourceDir, decoded);
-  const rootRelative = path.relative(ROOT, target).split(path.sep).join("/");
-  const docSlug = rootRelative.replace(/\.(md|sql)$/i, "");
+    const cutAt = url.search(/[?#]/);
+    const clean = cutAt >= 0 ? url.slice(0, cutAt) : url;
+    const suffix = cutAt >= 0 ? url.slice(cutAt) : "";
+    if (!clean) return whole;
 
-  /* 指向 .md/.sql 的链接改成站内阅读页 view.html（reader.js 按 #doc= 渲染）。
-     注意：正文页在 html/YYYY/MM/DD/ 下，要往上退三级才能回到 html/view.html。 */
-  if (attr === "href" && /\.(md|sql)$/i.test(decoded)) {
-    return `href="../../../view.html?v=${BUILD_ID}#doc=${encodeURIComponent(docSlug)}"`;
-  }
+    let decoded = clean;
+    try { decoded = decodeURIComponent(clean); } catch (error) { /* 保持原样 */ }
 
-  let relative;
-  try {
-    relative = path.relative(OUTPUT_DIR, target).split(path.sep).join("/");
-  } catch {
-    return whole;
-  }
-  return `${attr}="${relative}${suffix}"`;
-});
+    let target;
+    if (decoded.startsWith("/")) {
+      /* 以 / 开头的是仓库根相对地址，不能给浏览器留下 /...，也不能用盘符根。 */
+      target = path.resolve(REPO_ROOT, decoded.replace(/^\/+/, ""));
+      const rel = path.relative(REPO_ROOT, target);
+      if (rel.startsWith("..") || path.isAbsolute(rel) || !fs.existsSync(target)) {
+        pathProblems.push({ file: sourceLabel, url, reason: "root-relative target missing or outside repo" });
+        return whole;
+      }
+    } else {
+      target = path.resolve(sourceDir, decoded);
+    }
+
+    const rootRelative = path.relative(ROOT, target).split(path.sep).join("/");
+    const docSlug = rootRelative.replace(/\.(md|sql)$/i, "");
+
+    /* 指向 .md/.sql 的链接改成站内阅读页 view.html（reader.js 按 #doc= 渲染）。
+       注意：正文页在 html/YYYY/MM/DD/ 下，要往上退三级才能回到 html/view.html。 */
+    if (attr.toLowerCase() === "href" && /\.(md|sql)$/i.test(decoded)) {
+      return `href="../../../view.html?v=${BUILD_ID}#doc=${encodeURIComponent(docSlug)}"`;
+    }
+
+    let relative;
+    try {
+      relative = path.relative(outDir, target).split(path.sep).join("/");
+    } catch {
+      return whole;
+    }
+    return `${attr}=${quote}${relative}${suffix}${quote}`;
+  });
+
+  return result.replace(/\u0003ZWCODE(\d+)\u0003/g, (_, index) => codeSlots[Number(index)]);
+};
+
+/* 只读扫描：Markdown 里残留的盘符绝对路径 / file:///。不改源文件。
+   先剥掉代码块与行内代码，避免把代码示例里的 C:\ 当资源引用。 */
+const stripCodeForAssetScan = (text) => String(text)
+  .replace(/<pre\b[\s\S]*?<\/pre>/gi, (m) => m.replace(/[^\n]/g, " "))
+  .replace(/<code\b[\s\S]*?<\/code>/gi, (m) => m.replace(/[^\n]/g, " "))
+  .replace(/```[\s\S]*?```/g, (m) => m.replace(/[^\n]/g, " "))
+  .replace(/~~~[\s\S]*?~~~/g, (m) => m.replace(/[^\n]/g, " "))
+  .replace(/`[^`\n]*`/g, (m) => m.replace(/[^\n]/g, " "));
+
+const scanAbsoluteAssetRefs = () => {
+  const skip = new Set(["node_modules", ".git", "html", "content", "共享配置", "%SystemDrive%"]);
+  const issues = [];
+  let files = 0;
+  const visit = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (skip.has(entry.name) || entry.name.includes("备份")) continue;
+        visit(full);
+      } else if (/\.md$/i.test(entry.name)) {
+        files += 1;
+        const raw = fs.readFileSync(full, "utf8").replace(/^\uFEFF/, "");
+        const text = stripCodeForAssetScan(raw);
+        const re = /(?<![A-Za-z0-9])(?:[A-Za-z]:[\\/]|file:\/\/\/)[^\s"'<>()]+/g;
+        let m;
+        while ((m = re.exec(text))) {
+          const line = text.slice(0, m.index).split("\n").length;
+          issues.push({ file: path.relative(ROOT, full).split(path.sep).join("/"), line, url: m[0] });
+        }
+      }
+    }
+  };
+  visit(ROOT);
+  return { files, issues };
+};
 
 /* 代码块里的注释单独上色：不改原文，只在渲染后的 code 内包一层 span。 */
 const highlightCodeComments = (html) => html.replace(/(<pre><code\b[^>]*>)([\s\S]*?)(<\/code><\/pre>)/g, (whole, open, body, close) => {
@@ -747,9 +835,9 @@ const collectSubject = (subject) => {
       category,
       short,
       summary: rendered.summary,
-      html: isSql || isCode
-        ? rendered.html
-        : rebaseHtml(highlightCodeComments(rendered.html), path.dirname(full)),
+      html: isSql || isCode ? rendered.html : highlightCodeComments(rendered.html),
+      needsRebase: !isSql && !isCode,
+      theme: themeForArea(area),
       toc: rendered.toc,
       chars: rawText.replace(/\s/g, "").length,
       updated: stat.mtime.toISOString().slice(0, 10),
@@ -792,8 +880,8 @@ const now = () => {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 };
 
-const head = (title, extra = "") => `<!DOCTYPE html>
-<html lang="zh-CN" data-theme="light" data-size="m">
+const head = (title, extra = "", htmlAttrs = "") => `<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m"${htmlAttrs ? " " + htmlAttrs : ""}>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -802,7 +890,8 @@ const head = (title, extra = "") => `<!DOCTYPE html>
 <title>${title}</title>
 <link rel="stylesheet" href="../共享配置/vendor/katex/katex.min.css?v=${ASSET_VERSION}">
 <link rel="stylesheet" href="../共享配置/css/notes.css?v=${ASSET_VERSION}">
-${extra}</head>`;
+<link rel="stylesheet" href="../共享配置/css/notes-bili-study.css?v=${ASSET_VERSION}">
+${extra}<script src="../共享配置/js/paper.js?v=${ASSET_VERSION}" defer></script></head>`;
 
 const buildIndex = (subject, docs, version) => `${head(`${subject.name} · DSH 笔记`)}
 <body class="index-page">
@@ -1012,6 +1101,28 @@ for (const doc of docs) {
 fs.mkdirSync(path.dirname(timesPath), { recursive: true });
 writeIfChanged(timesPath, JSON.stringify(times, null, 2) + "\n");
 
+/* 2026-12-20：日期确定后，才按每篇自己的 html/YYYY/MM/DD 层给资源算相对路径。
+   reader.js 也用 doc.created 算出的这一天作为 base；静态 doc 页也物理在这层。 */
+for (const doc of docs) {
+  if (!doc.needsRebase) continue;
+  const [yy, mm, dd] = doc.created.split("-");
+  doc.html = rebaseHtml(doc.html, path.dirname(path.join(ROOT, doc.source)), path.join(OUTPUT_DIR, yy, mm, dd), doc.source);
+}
+
+if (pathProblems.length) {
+  console.error(`[路径扫描] 根相对路径有 ${pathProblems.length} 个问题，停止构建：`);
+  for (const p of pathProblems) console.error(`  ${p.file || "(unknown)"} :: ${p.url} :: ${p.reason}`);
+  process.exit(1);
+}
+
+const absScan = scanAbsoluteAssetRefs();
+if (absScan.issues.length) {
+  console.error(`[路径扫描] 发现 ${absScan.issues.length} 条盘符绝对路径 / file URL（只报告，不改源）：`);
+  for (const issue of absScan.issues) console.error(`  ${issue.file}:${issue.line} :: ${issue.url}`);
+  process.exit(1);
+}
+console.log(`[路径扫描] 已扫 ${absScan.files} 篇 Markdown；盘符绝对路径 / file URL = 0（代码块已剥除）`);
+
 /* 每篇正文单独成文件，文件名用 slug 的短哈希，新增/改名不互相覆盖 */
 const docId = (slug) => crypto.createHash("sha1").update(slug, "utf8").digest("hex").slice(0, 10);
 const withSource = (html, source) => `<!-- source: ${source} -->\n<!-- source-root: node.js -->\n${html}`;
@@ -1035,6 +1146,7 @@ const indexDocs = docs.map((doc) => {
     chars: doc.chars,
     created: doc.created,
     updated: doc.updatedAt.slice(0, 16).replace("T", " "),
+    theme: doc.theme || "",
   };
   writeIfChanged(
     path.join(contentDir, dateDir, `${id}.js`),
@@ -1043,7 +1155,7 @@ const indexDocs = docs.map((doc) => {
 
   const assetPrefix = "../../../"; // 到 html 根（3 层）
 const assetRoot = "../../../../";   // 到 node.js 根（4 层）
-  const page = `${sourceComment(doc.source)}${head(`${doc.title} · Node.js 笔记`)}
+  const page = `${sourceComment(doc.source)}${head(`${doc.title} · Node.js 笔记`, "", doc.theme ? `data-doc-theme="${doc.theme}"` : "")}
 <body class="reader-page">
 <header class="topbar">
   <a class="topbar-back" href="${assetPrefix}index.html?v=${BUILD_ID}">← 目录</a>
@@ -1091,6 +1203,7 @@ try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",di
     kind: doc.kind,
     file: contentFile,
     htmlFile,
+    theme: doc.theme || "",
   };
 });
 
