@@ -1,0 +1,82 @@
+<!-- source: 作业/期末/express_cms/app.js -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>app · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1797778049539">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1797778049539">
+<link rel="stylesheet" href="../../../../共享配置/css/notes-bili-study.css?v=1797778049539">
+<script src="../../../../共享配置/js/paper.js?v=1797778049539" defer></script></head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" href="../../../index.html?v=831114c5aa">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">期末</span>
+      <h1>app</h1>
+      <div class="doc-meta">数据来源：作业/期末/express_cms/app.js · 创建 2026-12-22 · 更新于 2026-12-22 08:24</div>
+    </header>
+    <article class="doc"><pre class="node-sql"><code><span class="sql-keyword">const</span> <span class="sql-ident">express</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">&quot;express&quot;</span>);
+<span class="sql-keyword">const</span> <span class="sql-ident">bodyParser</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">'body-parser'</span>)
+<span class="sql-keyword">const</span> <span class="sql-ident">session</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">&quot;express-session&quot;</span>);
+<span class="sql-keyword">const</span> <span class="sql-ident">ejs</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">&quot;ejs&quot;</span>);
+<span class="sql-comment">//引入外部模块</span>
+<span class="sql-keyword">const</span> <span class="sql-ident">admin</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">&quot;./routes/admin&quot;</span>)
+<span class="sql-keyword">const</span> <span class="sql-ident">index</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">&quot;./routes/index&quot;</span>)
+<span class="sql-keyword">const</span> <span class="sql-ident">api</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">&quot;./routes/api&quot;</span>)
+
+<span class="sql-keyword">const</span> <span class="sql-ident">app</span> <span class="sql-operator">=</span> <span class="sql-ident">express</span>()
+<span class="sql-comment">//配置模板引擎</span>
+<span class="sql-ident">app</span>.<span class="sql-ident">engine</span>(<span class="sql-string">&quot;html&quot;</span>,<span class="sql-ident">ejs</span>.<span class="sql-ident">__express</span>)
+<span class="sql-ident">app</span>.<span class="sql-keyword">set</span>(<span class="sql-string">&quot;view engine&quot;</span>,<span class="sql-string">&quot;html&quot;</span>)
+<span class="sql-comment">//配置静态web目录</span>
+<span class="sql-ident">app</span>.<span class="sql-ident">use</span>(<span class="sql-ident">express</span>.<span class="sql-keyword">static</span>(<span class="sql-string">&quot;static&quot;</span>))
+<span class="sql-comment">//配置第三方中间件获取post提交的数据</span>
+<span class="sql-ident">app</span>.<span class="sql-ident">use</span>(<span class="sql-ident">bodyParser</span>.<span class="sql-ident">urlencoded</span>({ <span class="sql-ident">extended</span><span class="sql-operator">:</span> <span class="sql-keyword">false</span> }))
+<span class="sql-ident">app</span>.<span class="sql-ident">use</span>(<span class="sql-ident">bodyParser</span>.<span class="sql-ident">json</span>())
+
+<span class="sql-comment">//配置session的中间件</span>
+<span class="sql-ident">app</span>.<span class="sql-ident">use</span>(<span class="sql-ident">session</span>({
+    <span class="sql-ident">secret</span><span class="sql-operator">:</span> <span class="sql-string">'this is session'</span>, <span class="sql-comment">//服务器端生成 session 的签名</span>
+    <span class="sql-ident">name</span><span class="sql-operator">:</span><span class="sql-string">&quot;itying&quot;</span>, <span class="sql-comment">//修改session对应cookie的名称</span>
+    <span class="sql-ident">resave</span><span class="sql-operator">:</span> <span class="sql-keyword">false</span>, <span class="sql-comment">//强制保存 session 即使它并没有变化</span>
+    <span class="sql-ident">saveUninitialized</span><span class="sql-operator">:</span> <span class="sql-keyword">true</span>, <span class="sql-comment">//强制将未初始化的 session 存储</span>
+    <span class="sql-ident">cookie</span><span class="sql-operator">:</span> { 
+        <span class="sql-ident">maxAge</span><span class="sql-operator">:</span><span class="sql-number">1000</span><span class="sql-operator">*</span><span class="sql-number">60</span><span class="sql-operator">*</span><span class="sql-number">30</span>,
+        <span class="sql-ident">secure</span><span class="sql-operator">:</span> <span class="sql-keyword">false</span>  <span class="sql-comment">// true 表示只有https协议才能访问cookie  </span>
+    },
+    <span class="sql-ident">rolling</span><span class="sql-operator">:</span><span class="sql-keyword">true</span>  <span class="sql-comment">//在每次请求时强行设置 cookie，这将重置 cookie 过期时间（默认：false）</span>
+}))
+
+
+<span class="sql-comment">//配置外部路由模块</span>
+<span class="sql-ident">app</span>.<span class="sql-ident">use</span>(<span class="sql-string">&quot;/admin&quot;</span>,<span class="sql-ident">admin</span>)
+<span class="sql-ident">app</span>.<span class="sql-ident">use</span>(<span class="sql-string">&quot;/api&quot;</span>,<span class="sql-ident">api</span>)
+<span class="sql-ident">app</span>.<span class="sql-ident">use</span>(<span class="sql-string">&quot;/&quot;</span>,<span class="sql-ident">index</span>)
+
+<span class="sql-comment">//监听端口  端口号建议写成3000以上</span>
+<span class="sql-ident">app</span>.<span class="sql-ident">listen</span>(<span class="sql-number">3500</span>)</code></pre></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：作业/期末/express_cms/app.js</span></footer>
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], processEscapes: true }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'math', 'annotation', 'annotation-xml', 'mjx-container'] }, chtml: { scale: 1.0 } };</script>
+<script src="../../../../共享配置/vendor/mathjax/es5/tex-chtml-full.js?v=1797778049539"></script>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1797778049539"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1797778049539"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>

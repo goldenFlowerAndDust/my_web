@@ -1,0 +1,147 @@
+<!-- source: 作业/期末/simple-shop-admin/seed.js -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>seed · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1797778049539">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1797778049539">
+<link rel="stylesheet" href="../../../../共享配置/css/notes-bili-study.css?v=1797778049539">
+<script src="../../../../共享配置/js/paper.js?v=1797778049539" defer></script></head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" href="../../../index.html?v=831114c5aa">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">期末</span>
+      <h1>seed</h1>
+      <div class="doc-meta">数据来源：作业/期末/simple-shop-admin/seed.js · 创建 2026-12-19 · 更新于 2026-12-19 11:06</div>
+    </header>
+    <article class="doc"><pre class="node-sql"><code><span class="sql-comment">// 这个文件只做一件事：往 MongoDB 里塞 20 条演示商品</span>
+<span class="sql-keyword">const</span> <span class="sql-ident">fs</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">'fs'</span>);
+<span class="sql-keyword">const</span> <span class="sql-ident">path</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">'path'</span>);
+<span class="sql-keyword">const</span> <span class="sql-ident">mongoose</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">'mongoose'</span>);
+<span class="sql-keyword">const</span> <span class="sql-ident">Product</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">'./models'</span>);
+
+<span class="sql-keyword">const</span> <span class="sql-ident">MONGO_URI</span> <span class="sql-operator">=</span> <span class="sql-string">'mongodb://127.0.0.1:27017/simple-shop'</span>;
+
+<span class="sql-comment">// 20 条商品：[名称, 分类, 价格, 库存, 描述]</span>
+<span class="sql-keyword">const</span> <span class="sql-ident">products</span> <span class="sql-operator">=</span> [
+  [<span class="sql-string">'无线蓝牙耳机'</span>, <span class="sql-string">'数码'</span>, <span class="sql-number">199</span>, <span class="sql-number">120</span>, <span class="sql-string">'主动降噪，续航 24 小时'</span>],
+  [<span class="sql-string">'智能手表'</span>, <span class="sql-string">'数码'</span>, <span class="sql-number">899</span>, <span class="sql-number">60</span>, <span class="sql-string">'心率监测，多种运动模式'</span>],
+  [<span class="sql-string">'机械键盘'</span>, <span class="sql-string">'数码'</span>, <span class="sql-number">329</span>, <span class="sql-number">88</span>, <span class="sql-string">'手感清脆，支持热插拔'</span>],
+  [<span class="sql-string">'蓝牙音箱'</span>, <span class="sql-string">'数码'</span>, <span class="sql-number">259</span>, <span class="sql-number">95</span>, <span class="sql-string">'360 度环绕音效'</span>],
+  [<span class="sql-string">'4K 显示器'</span>, <span class="sql-string">'数码'</span>, <span class="sql-number">1699</span>, <span class="sql-number">25</span>, <span class="sql-string">'27 英寸，广色域'</span>],
+  [<span class="sql-string">'纯棉 T 恤'</span>, <span class="sql-string">'服饰'</span>, <span class="sql-number">79</span>, <span class="sql-number">300</span>, <span class="sql-string">'亲肤透气，多色可选'</span>],
+  [<span class="sql-string">'运动跑鞋'</span>, <span class="sql-string">'服饰'</span>, <span class="sql-number">359</span>, <span class="sql-number">110</span>, <span class="sql-string">'轻量缓震，适合慢跑'</span>],
+  [<span class="sql-string">'休闲双肩包'</span>, <span class="sql-string">'服饰'</span>, <span class="sql-number">169</span>, <span class="sql-number">80</span>, <span class="sql-string">'大容量，轻便护脊'</span>],
+  [<span class="sql-string">'防晒冰袖'</span>, <span class="sql-string">'服饰'</span>, <span class="sql-number">39</span>, <span class="sql-number">500</span>, <span class="sql-string">'透气防晒，骑车必备'</span>],
+  [<span class="sql-string">'保温杯'</span>, <span class="sql-string">'家居'</span>, <span class="sql-number">99</span>, <span class="sql-number">260</span>, <span class="sql-string">'12 小时保温，500ml'</span>],
+  [<span class="sql-string">'香薰灯'</span>, <span class="sql-string">'家居'</span>, <span class="sql-number">159</span>, <span class="sql-number">76</span>, <span class="sql-string">'定时开关，助眠香氛'</span>],
+  [<span class="sql-string">'桌面收纳盒'</span>, <span class="sql-string">'家居'</span>, <span class="sql-number">69</span>, <span class="sql-number">300</span>, <span class="sql-string">'多层分格，桌面整洁'</span>],
+  [<span class="sql-string">'人体工学椅'</span>, <span class="sql-string">'家居'</span>, <span class="sql-number">1199</span>, <span class="sql-number">30</span>, <span class="sql-string">'腰背支撑，久坐不累'</span>],
+  [<span class="sql-string">'便携咖啡机'</span>, <span class="sql-string">'家居'</span>, <span class="sql-number">459</span>, <span class="sql-number">42</span>, <span class="sql-string">'随时手冲一杯咖啡'</span>],
+  [<span class="sql-string">'补水面膜'</span>, <span class="sql-string">'美妆'</span>, <span class="sql-number">129</span>, <span class="sql-number">210</span>, <span class="sql-string">'深层补水，敏感肌可用'</span>],
+  [<span class="sql-string">'电动牙刷'</span>, <span class="sql-string">'美妆'</span>, <span class="sql-number">269</span>, <span class="sql-number">105</span>, <span class="sql-string">'声波清洁，五种模式'</span>],
+  [<span class="sql-string">'挂耳咖啡'</span>, <span class="sql-string">'食品'</span>, <span class="sql-number">79</span>, <span class="sql-number">400</span>, <span class="sql-string">'10 包入，醇香手冲风味'</span>],
+  [<span class="sql-string">'瑜伽垫'</span>, <span class="sql-string">'运动'</span>, <span class="sql-number">159</span>, <span class="sql-number">135</span>, <span class="sql-string">'防滑加厚，方便收纳'</span>],
+  [<span class="sql-string">'露营折叠椅'</span>, <span class="sql-string">'运动'</span>, <span class="sql-number">229</span>, <span class="sql-number">48</span>, <span class="sql-string">'承重 150kg，轻松折叠'</span>],
+  [<span class="sql-string">'儿童水彩笔'</span>, <span class="sql-string">'母婴'</span>, <span class="sql-number">59</span>, <span class="sql-number">180</span>, <span class="sql-string">'12 色可水洗，安全无毒'</span>],
+];
+
+<span class="sql-keyword">const</span> <span class="sql-ident">colors</span> <span class="sql-operator">=</span> [<span class="sql-string">'#6366f1'</span>, <span class="sql-string">'#0ea5e9'</span>, <span class="sql-string">'#f59e0b'</span>, <span class="sql-string">'#10b981'</span>, <span class="sql-string">'#ec4899'</span>, <span class="sql-string">'#8b5cf6'</span>, <span class="sql-string">'#f43f5e'</span>, <span class="sql-string">'#14b8a6'</span>];
+
+<span class="sql-keyword">function</span> <span class="sql-ident">escapeText</span>(<span class="sql-ident">str</span>) {
+  <span class="sql-keyword">return</span> <span class="sql-function">String</span>(<span class="sql-ident">str</span>).<span class="sql-ident">replace</span>(<span class="sql-operator">/</span>[<span class="sql-operator">&lt;</span><span class="sql-operator">&gt;</span><span class="sql-operator">&amp;</span><span class="sql-string">&quot;']/g, (c) =&gt; ({</span>
+    <span class="sql-string">'&lt;'</span><span class="sql-operator">:</span> <span class="sql-string">'&amp;lt;'</span>, <span class="sql-string">'&gt;'</span><span class="sql-operator">:</span> <span class="sql-string">'&amp;gt;'</span>, <span class="sql-string">'&amp;'</span><span class="sql-operator">:</span> <span class="sql-string">'&amp;amp;'</span>, <span class="sql-string">'&quot;'</span><span class="sql-operator">:</span> <span class="sql-string">'&amp;quot;'</span>, <span class="sql-string">&quot;'&quot;</span><span class="sql-operator">:</span> <span class="sql-string">'&amp;apos;'</span>,
+  })[<span class="sql-ident">c</span>]);
+}
+
+<span class="sql-comment">// 给每个商品生成一张简单的彩色图片，免得列表里空空的</span>
+<span class="sql-keyword">function</span> <span class="sql-ident">makeImages</span>() {
+  <span class="sql-keyword">const</span> <span class="sql-ident">dir</span> <span class="sql-operator">=</span> <span class="sql-ident">path</span>.<span class="sql-ident">join</span>(<span class="sql-function">__dirname</span>, <span class="sql-string">'public'</span>, <span class="sql-string">'uploads'</span>, <span class="sql-string">'seed'</span>);
+  <span class="sql-ident">fs</span>.<span class="sql-ident">mkdirSync</span>(<span class="sql-ident">dir</span>, { <span class="sql-ident">recursive</span><span class="sql-operator">:</span> <span class="sql-keyword">true</span> });
+
+  <span class="sql-keyword">return</span> <span class="sql-ident">products</span>.<span class="sql-ident">map</span>((<span class="sql-ident">p</span>, <span class="sql-ident">i</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+    <span class="sql-keyword">const</span> <span class="sql-ident">filename</span> <span class="sql-operator">=</span> <span class="sql-string">`p${i + 1}.svg`</span>;
+    <span class="sql-keyword">const</span> <span class="sql-ident">file</span> <span class="sql-operator">=</span> <span class="sql-ident">path</span>.<span class="sql-ident">join</span>(<span class="sql-ident">dir</span>, <span class="sql-ident">filename</span>);
+    <span class="sql-keyword">if</span> (<span class="sql-operator">!</span><span class="sql-ident">fs</span>.<span class="sql-ident">existsSync</span>(<span class="sql-ident">file</span>)) {
+      <span class="sql-keyword">const</span> <span class="sql-ident">color</span> <span class="sql-operator">=</span> <span class="sql-ident">colors</span>[<span class="sql-ident">i</span> <span class="sql-operator">%</span> <span class="sql-ident">colors</span>.<span class="sql-ident">length</span>];
+      <span class="sql-keyword">const</span> <span class="sql-ident">svg</span> <span class="sql-operator">=</span> <span class="sql-string">`&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;400&quot; height=&quot;300&quot;&gt;</span>
+  <span class="sql-operator">&lt;</span><span class="sql-ident">rect</span> <span class="sql-ident">width</span><span class="sql-operator">=</span><span class="sql-string">&quot;400&quot;</span> <span class="sql-ident">height</span><span class="sql-operator">=</span><span class="sql-string">&quot;300&quot;</span> <span class="sql-ident">fill</span><span class="sql-operator">=</span><span class="sql-string">&quot;${color}&quot;</span><span class="sql-operator">/</span><span class="sql-operator">&gt;</span>
+  <span class="sql-operator">&lt;</span><span class="sql-ident">circle</span> <span class="sql-ident">cx</span><span class="sql-operator">=</span><span class="sql-string">&quot;340&quot;</span> <span class="sql-ident">cy</span><span class="sql-operator">=</span><span class="sql-string">&quot;50&quot;</span> <span class="sql-ident">r</span><span class="sql-operator">=</span><span class="sql-string">&quot;80&quot;</span> <span class="sql-ident">fill</span><span class="sql-operator">=</span><span class="sql-string">&quot;#ffffff&quot;</span> <span class="sql-ident">opacity</span><span class="sql-operator">=</span><span class="sql-string">&quot;0.12&quot;</span><span class="sql-operator">/</span><span class="sql-operator">&gt;</span>
+  <span class="sql-operator">&lt;</span><span class="sql-ident">text</span> <span class="sql-ident">x</span><span class="sql-operator">=</span><span class="sql-string">&quot;200&quot;</span> <span class="sql-ident">y</span><span class="sql-operator">=</span><span class="sql-string">&quot;150&quot;</span> <span class="sql-ident">text</span><span class="sql-operator">-</span><span class="sql-ident">anchor</span><span class="sql-operator">=</span><span class="sql-string">&quot;middle&quot;</span> <span class="sql-ident">fill</span><span class="sql-operator">=</span><span class="sql-string">&quot;#ffffff&quot;</span> <span class="sql-ident">font</span><span class="sql-operator">-</span><span class="sql-ident">size</span><span class="sql-operator">=</span><span class="sql-string">&quot;28&quot;</span> <span class="sql-ident">font</span><span class="sql-operator">-</span><span class="sql-ident">family</span><span class="sql-operator">=</span><span class="sql-string">&quot;Microsoft YaHei,Arial&quot;</span> <span class="sql-ident">font</span><span class="sql-operator">-</span><span class="sql-ident">weight</span><span class="sql-operator">=</span><span class="sql-string">&quot;bold&quot;</span><span class="sql-operator">&gt;</span><span class="sql-ident">$</span>{<span class="sql-ident">escapeText</span>(<span class="sql-ident">p</span>[<span class="sql-number">0</span>])}<span class="sql-operator">&lt;</span><span class="sql-operator">/</span><span class="sql-ident">text</span><span class="sql-operator">&gt;</span>
+  <span class="sql-operator">&lt;</span><span class="sql-ident">text</span> <span class="sql-ident">x</span><span class="sql-operator">=</span><span class="sql-string">&quot;200&quot;</span> <span class="sql-ident">y</span><span class="sql-operator">=</span><span class="sql-string">&quot;190&quot;</span> <span class="sql-ident">text</span><span class="sql-operator">-</span><span class="sql-ident">anchor</span><span class="sql-operator">=</span><span class="sql-string">&quot;middle&quot;</span> <span class="sql-ident">fill</span><span class="sql-operator">=</span><span class="sql-string">&quot;#ffffff&quot;</span> <span class="sql-ident">opacity</span><span class="sql-operator">=</span><span class="sql-string">&quot;0.85&quot;</span> <span class="sql-ident">font</span><span class="sql-operator">-</span><span class="sql-ident">size</span><span class="sql-operator">=</span><span class="sql-string">&quot;16&quot;</span> <span class="sql-ident">font</span><span class="sql-operator">-</span><span class="sql-ident">family</span><span class="sql-operator">=</span><span class="sql-string">&quot;Microsoft YaHei,Arial&quot;</span><span class="sql-operator">&gt;</span><span class="sql-ident">$</span>{<span class="sql-ident">escapeText</span>(<span class="sql-ident">p</span>[<span class="sql-number">1</span>])}<span class="sql-operator">&lt;</span><span class="sql-operator">/</span><span class="sql-ident">text</span><span class="sql-operator">&gt;</span>
+<span class="sql-operator">&lt;</span><span class="sql-operator">/</span><span class="sql-ident">svg</span><span class="sql-operator">&gt;</span><span class="sql-string">`;</span>
+      <span class="sql-ident">fs</span>.<span class="sql-ident">writeFileSync</span>(<span class="sql-ident">file</span>, <span class="sql-ident">svg</span>, <span class="sql-string">'utf8'</span>);
+    }
+    <span class="sql-keyword">return</span> <span class="sql-string">`/uploads/seed/${filename}`</span>;
+  });
+}
+
+<span class="sql-keyword">function</span> <span class="sql-ident">buildDocs</span>() {
+  <span class="sql-keyword">const</span> <span class="sql-ident">images</span> <span class="sql-operator">=</span> <span class="sql-ident">makeImages</span>();
+  <span class="sql-keyword">return</span> <span class="sql-ident">products</span>.<span class="sql-ident">map</span>((<span class="sql-ident">p</span>, <span class="sql-ident">i</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> ({
+    <span class="sql-ident">name</span><span class="sql-operator">:</span> <span class="sql-ident">p</span>[<span class="sql-number">0</span>],
+    <span class="sql-ident">category</span><span class="sql-operator">:</span> <span class="sql-ident">p</span>[<span class="sql-number">1</span>],
+    <span class="sql-ident">price</span><span class="sql-operator">:</span> <span class="sql-ident">p</span>[<span class="sql-number">2</span>],
+    <span class="sql-ident">stock</span><span class="sql-operator">:</span> <span class="sql-ident">p</span>[<span class="sql-number">3</span>],
+    <span class="sql-ident">description</span><span class="sql-operator">:</span> <span class="sql-ident">p</span>[<span class="sql-number">4</span>],
+    <span class="sql-ident">image</span><span class="sql-operator">:</span> <span class="sql-ident">images</span>[<span class="sql-ident">i</span>],
+    <span class="sql-ident">onSale</span><span class="sql-operator">:</span> <span class="sql-ident">i</span> <span class="sql-operator">%</span> <span class="sql-number">6</span> <span class="sql-operator">!</span><span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">5</span>, <span class="sql-comment">// 每 6 个里有 1 个是下架状态，方便演示</span>
+  }));
+}
+
+<span class="sql-comment">// 启动服务时用：只有数据库为空才写入，不覆盖你后来改过的数据</span>
+<span class="sql-keyword">async</span> <span class="sql-keyword">function</span> <span class="sql-ident">fillIfEmpty</span>() {
+  <span class="sql-keyword">const</span> <span class="sql-ident">count</span> <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">Product</span>.<span class="sql-ident">countDocuments</span>();
+  <span class="sql-keyword">if</span> (<span class="sql-ident">count</span> <span class="sql-operator">&gt;</span> <span class="sql-number">0</span>) <span class="sql-keyword">return</span> <span class="sql-number">0</span>;
+  <span class="sql-keyword">await</span> <span class="sql-ident">Product</span>.<span class="sql-ident">insertMany</span>(<span class="sql-ident">buildDocs</span>());
+  <span class="sql-keyword">return</span> <span class="sql-ident">products</span>.<span class="sql-ident">length</span>;
+}
+
+<span class="sql-comment">// 手动运行 node seed.js 时用：清空并重新写入 20 条</span>
+<span class="sql-keyword">async</span> <span class="sql-keyword">function</span> <span class="sql-ident">resetAll</span>() {
+  <span class="sql-keyword">await</span> <span class="sql-ident">Product</span>.<span class="sql-ident">deleteMany</span>({});
+  <span class="sql-keyword">await</span> <span class="sql-ident">Product</span>.<span class="sql-ident">insertMany</span>(<span class="sql-ident">buildDocs</span>());
+  <span class="sql-keyword">return</span> <span class="sql-ident">products</span>.<span class="sql-ident">length</span>;
+}
+
+<span class="sql-keyword">if</span> (<span class="sql-function">require</span>.<span class="sql-ident">main</span> <span class="sql-operator">=</span><span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-function">module</span>) {
+  (<span class="sql-keyword">async</span> () <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+    <span class="sql-keyword">await</span> <span class="sql-ident">mongoose</span>.<span class="sql-ident">connect</span>(<span class="sql-ident">MONGO_URI</span>);
+    <span class="sql-keyword">const</span> <span class="sql-ident">n</span> <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">resetAll</span>();
+    <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">`已写入 ${n} 条商品数据到 MongoDB（数据库：simple-shop）`</span>);
+    <span class="sql-keyword">await</span> <span class="sql-ident">mongoose</span>.<span class="sql-ident">disconnect</span>();
+    <span class="sql-function">process</span>.<span class="sql-ident">exit</span>(<span class="sql-number">0</span>);
+  })().<span class="sql-keyword">catch</span>((<span class="sql-ident">err</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+    <span class="sql-function">console</span>.<span class="sql-ident">error</span>(<span class="sql-string">'写入失败：'</span>, <span class="sql-ident">err</span>.<span class="sql-ident">message</span>);
+    <span class="sql-function">process</span>.<span class="sql-ident">exit</span>(<span class="sql-number">1</span>);
+  });
+}
+
+<span class="sql-function">module</span>.<span class="sql-function">exports</span> <span class="sql-operator">=</span> { <span class="sql-ident">MONGO_URI</span>, <span class="sql-ident">fillIfEmpty</span> };
+</code></pre></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：作业/期末/simple-shop-admin/seed.js</span></footer>
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], processEscapes: true }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'math', 'annotation', 'annotation-xml', 'mjx-container'] }, chtml: { scale: 1.0 } };</script>
+<script src="../../../../共享配置/vendor/mathjax/es5/tex-chtml-full.js?v=1797778049539"></script>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1797778049539"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1797778049539"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>

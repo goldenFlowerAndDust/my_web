@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>原生表单图片上传</title>
+</head>
+<body>
+
+  <h2>用户信息录入</h2>
+  <!-- 
+    action="/upload"：指定提交给后端的哪个接口
+    method="post"：上传文件必须用 post 请求
+    enctype="multipart/form-data"：【核心】上传文件必须加这个属性，否则后端收不到文件！
+  -->
+  <form action="/upload" method="post" enctype="multipart/form-data">
+    
+    <label for="avatar">请选择一张图片：</label>
+    <!-- name="avatar" 必须和后端 upload.single('avatar') 里的名字一模一样 -->
+    <input type="file" id="avatar" name="avatar" accept="image/*" required>
+    
+    <br><br>
+    <button type="submit">提交上传</button>
+  </form>
+
+</body>
+</html>

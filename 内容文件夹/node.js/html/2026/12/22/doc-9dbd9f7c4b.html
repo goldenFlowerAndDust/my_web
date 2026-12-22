@@ -1,0 +1,59 @@
+<!-- source: 作业/期末/express_cms/model/managerModel.js -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>managerModel · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1797778049539">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1797778049539">
+<link rel="stylesheet" href="../../../../共享配置/css/notes-bili-study.css?v=1797778049539">
+<script src="../../../../共享配置/js/paper.js?v=1797778049539" defer></script></head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" href="../../../index.html?v=831114c5aa">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">期末</span>
+      <h1>managerModel</h1>
+      <div class="doc-meta">数据来源：作业/期末/express_cms/model/managerModel.js · 创建 2026-12-22 · 更新于 2020-09-01 03:06</div>
+    </header>
+    <article class="doc"><pre class="node-sql"><code><span class="sql-keyword">const</span> <span class="sql-ident">mongoose</span> <span class="sql-operator">=</span><span class="sql-function">require</span>(<span class="sql-string">&quot;./core&quot;</span>)
+
+<span class="sql-keyword">let</span> <span class="sql-ident">ManagerSchema</span> <span class="sql-operator">=</span> <span class="sql-ident">mongoose</span>.<span class="sql-ident">Schema</span>({
+    <span class="sql-ident">username</span><span class="sql-operator">:</span> { <span class="sql-ident">type</span><span class="sql-operator">:</span> <span class="sql-function">String</span> },
+    <span class="sql-ident">password</span><span class="sql-operator">:</span> { <span class="sql-ident">type</span><span class="sql-operator">:</span> <span class="sql-function">String</span> },
+    <span class="sql-ident">email</span><span class="sql-operator">:</span> { <span class="sql-ident">type</span><span class="sql-operator">:</span> <span class="sql-function">String</span> },
+    <span class="sql-ident">mobile</span><span class="sql-operator">:</span> { <span class="sql-ident">type</span><span class="sql-operator">:</span> <span class="sql-function">String</span> },
+    <span class="sql-ident">status</span><span class="sql-operator">:</span> { <span class="sql-ident">type</span><span class="sql-operator">:</span> <span class="sql-function">Number</span>, <span class="sql-keyword">default</span><span class="sql-operator">:</span> <span class="sql-number">1</span> },
+    <span class="sql-ident">login_time</span><span class="sql-operator">:</span> {
+        <span class="sql-ident">type</span><span class="sql-operator">:</span> <span class="sql-function">Number</span>
+    },
+    <span class="sql-ident">add_time</span><span class="sql-operator">:</span> {
+        <span class="sql-ident">type</span><span class="sql-operator">:</span> <span class="sql-function">Number</span>
+    }
+})
+
+<span class="sql-function">module</span>.<span class="sql-function">exports</span><span class="sql-operator">=</span><span class="sql-ident">mongoose</span>.<span class="sql-ident">model</span>(<span class="sql-string">&quot;Manager&quot;</span>,<span class="sql-ident">ManagerSchema</span>,<span class="sql-string">&quot;manager&quot;</span>)</code></pre></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：作业/期末/express_cms/model/managerModel.js</span></footer>
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], processEscapes: true }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'math', 'annotation', 'annotation-xml', 'mjx-container'] }, chtml: { scale: 1.0 } };</script>
+<script src="../../../../共享配置/vendor/mathjax/es5/tex-chtml-full.js?v=1797778049539"></script>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1797778049539"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1797778049539"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>

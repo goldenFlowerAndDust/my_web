@@ -1,0 +1,83 @@
+<!-- source: 作业/期末/demo/server.js -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>server · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1797778049539">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1797778049539">
+<link rel="stylesheet" href="../../../../共享配置/css/notes-bili-study.css?v=1797778049539">
+<script src="../../../../共享配置/js/paper.js?v=1797778049539" defer></script></head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" href="../../../index.html?v=831114c5aa">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">期末</span>
+      <h1>server</h1>
+      <div class="doc-meta">数据来源：作业/期末/demo/server.js · 创建 2026-12-22 · 更新于 2026-12-22 08:08</div>
+    </header>
+    <article class="doc"><pre class="node-sql"><code><span class="sql-keyword">const</span> <span class="sql-ident">express</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">'express'</span>);
+<span class="sql-keyword">const</span> <span class="sql-ident">multer</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">'multer'</span>);
+<span class="sql-keyword">const</span> <span class="sql-ident">path</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">'path'</span>);
+
+<span class="sql-keyword">const</span> <span class="sql-ident">app</span> <span class="sql-operator">=</span> <span class="sql-ident">express</span>();
+
+<span class="sql-comment">// 1. 托管 public 目录，让浏览器能访问 html 和图片</span>
+<span class="sql-ident">app</span>.<span class="sql-ident">use</span>(<span class="sql-ident">express</span>.<span class="sql-keyword">static</span>(<span class="sql-string">'public'</span>));
+
+<span class="sql-comment">// 2. 配置 multer 存储引擎</span>
+<span class="sql-keyword">const</span> <span class="sql-ident">storage</span> <span class="sql-operator">=</span> <span class="sql-ident">multer</span>.<span class="sql-ident">diskStorage</span>({
+  <span class="sql-ident">destination</span><span class="sql-operator">:</span> (<span class="sql-ident">req</span>, <span class="sql-ident">file</span>, <span class="sql-ident">cb</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+    <span class="sql-ident">cb</span>(<span class="sql-keyword">null</span>, <span class="sql-string">'public/uploads/'</span>); <span class="sql-comment">// 存到 public/uploads 下</span>
+  },
+  <span class="sql-ident">filename</span><span class="sql-operator">:</span> (<span class="sql-ident">req</span>, <span class="sql-ident">file</span>, <span class="sql-ident">cb</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+    <span class="sql-comment">// 用时间戳重命名防重复</span>
+    <span class="sql-keyword">const</span> <span class="sql-ident">uniqueSuffix</span> <span class="sql-operator">=</span> <span class="sql-function">Date</span>.<span class="sql-ident">now</span>() <span class="sql-operator">+</span> <span class="sql-ident">path</span>.<span class="sql-ident">extname</span>(<span class="sql-ident">file</span>.<span class="sql-ident">originalname</span>);
+    <span class="sql-ident">cb</span>(<span class="sql-keyword">null</span>, <span class="sql-ident">uniqueSuffix</span>); 
+  }
+});
+<span class="sql-keyword">const</span> <span class="sql-ident">upload</span> <span class="sql-operator">=</span> <span class="sql-ident">multer</span>({ <span class="sql-ident">storage</span><span class="sql-operator">:</span> <span class="sql-ident">storage</span> }); <span class="sql-comment">// storage : 中文意思：存储、存储空间</span>
+
+<span class="sql-comment">// 3. 处理表单提交的上传路由</span>
+<span class="sql-ident">app</span>.<span class="sql-ident">post</span>(<span class="sql-string">'/upload'</span>, <span class="sql-ident">upload</span>.<span class="sql-ident">single</span>(<span class="sql-string">'avatar'</span>), (<span class="sql-ident">req</span>, <span class="sql-ident">res</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+  <span class="sql-keyword">if</span> (<span class="sql-operator">!</span><span class="sql-ident">req</span>.<span class="sql-ident">file</span>) <span class="sql-keyword">return</span> <span class="sql-ident">res</span>.<span class="sql-ident">status</span>(<span class="sql-number">400</span>).<span class="sql-ident">send</span>(<span class="sql-string">'没有收到文件'</span>);
+  
+  <span class="sql-comment">// 原生表单提交后，直接重定向回首页，或者返回一段简单的提示</span>
+  <span class="sql-comment">// 这里我们直接在页面上显示成功信息和图片</span>
+  <span class="sql-ident">res</span>.<span class="sql-ident">send</span>(<span class="sql-string">`</span>
+    <span class="sql-operator">&lt;</span><span class="sql-ident">h2</span><span class="sql-operator">&gt;</span>✅ 上传成功！<span class="sql-operator">&lt;</span><span class="sql-operator">/</span><span class="sql-ident">h2</span><span class="sql-operator">&gt;</span>
+    <span class="sql-operator">&lt;</span><span class="sql-ident">p</span><span class="sql-operator">&gt;</span>文件名：<span class="sql-ident">$</span>{<span class="sql-ident">req</span>.<span class="sql-ident">file</span>.<span class="sql-ident">filename</span>}<span class="sql-operator">&lt;</span><span class="sql-operator">/</span><span class="sql-ident">p</span><span class="sql-operator">&gt;</span>
+    <span class="sql-operator">&lt;</span><span class="sql-ident">img</span> <span class="sql-ident">src</span><span class="sql-operator">=</span><span class="sql-string">&quot;/uploads/${req.file.filename}&quot;</span> <span class="sql-ident">style</span><span class="sql-operator">=</span><span class="sql-string">&quot;max-width: 300px; border: 1px solid #ccc; padding: 10px;&quot;</span><span class="sql-operator">&gt;</span>
+    <span class="sql-operator">&lt;</span><span class="sql-ident">br</span><span class="sql-operator">&gt;</span><span class="sql-operator">&lt;</span><span class="sql-ident">br</span><span class="sql-operator">&gt;</span>
+    <span class="sql-operator">&lt;</span><span class="sql-ident">a</span> <span class="sql-ident">href</span><span class="sql-operator">=</span><span class="sql-string">&quot;/&quot;</span><span class="sql-operator">&gt;</span>继续上传<span class="sql-operator">&lt;</span><span class="sql-operator">/</span><span class="sql-ident">a</span><span class="sql-operator">&gt;</span>
+  <span class="sql-string">`);</span>
+});
+
+<span class="sql-comment">// 启动服务</span>
+<span class="sql-ident">app</span>.<span class="sql-ident">listen</span>(<span class="sql-number">3000</span>, () <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+  <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">'服务已启动，请打开浏览器访问: http://localhost:3000'</span>);
+});</code></pre></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：作业/期末/demo/server.js</span></footer>
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], processEscapes: true }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'math', 'annotation', 'annotation-xml', 'mjx-container'] }, chtml: { scale: 1.0 } };</script>
+<script src="../../../../共享配置/vendor/mathjax/es5/tex-chtml-full.js?v=1797778049539"></script>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1797778049539"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1797778049539"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>

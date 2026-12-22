@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>商品管理后台（最简单版）</title>
+  <style>
+    /* ---------- 样式，看不懂也没关系，不影响功能 ---------- */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", Arial, sans-serif;
+      background: #f5f7fb;
+      color: #1e293b;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font-family: inherit;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 14px;
+      cursor: pointer;
+      background: #4f46e5;
+      color: #fff;
+      font-size: 13px;
+    }
+
+    .btn:hover {
+      background: #4338ca;
+    }
+
+    .btn.gray {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .btn.red {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .btn.small {
+      padding: 5px 9px;
+      font-size: 12px;
+    }
+
+    /* 登录页 */
+    #loginView {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #eef2ff, #e0f2fe);
+    }
+
+    .login-card {
+      width: 360px;
+      background: #fff;
+      padding: 34px;
+      border-radius: 18px;
+      box-shadow: 0 20px 50px rgba(79, 70, 229, .15);
+    }
+
+    .login-card h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+    }
+
+    .login-card p {
+      margin: 0 0 24px;
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    .login-card label,
+    .form label {
+      display: block;
+      font-size: 13px;
+      margin: 14px 0 6px;
+      color: #475569;
+    }
+
+    .login-card input,
+    .form input,
+    .form select,
+    .form textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #dbe2ea;
+      border-radius: 8px;
+      outline: none;
+      font-size: 14px;
+    }
+
+    .login-card input:focus,
+    .form input:focus {
+      border-color: #4f46e5;
+    }
+
+    .login-card .btn {
+      width: 100%;
+      margin-top: 20px;
+      padding: 11px;
+      font-size: 15px;
+    }
+
+    .tip {
+      margin-top: 18px;
+      padding: 10px 12px;
+      background: #eef2ff;
+      color: #4338ca;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .error {
+      color: #dc2626;
+      font-size: 13px;
+      min-height: 18px;
+      margin-top: 8px;
+    }
+
+    /* 后台页 */
+    #adminView {
+      display: none;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .top h2 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat {
+      background: #fff;
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, .06);
+    }
+
+    .stat div:first-child {
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    .stat div:last-child {
+      font-size: 26px;
+      font-weight: bold;
+      margin-top: 6px;
+    }
+
+    .panel {
+      background: #fff;
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, .06);
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .toolbar input,
+    .toolbar select {
+      padding: 8px 10px;
+      border: 1px solid #dbe2ea;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .toolbar .right {
+      margin-left: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    th {
+      color: #64748b;
+      background: #f8fafc;
+    }
+
+    .thumb {
+      width: 48px;
+      height: 48px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #f1f5f9;
+    }
+
+    .price {
+      color: #dc2626;
+      font-weight: bold;
+    }
+
+    .tag-on {
+      color: #16a34a;
+      background: #dcfce7;
+      padding: 3px 8px;
+      border-radius: 20px;
+      font-size: 12px;
+    }
+
+    .tag-off {
+      color: #64748b;
+      background: #f1f5f9;
+      padding: 3px 8px;
+      border-radius: 20px;
+      font-size: 12px;
+    }
+
+    .pagebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 16px;
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    .pagebar button {
+      margin-left: 6px;
+    }
+
+    /* 弹窗 */
+    #mask {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, .5);
+      z-index: 10;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #mask.show {
+      display: flex;
+    }
+
+    .form {
+      background: #fff;
+      width: 520px;
+      max-width: 95vw;
+      max-height: 92vh;
+      overflow: auto;
+      border-radius: 14px;
+      padding: 22px;
+    }
+
+    .form h3 {
+      margin: 0 0 6px;
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+    }
+
+    .row>div {
+      flex: 1;
+    }
+
+    #preview {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px dashed #cbd5e1;
+      display: none;
+    }
+
+    .foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    #toast {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      display: none;
+      font-size: 13px;
+      z-index: 20;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ================= 登录界面 ================= -->
+  <div id="loginView">
+    <div class="login-card">
+      <h1>商品管理后台</h1>
+      <p>登录后可以增删改查商品、上架下架、上传图片</p>
+      <form id="loginForm">
+        <label>账号</label>
+        <input id="loginUser" value="admin" autocomplete="off" />
+        <label>密码</label>
+        <input id="loginPass" type="password" value="123456" />
+        <div class="error" id="loginError"></div>
+        <button class="btn" type="submit">登 录</button>
+      </form>
+      <div class="tip">演示账号：admin　密码：123456<br />登录状态用 session + cookie 保存，刷新页面不会掉线。</div>
+    </div>
+  </div>
+
+  <!-- ================= 后台界面 ================= -->
+  <div id="adminView">
+    <div class="top">
+      <h2>商品管理</h2>
+      <button class="btn gray small" id="btnLogout">退出登录</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div>商品总数</div>
+        <div id="sTotal">0</div>
+      </div>
+      <div class="stat">
+        <div>在售</div>
+        <div id="sOn">0</div>
+      </div>
+      <div class="stat">
+        <div>下架</div>
+        <div id="sOff">0</div>
+      </div>
+      <div class="stat">
+        <div>库存总量</div>
+        <div id="sStock">0</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="toolbar">
+        <input id="keyword" placeholder="搜索商品名称" />
+        <select id="status">
+          <option value="">全部状态</option>
+          <option value="on">在售</option>
+          <option value="off">下架</option>
+        </select>
+        <button class="btn small" id="btnSearch">搜索</button>
+        <button class="btn gray small" id="btnReset">重置</button>
+        <div class="right"></div>
+        <button class="btn small" id="btnAdd">+ 新增商品</button>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>图片</th>
+            <th>名称</th>
+            <th>分类</th>
+            <th>价格</th>
+            <th>库存</th>
+            <th>状态</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+
+      <div class="pagebar">
+        <span id="pageInfo">共 0 条</span>
+        <span>
+          <button class="btn gray small" id="btnPrev">上一页</button>
+          <span id="pageNum">1 / 1</span>
+          <button class="btn gray small" id="btnNext">下一页</button>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 新增 / 编辑弹窗 ================= -->
+  <div id="mask">
+    <form class="form" id="productForm">
+      <h3 id="formTitle">新增商品</h3>
+      <label>商品名称 *</label>
+      <input id="pName" required />
+      <div class="row">
+        <div><label>分类</label><input id="pCategory" /></div>
+        <div><label>价格</label><input id="pPrice" type="number" min="0" step="0.01" value="0" /></div>
+        <div><label>库存</label><input id="pStock" type="number" min="0" value="0" /></div>
+      </div>
+      <label>描述</label>
+      <textarea id="pDesc" rows="2"></textarea>
+      <label>图片（不选择则保留原图）</label>
+      <div style="display:flex;align-items:center;gap:12px">
+        <img id="preview" alt="预览" />
+        <input id="pImage" type="file" accept="image/*" />
+      </div>
+      <label><input id="pOnSale" type="checkbox" checked style="width:auto" /> 上架销售</label>
+      <div class="foot">
+        <button type="button" class="btn gray" id="btnCancel">取消</button>
+        <button type="submit" class="btn" id="btnSave">保存</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    /* ================= 前端全部逻辑：async / await + fetch ================= */
+    const $ = (id) => document.getElementById(id);
+    let page = 1;
+    let totalPages = 1;
+    let editingId = null;   // null 表示新增，有值表示编辑
+    let currentImage = '';  // 当前商品图片地址，用来在编辑时保留原图
+
+    // 统一请求函数：成功返回数据，失败弹出提示
+    async function request(url, options = {}) {
+      const res = await fetch(url, { credentials: 'include', ...options });
+      if (!res.ok) {
+        let msg = '请求失败';
+        try { msg = (await res.json()).message || msg; } catch (e) { }
+        throw new Error(msg);
+      }
+      return res.json();
+    }
+
+    function showToast(text) {
+      $('toast').textContent = text;
+      $('toast').style.display = 'block';
+      setTimeout(() => { $('toast').style.display = 'none'; }, 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str).replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[c]);
+    }
+
+    // ---------- 登录 ----------
+    $('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      $('loginError').textContent = '';
+      try {
+        await request('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: $('loginUser').value.trim(), password: $('loginPass').value }),
+        });
+        showAdmin();
+      } catch (err) {
+        $('loginError').textContent = err.message;
+      }
+    });
+
+    $('btnLogout').addEventListener('click', async () => {
+      await request('/api/auth/logout', { method: 'POST' }).catch(() => { });
+      $('adminView').style.display = 'none';
+      $('loginView').style.display = 'flex';
+    });
+
+    // ---------- 进入后台：先加载数据 ----------
+    async function showAdmin() {
+      $('loginView').style.display = 'none';
+      $('adminView').style.display = 'block';
+      await loadAll();
+    }
+
+    async function loadAll() {
+      try {
+        const [stats, result] = await Promise.all([
+          request('/api/admin/stats'),
+          request(`/api/admin/products?page=${page}&keyword=${encodeURIComponent($('keyword').value.trim())}&status=${$('status').value}`),
+        ]);
+        $('sTotal').textContent = stats.total;
+        $('sOn').textContent = stats.onSale;
+        $('sOff').textContent = stats.offSale;
+        $('sStock').textContent = stats.stock;
+        $('pageInfo').textContent = `共 ${result.total} 条，每页 ${result.pageSize} 条`;
+        $('pageNum').textContent = `${result.page} / ${result.totalPages}`;
+        page = result.page;
+        totalPages = result.totalPages;
+
+        $('rows').innerHTML = result.list.map((p) => `
+      <tr>
+        <td><img class="thumb" src="${escapeHtml(p.image)}" alt="图" /></td>
+        <td><b>${escapeHtml(p.name)}</b><br /><span style="color:#94a3b8;font-size:12px">${escapeHtml(p.description)}</span></td>
+        <td>${escapeHtml(p.category)}</td>
+        <td class="price">¥${Number(p.price).toFixed(2)}</td>
+        <td>${p.stock}</td>
+        <td><span class="${p.onSale ? 'tag-on' : 'tag-off'}">${p.onSale ? '在售' : '下架'}</span></td>
+        <td>
+          <button class="btn gray small" data-act="edit" data-id="${p._id}">编辑</button>
+          <button class="btn small" data-act="toggle" data-id="${p._id}">${p.onSale ? '下架' : '上架'}</button>
+          <button class="btn red small" data-act="del" data-id="${p._id}">删除</button>
+        </td>
+      </tr>`).join('') || '<tr><td colspan="7" style="text-align:center;padding:30px">暂无商品</td></tr>';
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    // ---------- 搜索 / 翻页 ----------
+    $('btnSearch').addEventListener('click', () => { page = 1; loadAll(); });
+    $('btnReset').addEventListener('click', () => { $('keyword').value = ''; $('status').value = ''; page = 1; loadAll(); });
+    $('status').addEventListener('change', () => { page = 1; loadAll(); });
+    $('btnPrev').addEventListener('click', () => { if (page > 1) { page--; loadAll(); } });
+    $('btnNext').addEventListener('click', () => { if (page < totalPages) { page++; loadAll(); } });
+
+    // ---------- 表格里的按钮：编辑 / 上架下架 / 删除 ----------
+    $('rows').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-act]');
+      if (!btn) return;
+      const { act, id } = btn.dataset;
+      // 直接从当前这一行拿数据，不用再请求详情接口
+      const row = btn.closest('tr');
+      const product = {
+        _id: id,
+        name: row.children[1].querySelector('b').textContent,
+        description: row.children[1].querySelector('span').textContent,
+        category: row.children[2].textContent,
+        price: row.children[3].textContent.replace('¥', ''),
+        stock: row.children[4].textContent,
+        image: row.children[0].querySelector('img').getAttribute('src'),
+        onSale: row.children[5].textContent.trim() === '在售',
+      };
+
+      if (act === 'edit') {
+        editingId = id;
+        currentImage = product.image;
+        $('formTitle').textContent = '编辑商品';
+        $('pName').value = product.name;
+        $('pCategory').value = product.category;
+        $('pPrice').value = product.price;
+        $('pStock').value = product.stock;
+        $('pDesc').value = product.description === '' ? '' : product.description;
+        $('pOnSale').checked = product.onSale;
+        $('pImage').value = '';
+        showPreview(product.image);
+        $('mask').classList.add('show');
+      }
+
+      if (act === 'toggle') {
+        await request(`/api/admin/products/${id}/status`, { method: 'PATCH' }).catch((err) => showToast(err.message));
+        loadAll();
+      }
+
+      if (act === 'del') {
+        if (!confirm('确定删除这个商品吗？')) return;
+        await request(`/api/admin/products/${id}`, { method: 'DELETE' }).catch((err) => showToast(err.message));
+        showToast('已删除');
+        loadAll();
+      }
+    });
+
+    // ---------- 新增 / 编辑弹窗 ----------
+    function showPreview(url) {
+      if (url) { $('preview').src = url; $('preview').style.display = 'block'; }
+      else { $('preview').removeAttribute('src'); $('preview').style.display = 'none'; }
+    }
+
+    $('btnAdd').addEventListener('click', () => {
+      editingId = null;
+      currentImage = '';
+      $('formTitle').textContent = '新增商品';
+      $('productForm').reset();
+      $('pOnSale').checked = true;
+      showPreview('');
+      $('mask').classList.add('show');
+    });
+    $('btnCancel').addEventListener('click', () => $('mask').classList.remove('show'));
+    $('pImage').addEventListener('change', () => {
+      const file = $('pImage').files[0];
+      if (!file) return showPreview(currentImage);
+      showPreview(URL.createObjectURL(file)); // 本地预览，还没上传
+    });
+
+    $('productForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      // FormData 可以同时传文字和文件
+      const form = new FormData();
+      form.append('name', $('pName').value.trim());
+      form.append('category', $('pCategory').value.trim() || '未分类');
+      form.append('price', $('pPrice').value);
+      form.append('stock', $('pStock').value);
+      form.append('description', $('pDesc').value.trim());
+      form.append('onSale', $('pOnSale').checked ? 'true' : 'false');
+      if ($('pImage').files[0]) form.append('image', $('pImage').files[0]);
+      else if (currentImage) form.append('image', currentImage); // 没换图，把原图地址传回去
+
+      try {
+        await request(editingId ? `/api/admin/products/${editingId}` : '/api/admin/products', {
+          method: editingId ? 'PUT' : 'POST',
+          body: form,
+        });
+        $('mask').classList.remove('show');
+        showToast('保存成功');
+        loadAll();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    // ---------- 页面打开时：已经登录就直接进后台 ----------
+    (async () => {
+      try {
+        await request('/api/auth/me');
+        showAdmin();
+      } catch (e) {
+        $('loginView').style.display = 'flex';
+      }
+    })();
+  </script>
+</body>
+
+</html>
