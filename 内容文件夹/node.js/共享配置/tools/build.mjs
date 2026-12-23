@@ -521,14 +521,30 @@ const renderMarkdown = (markdown, options = {}) => {
    -------------------------------------------------------------------------- */
 
 const EXCLUDES = new Set((CFG.exclude || []).map((name) => String(name)));
+/* 路径黑名单：一行一个相对 node.js 根目录的文件/目录；只按路径段匹配，避免同名目录被全局误伤。 */
+const EXCLUDE_PATHS = (() => {
+  if (!CFG.excludeFile) return [];
+  const file = path.join(ROOT, CFG.excludeFile);
+  if (!fs.existsSync(file)) return [];
+  return fs.readFileSync(file, "utf8").split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith("#"))
+    .map((line) => line.replace(/\\/g, "/").replace(/^\.?\//, "").replace(/\/+$/, ""))
+    .filter(Boolean);
+})();
+const isExcludedPath = (full) => {
+  if (!EXCLUDE_PATHS.length) return false;
+  const relative = path.relative(ROOT, full).split(path.sep).join("/");
+  return EXCLUDE_PATHS.some((rule) => relative === rule || relative.startsWith(rule + "/"));
+};
 const walk = (dir, base = dir, list = []) => {
   if (!fs.existsSync(dir)) return list;
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      if (EXCLUDES.has(entry.name)) continue;
+      if (EXCLUDES.has(entry.name) || isExcludedPath(full)) continue;
       walk(full, base, list);
-    } else if (/\.(md|sql|js|mjs|cjs)$/i.test(entry.name) && !EXCLUDES.has(entry.name)) {
+    } else if (/\.(md|sql|js|mjs|cjs)$/i.test(entry.name) && !EXCLUDES.has(entry.name) && !isExcludedPath(full)) {
       list.push(path.relative(base, full));
     }
   }
