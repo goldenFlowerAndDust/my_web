@@ -1,0 +1,639 @@
+<!-- source: 作业/期末/复习资料/09-前后端交互与HTTP核心.md -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>09-前后端交互与HTTP核心 · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1797778049539">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1797778049539">
+<link rel="stylesheet" href="../../../../共享配置/css/notes-bili-study.css?v=1797778049539">
+<script src="../../../../共享配置/js/paper.js?v=1797778049539" defer></script></head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" href="../../../index.html?v=ef33b61871">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">期末</span>
+      <h1>09-前后端交互与HTTP核心</h1>
+      <div class="doc-meta">数据来源：作业/期末/复习资料/09-前后端交互与HTTP核心.md · 创建 2026-12-23 · 更新于 2026-12-23 14:13</div>
+    </header>
+    <article class="doc"><blockquote><p>这份文档帮你搞懂：HTTP 是什么、前后端怎么通信、路由怎么工作、中间件是什么、请求/响应头/体是什么。</p></blockquote>
+<hr>
+<h2 id="sec-1">一、HTTP 是什么？（先搞懂这个，后面全通了）</h2>
+<h3 id="sec-2">1.1 白话解释</h3>
+<p><strong>HTTP（超文本传输协议）</strong> 就是浏览器和服务器之间的&quot;对话规则&quot;。</p>
+<p>想象你去餐厅吃饭：</p>
+<ul><li><strong>你（浏览器）</strong> 是顾客</li><li><strong>服务员（HTTP）</strong> 是传话的</li><li><strong>厨房（服务器/Node.js）</strong> 是干活的地方</li></ul>
+<p>流程：</p>
+<ol><li>你告诉服务员&quot;我要一份红烧肉&quot; → <strong>你发请求（Request）</strong></li><li>服务员把订单交给厨房 → <strong>HTTP 协议传递请求</strong></li><li>厨房做菜、装盘 → <strong>服务器处理请求</strong></li><li>服务员端菜给你 → <strong>服务器返回响应（Response）</strong></li><li>你拿到菜，开始吃 → <strong>浏览器渲染页面/数据</strong></li></ol>
+<h3 id="sec-3">1.2 HTTP 请求的结构</h3>
+<pre><code>请求 = 请求行 + 请求头 + 请求体</code></pre>
+<p><strong>请求行（Request Line）</strong> — 告诉服务器&quot;我要干什么&quot;：</p>
+<pre><code>GET /users HTTP/1.1
+└── ─┘ ───┘ ──────┘
+方法    路径    协议版本</code></pre>
+<ul><li><strong>方法（Method）</strong>：要干什么操作<ul><li><code>GET</code> — 读取数据（查菜单）</li><li><code>POST</code> — 提交数据（下单）</li><li><code>PUT</code> — 修改数据（改订单）</li><li><code>DELETE</code> — 删除数据（退单）</li></ul></li></ul>
+<ul><li><strong>路径（Path/URL）</strong>：访问哪里<ul><li><code>/</code> — 首页</li><li><code>/users</code> — 用户列表</li><li><code>/login</code> — 登录页</li></ul></li></ul>
+<ul><li><strong>协议版本</strong>：<code>HTTP/1.1</code> 或 <code>HTTP/2</code>（一般不用管）</li></ul>
+<p><strong>请求头（Request Headers）</strong> — 附加信息：</p>
+<pre><code class="language-http">Content-Type: application/json     ← 我传的是什么格式
+Authorization: Bearer token123     ← 我的身份证明
+User-Agent: Mozilla/5.0            ← 我用的是什么浏览器
+Cookie: session=abc123             ← 我的会话信息</code></pre>
+<p><strong>请求体（Request Body）</strong> — 真正要传的数据（只有 POST/PUT 有）：</p>
+<pre><code class="language-json">{
+  &quot;username&quot;: &quot;admin&quot;,
+  &quot;password&quot;: &quot;123456&quot;
+}</code></pre>
+<h3 id="sec-4">1.3 HTTP 响应的结构</h3>
+<pre><code>响应 = 响应行 + 响应头 + 响应体</code></pre>
+<p><strong>响应行（Status Line）</strong> — 告诉你&quot;结果怎么样&quot;：</p>
+<pre><code class="language-http">HTTP/1.1 200 OK
+└────┘ ─ ───┘
+协议    状态码  状态描述</code></pre>
+<p><strong>常见状态码</strong>（考试必考）：| 状态码 | 含义 | 白话解释 | |--------|------|---------| | 200 | OK | 成功了 | | 201 | Created | 新建成功 | | 301 | Moved Permanently | 永久重定向（去新地址） | | 302 | Found | 临时重定向（先去别的地方） | | 400 | Bad Request | 请求写错了 | | 401 | Unauthorized | 没登录/没权限 | | 403 | Forbidden | 有账号但没权限 | | 404 | Not Found | 找不到页面 | | 500 | Internal Server Error | 服务器内部出错了 |</p>
+<p><strong>响应头（Response Headers）</strong> — 附加信息：</p>
+<pre><code class="language-http">Content-Type: text/html; charset=utf-8  ← 返回的是什么格式
+Set-Cookie: session=xyz789              ← 给你发个 Cookie
+Cache-Control: no-cache                 ← 不要缓存</code></pre>
+<p><strong>响应体（Response Body）</strong> — 真正返回的内容：</p>
+<pre><code class="language-html">&lt;!-- HTML 页面 --&gt;
+&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;body&gt;你好&lt;/body&gt;&lt;/html&gt;
+
+&lt;!-- JSON 数据 --&gt;
+{&quot;code&quot;: 200, &quot;message&quot;: &quot;success&quot;, &quot;data&quot;: [...]}
+
+&lt;!-- 纯文本 --&gt;
+Hello World</code></pre>
+<h3 id="sec-5">1.4 前后端交互的完整流程（重点！）</h3>
+<pre><code>浏览器                          Node.js 服务器
+  │                                │
+  │  ① 用户访问 http:<span class="code-comment">//localhost:3000/users</span>
+  │  GET /users HTTP/1.1           │
+  │  Host: localhost:3000          │
+  │                                │
+  │───────────────────────────────&gt;│
+  │                                │  ② Express 路由匹配：找到 /users 的路由
+  │                                │  ③ 执行路由处理函数：
+  │                                │     User.find() 查询数据库
+  │                                │     res.json({ list: users })
+  │                                │
+  │  ④ 浏览器收到响应               │
+  │  HTTP/1.1 200 OK              │
+  │  Content-Type: application/json│
+  │                                │
+  │&lt;───────────────────────────────│
+  │  [{&quot;id&quot;:1,&quot;name&quot;:&quot;张三&quot;}]      │
+  │                                │
+  │  ⑤ 浏览器渲染数据              │
+  │  显示用户列表                   │</code></pre>
+<p><strong>关键点</strong>：</p>
+<ol><li>浏览器<strong>发请求</strong>（Request）→ 服务器</li><li>服务器<strong>处理请求</strong>，查询数据库或做其他操作</li><li>服务器<strong>返回响应</strong>（Response）→ 浏览器</li><li>浏览器<strong>渲染结果</strong></li></ol>
+<p><strong>整个过程是&quot;请求-响应&quot;模式</strong>：浏览器不能主动获取数据，必须等浏览器先发请求，服务器才返回。</p>
+<hr>
+<h2 id="sec-6">二、路由（Routing）— 十字路口</h2>
+<h3 id="sec-7">2.1 白话解释</h3>
+<p><strong>路由</strong>就是&quot;根据 URL 路径，把请求分给对应的处理函数&quot;。</p>
+<p>想象一个十字路口：</p>
+<pre><code>              /home → 首页处理函数
+  服务器 ─────┤
+              │
+              ├── /users → 用户列表处理函数
+              │
+              ├── /login → 登录处理函数
+              │
+              └── /api/data → API 数据处理函数</code></pre>
+<p><strong>核心思想</strong>：同一个服务器，不同的 URL 路径，返回不同的内容。</p>
+<h3 id="sec-8">2.2 项目中的实际路由</h3>
+<p>在你的 <code>express_cms</code> 项目中，路由是这样组织的：</p>
+<pre><code>routes/
+├── index.js        ← 主路由，挂载子路由
+├── admin.js        ← 后台管理路由
+│   ├── login.js    ← 登录相关
+│   ├── manager.js  ← 管理员管理
+│   ├── nav.js      ← 导航管理
+│   ├── user.js     ← 用户管理
+│   └── main.js     ← 后台主页
+└── api.js          ← 前端 API 接口</code></pre>
+<p><strong>文件：routes/index.js</strong></p>
+<pre><code class="language-javascript">const express = require('express');
+const router = express.Router();          <span class="code-comment">// 创建一个路由器</span>
+
+const admin = require('./admin');          <span class="code-comment">// 引入后台路由模块</span>
+const api = require('./api');              <span class="code-comment">// 引入 API 路由模块</span>
+
+<span class="code-comment">// 挂载子路由：所有 /admin 开头的请求，交给 admin 路由处理</span>
+router.use('/admin', admin);
+<span class="code-comment">// 所有 /api 开头的请求，交给 api 路由处理</span>
+router.use('/api', api);
+
+module.exports = router;</code></pre>
+<p><strong>文件：routes/admin.js</strong></p>
+<pre><code class="language-javascript">const express = require('express');
+const router = express.Router();
+
+const login = require('./admin/login');
+const manager = require('./admin/manager');
+const nav = require('./admin/nav');
+const user = require('./admin/user');
+const main = require('./admin/main');
+
+<span class="code-comment">// 挂载子路由</span>
+router.use('/login', login);      <span class="code-comment">// /admin/login → login.js</span>
+router.use('/manager', manager);  <span class="code-comment">// /admin/manager → manager.js</span>
+router.use('/nav', nav);          <span class="code-comment">// /admin/nav → nav.js</span>
+router.use('/user', user);        <span class="code-comment">// /admin/user → user.js</span>
+router.use('/', main);            <span class="code-comment">// /admin → main.js</span>
+
+module.exports = router;</code></pre>
+<p><strong>文件：routes/admin/login.js</strong></p>
+<pre><code class="language-javascript">const express = require('express');
+const router = express.Router();
+const Manager = require('../../model/managerModel');
+const md5 = require('../../model/tools');
+
+<span class="code-comment">// GET /admin/login — 显示登录页面</span>
+router.get('/login', (req, res) =&gt; {
+  res.render('admin/login/login', { title: '登录' });
+});
+
+<span class="code-comment">// POST /admin/login — 处理登录请求</span>
+router.post('/login', async (req, res) =&gt; {
+  const { username, password } = req.body;  <span class="code-comment">// 从请求体获取表单数据</span>
+  
+  <span class="code-comment">// 查询数据库</span>
+  const user = await Manager.findOne({ username });
+  
+  if (!user) {
+    return res.render('admin/login/login', { error: '用户不存在' });
+  }
+  
+  <span class="code-comment">// 验证密码</span>
+  if (md5(password) !== user.password) {
+    return res.render('admin/login/login', { error: '密码错误' });
+  }
+  
+  <span class="code-comment">// 登录成功，保存 session</span>
+  req.session.admin = {
+    id: user._id,
+    username: user.username,
+  };
+  
+  res.redirect('/admin/main/index');  <span class="code-comment">// 跳转到后台首页</span>
+});
+
+module.exports = router;</code></pre>
+<h3 id="sec-9">2.3 路由匹配的优先级</h3>
+<pre><code class="language-javascript"><span class="code-comment">// 精确匹配优先</span>
+app.get('/user/profile', () =&gt; { ... });   <span class="code-comment">// 匹配 /user/profile</span>
+app.get('/user<span class="code-comment">/*', () =&gt; { ... });         // 匹配 /user/anything（通配符）</span>
+
+<span class="code-comment">// 如果访问 /user/profile，会匹配第一个（精确匹配）</span>
+
+<span class="code-comment">// 路由顺序很重要！</span>
+app.get('/user', handler1);    <span class="code-comment">// 必须先写具体路由</span>
+app.get('/user<span class="code-comment">/*', handler2);  // 再写通配符路由</span></code></pre>
+<h3 id="sec-10">2.4 路由参数（动态路由）</h3>
+<pre><code class="language-javascript"><span class="code-comment">// 路径中的 :param 是动态参数</span>
+router.get('/user/:id', async (req, res) =&gt; {
+  const userId = req.params.id;  <span class="code-comment">// 获取 URL 中的 id 参数</span>
+  <span class="code-comment">// 访问 /user/123 → userId = '123'</span>
+  <span class="code-comment">// 访问 /user/456 → userId = '456'</span>
+  
+  const user = await User.findById(userId);
+  res.json(user);
+});</code></pre>
+<p><strong>URL 中的查询参数（Query String）</strong>：</p>
+<pre><code class="language-javascript"><span class="code-comment">// 访问 /users?page=1&amp;limit=10</span>
+router.get('/users', async (req, res) =&gt; {
+  const page = req.query.page;     <span class="code-comment">// '1'</span>
+  const limit = req.query.limit;   <span class="code-comment">// '10'</span>
+  
+  <span class="code-comment">// 分页查询</span>
+  const users = await User.find()
+    .skip((page - 1) * limit)
+    .limit(limit);
+});</code></pre>
+<hr>
+<h2 id="sec-11">三、中间件（Middleware）— 过滤器</h2>
+<h3 id="sec-12">3.1 白话解释</h3>
+<p><strong>中间件</strong>就是&quot;在请求到达路由之前/之后，先经过的处理函数&quot;。</p>
+<p>继续用餐厅比喻：</p>
+<pre><code>顾客 → 安检（中间件1）→ 排队（中间件2）→ 服务员（路由处理）→ 上菜</code></pre>
+<p>每个中间件可以做一件事：</p>
+<ul><li>检查用户是否登录</li><li>记录日志</li><li>解析请求体</li><li>设置响应头</li><li>错误处理</li></ul>
+<h3 id="sec-13">3.2 中间件的格式</h3>
+<pre><code class="language-javascript"><span class="code-comment">// 中间件就是一个函数，接收 req、res、next 三个参数</span>
+function myMiddleware(req, res, next) {
+  <span class="code-comment">// 做一些事情...</span>
+  console.log('请求来了！');
+  
+  <span class="code-comment">// 必须调用 next()，才会继续执行下一个中间件/路由</span>
+  next();
+  
+  <span class="code-comment">// 或者不调用 next()，直接返回响应（请求在这里终止）</span>
+  <span class="code-comment">// res.send('拦截了！');</span>
+}</code></pre>
+<p><strong>三个参数</strong>：</p>
+<ul><li><code>req</code> — 请求对象（和路由里的 req 是同一个）</li><li><code>res</code> — 响应对象（和路由里的 res 是同一个）</li><li><code>next()</code> — <strong>关键！</strong> 调用它才会继续执行下一个中间件或路由</li></ul>
+<h3 id="sec-14">3.3 项目中的中间件（从 app.js 提取）</h3>
+<pre><code class="language-javascript">const express = require('express');
+const session = require('express-session');
+const cors = require('cors');
+const cookieParser = require('cookie-parser');
+const app = express();
+
+<span class="code-comment">// ━ 中间件 1：CORS 跨域</span>
+app.use(cors({
+  origin: '*',           <span class="code-comment">// 允许所有来源跨域</span>
+  credentials: true,     <span class="code-comment">// 允许携带 Cookie</span>
+}));
+
+<span class="code-comment">// ━ 中间件 2：Cookie 解析</span>
+app.use(cookieParser());
+
+<span class="code-comment">// ━ 中间件 3：Session 配置</span>
+app.use(session({
+  secret: 'keyboard cat',    <span class="code-comment">// 签名 session ID</span>
+  resave: false,             <span class="code-comment">// 不强制保存未修改的 session</span>
+  saveUninitialized: true,   <span class="code-comment">// 保存未初始化的 session</span>
+  cookie: {
+    maxAge: 1000 * 60 * 60 * 24  <span class="code-comment">// session 有效期 1 天</span>
+  }
+}));
+
+<span class="code-comment">// ━ 中间件 4：表单数据解析（application/x-www-form-urlencoded）</span>
+app.use(express.urlencoded({ extended: true }));
+
+<span class="code-comment">// ━ 中间件 5：JSON 数据解析（application/json）</span>
+app.use(express.json());
+
+<span class="code-comment">// ━ 中间件 6：静态文件服务（CSS、JS、图片）</span>
+app.use('/static', express.static(path.join(__dirname, 'static')));
+
+<span class="code-comment">// ━ 中间件 7：EJS 模板引擎配置</span>
+app.set('views', path.join(__dirname, 'views'));
+app.engine('html', require('ejs').renderFile);
+app.set('view engine', 'ejs');
+
+<span class="code-comment">// ━ 挂载路由（路由也是中间件的一种）</span>
+app.use('/', require('./routes'));
+
+<span class="code-comment">// ━ 错误处理中间件（放在最后）</span>
+app.use((err, req, res, next) =&gt; {
+  console.error(err);
+  res.status(500).json({ code: 500, message: '服务器错误' });
+});
+
+app.listen(3000, () =&gt; {
+  console.log('服务器启动在 3000 端口');
+});</code></pre>
+<h3 id="sec-15">3.4 中间件的执行顺序（重要！）</h3>
+<pre><code class="language-javascript"><span class="code-comment">// 中间件按 app.use() 的顺序依次执行</span>
+
+app.use(middleware1);  <span class="code-comment">// ① 先执行</span>
+app.use(middleware2);  <span class="code-comment">// ② 再执行</span>
+app.get('/user', handler);  <span class="code-comment">// ③ 最后执行路由</span>
+
+<span class="code-comment">// 请求流程：</span>
+<span class="code-comment">// 请求进来 → middleware1 → middleware2 → handler → 返回响应</span></code></pre>
+<p><strong>为什么顺序很重要？</strong></p>
+<ul><li><code>express.urlencoded()</code> 必须放在路由前面，否则 <code>req.body</code> 是空的</li><li><code>session</code> 必须放在需要认证的路由前面</li><li>错误处理中间件必须放在最后（它有 4 个参数）</li></ul>
+<h3 id="sec-16">3.5 项目中的认证中间件</h3>
+<p><strong>文件：routes/admin.js</strong></p>
+<pre><code class="language-javascript"><span class="code-comment">// 认证中间件：检查是否登录</span>
+function adminAuth(req, res, next) {
+  if (req.session.admin) {
+    next();  <span class="code-comment">// 已登录，放行</span>
+  } else {
+    res.redirect('/admin/login');  <span class="code-comment">// 未登录，跳转登录页</span>
+  }
+}
+
+<span class="code-comment">// 使用认证中间件</span>
+router.get('/main/index', adminAuth, (req, res) =&gt; {
+  res.render('admin/main/index', { title: '后台首页' });
+});</code></pre>
+<p><strong>文件：routes/api.js</strong></p>
+<pre><code class="language-javascript"><span class="code-comment">// API 认证中间件</span>
+function apiAuth(req, res, next) {
+  if (req.session.admin) {
+    req.admin = req.session.admin;  <span class="code-comment">// 把用户信息挂到 req 上，供后续使用</span>
+    next();
+  } else {
+    res.json({ code: 401, message: '请先登录' });  <span class="code-comment">// 返回 401 未授权</span>
+  }
+}
+
+<span class="code-comment">// 使用 API 认证</span>
+router.get('/list', apiAuth, async (req, res) =&gt; {
+  <span class="code-comment">// 这里已经确认用户登录了</span>
+  const navs = await Nav.find();
+  res.json({ code: 200, data: navs });
+});</code></pre>
+<h3 id="sec-17">3.6 中间件的类型</h3>
+<table><thead><tr><th>类型</th><th>说明</th><th>示例</th></tr></thead><tbody><tr><td><strong>应用级中间件</strong></td><td>整个应用使用</td><td><code>app.use(express.json())</code></td></tr><tr><td><strong>路由级中间件</strong></td><td>只对该路由生效</td><td><code>router.get('/user', auth, handler)</code></td></tr><tr><td><strong>错误处理中间件</strong></td><td>处理错误，4 个参数</td><td><code>(err, req, res, next) =&gt; {}</code></td></tr><tr><td><strong>内置中间件</strong></td><td>Express 自带</td><td><code>express.json()</code>, <code>express.static()</code></td></tr><tr><td><strong>第三方中间件</strong></td><td>npm 安装</td><td><code>cors</code>, <code>cookie-parser</code>, <code>express-session</code></td></tr></tbody></table>
+<hr>
+<h2 id="sec-18">四、req 和 res 对象 — 请求与响应</h2>
+<h3 id="sec-19">4.1 req（请求对象）</h3>
+<pre><code class="language-javascript"><span class="code-comment">// req 是浏览器发来的请求，包含所有信息</span>
+
+<span class="code-comment">// ━ 获取 URL 路径</span>
+req.path        <span class="code-comment">// '/admin/login'</span>
+req.url         <span class="code-comment">// '/admin/login?redirect=home'</span>
+req.method      <span class="code-comment">// 'GET' 或 'POST'</span>
+
+<span class="code-comment">// ━ 获取路由参数（动态路由 :id）</span>
+req.params.id   <span class="code-comment">// 访问 /user/123 → '123'</span>
+
+<span class="code-comment">// ━ 获取查询参数（?key=value）</span>
+req.query.page  <span class="code-comment">// 访问 /users?page=1 → 1</span>
+
+<span class="code-comment">// ━ 获取请求头</span>
+req.headers['content-type']   <span class="code-comment">// 'application/json'</span>
+req.headers['authorization']  <span class="code-comment">// 'Bearer token123'</span>
+
+<span class="code-comment">// ━ 获取请求体（POST/PUT 的数据）</span>
+req.body.username   <span class="code-comment">// 表单或 JSON 数据</span>
+req.body.password
+
+<span class="code-comment">// ━ 获取 Session</span>
+req.session.admin   <span class="code-comment">// 登录用户信息</span>
+
+<span class="code-comment">// ━ 获取 Cookie</span>
+req.cookies.token   <span class="code-comment">// Cookie 值</span></code></pre>
+<p><strong>req.body 是怎么来的？</strong></p>
+<ul><li>浏览器发送的数据，需要经过中间件解析才能到 <code>req.body</code></li><li><code>express.urlencoded()</code> 解析表单数据（<code>application/x-www-form-urlencoded</code>）</li><li><code>express.json()</code> 解析 JSON 数据（<code>application/json</code>）</li><li>如果没有这些中间件，<code>req.body</code> 是 <code>undefined</code></li></ul>
+<h3 id="sec-20">4.2 res（响应对象）</h3>
+<pre><code class="language-javascript"><span class="code-comment">// res 是服务器返回给浏览器的响应</span>
+
+<span class="code-comment">// ━ 渲染模板（返回 HTML）</span>
+res.render('admin/login/login', { title: '登录' });
+<span class="code-comment">// 渲染 views/admin/login/login.html，传入 title 变量</span>
+
+<span class="code-comment">// ━ 返回 JSON</span>
+res.json({ code: 200, data: users });
+<span class="code-comment">// 设置 Content-Type: application/json</span>
+
+<span class="code-comment">// ━ 返回文本</span>
+res.send('Hello World');
+<span class="code-comment">// 自动设置 Content-Type: text/html</span>
+
+<span class="code-comment">// ━ 重定向</span>
+res.redirect('/admin/main/index');
+<span class="code-comment">// 发送 302 状态码，浏览器跳转到新地址</span>
+
+<span class="code-comment">// ━ 设置状态码</span>
+res.status(404).send('Not Found');
+
+<span class="code-comment">// ━ 设置响应头</span>
+res.set('Content-Type', 'application/json');
+res.set('X-Custom-Header', 'value');
+
+<span class="code-comment">// ━ 发送文件</span>
+res.sendFile(path.join(__dirname, 'public', 'file.pdf'));
+
+<span class="code-comment">// ━ 结束响应（不推荐直接用）</span>
+res.end();</code></pre>
+<hr>
+<h2 id="sec-21">五、HTTP 模块（Node.js 内置）— 底层原理</h2>
+<h3 id="sec-22">5.1 白话解释</h3>
+<p><strong><code>http</code> 模块</strong>是 Node.js 内置的，让你不用 Express 也能创建服务器。</p>
+<p>Express 其实是基于 <code>http</code> 模块封装的，它让你写得更简单。</p>
+<h3 id="sec-23">5.2 用 http 模块创建服务器（最原始的方式）</h3>
+<pre><code class="language-javascript">const http = require('http');  <span class="code-comment">// 引入 http 模块</span>
+
+<span class="code-comment">// 创建服务器</span>
+const server = http.createServer((req, res) =&gt; {
+  <span class="code-comment">// req = 请求对象</span>
+  <span class="code-comment">// res = 响应对象</span>
+  
+  console.log('收到请求：', req.method, req.url);
+  
+  <span class="code-comment">// 设置响应头</span>
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  
+  <span class="code-comment">// 写入响应体</span>
+  res.write('&lt;h1&gt;你好，世界！&lt;/h1&gt;');
+  
+  <span class="code-comment">// 结束响应（必须调用，否则浏览器会一直等待）</span>
+  res.end();
+});
+
+<span class="code-comment">// 监听端口</span>
+server.listen(3000, () =&gt; {
+  console.log('服务器启动在 http:<span class="code-comment">//localhost:3000');</span>
+});</code></pre>
+<h3 id="sec-24">5.3 http 模块 vs Express</h3>
+<table><thead><tr><th>特性</th><th>http 模块</th><th>Express</th></tr></thead><tbody><tr><td>路由</td><td>手动判断 <code>req.url</code></td><td>自动匹配，写法简洁</td></tr><tr><td>请求体解析</td><td>手动拼接 <code>req.on('data')</code></td><td><code>express.json()</code> 一行搞定</td></tr><tr><td>中间件</td><td>无</td><td>丰富的中间件系统</td></tr><tr><td>模板引擎</td><td>无</td><td>支持 EJS、Pug 等</td></tr><tr><td>学习难度</td><td>高（要自己写很多代码）</td><td>低（API 封装好了）</td></tr><tr><td>适用场景</td><td>学习原理</td><td>实际项目开发</td></tr></tbody></table>
+<h3 id="sec-25">5.4 用 http 模块实现路由（对比理解）</h3>
+<pre><code class="language-javascript">const http = require('http');
+
+const server = http.createServer((req, res) =&gt; {
+  <span class="code-comment">// 手动判断路由（Express 自动帮你做了）</span>
+  if (req.method === 'GET' &amp;&amp; req.url === '/') {
+    res.setHeader('Content-Type', 'text/html');
+    res.end('&lt;h1&gt;首页&lt;/h1&gt;');
+    
+  } else if (req.method === 'GET' &amp;&amp; req.url === '/users') {
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify([{ id: 1, name: '张三' }]));
+    
+  } else if (req.method === 'POST' &amp;&amp; req.url === '/login') {
+    <span class="code-comment">// POST 请求体需要手动接收</span>
+    let body = '';
+    req.on('data', chunk =&gt; {
+      body += chunk;  <span class="code-comment">// 数据可能是分块传来的</span>
+    });
+    req.on('end', () =&gt; {
+      const data = JSON.parse(body);  <span class="code-comment">// 手动解析</span>
+      console.log('登录数据：', data);
+      res.setHeader('Content-Type', 'application/json');
+      res.end(JSON.stringify({ code: 200, message: '登录成功' }));
+    });
+    
+  } else {
+    res.statusCode = 404;
+    res.setHeader('Content-Type', 'text/html');
+    res.end('&lt;h1&gt;404 - 页面不存在&lt;/h1&gt;');
+  }
+});
+
+server.listen(3000);</code></pre>
+<p><strong>看到了吗？用 http 模块要写很多代码，而 Express 一行就搞定了：</strong></p>
+<pre><code class="language-javascript"><span class="code-comment">// Express 版本（简洁多了！）</span>
+const express = require('express');
+const app = express();
+
+app.get('/', (req, res) =&gt; {
+  res.send('&lt;h1&gt;首页&lt;/h1&gt;');
+});
+
+app.get('/users', (req, res) =&gt; {
+  res.json([{ id: 1, name: '张三' }]);
+});
+
+app.post('/login', (req, res) =&gt; {
+  console.log('登录数据：', req.body);  <span class="code-comment">// 自动解析，不需要手动拼接</span>
+  res.json({ code: 200, message: '登录成功' });
+});
+
+app.listen(3000);</code></pre>
+<hr>
+<h2 id="sec-26">六、完整的请求-响应流程（串起来理解）</h2>
+<h3 id="sec-27">6.1 用户访问登录页的完整流程</h3>
+<pre><code>① 用户在浏览器输入：http:<span class="code-comment">//localhost:3000/admin/login</span>
+   ↓
+② 浏览器发送 HTTP 请求：
+   GET /admin/login HTTP/1.1
+   Host: localhost:3000
+   User-Agent: Mozilla/5.0
+   ↓
+③ Node.js 服务器收到请求（http 模块接收）
+   ↓
+④ 中间件依次处理：
+   - CORS 中间件：检查跨域
+   - cookie-parser：解析 Cookie
+   - session：加载/创建 session
+   - express.urlencoded：解析表单数据
+   ↓
+⑤ Express 路由匹配：
+   找到 routes/admin.js → router.get('/login', handler)
+   ↓
+⑥ 路由处理函数执行：
+   res.render('admin/login/login', { title: '登录' });
+   ↓
+⑦ EJS 模板引擎渲染 HTML：
+   读取 views/admin/login/login.html
+   替换 {{title}} 为 &quot;登录&quot;
+   生成完整 HTML
+   ↓
+⑧ 服务器返回 HTTP 响应：
+   HTTP/1.1 200 OK
+   Content-Type: text/html; charset=utf-8
+   
+   &lt;!DOCTYPE html&gt;
+   &lt;html&gt;
+     &lt;title&gt;登录&lt;/title&gt;
+     ...
+   &lt;/html&gt;
+   ↓
+⑨ 浏览器收到响应，渲染页面
+   显示登录表单</code></pre>
+<h3 id="sec-28">6.2 用户提交登录表单的完整流程</h3>
+<pre><code>① 用户输入用户名密码，点击&quot;登录&quot;
+   表单：method=&quot;POST&quot; action=&quot;/admin/login&quot;
+   ↓
+② 浏览器发送 HTTP 请求：
+   POST /admin/login HTTP/1.1
+   Host: localhost:3000
+   Content-Type: application/x-www-form-urlencoded
+   
+   username=admin&amp;password=123456
+   ↓
+③ Node.js 服务器收到请求
+   ↓
+④ 中间件处理：
+   - express.urlencoded() 解析表单数据
+   - req.body = { username: 'admin', password: '123456' }
+   ↓
+⑤ 路由匹配：router.post('/login', handler)
+   ↓
+⑥ 路由处理函数执行：
+   const { username, password } = req.body;
+   const user = await Manager.findOne({ username });
+   if (md5(password) === user.password) {
+     req.session.admin = { id: user._id, username };
+     res.redirect('/admin/main/index');
+   }
+   ↓
+⑦ 服务器返回 302 重定向响应：
+   HTTP/1.1 302 Found
+   Location: /admin/main/index
+   Set-Cookie: session=xyz789; Path=/
+   ↓
+⑧ 浏览器收到 302，自动跳转到 /admin/main/index
+   带着 Cookie: session=xyz789
+   ↓
+⑨ 服务器检查 session，确认已登录
+   返回后台首页 HTML</code></pre>
+<hr>
+<h2 id="sec-29">七、请求头与响应头速查表</h2>
+<h3 id="sec-30">7.1 常用请求头</h3>
+<table><thead><tr><th>请求头</th><th>说明</th><th>示例</th></tr></thead><tbody><tr><td><code>Content-Type</code></td><td>请求体数据类型</td><td><code>application/json</code> 或 <code>application/x-www-form-urlencoded</code></td></tr><tr><td><code>Authorization</code></td><td>认证信息</td><td><code>Bearer token123</code> 或 <code>Basic username:password</code></td></tr><tr><td><code>Cookie</code></td><td>Cookie 数据</td><td><code>session=abc123; theme=dark</code></td></tr><tr><td><code>User-Agent</code></td><td>浏览器信息</td><td><code>Mozilla/5.0 (Windows NT 10.0; Win64; x64)</code></td></tr><tr><td><code>Accept</code></td><td>期望的响应类型</td><td><code>application/json</code> 或 <code>text/html</code></td></tr><tr><td><code>Origin</code></td><td>请求来源（跨域用）</td><td><code>http://localhost:8080</code></td></tr><tr><td><code>Referer</code></td><td>上一页地址</td><td><code>http://localhost:3000/login</code></td></tr></tbody></table>
+<h3 id="sec-31">7.2 常用响应头</h3>
+<table><thead><tr><th>响应头</th><th>说明</th><th>示例</th></tr></thead><tbody><tr><td><code>Content-Type</code></td><td>响应体数据类型</td><td><code>text/html; charset=utf-8</code></td></tr><tr><td><code>Set-Cookie</code></td><td>设置 Cookie</td><td><code>session=xyz789; Path=/; HttpOnly</code></td></tr><tr><td><code>Location</code></td><td>重定向地址</td><td><code>/admin/main/index</code></td></tr><tr><td><code>Cache-Control</code></td><td>缓存策略</td><td><code>no-cache</code> 或 <code>max-age=3600</code></td></tr><tr><td><code>Access-Control-Allow-Origin</code></td><td>CORS 允许的来源</td><td><code>*</code> 或 <code>http://localhost:8080</code></td></tr></tbody></table>
+<hr>
+<h2 id="sec-32">八、常见面试题</h2>
+<h3 id="sec-33">8.1 什么是 HTTP？</h3>
+<blockquote><p>HTTP 是超文本传输协议，是浏览器和服务器之间通信的规则。基于请求-响应模式：浏览器发请求，服务器返回响应。</p></blockquote>
+<h3 id="sec-34">8.2 GET 和 POST 的区别？</h3>
+<table><thead><tr><th>特性</th><th>GET</th><th>POST</th></tr></thead><tbody><tr><td>用途</td><td>获取数据</td><td>提交数据</td></tr><tr><td>参数位置</td><td>URL 查询字符串</td><td>请求体</td></tr><tr><td>可缓存</td><td>可以</td><td>不可以</td></tr><tr><td>长度限制</td><td>有（URL 长度限制）</td><td>无（理论上）</td></tr><tr><td>安全性</td><td>低（参数暴露在 URL）</td><td>相对较高</td></tr></tbody></table>
+<h3 id="sec-35">8.3 什么是中间件？中间件有什么用？</h3>
+<blockquote><p>中间件是介于请求和响应之间的处理函数，可以拦截请求，做一些处理后再放行。</p>
+<p>用途：</p>
+<ul><li>解析请求体（express.json、express.urlencoded）</li><li>会话管理（express-session）</li><li>认证授权（检查是否登录）</li><li>日志记录</li><li>错误处理</li><li>跨域处理（cors）</li></ul></blockquote>
+<h3 id="sec-36">8.4 中间件的 next() 作用是什么？</h3>
+<blockquote><p><code>next()</code> 是中间件中的一个函数，调用它表示&quot;当前中间件处理完毕，继续执行下一个中间件或路由&quot;。如果不调用 <code>next()</code>，请求会在当前中间件终止，不会再往后执行。</p></blockquote>
+<h3 id="sec-37">8.5 请求体和响应体是什么？</h3>
+<blockquote><ul><li><strong>请求体（Request Body）</strong>：POST/PUT 请求中发送给服务器的数据，比如表单数据、JSON 数据。</li><li><strong>响应体（Response Body）</strong>：服务器返回给浏览器的内容，比如 HTML 页面、JSON 数据、图片等。</li></ul></blockquote>
+<h3 id="sec-38">8.6 常见 HTTP 状态码？</h3>
+<blockquote><ul><li>200：成功</li><li>301/302：重定向</li><li>400：请求错误</li><li>401：未授权（未登录）</li><li>403：禁止访问（无权限）</li><li>404：找不到页面</li><li>500：服务器内部错误</li></ul></blockquote>
+<hr>
+<h2 id="sec-39">九、总结（一张图搞定）</h2>
+<pre><code>┌─────────────┐         HTTP 请求          ┌──────────────────┐
+│   浏览器     │ ──────────────────────&gt;    │   Node.js 服务器   │
+│  (前端)     │                              │  (后端/Express)   │
+└─────────────┐                              └────────┬─────────┘
+                                                       │
+                                                       │ ① 中间件处理
+                                                       │    - CORS
+                                                       │    - Session
+                                                       │    - 解析请求体
+                                                       │
+                                                       │ ② 路由匹配
+                                                       │    GET /users → 路由 A
+                                                       │    POST /login → 路由 B
+                                                       │
+                                                       │ ③ 业务逻辑
+                                                       │    - 查询数据库
+                                                       │    - 处理数据
+                                                       │
+                                                       │ ④ 返回响应
+                                                       │    res.render() → HTML
+                                                       │    res.json() → JSON
+                                                       │    res.redirect() → 重定向
+                                                       │
+┌─────────────┐         HTTP 响应          ┌──────────────────┐
+│   浏览器     │ &lt;─────────────────────     │   Node.js 服务器   │
+│  (前端)     │                              │  (后端/Express)   │
+└─────────────┘                              └──────────────────┘</code></pre>
+<p><strong>核心思想</strong>：</p>
+<ol><li><strong>HTTP</strong> 是规则，定义了请求和响应的格式</li><li><strong>路由</strong> 是根据 URL 分发给不同处理函数</li><li><strong>中间件</strong> 是在路由前后做额外处理（解析、认证、日志等）</li><li><strong>req</strong> 是浏览器发来的请求，<code>res</code> 是服务器返回的响应</li><li><strong>请求体</strong> 是提交的数据，<strong>响应体</strong> 是返回的数据</li><li><strong>请求头/响应头</strong> 是附加信息（格式、认证、Cookie 等）</li></ol>
+<hr>
+<h2 id="sec-40">十、练习建议</h2>
+<ol><li><strong>手动创建 http 服务器</strong>，不借助 Express，理解底层原理</li><li><strong>加 console.log</strong> 到每个中间件和路由，观察请求流程</li><li><strong>用 Postman 或 Apifox</strong> 发送请求，观察请求头和响应头</li><li><strong>修改状态码</strong>，观察浏览器不同的反应（200、302、404、500）</li><li><strong>注释掉某个中间件</strong>，观察请求体解析是否还生效</li></ol>
+<p><strong>祝你考试顺利！💪</strong></p></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：作业/期末/复习资料/09-前后端交互与HTTP核心.md</span></footer>
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], processEscapes: true }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'math', 'annotation', 'annotation-xml', 'mjx-container'] }, chtml: { scale: 1.0 } };</script>
+<script src="../../../../共享配置/vendor/mathjax/es5/tex-chtml-full.js?v=1797778049539"></script>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1797778049539"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1797778049539"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>

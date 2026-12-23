@@ -1077,6 +1077,18 @@ for (const name of fs.readdirSync(OUTPUT_DIR)) {
     fs.unlinkSync(path.join(OUTPUT_DIR, name));
   }
 }
+/* 阅读页与正文数据现在按 html/YYYY/MM/DD/ 分层，旧清理只扫了顶层。
+   递归清理带生成文件名的旧产物，避免源码目录被排除后旧页面还留在 html 里。 */
+const removeGeneratedFiles = (dir, pattern) => {
+  if (!fs.existsSync(dir)) return;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) removeGeneratedFiles(full, pattern);
+    else if (pattern.test(entry.name)) fs.unlinkSync(full);
+  }
+};
+removeGeneratedFiles(contentDir, /^[a-f0-9]{10}\.js$/i);
+removeGeneratedFiles(OUTPUT_DIR, /^doc-[a-f0-9]{10}\.html$/i);
 
 const subject = SUBJECTS[0];
 const docs = collectSubject(subject);

@@ -1,0 +1,771 @@
+<!-- source: 作业/期末/复习资料/10-综合项目练习.md -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>10-综合项目练习（两天完成） · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1797778049539">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1797778049539">
+<link rel="stylesheet" href="../../../../共享配置/css/notes-bili-study.css?v=1797778049539">
+<script src="../../../../共享配置/js/paper.js?v=1797778049539" defer></script></head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" href="../../../index.html?v=ef33b61871">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">期末</span>
+      <h1>10-综合项目练习（两天完成）</h1>
+      <div class="doc-meta">数据来源：作业/期末/复习资料/10-综合项目练习.md · 创建 2026-12-23 · 更新于 2026-12-23 14:19</div>
+    </header>
+    <article class="doc"><blockquote><p>通过一个完整的后台管理系统，把前面所有知识点串起来练习。</p></blockquote>
+<hr>
+<h2 id="sec-1">项目概览</h2>
+<p><strong>项目：简易后台管理系统（CMS）</strong></p>
+<p><strong>功能模块：</strong></p>
+<ul><li>用户登录/登出（Session 认证）</li><li>文章管理（CRUD + 分页）</li><li>分类管理</li><li>图片上传（Multer）</li></ul>
+<p><strong>技术栈：</strong> Express + Mongoose + EJS + Multer + Session</p>
+<p><strong>目录结构：</strong></p>
+<pre><code>cms-project/
+├── package.json
+├── server.js
+├── config/
+│   └── db.js
+├── models/
+│   ├── User.js
+│   ├── Article.js
+│   └── Category.js
+├── routes/
+│   ├── admin.js
+│   └── api.js
+├── middleware/
+│   └── auth.js
+├── views/
+│   └── admin/
+│       ├── login.html
+│       ├── index.html
+│       ├── articles.html
+│       └── categories.html
+└── uploads/
+    └── (上传的图片)</code></pre>
+<hr>
+<h2 id="sec-2">第一天：基础搭建（登录 + 文章管理）</h2>
+<h3 id="sec-3">1. 初始化项目（第 1 小时）</h3>
+<pre><code class="language-bash"># 创建项目文件夹
+mkdir cms-project
+cd cms-project
+
+# 初始化 npm
+npm init -y
+
+# 安装依赖
+npm install express mongoose express-session multer cookie-parser
+npm install -D nodemon</code></pre>
+<p><strong>package.json 修改 scripts：</strong></p>
+<pre><code class="language-json">{
+  &quot;scripts&quot;: {
+    &quot;dev&quot;: &quot;nodemon server.js&quot;
+  }
+}</code></pre>
+<h3 id="sec-4">2. 创建数据库配置（第 2 小时）</h3>
+<p><strong>文件：config/db.js</strong></p>
+<pre><code class="language-javascript">const mongoose = require('mongoose');
+
+<span class="code-comment">// 连接 MongoDB</span>
+async function connectDB() {
+  try {
+    await mongoose.connect('mongodb:<span class="code-comment">//localhost:27017/cms_db', {</span>
+      useNewUrlParser: true,
+      useUnifiedTopology: true,
+    });
+    console.log('MongoDB 连接成功');
+  } catch (err) {
+    console.error('MongoDB 连接失败：', err);
+    process.exit(1);
+  }
+}
+
+module.exports = connectDB;</code></pre>
+<h3 id="sec-5">3. 创建数据模型（第 3 小时）</h3>
+<p><strong>文件：models/User.js</strong></p>
+<pre><code class="language-javascript">const mongoose = require('mongoose');
+
+const userSchema = new mongoose.Schema({
+  username: {
+    type: String,
+    required: true,
+    unique: true,
+  },
+  password: {
+    type: String,
+    required: true,
+  },
+  role: {
+    type: String,
+    default: 'admin',
+  },
+});
+
+module.exports = mongoose.model('User', userSchema);</code></pre>
+<p><strong>文件：models/Article.js</strong></p>
+<pre><code class="language-javascript">const mongoose = require('mongoose');
+
+const articleSchema = new mongoose.Schema({
+  title: {
+    type: String,
+    required: true,
+  },
+  content: {
+    type: String,
+    required: true,
+  },
+  category: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Category',
+  },
+  cover: {
+    type: String, <span class="code-comment">// 封面图片路径</span>
+  },
+  author: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+  },
+  status: {
+    type: String,
+    default: 'draft', <span class="code-comment">// draft: 草稿, published: 已发布</span>
+  },
+  views: {
+    type: Number,
+    default: 0,
+  },
+}, {
+  timestamps: true, <span class="code-comment">// 自动添加 createdAt 和 updatedAt</span>
+});
+
+module.exports = mongoose.model('Article', articleSchema);</code></pre>
+<p><strong>文件：models/Category.js</strong></p>
+<pre><code class="language-javascript">const mongoose = require('mongoose');
+
+const categorySchema = new mongoose.Schema({
+  name: {
+    type: String,
+    required: true,
+  },
+  description: {
+    type: String,
+    default: '',
+  },
+});
+
+module.exports = mongoose.model('Category', categorySchema);</code></pre>
+<h3 id="sec-6">4. 创建认证中间件（第 4 小时）</h3>
+<p><strong>文件：middleware/auth.js</strong></p>
+<pre><code class="language-javascript"><span class="code-comment">// 认证中间件：检查是否登录</span>
+function auth(req, res, next) {
+  if (req.session.user) {
+    next(); <span class="code-comment">// 已登录，放行</span>
+  } else {
+    res.redirect('/admin/login'); <span class="code-comment">// 未登录，跳转登录页</span>
+  }
+}
+
+<span class="code-comment">// API 认证中间件</span>
+function apiAuth(req, res, next) {
+  if (req.session.user) {
+    req.user = req.session.user; <span class="code-comment">// 把用户信息挂到 req 上</span>
+    next();
+  } else {
+    res.json({ code: 401, message: '请先登录' });
+  }
+}
+
+module.exports = { auth, apiAuth };</code></pre>
+<h3 id="sec-7">5. 创建主服务器文件（第 5 小时）</h3>
+<p><strong>文件：server.js</strong></p>
+<pre><code class="language-javascript">const express = require('express');
+const session = require('express-session');
+const cookieParser = require('cookie-parser');
+const path = require('path');
+const connectDB = require('./config/db');
+
+const app = express();
+
+<span class="code-comment">// 连接数据库</span>
+connectDB();
+
+<span class="code-comment">// 中间件配置</span>
+app.use(cookieParser());
+app.use(session({
+  secret: 'cms-secret-key',
+  resave: false,
+  saveUninitialized: true,
+  cookie: { maxAge: 1000 * 60 * 60 * 24 },
+}));
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+
+<span class="code-comment">// 静态文件</span>
+app.use('/static', express.static(path.join(__dirname, 'static')));
+
+<span class="code-comment">// 模板引擎</span>
+app.set('views', path.join(__dirname, 'views'));
+app.engine('html', require('ejs').renderFile);
+app.set('view engine', 'ejs');
+
+<span class="code-comment">// 挂载路由</span>
+app.use('/admin', require('./routes/admin'));
+app.use('/api', require('./routes/api'));
+
+<span class="code-comment">// 启动服务器</span>
+app.listen(3000, () =&gt; {
+  console.log('服务器启动在 http:<span class="code-comment">//localhost:3000');</span>
+});</code></pre>
+<h3 id="sec-8">6. 创建登录路由（第 6 小时）</h3>
+<p><strong>文件：routes/admin.js</strong></p>
+<pre><code class="language-javascript">const express = require('express');
+const router = express.Router();
+const User = require('../models/User');
+const { auth } = require('../middleware/auth');
+
+<span class="code-comment">// GET /admin/login — 显示登录页</span>
+router.get('/login', (req, res) =&gt; {
+  res.render('admin/login', { title: '登录' });
+});
+
+<span class="code-comment">// POST /admin/login — 处理登录</span>
+router.post('/login', async (req, res) =&gt; {
+  const { username, password } = req.body;
+  
+  <span class="code-comment">// 查询用户</span>
+  const user = await User.findOne({ username });
+  
+  if (!user) {
+    return res.render('admin/login', { error: '用户不存在' });
+  }
+  
+  if (password !== user.password) {
+    return res.render('admin/login', { error: '密码错误' });
+  }
+  
+  <span class="code-comment">// 登录成功，保存 session</span>
+  req.session.user = {
+    id: user._id,
+    username: user.username,
+  };
+  
+  res.redirect('/admin/index');
+});
+
+<span class="code-comment">// GET /admin/logout — 登出</span>
+router.get('/logout', (req, res) =&gt; {
+  req.session.destroy();
+  res.redirect('/admin/login');
+});
+
+<span class="code-comment">// GET /admin/index — 后台首页（需要认证）</span>
+router.get('/index', auth, (req, res) =&gt; {
+  res.render('admin/index', { title: '后台首页', username: req.session.user.username });
+});
+
+module.exports = router;</code></pre>
+<h3 id="sec-9">7. 创建 EJS 模板（第 7 小时）</h3>
+<p><strong>文件：views/admin/login.html</strong></p>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot;&gt;
+  &lt;title&gt;&lt;%= title %&gt;&lt;/title&gt;
+  &lt;style&gt;
+    body { font-family: Arial; max-width: 400px; margin: 100px auto; }
+    .error { color: red; }
+    input { width: 100%; padding: 8px; margin: 10px 0; }
+    button { padding: 10px 20px; background: #4CAF50; color: white; border: none; cursor: pointer; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;后台登录&lt;/h1&gt;
+  &lt;% if (error) { %&gt;
+    &lt;p class=&quot;error&quot;&gt;&lt;%= error %&gt;&lt;/p&gt;
+  &lt;% } %&gt;
+  &lt;form method=&quot;POST&quot; action=&quot;/admin/login&quot;&gt;
+    &lt;input type=&quot;text&quot; name=&quot;username&quot; placeholder=&quot;用户名&quot; required&gt;
+    &lt;input type=&quot;password&quot; name=&quot;password&quot; placeholder=&quot;密码&quot; required&gt;
+    &lt;button type=&quot;submit&quot;&gt;登录&lt;/button&gt;
+  &lt;/form&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<p><strong>文件：views/admin/index.html</strong></p>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot;&gt;
+  &lt;title&gt;&lt;%= title %&gt;&lt;/title&gt;
+  &lt;style&gt;
+    body { font-family: Arial; display: flex; }
+    .sidebar { width: 200px; background: #333; color: white; padding: 20px; }
+    .sidebar a { color: white; text-decoration: none; display: block; padding: 10px; }
+    .sidebar a:hover { background: #555; }
+    .content { flex: 1; padding: 20px; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class=&quot;sidebar&quot;&gt;
+    &lt;h2&gt;后台管理&lt;/h2&gt;
+    &lt;a href=&quot;/admin/index&quot;&gt;首页&lt;/a&gt;
+    &lt;a href=&quot;/admin/articles&quot;&gt;文章管理&lt;/a&gt;
+    &lt;a href=&quot;/admin/categories&quot;&gt;分类管理&lt;/a&gt;
+    &lt;a href=&quot;/admin/logout&quot;&gt;退出登录&lt;/a&gt;
+    &lt;p&gt;欢迎，&lt;%= username %&gt;&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;content&quot;&gt;
+    &lt;h1&gt;欢迎后台管理系统&lt;/h1&gt;
+    &lt;p&gt;请选择左侧菜单进行的操作&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<h3 id="sec-10">8. 初始化超级管理员（第 8 小时）</h3>
+<p><strong>文件：seed.js</strong></p>
+<pre><code class="language-javascript">const mongoose = require('mongoose');
+const User = require('./models/User');
+
+async function seed() {
+  await mongoose.connect('mongodb:<span class="code-comment">//localhost:27017/cms_db');</span>
+  
+  <span class="code-comment">// 检查是否已有管理员</span>
+  const admin = await User.findOne({ username: 'admin' });
+  
+  if (!admin) {
+    await User.create({
+      username: 'admin',
+      password: '123456',
+      role: 'admin',
+    });
+    console.log('超级管理员创建成功：admin / 123456');
+  } else {
+    console.log('管理员已存在');
+  }
+  
+  mongoose.connection.close();
+}
+
+seed();</code></pre>
+<p>运行初始化：</p>
+<pre><code class="language-bash">node seed.js</code></pre>
+<h3 id="sec-11">9. 测试登录功能（第 9 小时）</h3>
+<pre><code class="language-bash"># 启动服务器
+npm run dev
+
+# 访问 http:<span class="code-comment">//localhost:3000/admin/login</span>
+# 使用 admin / 123456 登录</code></pre>
+<hr>
+<h2 id="sec-12">第二天：文章管理 + 图片上传</h2>
+<h3 id="sec-13">10. 创建文章路由（第 10 小时）</h3>
+<p><strong>文件：routes/admin.js（新增文章相关路由）</strong></p>
+<pre><code class="language-javascript">const Article = require('../models/Article');
+
+<span class="code-comment">// GET /admin/articles — 文章列表（需要认证）</span>
+router.get('/articles', auth, async (req, res) =&gt; {
+  const page = parseInt(req.query.page) || 1;
+  const limit = 10;
+  
+  const articles = await Article.find()
+    .populate('category', 'name')
+    .populate('author', 'username')
+    .skip((page - 1) * limit)
+    .limit(limit)
+    .sort({ createdAt: -1 });
+  
+  const total = await Article.countDocuments();
+  const totalPages = Math.ceil(total / limit);
+  
+  res.render('admin/articles', {
+    title: '文章管理',
+    articles,
+    page,
+    totalPages,
+    username: req.session.user.username,
+  });
+});
+
+<span class="code-comment">// GET /admin/articles/add — 添加文章页</span>
+router.get('/articles/add', auth, (req, res) =&gt; {
+  res.render('admin/articles-add', { title: '添加文章', username: req.session.user.username });
+});
+
+<span class="code-comment">// POST /admin/articles/add — 提交文章</span>
+router.post('/articles/add', auth, async (req, res) =&gt; {
+  const { title, content, category, status } = req.body;
+  
+  const article = await Article.create({
+    title,
+    content,
+    category,
+    status,
+    author: req.session.user.id,
+  });
+  
+  res.redirect('/admin/articles');
+});
+
+<span class="code-comment">// GET /admin/articles/edit/:id — 编辑文章</span>
+router.get('/articles/edit/:id', auth, async (req, res) =&gt; {
+  const article = await Article.findById(req.params.id);
+  res.render('admin/articles-edit', {
+    title: '编辑文章',
+    article,
+    username: req.session.user.username,
+  });
+});
+
+<span class="code-comment">// POST /admin/articles/edit/:id — 保存编辑</span>
+router.post('/articles/edit/:id', auth, async (req, res) =&gt; {
+  const { title, content, category, status } = req.body;
+  
+  await Article.findByIdAndUpdate(req.params.id, {
+    title,
+    content,
+    category,
+    status,
+  });
+  
+  res.redirect('/admin/articles');
+});
+
+<span class="code-comment">// POST /admin/articles/delete/:id — 删除文章</span>
+router.post('/articles/delete/:id', auth, async (req, res) =&gt; {
+  await Article.findByIdAndDelete(req.params.id);
+  res.json({ code: 200, message: '删除成功' });
+});</code></pre>
+<h3 id="sec-14">11. 创建文章列表页面（第 11 小时）</h3>
+<p><strong>文件：views/admin/articles.html</strong></p>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot;&gt;
+  &lt;title&gt;&lt;%= title %&gt;&lt;/title&gt;
+  &lt;style&gt;
+    body { font-family: Arial; display: flex; }
+    .sidebar { width: 200px; background: #333; color: white; padding: 20px; }
+    .sidebar a { color: white; text-decoration: none; display: block; padding: 10px; }
+    .content { flex: 1; padding: 20px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px; border: 1px solid #ddd; }
+    .pagination { margin-top: 20px; }
+    .pagination a { margin: 0 5px; padding: 5px 10px; background: #4CAF50; color: white; text-decoration: none; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class=&quot;sidebar&quot;&gt;
+    &lt;h2&gt;后台管理&lt;/h2&gt;
+    &lt;a href=&quot;/admin/index&quot;&gt;首页&lt;/a&gt;
+    &lt;a href=&quot;/admin/articles&quot;&gt;文章管理&lt;/a&gt;
+    &lt;a href=&quot;/admin/logout&quot;&gt;退出登录&lt;/a&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;content&quot;&gt;
+    &lt;h1&gt;文章管理&lt;/h1&gt;
+    &lt;a href=&quot;/admin/articles/add&quot; style=&quot;background: #4CAF50; color: white; padding: 10px; text-decoration: none;&quot;&gt;+ 添加文章&lt;/a&gt;
+    
+    &lt;table&gt;
+      &lt;tr&gt;
+        &lt;th&gt;ID&lt;/th&gt;
+        &lt;th&gt;标题&lt;/th&gt;
+        &lt;th&gt;分类&lt;/th&gt;
+        &lt;th&gt;状态&lt;/th&gt;
+        &lt;th&gt;操作&lt;/th&gt;
+      &lt;/tr&gt;
+      &lt;% articles.forEach(article =&gt; { %&gt;
+        &lt;tr&gt;
+          &lt;td&gt;&lt;%= article._id %&gt;&lt;/td&gt;
+          &lt;td&gt;&lt;%= article.title %&gt;&lt;/td&gt;
+          &lt;td&gt;&lt;%= article.category ? article.category.name : '无' %&gt;&lt;/td&gt;
+          &lt;td&gt;&lt;%= article.status %&gt;&lt;/td&gt;
+          &lt;td&gt;
+            &lt;a href=&quot;/admin/articles/edit/&lt;%= article._id %&gt;&quot;&gt;编辑&lt;/a&gt;
+            &lt;button onclick=&quot;deleteArticle('&lt;%= article._id %&gt;')&quot;&gt;删除&lt;/button&gt;
+          &lt;/td&gt;
+        &lt;/tr&gt;
+      &lt;% }); %&gt;
+    &lt;/table&gt;
+    
+    &lt;div class=&quot;pagination&quot;&gt;
+      &lt;% for (let i = 1; i &lt;= totalPages; i++) { %&gt;
+        &lt;a href=&quot;/admin/articles?page=&lt;%= i %&gt;&quot;&gt;&lt;%= i %&gt;&lt;/a&gt;
+      &lt;% } %&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  
+  &lt;script&gt;
+    function deleteArticle(id) {
+      if (confirm('确定删除？')) {
+        fetch('/admin/articles/delete/' + id, { method: 'POST' })
+          .then(() =&gt; location.reload());
+      }
+    }
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<h3 id="sec-15">12. 创建文章表单页面（第 12 小时）</h3>
+<p><strong>文件：views/admin/articles-add.html</strong></p>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot;&gt;
+  &lt;title&gt;&lt;%= title %&gt;&lt;/title&gt;
+  &lt;style&gt;
+    body { font-family: Arial; max-width: 800px; margin: 50px auto; }
+    input, textarea, select { width: 100%; padding: 10px; margin: 10px 0; }
+    button { padding: 10px 20px; background: #4CAF50; color: white; border: none; cursor: pointer; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;添加文章&lt;/h1&gt;
+  &lt;form method=&quot;POST&quot; action=&quot;/admin/articles/add&quot;&gt;
+    &lt;input type=&quot;text&quot; name=&quot;title&quot; placeholder=&quot;标题&quot; required&gt;
+    &lt;textarea name=&quot;content&quot; rows=&quot;10&quot; placeholder=&quot;内容&quot;&gt;&lt;/textarea&gt;
+    &lt;select name=&quot;category&quot;&gt;
+      &lt;option value=&quot;&quot;&gt;选择分类&lt;/option&gt;
+      &lt;!-- 这里可以从后端传入分类列表 --&gt;
+    &lt;/select&gt;
+    &lt;select name=&quot;status&quot;&gt;
+      &lt;option value=&quot;draft&quot;&gt;草稿&lt;/option&gt;
+      &lt;option value=&quot;published&quot;&gt;已发布&lt;/option&gt;
+    &lt;/select&gt;
+    &lt;button type=&quot;submit&quot;&gt;发布&lt;/button&gt;
+  &lt;/form&gt;
+  &lt;a href=&quot;/admin/articles&quot;&gt;返回列表&lt;/a&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<h3 id="sec-16">13. 添加图片上传功能（第 13 小时）</h3>
+<p><strong>文件：server.js（添加 Multer 配置）</strong></p>
+<pre><code class="language-javascript">const multer = require('multer');
+const path = require('path');
+
+<span class="code-comment">// 配置 Multer 存储</span>
+const storage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, 'uploads/');
+  },
+  filename: function (req, file, cb) {
+    <span class="code-comment">// 文件名：时间戳 + 原始扩展名</span>
+    const ext = path.extname(file.originalname);
+    cb(null, Date.now() + ext);
+  },
+});
+
+const upload = multer({
+  storage,
+  limits: { fileSize: 5 * 1024 * 1024 }, <span class="code-comment">// 限制 5MB</span>
+  fileFilter: function (req, file, cb) {
+    <span class="code-comment">// 只允许图片</span>
+    if (file.mimetype.startsWith('image/')) {
+      cb(null, true);
+    } else {
+      cb(new Error('只能上传图片文件'));
+    }
+  },
+});
+
+app.use('/uploads', express.static('uploads'));</code></pre>
+<p><strong>文件：routes/api.js</strong></p>
+<pre><code class="language-javascript">const express = require('express');
+const router = express.Router();
+const { apiAuth } = require('../middleware/auth');
+const upload = require('../middleware/upload'); <span class="code-comment">// 单独创建 upload.js</span>
+
+<span class="code-comment">// POST /api/upload — 上传图片</span>
+router.post('/upload', apiAuth, upload.single('image'), (req, res) =&gt; {
+  if (!req.file) {
+    return res.json({ code: 400, message: '上传失败' });
+  }
+  res.json({
+    code: 200,
+    data: {
+      url: '/uploads/' + req.file.filename,
+    },
+  });
+});
+
+module.exports = router;</code></pre>
+<p><strong>文件：middleware/upload.js</strong></p>
+<pre><code class="language-javascript">const multer = require('multer');
+const path = require('path');
+
+const storage = multer.diskStorage({
+  destination: 'uploads/',
+  filename: function (req, file, cb) {
+    const ext = path.extname(file.originalname);
+    cb(null, Date.now() + ext);
+  },
+});
+
+const upload = multer({
+  storage,
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: function (req, file, cb) {
+    if (file.mimetype.startsWith('image/')) {
+      cb(null, true);
+    } else {
+      cb(new Error('只能上传图片'));
+    }
+  },
+});
+
+module.exports = upload;</code></pre>
+<p><strong>文件：views/admin/articles-add.html（添加图片上传）</strong></p>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot;&gt;
+  &lt;title&gt;&lt;%= title %&gt;&lt;/title&gt;
+  &lt;style&gt;
+    body { font-family: Arial; max-width: 800px; margin: 50px auto; }
+    input, textarea, select { width: 100%; padding: 10px; margin: 10px 0; }
+    button { padding: 10px 20px; background: #4CAF50; color: white; border: none; cursor: pointer; }
+    #preview { max-width: 300px; margin: 10px 0; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;添加文章&lt;/h1&gt;
+  &lt;form method=&quot;POST&quot; action=&quot;/admin/articles/add&quot;&gt;
+    &lt;input type=&quot;text&quot; name=&quot;title&quot; placeholder=&quot;标题&quot; required&gt;
+    
+    &lt;label&gt;封面图片&lt;/label&gt;
+    &lt;input type=&quot;file&quot; id=&quot;coverInput&quot; accept=&quot;image<span class="code-comment">/*&quot;&gt;</span>
+    &lt;img id=&quot;preview&quot; src=&quot;&quot; style=&quot;display: none;&quot;&gt;
+    
+    &lt;textarea name=&quot;content&quot; rows=&quot;10&quot; placeholder=&quot;内容&quot;&gt;&lt;/textarea&gt;
+    
+    &lt;button type=&quot;submit&quot;&gt;发布&lt;/button&gt;
+  &lt;/form&gt;
+  
+  &lt;script&gt;
+    document.getElementById('coverInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      const formData = new FormData();
+      formData.append('image', file);
+      
+      fetch('/api/upload', { method: 'POST', body: formData })
+        .then(res =&gt; res.json())
+        .then(data =&gt; {
+          if (data.code === 200) {
+            document.getElementById('preview').src = data.data.url;
+            document.getElementById('preview').style.display = 'block';
+            <span class="code-comment">// 可以将图片路径存入 hidden input</span>
+          }
+        });
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<h3 id="sec-17">14. 完善文章编辑页面（第 14 小时）</h3>
+<p><strong>文件：views/admin/articles-edit.html</strong></p>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot;&gt;
+  &lt;title&gt;&lt;%= title %&gt;&lt;/title&gt;
+  &lt;style&gt;
+    body { font-family: Arial; max-width: 800px; margin: 50px auto; }
+    input, textarea, select { width: 100%; padding: 10px; margin: 10px 0; }
+    button { padding: 10px 20px; background: #4CAF50; color: white; border: none; cursor: pointer; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;编辑文章&lt;/h1&gt;
+  &lt;form method=&quot;POST&quot; action=&quot;/admin/articles/edit/&lt;%= article._id %&gt;&quot;&gt;
+    &lt;input type=&quot;text&quot; name=&quot;title&quot; value=&quot;&lt;%= article.title %&gt;&quot; required&gt;
+    &lt;textarea name=&quot;content&quot; rows=&quot;10&quot;&gt;&lt;%= article.content %&gt;&lt;/textarea&gt;
+    &lt;select name=&quot;status&quot;&gt;
+      &lt;option value=&quot;draft&quot; &lt;%= article.status === 'draft' ? 'selected' : '' %&gt;&gt;草稿&lt;/option&gt;
+      &lt;option value=&quot;published&quot; &lt;%= article.status === 'published' ? 'selected' : '' %&gt;&gt;已发布&lt;/option&gt;
+    &lt;/select&gt;
+    &lt;button type=&quot;submit&quot;&gt;保存&lt;/button&gt;
+  &lt;/form&gt;
+  &lt;a href=&quot;/admin/articles&quot;&gt;返回列表&lt;/a&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<h3 id="sec-18">15. 测试完整流程（第 15 小时）</h3>
+<pre><code class="language-bash"># 启动服务器
+npm run dev
+
+# 访问 http:<span class="code-comment">//localhost:3000/admin/login</span>
+# 登录：admin / 123456
+# 测试：
+#   1. 添加文章
+#   2. 上传图片
+#   3. 编辑文章
+#   4. 删除文章
+#   5. 分页浏览</code></pre>
+<hr>
+<h2 id="sec-19">知识点回顾</h2>
+<p>这个练习项目覆盖了前面所有模块：</p>
+<table><thead><tr><th>模块</th><th>在本项目中的体现</th></tr></thead><tbody><tr><td><strong>Express</strong></td><td>app.use、路由、中间件、Router</td></tr><tr><td><strong>Mongoose</strong></td><td>Schema、Model、CRUD、分页、populate</td></tr><tr><td><strong>Multer</strong></td><td>文件上传、存储配置、文件过滤、大小限制</td></tr><tr><td><strong>Session</strong></td><td>登录认证、session 配置、登出、auth 中间件</td></tr><tr><td><strong>EJS</strong></td><td>模板渲染、变量输出、条件判断、循环、include</td></tr><tr><td><strong>HTTP</strong></td><td>请求方法、状态码、请求头、响应头、请求体、响应体</td></tr><tr><td><strong>中间件</strong></td><td>CORS、session、cookie-parser、express.json、自定义 auth</td></tr><tr><td><strong>路由</strong></td><td>模块化路由、动态路由参数、路由匹配顺序</td></tr></tbody></table>
+<hr>
+<h2 id="sec-20">扩展练习（加分项）</h2>
+<h3 id="sec-21">1. 添加分类管理</h3>
+<ul><li>创建分类 CRUD 路由</li><li>在添加文章时显示分类下拉列表</li></ul>
+<h3 id="sec-22">2. 添加文章搜索</h3>
+<ul><li>使用 <code>Article.find({ title: { $regex: keyword } })</code></li><li>在文章列表页添加搜索框</li></ul>
+<h3 id="sec-23">3. 添加富文本编辑器</h3>
+<ul><li>集成 TinyMCE 或 SimpleMDE</li><li>支持富文本编辑</li></ul>
+<h3 id="sec-24">4. 添加权限控制</h3>
+<ul><li>不同角色不同权限</li><li>普通用户只能看，不能编辑</li></ul>
+<hr>
+<h2 id="sec-25">常见问题排查</h2>
+<p><strong>Q1: 数据库连接失败</strong></p>
+<pre><code class="language-bash"># 检查 MongoDB 是否启动
+mongod --version</code></pre>
+<p><strong>Q2: req.body 是 undefined</strong></p>
+<ul><li>检查是否配置了 <code>express.urlencoded()</code> 和 <code>express.json()</code></li><li>检查表单的 <code>enctype</code> 是否正确</li></ul>
+<p><strong>Q3: Session 不生效</strong></p>
+<ul><li>检查 <code>express-session</code> 是否配置</li><li>检查 Cookie 是否被浏览器阻止</li></ul>
+<p><strong>Q4: 图片上传失败</strong></p>
+<ul><li>检查 <code>uploads/</code> 文件夹是否存在</li><li>检查文件大小是否超过限制</li><li>检查文件类型是否被过滤</li></ul>
+<hr>
+<h2 id="sec-26">考试答题模板</h2>
+<p><strong>题目：如何实现用户登录功能？</strong></p>
+<pre><code>答：
+1. 配置 session 中间件
+2. 创建登录路由 GET/POST
+3. 查询数据库验证用户名密码
+4. 登录成功保存 req.session
+5. 创建认证中间件检查 session
+6. 需要认证的路由使用认证中间件</code></pre>
+<p><strong>题目：如何实现文章分页？</strong></p>
+<pre><code>答：
+1. 获取 page 参数：req.query.page || 1
+2. 计算 skip：(page - 1) * limit
+3. 使用 .skip().limit().sort()
+4. 计算总页数：Math.ceil(total / limit)
+5. 渲染分页链接</code></pre>
+<p><strong>题目：如何实现文件上传？</strong></p>
+<pre><code>答：
+1. 安装 multer
+2. 配置 diskStorage 设置存储路径和文件名
+3. 使用 upload.single()/array() 中间件
+4. 路由中获取 req.file
+5. 返回文件路径给前端</code></pre>
+<hr>
+<p><strong>祝你考试顺利！💪</strong></p></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：作业/期末/复习资料/10-综合项目练习.md</span></footer>
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], processEscapes: true }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'math', 'annotation', 'annotation-xml', 'mjx-container'] }, chtml: { scale: 1.0 } };</script>
+<script src="../../../../共享配置/vendor/mathjax/es5/tex-chtml-full.js?v=1797778049539"></script>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1797778049539"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1797778049539"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>

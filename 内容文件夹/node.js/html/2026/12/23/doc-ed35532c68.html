@@ -1,0 +1,254 @@
+<!-- source: 作业/期末/复习资料/04-Session-登录认证.md -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>Session 登录认证 — 全解 · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1797778049539">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1797778049539">
+<link rel="stylesheet" href="../../../../共享配置/css/notes-bili-study.css?v=1797778049539">
+<script src="../../../../共享配置/js/paper.js?v=1797778049539" defer></script></head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" href="../../../index.html?v=ef33b61871">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">期末</span>
+      <h1>Session 登录认证 — 全解</h1>
+      <div class="doc-meta">数据来源：作业/期末/复习资料/04-Session-登录认证.md · 创建 2026-12-23 · 更新于 2026-12-23 14:07</div>
+    </header>
+    <article class="doc"><blockquote><p>基于本项目（express_cms + simple-shop-admin）逐行拆解，所有方法和属性都写清楚了。</p></blockquote>
+<hr>
+<h2 id="sec-1">第一步：为什么需要 Session？</h2>
+<p><strong>白话：</strong> HTTP 协议是&quot;无状态&quot;的，每次请求都是独立的，服务器不知道你是谁。Session 就是用来&quot;记住&quot;用户的登录状态。</p>
+<p><strong>类比：</strong></p>
+<ul><li>没有 Session = 每次进门都要重新报身份证</li><li>有 Session = 进门时拿一个手环，之后只要出示手环就知道你是谁</li></ul>
+<hr>
+<h2 id="sec-2">第二步：引入 Session</h2>
+<pre><code class="language-javascript">const session = require('express-session')</code></pre>
+<p><strong>这是啥意思？</strong>   <code>express-session</code> 是 Express 的 Session 中间件，用来管理用户的登录状态。</p>
+<hr>
+<h2 id="sec-3">第三步：配置 Session</h2>
+<h3 id="sec-4">app.use(session()) — 注册 Session 中间件</h3>
+<p><strong>simple-shop-admin 中的配置：</strong></p>
+<pre><code class="language-javascript">const session = require('express-session')
+const crypto = require('crypto')
+
+const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(24).toString('hex')
+
+app.use(session({
+    name: 'shop.sid',                    <span class="code-comment">// Cookie 名称</span>
+    secret: SESSION_SECRET,              <span class="code-comment">// 签名密钥（必须）</span>
+    resave: false,                       <span class="code-comment">// 不强制保存未修改的 session</span>
+    saveUninitialized: false,            <span class="code-comment">// 不保存未初始化的 session</span>
+    cookie: { maxAge: 1000 * 60 * 60 * 8 }  <span class="code-comment">// Cookie 有效期 8 小时</span>
+}))</code></pre>
+<p><strong>express_cms 中的配置（需要看 app.js，但原理一样）：</strong></p>
+<pre><code class="language-javascript">const session = require('express-session')
+
+app.use(session({
+    secret: 'keyboard cat',     <span class="code-comment">// 签名密钥</span>
+    resave: false,
+    saveUninitialized: false,
+    cookie: { maxAge: 1000 * 60 * 60 * 24 }  <span class="code-comment">// 24 小时</span>
+}))</code></pre>
+<table><thead><tr><th>配置项</th><th>作用</th><th>默认值</th><th>建议值</th></tr></thead><tbody><tr><td><code>name</code></td><td>Cookie 的名称</td><td><code>'connect.sid'</code></td><td>自定义，如 <code>'shop.sid'</code></td></tr><tr><td><code>secret</code></td><td><strong>必填</strong>，签名密钥，用来加密 session ID</td><td>—</td><td>随机字符串，项目里用 <code>crypto.randomBytes(24).toString('hex')</code> 生成</td></tr><tr><td><code>resave</code></td><td>是否每次请求都保存 session，即使没修改</td><td><code>true</code></td><td><code>false</code>（提高性能）</td></tr><tr><td><code>saveUninitialized</code></td><td>是否保存未初始化的 session（刚访问还没登录的）</td><td><code>true</code></td><td><code>false</code>（节省内存）</td></tr><tr><td><code>cookie.maxAge</code></td><td>Cookie 的有效期（毫秒）</td><td>—</td><td><code>1000 * 60 * 60 * 8</code> = 8 小时</td></tr></tbody></table>
+<p><strong>白话：</strong></p>
+<ul><li><code>secret</code> 就像一把锁，用来加密 session ID，防止别人伪造</li><li><code>resave: false</code> 表示如果 session 没变化，就不要重新保存到数据库（提高性能）</li><li><code>saveUninitialized: false</code> 表示用户刚来还没登录的时候，不要创建 session（节省内存）</li><li><code>cookie.maxAge</code> 是 Cookie 的有效期，过了这个时间 Cookie 就失效了</li></ul>
+<hr>
+<h2 id="sec-5">第四步：Session 的工作原理</h2>
+<p><strong>白话：</strong> Session 的工作流程：</p>
+<ol><li><strong>用户登录</strong> → 服务器把用户信息存到 session 里 → 返回一个 Cookie（里面是 session ID）</li><li><strong>用户下次请求</strong> → 浏览器自动带上 Cookie → 服务器根据 session ID 找到对应的 session → 拿到用户信息</li><li><strong>用户登出</strong> → 服务器销毁 session → Cookie 失效</li></ol>
+<p><strong>流程图：</strong></p>
+<pre><code>登录请求（POST /login）
+    ↓
+服务器验证账号密码
+    ↓
+验证成功，把用户信息存入 session
+    req.session.user = { username: 'admin' }
+    ↓
+服务器返回 Cookie（set-cookie 响应头）
+    Cookie: shop.sid=s%3Axxx.yyy
+    ↓
+浏览器下次请求自动带上这个 Cookie
+    ↓
+服务器从 Cookie 中取出 session ID
+    ↓
+从 session 存储中取出对应的 session 数据
+    ↓
+req.session.user = { username: 'admin' }
+    ↓
+用户已登录，允许访问后台</code></pre>
+<hr>
+<h2 id="sec-6">第五步：Session 的基本操作</h2>
+<h3 id="sec-7">读取 Session</h3>
+<pre><code class="language-javascript"><span class="code-comment">// 在路由中读取</span>
+router.get('/me', (req, res) =&gt; {
+    if (req.session.user) {
+        res.json({ username: req.session.user.username })
+    } else {
+        res.status(401).json({ message: '未登录' })
+    }
+})</code></pre>
+<p><strong>白话：</strong> 通过 <code>req.session</code> 可以读取 session 中的数据。</p>
+<table><thead><tr><th>属性</th><th>说明</th></tr></thead><tbody><tr><td><code>req.session</code></td><td>Session 对象，所有 session 数据都存在这里</td></tr><tr><td><code>req.session.user</code></td><td>我们自定义的 user 字段，存储用户信息</td></tr><tr><td><code>req.session.captcha</code></td><td>本项目中存储验证码</td></tr></tbody></table>
+<h3 id="sec-8">写入 Session</h3>
+<pre><code class="language-javascript"><span class="code-comment">// 登录时写入</span>
+req.session.user = { username: 'admin' }
+req.session.captcha = captcha.text  <span class="code-comment">// 存储验证码</span>
+
+<span class="code-comment">// 保存（通常不需要手动调用，会自动保存）</span>
+req.session.save()</code></pre>
+<p><strong>白话：</strong> 往 <code>req.session</code> 上挂属性，就是往 session 里存数据。</p>
+<h3 id="sec-9">删除 Session</h3>
+<pre><code class="language-javascript"><span class="code-comment">// 登出时销毁</span>
+router.post('/logout', (req, res) =&gt; {
+    req.session.destroy((err) =&gt; {
+        if (err) {
+            res.status(500).json({ message: '登出失败' })
+            return
+        }
+        res.json({ ok: true })
+    })
+})</code></pre>
+<table><thead><tr><th>方法</th><th>作用</th><th>说明</th></tr></thead><tbody><tr><td><code>req.session.destroy(callback)</code></td><td>销毁整个 session</td><td>删除 session 数据，Cookie 失效</td></tr><tr><td><code>req.session.reset()</code></td><td>重置 session</td><td>重新生成 session ID，保留数据</td></tr><tr><td><code>req.session.regenerate(callback)</code></td><td>重新生成 session</td><td>生成新的 session ID，清空数据</td></tr></tbody></table>
+<p><strong>白话：</strong> <code>destroy()</code> 就是彻底删除 session，用户下次访问需要重新登录。</p>
+<hr>
+<h2 id="sec-10">第六步：登录流程（express_cms）</h2>
+<h3 id="sec-11">1. 生成验证码</h3>
+<pre><code class="language-javascript">const svgCaptcha = require('svg-captcha')
+
+router.get('/verify', (req, res) =&gt; {
+    var captcha = svgCaptcha.create()       <span class="code-comment">// 生成验证码</span>
+    req.session.captcha = captcha.text      <span class="code-comment">// 存到 session</span>
+    res.type('svg')                          <span class="code-comment">// 设置响应类型</span>
+    res.status(200).send(captcha.data)       <span class="code-comment">// 返回 SVG 图片</span>
+})</code></pre>
+<table><thead><tr><th>属性/方法</th><th>说明</th></tr></thead><tbody><tr><td><code>svgCaptcha.create()</code></td><td>生成验证码，返回 <code>{ text, data }</code></td></tr><tr><td><code>captcha.text</code></td><td>验证码的文本内容（用户输入的内容）</td></tr><tr><td><code>captcha.data</code></td><td>SVG 格式的验证码图片</td></tr><tr><td><code>res.type('svg')</code></td><td>设置响应头 <code>Content-Type: image/svg+xml</code></td></tr></tbody></table>
+<p><strong>白话：</strong> 访问 <code>/admin/login/verify</code> 时，服务器生成一个验证码，把验证码的文本存到 session 里（这样服务器才知道正确答案），然后返回 SVG 图片给用户看。</p>
+<h3 id="sec-12">2. 登录表单（login.html）</h3>
+<pre><code class="language-html">&lt;form action=&quot;/admin/login/doLogin&quot; method=&quot;post&quot; id=&quot;myform&quot;&gt;
+    &lt;input type=&quot;text&quot; name=&quot;username&quot; id=&quot;username&quot;&gt;
+    &lt;input type=&quot;password&quot; name=&quot;password&quot; id=&quot;password&quot;&gt;
+    &lt;input type=&quot;text&quot; name=&quot;verify&quot; id=&quot;verify&quot;&gt;
+    &lt;img id=&quot;verify_img&quot; src=&quot;/admin/login/verify&quot;
+         onclick=&quot;javascript:this.src='/admin/login/verify?mt='+Math.random()&quot;&gt;
+    &lt;input type=&quot;submit&quot; name=&quot;dosubmit&quot; value=&quot;登录&quot;&gt;
+&lt;/form&gt;</code></pre>
+<p><strong>白话：</strong></p>
+<ul><li>表单提交到 <code>/admin/login/doLogin</code>，方法是 POST</li><li>验证码图片的 <code>src</code> 是 <code>/admin/login/verify</code>，每次请求会生成新验证码</li><li><code>onclick</code> 事件：点击图片时刷新验证码（加 <code>Math.random()</code> 防止缓存）</li></ul>
+<h3 id="sec-13">3. 登录验证（doLogin）</h3>
+<pre><code class="language-javascript">router.post('/doLogin', (req, res) =&gt; {
+    let verify = req.body.verify
+
+    <span class="code-comment">// 1. 判断验证码是否正确（忽略大小写）</span>
+    if (verify.toLowerCase() !== req.session.captcha.toLowerCase()) {
+        res.render('admin/public/error.html', {
+            redirectUrl: '/admin/login',
+            message: '图形验证码输入错误'
+        })
+        return
+    }
+
+    <span class="code-comment">// 2. 验证用户名密码（这里应该查数据库）</span>
+    <span class="code-comment">// ...</span>
+
+    <span class="code-comment">// 3. 验证成功，跳转到后台首页</span>
+    res.render('admin/public/success.html', {
+        redirectUrl: '/admin',
+        message: '登录成功'
+    })
+})</code></pre>
+<p><strong>白话：</strong></p>
+<ol><li>拿到用户输入的验证码 <code>req.body.verify</code></li><li>和 session 里存的验证码 <code>req.session.captcha</code> 比较（忽略大小写）</li><li>验证码不对，显示错误页面，3 秒后跳回登录页</li><li>验证码对了，验证用户名密码，成功后跳转到后台首页</li></ol>
+<hr>
+<h2 id="sec-14">第七步：登录流程（simple-shop-admin）</h2>
+<h3 id="sec-15">1. 登录接口</h3>
+<pre><code class="language-javascript">const ADMIN_USER = 'admin'
+const ADMIN_PASS = '123456'
+
+authRouter.post('/login', (req, res) =&gt; {
+    const { username, password } = req.body || {}
+
+    if (username === ADMIN_USER &amp;&amp; password === ADMIN_PASS) {
+        req.session.user = { username: ADMIN_USER }  <span class="code-comment">// 把用户信息存入 session</span>
+        return res.json({ username: ADMIN_USER })
+    }
+    return res.status(401).json({ message: '账号或密码错误' })
+})</code></pre>
+<p><strong>白话：</strong> 收到登录请求，验证用户名密码是否正确。正确就把用户信息存入 <code>req.session.user</code>，返回登录成功。</p>
+<h3 id="sec-16">2. 登出接口</h3>
+<pre><code class="language-javascript">authRouter.post('/logout', (req, res) =&gt; {
+    req.session.destroy(() =&gt; res.json({ ok: true }))
+})</code></pre>
+<p><strong>白话：</strong> 销毁 session，用户下次访问需要重新登录。</p>
+<h3 id="sec-17">3. 获取当前用户</h3>
+<pre><code class="language-javascript">authRouter.get('/me', (req, res) =&gt; {
+    if (!req.session.user) return res.status(401).json({ message: '未登录' })
+    return res.json({ username: req.session.user.username })
+})</code></pre>
+<p><strong>白话：</strong> 检查 session 里有没有用户信息，有就返回用户名，没有就返回 401 未授权。</p>
+<h3 id="sec-18">4. 认证中间件</h3>
+<pre><code class="language-javascript">function needLogin(req, res, next) {
+    if (req.session.user) return next()
+    return res.status(401).json({ message: '请先登录' })
+}
+
+<span class="code-comment">// 使用：所有后台接口都需要先登录</span>
+adminRouter.use(needLogin)</code></pre>
+<p><strong>白话：</strong> 这个中间件检查 session 里有没有用户信息，有就放行（<code>next()</code>），没有就返回 401。挂到 <code>adminRouter</code> 上后，所有以 <code>/api/admin</code> 开头的接口都需要先登录。</p>
+<hr>
+<h2 id="sec-19">第八步：登录认证的完整流程</h2>
+<pre><code>1. 用户打开登录页面 GET /admin/login
+       ↓
+2. 用户提交登录表单 POST /admin/login/doLogin
+       ↓
+3. 服务器验证验证码和账号密码
+       ↓
+4. 验证成功，把用户信息存入 session
+       req.session.user = { username: 'admin' }
+       ↓
+5. 服务器返回登录成功页面（带 redirectUrl）
+       ↓
+6. 用户访问后台首页 GET /admin
+       ↓
+7. 服务器检查 req.session.user 是否存在
+       ↓
+8. 存在，允许访问；不存在，返回 401</code></pre>
+<hr>
+<h2 id="sec-20">第九步：Session 的存储</h2>
+<p>默认情况下，<code>express-session</code> 把 session 数据存在<strong>内存</strong>中。项目重启后 session 数据就丢了。</p>
+<p><strong>常见的存储方式：</strong></p>
+<table><thead><tr><th>存储方式</th><th>说明</th><th>适合场景</th></tr></thead><tbody><tr><td>内存（默认）</td><td>存在内存里，项目重启就丢了</td><td>开发测试</td></tr><tr><td>MongoDB</td><td>用 connect-mongo 存储到 MongoDB</td><td>生产环境</td></tr><tr><td>Redis</td><td>用 connect-redis 存储到 Redis</td><td>生产环境（推荐）</td></tr><tr><td>MySQL</td><td>用 connect-session-knex 存储到 MySQL</td><td>生产环境</td></tr></tbody></table>
+<p><strong>本项目中：</strong> 用的是默认的内存存储，所以项目重启后登录状态会丢失。</p>
+<hr>
+<h2 id="sec-21">Session 方法速查表</h2>
+<table><thead><tr><th>配置项</th><th>作用</th><th>示例</th></tr></thead><tbody><tr><td><code>name</code></td><td>Cookie 名称</td><td><code>'shop.sid'</code></td></tr><tr><td><code>secret</code></td><td>签名密钥（必填）</td><td><code>'keyboard cat'</code></td></tr><tr><td><code>resave</code></td><td>是否强制保存未修改的 session</td><td><code>false</code></td></tr><tr><td><code>saveUninitialized</code></td><td>是否保存未初始化的 session</td><td><code>false</code></td></tr><tr><td><code>cookie.maxAge</code></td><td>Cookie 有效期（毫秒）</td><td><code>1000 * 60 * 60 * 8</code></td></tr></tbody></table>
+<table><thead><tr><th>req.session 属性/方法</th><th>作用</th><th>示例</th></tr></thead><tbody><tr><td><code>req.session</code></td><td>Session 对象</td><td><code>req.session.user = { username: 'admin' }</code></td></tr><tr><td><code>req.session.destroy(cb)</code></td><td>销毁 session</td><td><code>req.session.destroy(() =&gt; res.json({ ok: true }))</code></td></tr><tr><td><code>req.session.reset()</code></td><td>重置 session</td><td>—</td></tr><tr><td><code>req.session.regenerate(cb)</code></td><td>重新生成 session ID</td><td>—</td></tr><tr><td><code>req.session.save(cb)</code></td><td>手动保存 session</td><td>—</td></tr></tbody></table>
+<table><thead><tr><th>svgCaptcha 方法/属性</th><th>作用</th><th>示例</th></tr></thead><tbody><tr><td><code>svgCaptcha.create()</code></td><td>生成验证码</td><td><code>{ text: 'aB3d', data: '&lt;svg&gt;...&lt;/svg&gt;' }</code></td></tr><tr><td><code>captcha.text</code></td><td>验证码文本</td><td><code>'aB3d'</code></td></tr><tr><td><code>captcha.data</code></td><td>SVG 图片数据</td><td><code>'&lt;svg&gt;...&lt;/svg&gt;'</code></td></tr></tbody></table>
+<hr>
+<blockquote><p><strong>考试重点：</strong></p>
+<ol><li><code>express-session</code> 配置项：<code>secret</code>、<code>resave</code>、<code>saveUninitialized</code>、<code>cookie.maxAge</code></li><li><code>req.session</code> 读写数据</li><li><code>req.session.destroy()</code> 销毁 session</li><li>登录中间件：检查 <code>req.session.user</code> 是否存在</li><li>SVG 验证码的生成和验证流程</li><li>Session 的工作原理（Cookie 机制）</li></ol></blockquote></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：作业/期末/复习资料/04-Session-登录认证.md</span></footer>
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], processEscapes: true }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'math', 'annotation', 'annotation-xml', 'mjx-container'] }, chtml: { scale: 1.0 } };</script>
+<script src="../../../../共享配置/vendor/mathjax/es5/tex-chtml-full.js?v=1797778049539"></script>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1797778049539"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1797778049539"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>

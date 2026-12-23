@@ -1,0 +1,549 @@
+<!-- source: 作业/期末/复习资料/08-项目架构与项目实战.md -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>项目架构与实战 — 完整解析 · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1797778049539">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1797778049539">
+<link rel="stylesheet" href="../../../../共享配置/css/notes-bili-study.css?v=1797778049539">
+<script src="../../../../共享配置/js/paper.js?v=1797778049539" defer></script></head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" href="../../../index.html?v=ef33b61871">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">期末</span>
+      <h1>项目架构与实战 — 完整解析</h1>
+      <div class="doc-meta">数据来源：作业/期末/复习资料/08-项目架构与项目实战.md · 创建 2026-12-23 · 更新于 2026-12-23 14:10</div>
+    </header>
+    <article class="doc"><blockquote><p>基于本项目（express_cms + simple-shop-admin）的完整架构分析，以及常见考试题型。</p></blockquote>
+<hr>
+<h2 id="sec-1">第一部分：项目整体架构</h2>
+<h3 id="sec-2">什么是 MVC 架构？</h3>
+<p><strong>白话：</strong> MVC 是一种软件设计模式，把项目分成三部分：</p>
+<ul><li><strong>Model（模型）</strong> — 数据层，负责和数据库打交道</li><li><strong>View（视图）</strong> — 前端页面，用户看到的界面</li><li><strong>Controller（控制器）</strong> — 路由层，处理请求和响应</li></ul>
+<p><strong>类比：</strong> 餐厅</p>
+<ul><li>Model = 厨房（做菜）</li><li>View = 菜单（给客户看）</li><li>Controller = 服务员（点菜、上菜）</li></ul>
+<hr>
+<h3 id="sec-3">本项目的项目结构</h3>
+<pre><code>express_cms/
+├── config/                 # 配置目录
+│   ├── config.js           # 数据库配置
+│   └── 1.js
+├── model/                  # 数据模型层（Model）
+│   ├── core.js             # 数据库连接
+│   ├── managerModel.js     # 管理员模型
+│   ├── navModel.js         # 导航模型
+│   └── tools.js            # 工具函数（文件上传）
+├── routes/                 # 路由层（Controller）
+│   ├── index.js            # 首页路由
+│   ├── api.js              # API 路由
+│   ├── admin.js            # 后台路由入口
+│   └── admin/              # 后台子路由
+│       ├── login.js        # 登录路由
+│       ├── manager.js      # 管理员路由
+│       ├── nav.js          # 导航路由
+│       ├── user.js         # 用户路由
+│       └── main.js         # 后台首页路由
+├── static/                 # 静态资源目录
+│   ├── admin/              # 后台静态文件
+│   │   ├── bootstrap/      # Bootstrap 框架
+│   │   ├── css/            # CSS 样式
+│   │   ├── js/             # JavaScript
+│   │   └── images/         # 图片
+│   └── upload/             # 上传目录
+├── views/                  # 视图层（View）
+│   └── admin/              # 后台页面
+│       ├── login/          # 登录页面
+│       ├── main/           # 后台首页
+│       ├── manager/        # 管理员页面
+│       ├── nav/            # 导航页面
+│       ├── user/           # 用户页面
+│       └── public/         # 公共页面
+├── app.js                  # 入口文件（主程序）
+├── package.json            # 项目依赖
+└── .eslintrc.js            # ESLint 配置</code></pre>
+<p><strong>数据流向：</strong></p>
+<pre><code>用户请求 → routes（路由层）→ model（模型层）→ MongoDB
+       ← res.render()    ← Model CRUD    ← 数据库
+       ← res.json()      ← Model CRUD    ← 数据库</code></pre>
+<hr>
+<h2 id="sec-4">第二部分：文件逐行解析</h2>
+<h3 id="sec-5">1. package.json — 项目依赖</h3>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;express02&quot;,
+  &quot;version&quot;: &quot;1.0.0&quot;,
+  &quot;main&quot;: &quot;index.js&quot;,
+  &quot;scripts&quot;: {
+    &quot;test&quot;: &quot;echo \&quot;Error: no test specified\&quot; &amp;&amp; exit 1&quot;
+  },
+  &quot;dependencies&quot;: {
+    &quot;body-parser&quot;: &quot;^1.19.0&quot;,      <span class="code-comment">// 解析请求体（旧版 Express）</span>
+    &quot;bson&quot;: &quot;^7.4.0&quot;,               <span class="code-comment">// BSON 格式处理</span>
+    &quot;ejs&quot;: &quot;^3.1.3&quot;,                <span class="code-comment">// EJS 模板引擎</span>
+    &quot;express&quot;: &quot;^4.17.1&quot;,           <span class="code-comment">// Express 框架</span>
+    &quot;express-session&quot;: &quot;^1.17.1&quot;,   <span class="code-comment">// Session 管理</span>
+    &quot;mkdirp&quot;: &quot;^1.0.4&quot;,             <span class="code-comment">// 创建目录</span>
+    &quot;mongoose&quot;: &quot;^5.10.2&quot;,          <span class="code-comment">// MongoDB 操作</span>
+    &quot;multer&quot;: &quot;^1.4.2&quot;,             <span class="code-comment">// 文件上传</span>
+    &quot;silly-datetime&quot;: &quot;^0.1.2&quot;,     <span class="code-comment">// 日期格式化</span>
+    &quot;svg-captcha&quot;: &quot;^1.4.0&quot;         <span class="code-comment">// SVG 验证码</span>
+  },
+  &quot;devDependencies&quot;: {
+    &quot;eslint&quot;: &quot;^7.8.0&quot;              <span class="code-comment">// 代码检查（开发依赖）</span>
+  }
+}</code></pre>
+<p><strong>白话：</strong></p>
+<ul><li><code>dependencies</code> — 项目运行需要的依赖</li><li><code>devDependencies</code> — 开发时需要的依赖（生产环境不需要）</li><li><code>^</code> — 版本号前缀，表示可以使用兼容的新版本</li></ul>
+<hr>
+<h3 id="sec-6">2. config/config.js — 数据库配置</h3>
+<pre><code class="language-javascript">var app = {
+    &quot;dbUrl&quot;: &quot;mongodb:<span class="code-comment">//127.0.0.1:27017/express_cms&quot;</span>
+}
+
+module.exports = app</code></pre>
+<p><strong>白话：</strong> 把数据库连接地址单独放到一个配置文件里，方便修改。其他文件通过 <code>require('../config/config')</code> 引入。</p>
+<hr>
+<h3 id="sec-7">3. model/core.js — 数据库连接</h3>
+<pre><code class="language-javascript">const mongoose = require('mongoose')
+const config = require('../config/config')
+
+mongoose.connect(config.dbUrl, {
+    useNewUrlParser: true,
+    useUnifiedTopology: true
+}, function(err) {
+    if (err) {
+        console.log(err)
+        return
+    }
+    console.log('数据库连接成功')
+})
+
+module.exports = mongoose</code></pre>
+<p><strong>白话：</strong></p>
+<ol><li>引入 mongoose 和数据库配置</li><li>连接数据库</li><li>连接成功打印日志，失败打印错误</li><li>导出 mongoose 对象，其他文件 <code>require('./core')</code> 就能直接用</li></ol>
+<hr>
+<h3 id="sec-8">4. model/managerModel.js — 管理员模型</h3>
+<pre><code class="language-javascript">const mongoose = require('./core')  <span class="code-comment">// 引入 mongoose</span>
+
+<span class="code-comment">// 定义 Schema（表结构）</span>
+let ManagerSchema = mongoose.Schema({
+    username: { type: String },
+    password: { type: String },
+    email: { type: String },
+    mobile: { type: String },
+    status: { type: Number, default: 1 },
+    login_time: { type: Number },
+    add_time: { type: Number }
+})
+
+<span class="code-comment">// 编译成 Model 并导出</span>
+module.exports = mongoose.model('Manager', ManagerSchema, 'manager')</code></pre>
+<p><strong>白话：</strong></p>
+<ol><li>引入 mongoose（通过 core.js 确保数据库已连接）</li><li>定义 ManagerSchema（管理员表的结构）</li><li>用 <code>mongoose.model()</code> 编译成 Model</li><li>导出，路由文件 <code>require('../../model/managerModel')</code> 就能用</li></ol>
+<p><strong>Schema 字段说明：</strong></p>
+<table><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td>username</td><td>String</td><td>用户名</td></tr><tr><td>password</td><td>String</td><td>密码</td></tr><tr><td>email</td><td>String</td><td>邮箱</td></tr><tr><td>mobile</td><td>String</td><td>手机号</td></tr><tr><td>status</td><td>Number</td><td>状态，默认 1（正常）</td></tr><tr><td>login_time</td><td>Number</td><td>登录时间（时间戳）</td></tr><tr><td>add_time</td><td>Number</td><td>添加时间（时间戳）</td></tr></tbody></table>
+<hr>
+<h3 id="sec-9">5. model/navModel.js — 导航模型</h3>
+<pre><code class="language-javascript">const mongoose = require('./core')
+
+let NavSchema = mongoose.Schema({
+    title: { type: String },
+    url: { type: String },
+    status: { type: Number, default: 1 },
+    add_time: { type: Number }
+})
+
+module.exports = mongoose.model('Nav', NavSchema, 'nav')</code></pre>
+<p><strong>白话：</strong> 和 managerModel 一样，定义导航表的结构。</p>
+<hr>
+<h3 id="sec-10">6. model/tools.js — 工具函数（文件上传）</h3>
+<pre><code class="language-javascript">const multer = require('multer')
+const path = require('path')
+const sd = require('silly-datetime')
+const mkdirp = require('mkdirp')
+
+let tools = {
+    multer() {
+        var storage = multer.diskStorage({
+            destination: async (req, file, cb) =&gt; {
+                <span class="code-comment">// 1. 获取当前日期 20200703</span>
+                let day = sd.format(new Date(), 'YYYYMMDD')
+                <span class="code-comment">// 2. 拼接目录路径 static/upload/20200703</span>
+                let dir = path.join('static/upload', day)
+                <span class="code-comment">// 3. 按日期生成图片存储目录</span>
+                await mkdirp(dir)
+                <span class="code-comment">// 4. 上传之前目录必须存在</span>
+                cb(null, dir)
+            },
+            <span class="code-comment">// 修改上传后的文件名</span>
+            filename: (req, file, cb) =&gt; {
+                <span class="code-comment">// 1. 获取后缀名</span>
+                let extname = path.extname(file.originalname)
+                <span class="code-comment">// 2. 根据时间戳生成文件名</span>
+                cb(null, Date.now() + extname)
+            }
+        })
+
+        var upload = multer({ storage: storage })
+        return upload
+    },
+
+    md5() {
+        <span class="code-comment">// 未实现</span>
+    }
+}
+
+module.exports = tools</code></pre>
+<p><strong>白话：</strong> 封装了一个文件上传的工具函数，返回 <code>upload</code> 中间件。其他路由文件 <code>require('../../model/tools')</code> 引入后，调用 <code>tools.multer().single('pic')</code> 就能处理单文件上传。</p>
+<p><strong>工具函数结构：</strong></p>
+<ul><li><code>tools.multer()</code> — 返回文件上传中间件</li><li><code>tools.multer().single('pic')</code> — 单文件上传</li><li><code>tools.multer().fields([...])</code> — 多字段上传</li></ul>
+<hr>
+<h3 id="sec-11">7. routes/index.js — 首页路由</h3>
+<pre><code class="language-javascript">const express = require('express')
+var router = express.Router()
+
+router.get(&quot;/&quot;, (req, res) =&gt; {
+    res.send(&quot;首页&quot;)
+})
+
+module.exports = router</code></pre>
+<p><strong>白话：</strong> 首页路由，访问 <code>/</code> 时返回&quot;首页&quot;。</p>
+<hr>
+<h3 id="sec-12">8. routes/admin.js — 后台路由入口</h3>
+<pre><code class="language-javascript">const express = require('express')
+var router = express.Router()
+
+<span class="code-comment">// 引入模块</span>
+const main = require(&quot;./admin/main&quot;)
+const user = require(&quot;./admin/user&quot;)
+const login = require(&quot;./admin/login&quot;)
+const nav = require(&quot;./admin/nav&quot;)
+const manager = require(&quot;./admin/manager&quot;)
+
+<span class="code-comment">// 挂载路由</span>
+router.use(&quot;/&quot;, main)
+router.use(&quot;/user&quot;, user)
+router.use(&quot;/login&quot;, login)
+router.use(&quot;/nav&quot;, nav)
+router.use(&quot;/manager&quot;, manager)
+
+module.exports = router</code></pre>
+<p><strong>白话：</strong> 把各个子路由挂载到主路由上。完整的路径：</p>
+<table><thead><tr><th>子路由文件</th><th>子路由定义</th><th>完整 URL</th></tr></thead><tbody><tr><td>admin/main.js</td><td><code>router.get(&quot;/&quot;)</code></td><td><code>/admin</code></td></tr><tr><td>admin/main.js</td><td><code>router.get(&quot;/welcome&quot;)</code></td><td><code>/admin/welcome</code></td></tr><tr><td>admin/user.js</td><td><code>router.get(&quot;/&quot;)</code></td><td><code>/admin/user</code></td></tr><tr><td>admin/user.js</td><td><code>router.get(&quot;/add&quot;)</code></td><td><code>/admin/user/add</code></td></tr><tr><td>admin/user.js</td><td><code>router.post(&quot;/doAdd&quot;)</code></td><td><code>/admin/user/doAdd</code></td></tr><tr><td>admin/login.js</td><td><code>router.get(&quot;/&quot;)</code></td><td><code>/admin/login</code></td></tr><tr><td>admin/login.js</td><td><code>router.post(&quot;/doLogin&quot;)</code></td><td><code>/admin/login/doLogin</code></td></tr><tr><td>admin/login.js</td><td><code>router.get(&quot;/verify&quot;)</code></td><td><code>/admin/login/verify</code></td></tr><tr><td>admin/nav.js</td><td><code>router.get(&quot;/&quot;)</code></td><td><code>/admin/nav</code></td></tr><tr><td>admin/nav.js</td><td><code>router.get(&quot;/add&quot;)</code></td><td><code>/admin/nav/add</code></td></tr><tr><td>admin/nav.js</td><td><code>router.post(&quot;/doAdd&quot;)</code></td><td><code>/admin/nav/doAdd</code></td></tr><tr><td>admin/manager.js</td><td><code>router.get(&quot;/&quot;)</code></td><td><code>/admin/manager</code></td></tr><tr><td>admin/manager.js</td><td><code>router.get(&quot;/add&quot;)</code></td><td><code>/admin/manager/add</code></td></tr><tr><td>admin/manager.js</td><td><code>router.get(&quot;/edit&quot;)</code></td><td><code>/admin/manager/edit</code></td></tr></tbody></table>
+<hr>
+<h3 id="sec-13">9. routes/admin/login.js — 登录路由</h3>
+<pre><code class="language-javascript">const express = require(&quot;express&quot;)
+const svgCaptcha = require('svg-captcha')
+
+var router = express.Router()
+
+<span class="code-comment">// 显示登录页面</span>
+router.get(&quot;/&quot;, (req, res) =&gt; {
+    res.render(&quot;admin/login/login.html&quot;)
+})
+
+<span class="code-comment">// 处理登录</span>
+router.post(&quot;/doLogin&quot;, (req, res) =&gt; {
+    let verify = req.body.verify
+
+    <span class="code-comment">// 1. 判断验证码是否正确</span>
+    if (verify.toLowerCase() !== req.session.captcha.toLowerCase()) {
+        res.render(&quot;admin/public/error.html&quot;, {
+            redirectUrl: &quot;/admin/login&quot;,
+            message: &quot;图形验证码输入错误&quot;
+        })
+        return
+    }
+
+    <span class="code-comment">// 2. 验证用户名密码（应查数据库）</span>
+    <span class="code-comment">// ...</span>
+
+    <span class="code-comment">// 3. 验证成功</span>
+    res.render(&quot;admin/public/success.html&quot;, {
+        redirectUrl: &quot;/admin&quot;,
+        message: &quot;登录成功&quot;
+    })
+})
+
+<span class="code-comment">// 生成验证码</span>
+router.get('/verify', function (req, res) {
+    var captcha = svgCaptcha.create()
+    <span class="code-comment">// 保存验证码到 session</span>
+    req.session.captcha = captcha.text
+    res.type('svg')
+    res.status(200).send(captcha.data)
+})
+
+module.exports = router</code></pre>
+<hr>
+<h3 id="sec-14">10. routes/admin/nav.js — 导航路由（含文件上传）</h3>
+<pre><code class="language-javascript">const express = require(&quot;express&quot;)
+const tools = require(&quot;../../model/tools&quot;)
+const NavModel = require(&quot;../../model/navModel&quot;)
+
+var router = express.Router()
+
+<span class="code-comment">// 导航列表</span>
+router.get(&quot;/&quot;, (req, res) =&gt; {
+    res.send(&quot;导航列表&quot;)
+})
+
+<span class="code-comment">// 增加导航（创建一条数据）</span>
+router.get(&quot;/add&quot;, async (req, res) =&gt; {
+    var result = new NavModel({
+        title: &quot;首页&quot;,
+        url: &quot;www.itying.com&quot;
+    })
+    await result.save()
+    res.send(&quot;增加导航成功&quot;)
+})
+
+<span class="code-comment">// 修改导航</span>
+router.get(&quot;/edit&quot;, (req, res) =&gt; {
+    res.send(&quot;修改导航&quot;)
+})
+
+<span class="code-comment">// 上传文件（单文件）</span>
+router.post(&quot;/doAdd&quot;, tools.multer().single(&quot;pic&quot;), (req, res) =&gt; {
+    res.send({
+        body: req.body,      <span class="code-comment">// 表单数据</span>
+        file: req.file       <span class="code-comment">// 上传的文件信息</span>
+    })
+})
+
+<span class="code-comment">// 执行修改</span>
+router.post(&quot;/doEdit&quot;, (req, res) =&gt; {
+    res.send(&quot;执行修改&quot;)
+})
+
+module.exports = router</code></pre>
+<hr>
+<h3 id="sec-15">11. routes/admin/user.js — 用户路由（多文件上传）</h3>
+<pre><code class="language-javascript">const express = require(&quot;express&quot;)
+const tools = require(&quot;../../model/tools&quot;)
+var router = express.Router()
+
+<span class="code-comment">// 用户列表</span>
+router.get(&quot;/&quot;, (req, res) =&gt; {
+    res.send(&quot;用户列表&quot;)
+})
+
+<span class="code-comment">// 增加用户页面</span>
+router.get(&quot;/add&quot;, (req, res) =&gt; {
+    res.render(&quot;admin/user/add&quot;)
+})
+
+<span class="code-comment">// 多文件上传（两个字段）</span>
+let cpUpload = tools.multer().fields([
+    { name: 'pic1', maxCount: 1 },
+    { name: 'pic2', maxCount: 1 }
+])
+router.post(&quot;/doAdd&quot;, cpUpload, (req, res) =&gt; {
+    res.send({
+        body: req.body,    <span class="code-comment">// 表单数据</span>
+        files: req.files   <span class="code-comment">// 上传的文件</span>
+    })
+})
+
+module.exports = router</code></pre>
+<hr>
+<h3 id="sec-16">12. routes/admin/main.js — 后台首页路由</h3>
+<pre><code class="language-javascript">const express = require(&quot;express&quot;)
+var router = express.Router()
+
+<span class="code-comment">// 后台首页</span>
+router.get(&quot;/&quot;, (req, res) =&gt; {
+    res.render(&quot;admin/main/index.html&quot;)
+})
+
+<span class="code-comment">// 欢迎页面</span>
+router.get(&quot;/welcome&quot;, (req, res) =&gt; {
+    res.send(&quot;欢迎来到后台管理中心&quot;)
+})
+
+module.exports = router</code></pre>
+<hr>
+<h3 id="sec-17">13. routes/admin/manager.js — 管理员路由</h3>
+<pre><code class="language-javascript">const express = require(&quot;express&quot;)
+const router = express.Router()
+
+<span class="code-comment">// 管理员列表</span>
+router.get(&quot;/&quot;, async (req, res) =&gt; {
+    res.render(&quot;admin/manager/index.html&quot;)
+})
+
+<span class="code-comment">// 增加管理员页面</span>
+router.get(&quot;/add&quot;, (req, res) =&gt; {
+    res.render(&quot;admin/manager/add.html&quot;)
+})
+
+<span class="code-comment">// 编辑管理员页面</span>
+router.get(&quot;/edit&quot;, (req, res) =&gt; {
+    res.render(&quot;admin/manager/edit.html&quot;)
+})
+
+module.exports = router</code></pre>
+<hr>
+<h2 id="sec-18">第三部分：simple-shop-admin 项目结构</h2>
+<pre><code>simple-shop-admin/
+├── server.js              # 主程序（所有逻辑在这个文件里）
+├── models.js              # 商品模型
+├── seed.js                # 种子数据（初始化 20 条商品）
+├── package.json           # 项目依赖
+├── README.md              # 说明文档
+└── public/                # 静态资源
+    ├── index.html         # 前端页面
+    └── uploads/           # 上传目录
+        ├── seed/          # 种子图片
+        └── ...            # 用户上传的图片</code></pre>
+<p><strong>simple-shop-admin 的特点：</strong></p>
+<ul><li>所有逻辑在一个文件里（server.js），适合学习和演示</li><li>使用 <code>cors</code> 处理跨域</li><li>使用 <code>crypto</code> 生成随机密钥</li><li>使用 <code>wrap</code> 工具函数处理异步错误</li><li>自动填充种子数据（数据库为空时）</li></ul>
+<hr>
+<h2 id="sec-19">第四部分：完整的请求流程（以登录为例）</h2>
+<pre><code>1. 用户访问 http:<span class="code-comment">//localhost:3000/admin/login</span>
+       ↓
+2. Express 匹配路由：app.use('/admin', adminRouter)
+       ↓
+3. adminRouter 匹配：router.get(&quot;/&quot;) → login.js
+       ↓
+4. login.js 执行：res.render(&quot;admin/login/login.html&quot;)
+       ↓
+5. EJS 引擎渲染模板，返回 HTML 页面
+       ↓
+6. 用户输入账号密码和验证码，点击登录
+       ↓
+7. 表单 POST 到 /admin/login/doLogin
+       ↓
+8. Express 匹配路由：router.post(&quot;/doLogin&quot;)
+       ↓
+9. 中间件解析：express.urlencoded() 解析表单数据
+       ↓
+10. 服务器检查 req.session.captcha 是否匹配
+       ↓
+11. 验证码正确 → res.render(&quot;success.html&quot;)
+    验证码错误 → res.render(&quot;error.html&quot;)</code></pre>
+<hr>
+<h2 id="sec-20">第五部分：考试常见题型</h2>
+<h3 id="sec-21">题型一：补全代码（CRUD）</h3>
+<p><strong>题目：</strong> 请补全以下代码，实现从数据库中查询所有用户并返回。</p>
+<pre><code class="language-javascript">const express = require('express')
+const router = express.Router()
+const User = require('../model/userModel')
+
+router.get('/list', async (req, res) =&gt; {
+    try {
+        const users = await _________________
+        res.json({ code: 200, data: users })
+    } catch (err) {
+        res.status(500).json({ code: 500, message: '查询失败' })
+    }
+})
+
+module.exports = router</code></pre>
+<p><strong>答案：</strong> <code>User.find()</code></p>
+<hr>
+<h3 id="sec-22">题型二：写出路由路径</h3>
+<p><strong>题目：</strong> 以下路由的完整路径是什么？</p>
+<pre><code class="language-javascript"><span class="code-comment">// routes/admin.js</span>
+const login = require('./admin/login')
+router.use('/login', login)
+
+<span class="code-comment">// routes/admin/login.js</span>
+router.get('/verify', (req, res) =&gt; { ... })</code></pre>
+<p><strong>答案：</strong> <code>/admin/login/verify</code></p>
+<hr>
+<h3 id="sec-23">题型三：文件上传</h3>
+<p><strong>题目：</strong> 请写出处理单文件上传的路由代码。</p>
+<p><strong>答案：</strong></p>
+<pre><code class="language-javascript">const upload = multer({ storage: multer.diskStorage({
+    destination: (req, file, cb) =&gt; cb(null, 'uploads'),
+    filename: (req, file, cb) =&gt; cb(null, Date.now() + path.extname(file.originalname))
+})})
+
+router.post('/upload', upload.single('pic'), (req, res) =&gt; {
+    res.json({ message: '上传成功', file: req.file })
+})</code></pre>
+<hr>
+<h3 id="sec-24">题型四：Session 认证</h3>
+<p><strong>题目：</strong> 请写出登录认证中间件。</p>
+<p><strong>答案：</strong></p>
+<pre><code class="language-javascript">function needLogin(req, res, next) {
+    if (req.session.user) {
+        return next()
+    }
+    return res.status(401).json({ message: '请先登录' })
+}
+
+<span class="code-comment">// 使用</span>
+router.use(needLogin)</code></pre>
+<hr>
+<h3 id="sec-25">题型五：分页查询</h3>
+<p><strong>题目：</strong> 请写出带分页和关键词搜索的查询代码。</p>
+<p><strong>答案：</strong></p>
+<pre><code class="language-javascript">router.get('/products', async (req, res) =&gt; {
+    const page = Math.max(1, Number(req.query.page) || 1)
+    const pageSize = 8
+    const filter = {}
+    if (req.query.keyword) {
+        filter.name = { $regex: req.query.keyword, $options: 'i' }
+    }
+
+    const [list, total] = await Promise.all([
+        Product.find(filter)
+            .sort({ createdAt: -1 })
+            .skip((page - 1) * pageSize)
+            .limit(pageSize),
+        Product.countDocuments(filter)
+    ])
+
+    res.json({
+        list, total, page,
+        pageSize,
+        totalPages: Math.ceil(total / pageSize)
+    })
+})</code></pre>
+<hr>
+<h2 id="sec-26">第六部分：项目启动流程</h2>
+<pre><code>1. 安装依赖
+   npm install
+
+2. 启动 MongoDB 服务
+   mongod
+
+3. 启动 Node.js 服务
+   node app.js  或  npm start
+
+4. 访问
+   前台：http:<span class="code-comment">//localhost:3000</span>
+   后台：http:<span class="code-comment">//localhost:3000/admin</span></code></pre>
+<hr>
+<h2 id="sec-27">第七部分：常见错误及解决</h2>
+<table><thead><tr><th>错误</th><th>原因</th><th>解决</th></tr></thead><tbody><tr><td><code>Cannot find module 'express'</code></td><td>没装依赖</td><td><code>npm install</code></td></tr><tr><td><code>MongoDB connection error</code></td><td>MongoDB 没启动</td><td><code>mongod</code> 启动服务</td></tr><tr><td><code>Cannot read property 'xxx' of undefined</code></td><td>req.body 为空</td><td>检查是否注册了 <code>express.urlencoded()</code></td></tr><tr><td><code>页面一直加载不出</code></td><td>没调用 <code>next()</code></td><td>检查中间件里是否调用了 <code>next()</code></td></tr><tr><td><code>文件上传失败</code></td><td>表单没有 <code>enctype</code></td><td>加 <code>enctype=&quot;multipart/form-data&quot;</code></td></tr><tr><td><code>跨域错误</code></td><td>没配置 CORS</td><td><code>app.use(cors())</code></td></tr><tr><td><code>Session 丢失</code></td><td>项目重启</td><td>改用 MongoDB/Redis 存储 Session</td></tr></tbody></table>
+<hr>
+<blockquote><p><strong>考试重点：</strong></p>
+<ol><li>项目结构：config、model、routes、views、static</li><li>数据流向：routes → model → MongoDB</li><li>路由挂载：<code>router.use('/前缀', 子路由)</code></li><li>完整的登录流程：生成验证码 → 提交表单 → 验证 → 存入 session</li><li>文件上传：multer 配置 + 路由使用</li><li>分页查询：skip + limit + sort</li><li>常见错误及解决方法</li></ol></blockquote></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：作业/期末/复习资料/08-项目架构与项目实战.md</span></footer>
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], processEscapes: true }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'math', 'annotation', 'annotation-xml', 'mjx-container'] }, chtml: { scale: 1.0 } };</script>
+<script src="../../../../共享配置/vendor/mathjax/es5/tex-chtml-full.js?v=1797778049539"></script>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1797778049539"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1797778049539"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>

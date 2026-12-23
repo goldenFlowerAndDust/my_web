@@ -1,0 +1,337 @@
+<!-- source: 作业/期末/复习资料/02-Mongoose-与-MongoDB.md -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>Mongoose + MongoDB — 数据库操作全解 · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1797778049539">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1797778049539">
+<link rel="stylesheet" href="../../../../共享配置/css/notes-bili-study.css?v=1797778049539">
+<script src="../../../../共享配置/js/paper.js?v=1797778049539" defer></script></head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" href="../../../index.html?v=ef33b61871">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">期末</span>
+      <h1>Mongoose + MongoDB — 数据库操作全解</h1>
+      <div class="doc-meta">数据来源：作业/期末/复习资料/02-Mongoose-与-MongoDB.md · 创建 2026-12-23 · 更新于 2026-12-23 14:06</div>
+    </header>
+    <article class="doc"><blockquote><p>基于本项目（express_cms + simple-shop-admin）逐行拆解，所有方法和属性都写清楚了。</p></blockquote>
+<hr>
+<h2 id="sec-1">第一步：引入 Mongoose</h2>
+<pre><code class="language-javascript">const mongoose = require('mongoose')</code></pre>
+<p><strong>这是啥意思？</strong>   <code>mongoose</code> 是 Node.js 操作 MongoDB 数据库的库，它帮你把 MongoDB 的操作变得像操作 JavaScript 对象一样简单。</p>
+<p>可以这样理解：</p>
+<ul><li><strong>MongoDB</strong> = 数据库本身（仓库）</li><li><strong>Mongoose</strong> = 仓库的管理员（帮你取货、存货、盘点）</li></ul>
+<hr>
+<h2 id="sec-2">第二步：连接数据库</h2>
+<h3 id="sec-3">mongoose.connect() — 连接数据库</h3>
+<p><strong>本项目中（core.js）：</strong></p>
+<pre><code class="language-javascript">const mongoose = require('mongoose')
+const config = require('../config/config')
+
+mongoose.connect(config.dbUrl, {
+    useNewUrlParser: true,
+    useUnifiedTopology: true
+}, function(err) {
+    if (err) {
+        console.log(err)
+        return
+    }
+    console.log('数据库连接成功')
+})</code></pre>
+<p><strong>白话：</strong> 告诉 Mongoose 数据库在哪（<code>mongodb://127.0.0.1:27017/express_cms</code>），然后建立连接。连接成功就打印&quot;数据库连接成功&quot;，连接失败就打印错误信息。</p>
+<table><thead><tr><th>参数</th><th>说明</th></tr></thead><tbody><tr><td><code>config.dbUrl</code></td><td>数据库连接地址，格式：<code>mongodb://IP:端口/数据库名</code></td></tr><tr><td><code>{ useNewUrlParser: true }</code></td><td>使用新的 URL 解析器（老版本需要）</td></tr><tr><td><code>{ useUnifiedTopology: true }</code></td><td>使用新的拓扑引擎（老版本需要）</td></tr><tr><td>回调函数</td><td>连接成功或失败后执行，<code>err</code> 参数表示是否有错误</td></tr></tbody></table>
+<p><strong>连接地址的格式：</strong></p>
+<pre><code>mongodb:<span class="code-comment">//127.0.0.1:27017/数据库名</span>
+mongodb:<span class="code-comment">//localhost:27017/数据库名</span></code></pre>
+<table><thead><tr><th>部分</th><th>说明</th></tr></thead><tbody><tr><td><code>mongodb://</code></td><td>协议头，告诉程序这是 MongoDB 连接</td></tr><tr><td><code>127.0.0.1</code></td><td>数据库服务器地址，本地就是 <code>127.0.0.1</code> 或 <code>localhost</code></td></tr><tr><td><code>27017</code></td><td>MongoDB 默认端口</td></tr><tr><td><code>/express_cms</code></td><td>数据库名称</td></tr></tbody></table>
+<p><strong>simple-shop-admin 中的写法（更现代）：</strong></p>
+<pre><code class="language-javascript">const MONGO_URI = 'mongodb:<span class="code-comment">//127.0.0.1:27017/simple-shop'</span>
+
+await mongoose.connect(MONGO_URI)
+console.log('MongoDB 已连接：' + MONGO_URI)</code></pre>
+<p><strong>demo 中的写法：</strong></p>
+<pre><code class="language-javascript">mongoose.connect('mongodb:<span class="code-comment">//localhost:27017/mydb')</span>
+    .then(() =&gt; console.log('✅ MongoDB 连接成功'))
+    .catch(err =&gt; console.error('❌ 连接失败:', err))</code></pre>
+<hr>
+<h2 id="sec-4">第三步：定义 Schema（数据表结构）</h2>
+<p>Schema 就是&quot;数据的结构定义&quot;，告诉 MongoDB 这张表有哪些字段，每个字段是什么类型。</p>
+<h3 id="sec-5">mongoose.Schema — 定义数据结构</h3>
+<p><strong>本项目中（managerModel.js）：</strong></p>
+<pre><code class="language-javascript">let ManagerSchema = mongoose.Schema({
+    username: { type: String },         <span class="code-comment">// 用户名，字符串</span>
+    password: { type: String },         <span class="code-comment">// 密码，字符串</span>
+    email: { type: String },            <span class="code-comment">// 邮箱，字符串</span>
+    mobile: { type: String },           <span class="code-comment">// 手机号，字符串</span>
+    status: { type: Number, default: 1 },  <span class="code-comment">// 状态，数字，默认值为 1</span>
+    login_time: { type: Number },       <span class="code-comment">// 登录时间，时间戳</span>
+    add_time: { type: Number }          <span class="code-comment">// 添加时间，时间戳</span>
+})</code></pre>
+<p><strong>simple-shop-admin 中（models.js）：</strong></p>
+<pre><code class="language-javascript">const productSchema = new mongoose.Schema({
+    name: String,          <span class="code-comment">// 商品名称</span>
+    category: String,      <span class="code-comment">// 分类</span>
+    price: Number,         <span class="code-comment">// 价格</span>
+    stock: Number,         <span class="code-comment">// 库存</span>
+    description: String,   <span class="code-comment">// 描述</span>
+    image: String,         <span class="code-comment">// 图片地址</span>
+    onSale: Boolean,       <span class="code-comment">// 是否上架，true=上架，false=下架</span>
+}, { timestamps: true })  <span class="code-comment">// 自动添加 createdAt 和 updatedAt 字段</span></code></pre>
+<p><strong>白话：</strong> Schema 就是表结构的&quot;蓝图&quot;。定义好了之后，Mongoose 就知道每条数据长什么样。</p>
+<table><thead><tr><th>数据类型</th><th>JavaScript 类型</th><th>说明</th></tr></thead><tbody><tr><td><code>String</code></td><td><code>string</code></td><td>字符串，存文字</td></tr><tr><td><code>Number</code></td><td><code>number</code></td><td>数字，存整数和小数</td></tr><tr><td><code>Boolean</code></td><td><code>boolean</code></td><td>布尔值，true 或 false</td></tr><tr><td><code>Date</code></td><td><code>Date</code></td><td>日期时间</td></tr><tr><td><code>Array</code></td><td><code>[]</code></td><td>数组</td></tr><tr><td><code>ObjectId</code></td><td><code>ObjectId</code></td><td>文档的唯一 ID</td></tr><tr><td><code>Mixed</code></td><td><code>Object</code></td><td>任意类型</td></tr></tbody></table>
+<table><thead><tr><th>Schema 选项</th><th>说明</th></tr></thead><tbody><tr><td><code>type: String</code></td><td>字段类型</td></tr><tr><td><code>required: true</code></td><td>必填字段</td></tr><tr><td><code>default: 值</code></td><td>默认值</td></tr><tr><td><code>min: 值</code></td><td>最小值（Number 类型）</td></tr><tr><td><code>max: 值</code></td><td>最大值（Number 类型）</td></tr><tr><td><code>{ timestamps: true }</code></td><td>自动添加 <code>createdAt</code> 和 <code>updatedAt</code> 字段</td></tr></tbody></table>
+<p><strong>demo 中的完整示例：</strong></p>
+<pre><code class="language-javascript">const userSchema = new mongoose.Schema({
+    username: { type: String, required: true },  <span class="code-comment">// 必填</span>
+    age: { type: Number, min: 18 },              <span class="code-comment">// 最小 18 岁</span>
+    createdAt: { type: Date, default: Date.now } <span class="code-comment">// 创建时间，默认当前时间</span>
+})</code></pre>
+<hr>
+<h2 id="sec-6">第四步：创建 Model（数据库操作对象）</h2>
+<p>Model 是从 Schema 编译出来的&quot;数据库操作对象&quot;，所有增删改查都靠它。</p>
+<h3 id="sec-7">mongoose.model() — 编译 Model</h3>
+<p><strong>本项目中（managerModel.js）：</strong></p>
+<pre><code class="language-javascript">module.exports = mongoose.model('Manager', ManagerSchema, 'manager')</code></pre>
+<p><strong>simple-shop-admin 中（models.js）：</strong></p>
+<pre><code class="language-javascript">module.exports = mongoose.model('Product', productSchema)</code></pre>
+<p><strong>demo 中（app.js）：</strong></p>
+<pre><code class="language-javascript">const User = mongoose.model('User', userSchema)</code></pre>
+<table><thead><tr><th>参数</th><th>说明</th><th>本项目中的值</th></tr></thead><tbody><tr><td>第一个参数</td><td>Model 名称（首字母大写）</td><td><code>'Manager'</code>、<code>'Product'</code>、<code>'User'</code></td></tr><tr><td>第二个参数</td><td>对应的 Schema</td><td><code>ManagerSchema</code>、<code>productSchema</code>、<code>userSchema</code></td></tr><tr><td>第三个参数（可选）</td><td>集合名称（复数小写）</td><td><code>'manager'</code>、<code>'nav'</code></td></tr></tbody></table>
+<p><strong>白话：</strong> <code>mongoose.model()</code> 把 Schema 变成一个&quot;操作对象&quot;，之后就可以用这个对象来操作数据库了。</p>
+<blockquote><p><strong>注意：</strong> 第三个参数（集合名称）可以不传。如果不传，Mongoose 会自动用 Model 名称的复数小写形式。</p>
+<ul><li>Model 名称 <code>'Manager'</code> → 集合名 <code>'managers'</code></li><li>Model 名称 <code>'Nav'</code> → 集合名 <code>'navs'</code></li><li>如果传了 <code>'manager'</code>，就强制用这个集合名</li></ul></blockquote>
+<hr>
+<h2 id="sec-8">第五步：增（Create）</h2>
+<h3 id="sec-9">方法一：new + save</h3>
+<pre><code class="language-javascript">const NavModel = require('./navModel')
+
+<span class="code-comment">// 创建一条导航</span>
+var nav = new NavModel({
+    title: '首页',
+    url: 'www.itying.com'
+})
+await nav.save()  <span class="code-comment">// 保存到数据库</span></code></pre>
+<p><strong>白话：</strong> 先 <code>new</code> 一个对象，填好数据，然后调用 <code>save()</code> 方法保存到数据库。</p>
+<h3 id="sec-10">方法二：Model.create()</h3>
+<pre><code class="language-javascript">await NavModel.create({
+    title: '导航',
+    url: 'www.test.com'
+})</code></pre>
+<p><strong>白话：</strong> 一步到位，直接创建并保存。比 <code>new + save</code> 更简洁。</p>
+<h3 id="sec-11">方法三：Model.insertMany() — 批量插入</h3>
+<p><strong>本项目中（seed.js）：</strong></p>
+<pre><code class="language-javascript">await Product.insertMany(buildDocs())  <span class="code-comment">// 批量插入 20 条数据</span></code></pre>
+<p><strong>白话：</strong> 一次插入多条数据，比循环插入快。</p>
+<hr>
+<h2 id="sec-12">第六步：查（Read）</h2>
+<h3 id="sec-13">Model.find() — 查询所有/条件查询</h3>
+<pre><code class="language-javascript"><span class="code-comment">// 查询所有导航</span>
+const navs = await NavModel.find()
+
+<span class="code-comment">// 查询状态为 1 的导航</span>
+const navs = await NavModel.find({ status: 1 })
+
+<span class="code-comment">// 查询标题包含&quot;首页&quot;的导航（正则查询）</span>
+const navs = await NavModel.find({ title: { $regex: '首页', $options: 'i' } })</code></pre>
+<table><thead><tr><th>参数</th><th>说明</th></tr></thead><tbody><tr><td><code>{}</code></td><td>空对象 = 查询所有</td></tr><tr><td><code>{ status: 1 }</code></td><td>查询 status 等于 1 的记录</td></tr><tr><td><code>{ title: { $regex: '首页', $options: 'i' } }</code></td><td>正则查询，<code>$regex</code> 是正则表达式，<code>$options: 'i'</code> 表示不区分大小写</td></tr></tbody></table>
+<p><strong>常用查询操作符：</strong></p>
+<table><thead><tr><th>操作符</th><th>作用</th><th>示例</th></tr></thead><tbody><tr><td><code>$eq</code></td><td>等于</td><td><code>{ price: { $eq: 100 } }</code></td></tr><tr><td><code>$gt</code></td><td>大于</td><td><code>{ price: { $gt: 100 } }</code></td></tr><tr><td><code>$gte</code></td><td>大于等于</td><td><code>{ price: { $gte: 100 } }</code></td></tr><tr><td><code>$lt</code></td><td>小于</td><td><code>{ price: { $lt: 100 } }</code></td></tr><tr><td><code>$lte</code></td><td>小于等于</td><td><code>{ price: { $lte: 100 } }</code></td></tr><tr><td><code>$ne</code></td><td>不等于</td><td><code>{ price: { $ne: 100 } }</code></td></tr><tr><td><code>$in</code></td><td>在数组中</td><td><code>{ price: { $in: [10, 20, 30] } }</code></td></tr><tr><td><code>$regex</code></td><td>正则匹配</td><td><code>{ title: { $regex: '手机' } }</code></td></tr><tr><td><code>$options</code></td><td>正则选项</td><td><code>{ $options: 'i' }</code> 不区分大小写</td></tr></tbody></table>
+<h3 id="sec-14">Model.findOne() — 查询第一条</h3>
+<pre><code class="language-javascript">const nav = await NavModel.findOne({ title: '首页' })</code></pre>
+<p><strong>白话：</strong> 只返回第一条匹配的记录，返回的是一个对象（不是数组）。</p>
+<h3 id="sec-15">Model.findById() — 按 ID 查询</h3>
+<pre><code class="language-javascript">const nav = await NavModel.findById('507f1f799e1f166111111111')</code></pre>
+<p><strong>白话：</strong> 根据文档的 <code>_id</code> 字段查询，返回一个对象。</p>
+<h3 id="sec-16">Model.countDocuments() — 统计数量</h3>
+<pre><code class="language-javascript"><span class="code-comment">// 总数量</span>
+const total = await Product.countDocuments()
+
+<span class="code-comment">// 条件统计（上架的商品数量）</span>
+const onSale = await Product.countDocuments({ onSale: true })</code></pre>
+<p><strong>白话：</strong> 统计符合条件的记录有多少条。</p>
+<hr>
+<h2 id="sec-17">第七步：改（Update）</h2>
+<h3 id="sec-18">Model.updateOne() — 更新一条记录</h3>
+<pre><code class="language-javascript">await NavModel.updateOne(
+    { title: '首页' },           <span class="code-comment">// 条件：找到标题为&quot;首页&quot;的记录</span>
+    { $set: { title: '新首页' } } <span class="code-comment">// 更新：把 title 改成&quot;新首页&quot;</span>
+)</code></pre>
+<table><thead><tr><th>参数</th><th>说明</th></tr></thead><tbody><tr><td>第一个参数</td><td>查询条件，找到要更新的记录</td></tr><tr><td>第二个参数</td><td>更新内容，<code>$set</code> 表示设置某个字段的值</td></tr></tbody></table>
+<p><strong>常用更新操作符：</strong></p>
+<table><thead><tr><th>操作符</th><th>作用</th><th>示例</th></tr></thead><tbody><tr><td><code>$set</code></td><td>设置字段值</td><td><code>{ $set: { title: '新标题' } }</code></td></tr><tr><td><code>$unset</code></td><td>删除字段</td><td><code>{ $unset: { oldField: '' } }</code></td></tr><tr><td><code>$inc</code></td><td>递增/递减</td><td><code>{ $inc: { stock: -1 } }</code></td></tr></tbody></table>
+<h3 id="sec-19">Model.findByIdAndUpdate() — 按 ID 更新并返回新值</h3>
+<pre><code class="language-javascript">const product = await Product.findByIdAndUpdate(
+    req.params.id,           <span class="code-comment">// 要更新的 ID</span>
+    data,                    <span class="code-comment">// 更新的数据</span>
+    { new: true }            <span class="code-comment">// 返回更新后的新值（默认返回旧值）</span>
+)</code></pre>
+<table><thead><tr><th>参数</th><th>说明</th></tr></thead><tbody><tr><td>第一个参数</td><td>要更新的文档 ID</td></tr><tr><td>第二个参数</td><td>要更新的数据</td></tr><tr><td>第三个参数（选项）</td><td><code>{ new: true }</code> 表示返回更新后的新值</td></tr></tbody></table>
+<p><strong>白话：</strong> 根据 ID 找到记录，更新数据，然后把更新后的新记录返回。</p>
+<h3 id="sec-20">Model.findOneAndUpdate() — 按条件更新并返回新值</h3>
+<pre><code class="language-javascript">const nav = await NavModel.findOneAndUpdate(
+    { title: '首页' },
+    { $set: { title: '新首页' } },
+    { new: true }
+)</code></pre>
+<hr>
+<h2 id="sec-21">第八步：删（Delete）</h2>
+<h3 id="sec-22">Model.deleteOne() — 删除一条记录</h3>
+<pre><code class="language-javascript">await NavModel.deleteOne({ _id: id })</code></pre>
+<p><strong>白话：</strong> 根据条件删除一条记录。</p>
+<h3 id="sec-23">Model.findByIdAndDelete() — 按 ID 删除并返回被删除的记录</h3>
+<pre><code class="language-javascript">const nav = await NavModel.findByIdAndDelete(id)</code></pre>
+<p><strong>白话：</strong> 根据 ID 找到并删除，同时返回被删除的那条记录。</p>
+<h3 id="sec-24">Model.findOneAndDelete() — 按条件删除并返回被删除的记录</h3>
+<pre><code class="language-javascript">const nav = await NavModel.findOneAndDelete({ title: '首页' })</code></pre>
+<h3 id="sec-25">Model.deleteMany() — 删除多条记录</h3>
+<p><strong>本项目中（seed.js）：</strong></p>
+<pre><code class="language-javascript">await Product.deleteMany({})  <span class="code-comment">// 清空所有数据</span></code></pre>
+<p><strong>白话：</strong> 根据条件删除所有匹配的记录，<code>{}</code> 表示清空全部。</p>
+<hr>
+<h2 id="sec-26">第九步：分页查询（项目实战）</h2>
+<p><strong>simple-shop-admin 中的完整分页：</strong></p>
+<pre><code class="language-javascript">productRouter.get('/', wrap(async (req, res) =&gt; {
+    <span class="code-comment">// 1. 获取页码</span>
+    const page = Math.max(1, Number(req.query.page) || 1)
+    const pageSize = 8  <span class="code-comment">// 每页 8 条</span>
+
+    <span class="code-comment">// 2. 构建查询条件</span>
+    const filter = {}
+    if (req.query.keyword) filter.name = { $regex: req.query.keyword, $options: 'i' }
+    if (req.query.status === 'on') filter.onSale = true
+    if (req.query.status === 'off') filter.onSale = false
+
+    <span class="code-comment">// 3. 并行查询（同时查列表和总数）</span>
+    const [list, total] = await Promise.all([
+        Product.find(filter)
+            .sort({ createdAt: -1 })          <span class="code-comment">// 按创建时间倒序</span>
+            .skip((page - 1) * pageSize)       <span class="code-comment">// 跳过前面的</span>
+            .limit(pageSize),                   <span class="code-comment">// 取 pageSize 条</span>
+        Product.countDocuments(filter)        <span class="code-comment">// 查询总数</span>
+    ])
+
+    <span class="code-comment">// 4. 返回结果</span>
+    res.json({
+        list,              <span class="code-comment">// 当前页的数据</span>
+        total,             <span class="code-comment">// 总记录数</span>
+        page,              <span class="code-comment">// 当前页码</span>
+        pageSize,          <span class="code-comment">// 每页条数</span>
+        totalPages: Math.max(1, Math.ceil(total / pageSize))  <span class="code-comment">// 总页数</span>
+    })
+}))</code></pre>
+<p><strong>白话：</strong></p>
+<ol><li>先拿到页码（<code>req.query.page</code>），默认为 1</li><li>构建查询条件（关键词搜索、状态筛选）</li><li>用 <code>skip</code> 跳过前面的记录，<code>limit</code> 限制每页条数，<code>sort</code> 排序</li><li>同时查列表和总数（<code>Promise.all</code> 并行）</li><li>返回分页数据</li></ol>
+<p><strong>分页核心方法：</strong></p>
+<table><thead><tr><th>方法</th><th>作用</th><th>公式</th></tr></thead><tbody><tr><td><code>.skip(n)</code></td><td>跳过 n 条记录</td><td><code>skip = (page - 1) * pageSize</code></td></tr><tr><td><code>.limit(n)</code></td><td>只返回 n 条记录</td><td><code>limit = pageSize</code></td></tr><tr><td><code>.sort({ 字段: 1/-1 })</code></td><td>排序</td><td><code>1</code> = 升序，<code>-1</code> = 降序</td></tr></tbody></table>
+<hr>
+<h2 id="sec-27">第十步：聚合查询（高级）</h2>
+<p><strong>simple-shop-admin 中统计总库存：</strong></p>
+<pre><code class="language-javascript">const stock = await Product.aggregate([
+    {
+        $group: {
+            _id: null,
+            value: { $sum: '$stock' }
+        }
+    }
+])</code></pre>
+<p><strong>白话：</strong> <code>aggregate</code> 是 MongoDB 的高级查询，可以对数据进行&quot;分组求和&quot;、&quot;分组统计&quot;等操作。</p>
+<table><thead><tr><th>阶段</th><th>作用</th></tr></thead><tbody><tr><td><code>$group</code></td><td>分组统计</td></tr><tr><td><code>$match</code></td><td>过滤（类似 find）</td></tr><tr><td><code>$sort</code></td><td>排序</td></tr><tr><td><code>$limit</code></td><td>限制数量</td></tr><tr><td><code>$project</code></td><td>字段投影（选择要返回的字段）</td></tr><tr><td><code>$sum</code></td><td>求和</td></tr><tr><td><code>$avg</code></td><td>求平均</td></tr><tr><td><code>$count</code></td><td>统计数量</td></tr></tbody></table>
+<hr>
+<h2 id="sec-28">第十一步：Model 实例方法</h2>
+<h3 id="sec-29">instance.save() — 保存实例</h3>
+<pre><code class="language-javascript">const nav = new NavModel({ title: '首页' })
+await nav.save()  <span class="code-comment">// 保存到数据库</span></code></pre>
+<p><strong>白话：</strong> <code>new</code> 出来的对象不会自动保存到数据库，必须调用 <code>save()</code>。</p>
+<h3 id="sec-30">instance.isNew — 判断是否是新记录</h3>
+<pre><code class="language-javascript">const nav = new NavModel({ title: '首页' })
+console.log(nav.isNew)  <span class="code-comment">// true，刚创建的</span>
+
+await nav.save()
+console.log(nav.isNew)  <span class="code-comment">// false，已经保存到数据库了</span></code></pre>
+<hr>
+<h2 id="sec-31">第十二步：项目中的 Model 文件结构</h2>
+<p><strong>本项目（express_cms）的 Model 结构：</strong></p>
+<pre><code>model/
+├── core.js       # 数据库连接（只负责连库）
+├── managerModel.js  # 管理员模型
+├── navModel.js      # 导航模型
+└── tools.js         # 工具函数（文件上传）</code></pre>
+<p><strong>core.js（数据库连接）：</strong></p>
+<pre><code class="language-javascript">const mongoose = require('mongoose')
+const config = require('../config/config')
+
+mongoose.connect(config.dbUrl, {
+    useNewUrlParser: true,
+    useUnifiedTopology: true
+}, function(err) {
+    if (err) {
+        console.log(err)
+        return
+    }
+    console.log('数据库连接成功')
+})
+
+module.exports = mongoose  <span class="code-comment">// 导出 mongoose 对象，其他 Model 文件直接 require</span></code></pre>
+<p><strong>白话：</strong> <code>core.js</code> 只负责连接数据库，然后导出 <code>mongoose</code> 对象。其他 Model 文件 <code>require('./core')</code> 拿到 mongoose 后，就可以用它来定义 Schema 和编译 Model。</p>
+<p><strong>managerModel.js（管理员模型）：</strong></p>
+<pre><code class="language-javascript">const mongoose = require('./core')  <span class="code-comment">// 引入 mongoose</span>
+
+let ManagerSchema = mongoose.Schema({
+    username: { type: String },
+    password: { type: String },
+    email: { type: String },
+    mobile: { type: String },
+    status: { type: Number, default: 1 },
+    login_time: { type: Number },
+    add_time: { type: Number }
+})
+
+module.exports = mongoose.model('Manager', ManagerSchema, 'manager')</code></pre>
+<p><strong>白话：</strong> 先引入 mongoose，然后定义 Schema（表结构），最后用 <code>mongoose.model()</code> 编译成 Model 并导出。路由文件只需要 <code>require('./model/managerModel')</code> 就能使用这个 Model 来操作数据库。</p>
+<hr>
+<h2 id="sec-32">Mongoose 方法速查表</h2>
+<h3 id="sec-33">连接</h3>
+<table><thead><tr><th>方法</th><th>作用</th><th>示例</th></tr></thead><tbody><tr><td><code>mongoose.connect(url, options, callback)</code></td><td>连接数据库</td><td><code>mongoose.connect('mongodb://localhost:27017/mydb')</code></td></tr></tbody></table>
+<h3 id="sec-34">Schema</h3>
+<table><thead><tr><th>方法/属性</th><th>作用</th><th>示例</th></tr></thead><tbody><tr><td><code>mongoose.Schema({})</code></td><td>定义数据结构</td><td><code>new mongoose.Schema({ name: String })</code></td></tr><tr><td><code>Schema.options.timestamps</code></td><td>自动添加 createdAt/updatedAt</td><td><code>{ timestamps: true }</code></td></tr></tbody></table>
+<h3 id="sec-35">Model（查询）</h3>
+<table><thead><tr><th>方法</th><th>作用</th><th>返回值</th><th>示例</th></tr></thead><tbody><tr><td><code>Model.find()</code></td><td>查询所有</td><td>数组</td><td><code>User.find()</code></td></tr><tr><td><code>Model.find(条件)</code></td><td>条件查询</td><td>数组</td><td><code>User.find({ age: 25 })</code></td></tr><tr><td><code>Model.findOne()</code></td><td>查询第一条</td><td>对象</td><td><code>User.findOne({ name: '张三' })</code></td></tr><tr><td><code>Model.findById()</code></td><td>按 ID 查询</td><td>对象</td><td><code>User.findById(id)</code></td></tr><tr><td><code>Model.countDocuments()</code></td><td>统计数量</td><td>数字</td><td><code>User.countDocuments()</code></td></tr><tr><td><code>Model.aggregate()</code></td><td>聚合查询</td><td>数组</td><td><code>Product.aggregate([...])</code></td></tr></tbody></table>
+<h3 id="sec-36">Model（增）</h3>
+<table><thead><tr><th>方法</th><th>作用</th><th>示例</th></tr></thead><tbody><tr><td><code>new Model(数据).save()</code></td><td>创建并保存</td><td><code>new User({ name: '张三' }).save()</code></td></tr><tr><td><code>Model.create(数据)</code></td><td>创建并保存</td><td><code>User.create({ name: '张三' })</code></td></tr><tr><td><code>Model.insertMany(数组)</code></td><td>批量插入</td><td><code>User.insertMany([...])</code></td></tr></tbody></table>
+<h3 id="sec-37">Model（改）</h3>
+<table><thead><tr><th>方法</th><th>作用</th><th>返回值</th><th>示例</th></tr></thead><tbody><tr><td><code>Model.updateOne(条件, 更新)</code></td><td>更新一条</td><td>影响的文档数</td><td><code>User.updateOne({ name: '张三' }, { $set: { age: 26 } })</code></td></tr><tr><td><code>Model.findByIdAndUpdate()</code></td><td>按 ID 更新</td><td>更新后的对象</td><td><code>User.findByIdAndUpdate(id, data, { new: true })</code></td></tr><tr><td><code>Model.findOneAndUpdate()</code></td><td>按条件更新</td><td>更新后的对象</td><td><code>User.findOneAndUpdate({ name: '张三' }, { $set: { age: 26 } })</code></td></tr></tbody></table>
+<h3 id="sec-38">Model（删）</h3>
+<table><thead><tr><th>方法</th><th>作用</th><th>返回值</th><th>示例</th></tr></thead><tbody><tr><td><code>Model.deleteOne(条件)</code></td><td>删除一条</td><td>影响的文档数</td><td><code>User.deleteOne({ name: '张三' })</code></td></tr><tr><td><code>Model.findByIdAndDelete()</code></td><td>按 ID 删除</td><td>被删除的对象</td><td><code>User.findByIdAndDelete(id)</code></td></tr><tr><td><code>Model.findOneAndDelete()</code></td><td>按条件删除</td><td>被删除的对象</td><td><code>User.findOneAndDelete({ name: '张三' })</code></td></tr><tr><td><code>Model.deleteMany(条件)</code></td><td>删除多条</td><td>影响的文档数</td><td><code>User.deleteMany({})</code></td></tr></tbody></table>
+<h3 id="sec-39">实例方法</h3>
+<table><thead><tr><th>方法</th><th>作用</th><th>示例</th></tr></thead><tbody><tr><td><code>instance.save()</code></td><td>保存实例</td><td><code>user.save()</code></td></tr><tr><td><code>instance.isNew</code></td><td>是否新记录</td><td><code>user.isNew</code></td></tr></tbody></table>
+<h3 id="sec-40">链式方法</h3>
+<table><thead><tr><th>方法</th><th>作用</th><th>示例</th></tr></thead><tbody><tr><td><code>.sort({ 字段: 1/-1 })</code></td><td>排序</td><td><code>.sort({ createdAt: -1 })</code></td></tr><tr><td><code>.skip(n)</code></td><td>跳过 n 条</td><td><code>.skip((page-1) * pageSize)</code></td></tr><tr><td><code>.limit(n)</code></td><td>限制 n 条</td><td><code>.limit(8)</code></td></tr><tr><td><code>.populate('字段')</code></td><td>关联查询</td><td><code>.populate('userId')</code></td></tr></tbody></table>
+<hr>
+<blockquote><p><strong>考试重点：</strong></p>
+<ol><li><code>mongoose.connect()</code> 连接数据库</li><li><code>mongoose.Schema()</code> 定义数据结构</li><li><code>mongoose.model()</code> 编译 Model</li><li>CRUD：<code>find()</code>、<code>create()</code>、<code>updateOne()</code>、<code>deleteOne()</code></li><li>分页：<code>skip()</code> + <code>limit()</code> + <code>sort()</code></li><li>正则查询：<code>$regex</code> + <code>$options</code></li><li><code>Promise.all()</code> 并行查询列表和总数</li></ol></blockquote></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：作业/期末/复习资料/02-Mongoose-与-MongoDB.md</span></footer>
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], processEscapes: true }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'math', 'annotation', 'annotation-xml', 'mjx-container'] }, chtml: { scale: 1.0 } };</script>
+<script src="../../../../共享配置/vendor/mathjax/es5/tex-chtml-full.js?v=1797778049539"></script>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1797778049539"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1797778049539"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>

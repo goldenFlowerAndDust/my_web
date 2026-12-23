@@ -1,0 +1,293 @@
+<!-- source: 作业/期末/复习资料/03-Multer-文件上传.md -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>Multer 文件上传 — 全解 · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1797778049539">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1797778049539">
+<link rel="stylesheet" href="../../../../共享配置/css/notes-bili-study.css?v=1797778049539">
+<script src="../../../../共享配置/js/paper.js?v=1797778049539" defer></script></head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" href="../../../index.html?v=ef33b61871">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">期末</span>
+      <h1>Multer 文件上传 — 全解</h1>
+      <div class="doc-meta">数据来源：作业/期末/复习资料/03-Multer-文件上传.md · 创建 2026-12-23 · 更新于 2026-12-23 14:07</div>
+    </header>
+    <article class="doc"><blockquote><p>基于本项目（express_cms + simple-shop-admin）逐行拆解，所有方法和属性都写清楚了。</p></blockquote>
+<hr>
+<h2 id="sec-1">第一步：引入 Multer</h2>
+<pre><code class="language-javascript">const multer = require('multer')
+const path = require('path')</code></pre>
+<p><strong>这是啥意思？</strong>   <code>multer</code> 是 Express 的文件上传中间件，专门处理 <code>multipart/form-data</code> 类型的数据（也就是文件表单）。<code>path</code> 是 Node.js 内置模块，用来处理文件路径。</p>
+<p><strong>白话：</strong> 用户上传文件时，浏览器会把文件数据包装成特殊格式（<code>multipart/form-data</code>），Express 默认解析不了，<code>multer</code> 就是专门解析这个的。</p>
+<hr>
+<h2 id="sec-2">第二步：理解 Storage（存储配置）</h2>
+<p><code>multer</code> 的核心是 <code>storage</code> 配置，告诉它文件上传后存到哪、文件名叫什么。</p>
+<h3 id="sec-3">multer.diskStorage() — 文件存在本地磁盘</h3>
+<pre><code class="language-javascript">var storage = multer.diskStorage({
+    destination: (req, file, cb) =&gt; {
+        <span class="code-comment">// 决定文件存到哪个文件夹</span>
+        cb(null, 'static/upload')
+    },
+    filename: (req, file, cb) =&gt; {
+        <span class="code-comment">// 决定文件叫什么名字</span>
+        cb(null, 'test.jpg')
+    }
+})</code></pre>
+<p><strong>白话：</strong> <code>diskStorage</code> 就是把上传的文件保存到服务器的硬盘上，不是存到内存里。</p>
+<table><thead><tr><th>参数</th><th>说明</th></tr></thead><tbody><tr><td><code>destination</code></td><td>回调函数，决定文件存到哪个文件夹</td></tr><tr><td><code>filename</code></td><td>回调函数，决定文件叫什么名字</td></tr><tr><td><code>cb</code></td><td>回调函数，<code>cb(null, 值)</code> 表示成功，<code>cb(错误)</code> 表示失败</td></tr></tbody></table>
+<p><strong>destination 回调函数的参数：</strong></p>
+<table><thead><tr><th>参数</th><th>说明</th></tr></thead><tbody><tr><td><code>req</code></td><td>请求对象，可以获取用户信息</td></tr><tr><td><code>file</code></td><td>文件信息对象，包含文件的名字、类型、大小等</td></tr><tr><td><code>cb</code></td><td>回调函数，<code>cb(null, dir)</code> 告诉 multer 文件存到哪</td></tr></tbody></table>
+<p><strong>file 对象包含的属性：</strong></p>
+<table><thead><tr><th>属性</th><th>说明</th><th>示例</th></tr></thead><tbody><tr><td><code>file.fieldname</code></td><td>表单中 file input 的 name 属性</td><td><code>'pic'</code></td></tr><tr><td><code>file.originalname</code></td><td>用户上传时的原始文件名</td><td><code>'照片.jpg'</code></td></tr><tr><td><code>file.encoding</code></td><td>文件编码</td><td><code>'7bit'</code></td></tr><tr><td><code>file.mimetype</code></td><td>文件的 MIME 类型</td><td><code>'image/jpeg'</code></td></tr><tr><td><code>file.size</code></td><td>文件大小（字节）</td><td><code>1024</code></td></tr><tr><td><code>file.destination</code></td><td>文件保存路径</td><td><code>'static/upload'</code></td></tr><tr><td><code>file.filename</code></td><td>文件保存后的文件名</td><td><code>'1701234567890.jpg'</code></td></tr><tr><td><code>file.path</code></td><td>文件的完整路径</td><td><code>'static/upload/1701234567890.jpg'</code></td></tr><tr><td><code>file.buffer</code></td><td>文件内容（Buffer 类型）</td><td><code>Buffer {...}</code></td></tr></tbody></table>
+<hr>
+<h2 id="sec-4">第三步：按日期创建文件夹（express_cms 的写法）</h2>
+<p><strong>本项目 tools.js 中的完整写法：</strong></p>
+<pre><code class="language-javascript">const multer = require('multer')
+const path = require('path')
+const sd = require('silly-datetime')
+const mkdirp = require('mkdirp')
+
+function multerUpload() {
+    var storage = multer.diskStorage({
+        destination: async (req, file, cb) =&gt; {
+            <span class="code-comment">// 1. 获取当前日期，格式：20200703</span>
+            let day = sd.format(new Date(), 'YYYYMMDD')
+            <span class="code-comment">// 2. 拼接目录路径：static/upload/20200703</span>
+            let dir = path.join('static/upload', day)
+            <span class="code-comment">// 3. 异步创建目录（如果目录不存在的话）</span>
+            await mkdirp(dir)
+            <span class="code-comment">// 4. 告诉 multer 文件存到这个目录</span>
+            cb(null, dir)
+        },
+        <span class="code-comment">// 修改上传后的文件名</span>
+        filename: (req, file, cb) =&gt; {
+            <span class="code-comment">// 1. 获取文件后缀名</span>
+            let extname = path.extname(file.originalname)
+            <span class="code-comment">// 2. 用时间戳 + 后缀名作为文件名（避免重复）</span>
+            cb(null, Date.now() + extname)
+        }
+    })
+
+    var upload = multer({ storage: storage })
+    return upload
+}</code></pre>
+<p><strong>白话：</strong> 用户上传文件时，程序会：</p>
+<ol><li>先拿到当前日期（比如 <code>20200703</code>）</li><li>创建目录 <code>static/upload/20200703</code>（如果不存在）</li><li>把文件保存到这个目录里</li><li>文件名用时间戳 + 原来的后缀（比如 <code>1593420386959.jpg</code>），避免文件名冲突</li></ol>
+<table><thead><tr><th>方法</th><th>作用</th><th>示例</th></tr></thead><tbody><tr><td><code>path.join()</code></td><td>拼接路径（自动处理 <code>/</code> 和 <code>\</code>）</td><td><code>path.join('static/upload', '20200703')</code> → <code>'static/upload/20200703'</code></td></tr><tr><td><code>path.extname()</code></td><td>获取文件后缀名</td><td><code>path.extname('照片.jpg')</code> → <code>'.jpg'</code></td></tr><tr><td><code>sd.format()</code></td><td>格式化日期（silly-datetime 库）</td><td><code>sd.format(new Date(), 'YYYYMMDD')</code> → <code>'20200703'</code></td></tr><tr><td><code>mkdirp()</code></td><td>异步创建目录（包括多级目录）</td><td><code>await mkdirp('static/upload/20200703')</code></td></tr><tr><td><code>Date.now()</code></td><td>获取当前时间戳（毫秒）</td><td><code>1593420386959</code></td></tr></tbody></table>
+<p><strong>silly-datetime 日期格式：</strong></p>
+<table><thead><tr><th>格式符</th><th>说明</th><th>示例</th></tr></thead><tbody><tr><td><code>YYYY</code></td><td>4 位年份</td><td><code>2020</code></td></tr><tr><td><code>MM</code></td><td>2 位月份</td><td><code>07</code></td></tr><tr><td><code>DD</code></td><td>2 位日期</td><td><code>03</code></td></tr><tr><td><code>HH</code></td><td>24 小时制小时</td><td><code>14</code></td></tr><tr><td><code>mm</code></td><td>分钟</td><td><code>30</code></td></tr><tr><td><code>ss</code></td><td>秒</td><td><code>45</code></td></tr></tbody></table>
+<hr>
+<h2 id="sec-5">第四步：simple-shop-admin 的上传配置（更完善）</h2>
+<p><strong>simple-shop-admin server.js 中的写法：</strong></p>
+<pre><code class="language-javascript">const multer = require('multer')
+const crypto = require('crypto')
+const path = require('path')
+const fs = require('fs')
+
+const uploadDir = path.join(__dirname, 'public', 'uploads')
+fs.mkdirSync(uploadDir, { recursive: true })  <span class="code-comment">// 同步创建目录</span>
+
+const upload = multer({
+    storage: multer.diskStorage({
+        destination: (req, file, cb) =&gt; cb(null, uploadDir),
+        filename: (req, file, cb) =&gt; {
+            <span class="code-comment">// 文件名格式：时间戳-随机字符串.后缀</span>
+            const name = Date.now() + '-' +
+                crypto.randomBytes(4).toString('hex') +
+                path.extname(file.originalname)
+            cb(null, name)
+        },
+    }),
+    limits: { fileSize: 5 * 1024 * 1024 },  <span class="code-comment">// 限制最大 5MB</span>
+    fileFilter: (req, file, cb) =&gt; {
+        <span class="code-comment">// 只允许上传图片</span>
+        if (file.mimetype.startsWith('image/')) {
+            cb(null, true)   <span class="code-comment">// 通过</span>
+        } else {
+            cb(new Error('只能上传图片'))  <span class="code-comment">// 拒绝</span>
+        }
+    },
+})</code></pre>
+<p><strong>白话：</strong> 这个配置比 express_cms 更完善：</p>
+<ol><li>文件存到 <code>public/uploads</code> 目录</li><li>文件名用 <code>时间戳-随机字符串.后缀</code> 格式，更不容易重复</li><li>限制文件大小为 5MB，防止用户上传超大文件</li><li><code>fileFilter</code> 过滤文件类型，只允许上传图片</li></ol>
+<table><thead><tr><th>配置项</th><th>作用</th><th>示例</th></tr></thead><tbody><tr><td><code>limits.fileSize</code></td><td>限制文件大小（字节）</td><td><code>5 * 1024 * 1024</code> = 5MB</td></tr><tr><td><code>fileFilter</code></td><td>文件过滤函数</td><td>只允许图片</td></tr><tr><td><code>crypto.randomBytes(4)</code></td><td>生成随机字节</td><td><code>Buffer{...}</code></td></tr><tr><td><code>.toString('hex')</code></td><td>转成十六进制字符串</td><td><code>'a3f2b1c4'</code></td></tr><tr><td><code>fs.mkdirSync(path, { recursive: true })</code></td><td>同步创建目录（包括多级）</td><td><code>fs.mkdirSync('./uploads', { recursive: true })</code></td></tr></tbody></table>
+<hr>
+<h2 id="sec-6">第五步：使用上传中间件（三种方式）</h2>
+<h3 id="sec-7">方式一：single() — 单文件上传</h3>
+<pre><code class="language-javascript"><span class="code-comment">// 在路由中使用</span>
+router.post('/upload', tools.multer().single('pic'), (req, res) =&gt; {
+    console.log(req.file)  <span class="code-comment">// 上传的文件信息</span>
+    res.send({ message: '上传成功', file: req.file })
+})</code></pre>
+<p><strong>白话：</strong> <code>single('pic')</code> 表示只上传一个文件，表单中 file input 的 name 属性必须是 <code>pic</code>。</p>
+<table><thead><tr><th>属性</th><th>说明</th><th>示例</th></tr></thead><tbody><tr><td><code>req.file</code></td><td>上传的文件信息</td><td><code>{ fieldname: 'pic', originalname: '照片.jpg', ... }</code></td></tr><tr><td><code>req.file.path</code></td><td>文件的保存路径</td><td><code>'static/upload/20200703/1593420386959.jpg'</code></td></tr><tr><td><code>req.file.filename</code></td><td>文件的文件名</td><td><code>'1593420386959.jpg'</code></td></tr></tbody></table>
+<p><strong>对应的 HTML 表单：</strong></p>
+<pre><code class="language-html">&lt;form action=&quot;/upload&quot; method=&quot;post&quot; enctype=&quot;multipart/form-data&quot;&gt;
+    &lt;input type=&quot;file&quot; name=&quot;pic&quot;&gt;
+    &lt;button type=&quot;submit&quot;&gt;上传&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+<blockquote><p><strong>注意：</strong> 表单必须加 <code>enctype=&quot;multipart/form-data&quot;</code>，否则文件传不过去！</p></blockquote>
+<hr>
+<h3 id="sec-8">方式二：array() — 多文件上传（不限数量）</h3>
+<pre><code class="language-javascript"><span class="code-comment">// 上传多个文件，不限数量</span>
+router.post('/upload', tools.multer().array('pics', 10), (req, res) =&gt; {
+    console.log(req.files)  <span class="code-comment">// 所有上传的文件数组</span>
+    res.send({ message: '上传成功', files: req.files })
+})</code></pre>
+<table><thead><tr><th>参数</th><th>说明</th></tr></thead><tbody><tr><td><code>'pics'</code></td><td>表单中 file input 的 name 属性（可以是多个同名 input）</td></tr><tr><td><code>10</code></td><td>（可选）最多上传多少个文件</td></tr></tbody></table>
+<p><strong>返回：</strong> <code>req.files</code> 是一个数组，包含所有上传的文件。</p>
+<p><strong>对应的 HTML 表单：</strong></p>
+<pre><code class="language-html">&lt;form action=&quot;/upload&quot; method=&quot;post&quot; enctype=&quot;multipart/form-data&quot;&gt;
+    &lt;input type=&quot;file&quot; name=&quot;pics&quot; multiple&gt;
+    &lt;button type=&quot;submit&quot;&gt;上传&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+<blockquote><p><code>multiple</code> 属性允许一次选择多个文件。</p></blockquote>
+<hr>
+<h3 id="sec-9">方式三：fields() — 多个不同字段上传（本项目 user.js 使用）</h3>
+<p><strong>本项目 express_cms routes/admin/user.js 中的写法：</strong></p>
+<pre><code class="language-javascript"><span class="code-comment">// 上传两个不同字段的文件</span>
+let cpUpload = tools.multer().fields([
+    { name: 'pic1', maxCount: 1 },   <span class="code-comment">// pic1 字段，最多 1 个文件</span>
+    { name: 'pic2', maxCount: 1 }    <span class="code-comment">// pic2 字段，最多 1 个文件</span>
+])
+
+router.post('/upload', cpUpload, (req, res) =&gt; {
+    console.log(req.body)    <span class="code-comment">// 表单中的其他字段</span>
+    console.log(req.files)   <span class="code-comment">// 上传的文件</span>
+    res.send({
+        body: req.body,
+        files: req.files
+    })
+})</code></pre>
+<p><strong>白话：</strong> <code>fields()</code> 可以指定多个不同名称的 file input，每个可以有独立的数量限制。</p>
+<p><strong>返回：</strong> <code>req.files</code> 是一个对象，key 是字段名，value 是文件数组：</p>
+<pre><code class="language-javascript">{
+    pic1: [ { fieldname: 'pic1', originalname: '照片1.jpg', ... } ],
+    pic2: [ { fieldname: 'pic2', originalname: '照片2.jpg', ... } ]
+}</code></pre>
+<p><strong>对应的 HTML 表单：</strong></p>
+<pre><code class="language-html">&lt;form action=&quot;/upload&quot; method=&quot;post&quot; enctype=&quot;multipart/form-data&quot;&gt;
+    &lt;input type=&quot;file&quot; name=&quot;pic1&quot;&gt;
+    &lt;input type=&quot;file&quot; name=&quot;pic2&quot;&gt;
+    &lt;input type=&quot;text&quot; name=&quot;title&quot;&gt;
+    &lt;button type=&quot;submit&quot;&gt;上传&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+<hr>
+<h2 id="sec-10">第六步：上传后拿到数据（req.body + req.file）</h2>
+<h3 id="sec-11">单文件上传</h3>
+<pre><code class="language-javascript">router.post('/upload', upload.single('pic'), (req, res) =&gt; {
+    console.log(req.body)    <span class="code-comment">// 表单中其他字段（文本数据）</span>
+    console.log(req.file)    <span class="code-comment">// 上传的文件信息</span>
+    res.json({
+        body: req.body,
+        file: req.file
+    })
+})</code></pre>
+<h3 id="sec-12">多文件上传</h3>
+<pre><code class="language-javascript">router.post('/upload', upload.array('pics'), (req, res) =&gt; {
+    console.log(req.body)    <span class="code-comment">// 表单中其他字段</span>
+    console.log(req.files)   <span class="code-comment">// 所有上传的文件数组</span>
+    res.json({
+        body: req.body,
+        files: req.files
+    })
+})</code></pre>
+<table><thead><tr><th>属性</th><th>单文件</th><th>多文件</th></tr></thead><tbody><tr><td><code>req.body</code></td><td>表单中的其他字段</td><td>表单中的其他字段</td></tr><tr><td><code>req.file</code></td><td>上传的文件对象</td><td>—</td></tr><tr><td><code>req.files</code></td><td>—</td><td>上传的文件数组</td></tr></tbody></table>
+<hr>
+<h2 id="sec-13">第七步：简单-shop-admin 中的完整上传流程</h2>
+<pre><code class="language-javascript"><span class="code-comment">// 1. 创建上传中间件</span>
+const upload = multer({
+    storage: multer.diskStorage({
+        destination: (req, file, cb) =&gt; cb(null, uploadDir),
+        filename: (req, file, cb) =&gt; {
+            const name = Date.now() + '-' +
+                crypto.randomBytes(4).toString('hex') +
+                path.extname(file.originalname)
+            cb(null, name)
+        },
+    }),
+    limits: { fileSize: 5 * 1024 * 1024 },
+    fileFilter: (req, file, cb) =&gt; {
+        if (file.mimetype.startsWith('image/')) cb(null, true)
+        else cb(new Error('只能上传图片'))
+    },
+})
+
+<span class="code-comment">// 2. 创建商品时上传封面图</span>
+productRouter.post('/', upload.single('image'), wrap(async (req, res) =&gt; {
+    const { name, category, price, stock, description } = req.body
+
+    const product = await Product.create({
+        name: name.trim(),
+        category: category || '未分类',
+        price: Number(price) || 0,
+        stock: Number(stock) || 0,
+        description: description || '',
+        image: req.file ? `/uploads/${req.file.filename}` : '',  <span class="code-comment">// 如果有图片，存路径</span>
+        onSale: req.body.onSale !== 'false',
+    })
+    res.json(product)
+}))
+
+<span class="code-comment">// 3. 更新商品时可选上传新图片</span>
+productRouter.put('/:id', upload.single('image'), wrap(async (req, res) =&gt; {
+    const data = {
+        name: req.body.name,
+        category: req.body.category || '未分类',
+        price: Number(req.body.price) || 0,
+        stock: Number(req.body.stock) || 0,
+        description: req.body.description || '',
+        onSale: req.body.onSale !== 'false',
+    }
+    if (req.file) data.image = `/uploads/${req.file.filename}`      <span class="code-comment">// 换了新图片</span>
+    else if (req.body.image) data.image = req.body.image            <span class="code-comment">// 没换图，保留原图</span>
+    const product = await Product.findByIdAndUpdate(req.params.id, data, { new: true })
+    res.json(product)
+}))</code></pre>
+<p><strong>白话：</strong> 上传流程分三步：</p>
+<ol><li>配置 <code>multer</code>（存哪、叫什么名字、限制大小、过滤类型）</li><li>创建商品时，上传封面图（<code>upload.single('image')</code>），把图片路径存到数据库</li><li>更新商品时，可选上传新图片（有就换，没有就保留原图）</li></ol>
+<hr>
+<h2 id="sec-14">第八步：静态文件服务（让上传的图片能访问）</h2>
+<pre><code class="language-javascript">app.use(express.static(path.join(__dirname, 'public')))</code></pre>
+<p><strong>白话：</strong> 把 <code>public</code> 目录变成静态资源目录，用户上传的图片放在 <code>public/uploads</code> 里，浏览器就能通过 URL 访问了。</p>
+<p>比如图片保存在 <code>public/uploads/1701234567890.jpg</code>，浏览器访问：</p>
+<pre><code>http:<span class="code-comment">//localhost:3000/uploads/1701234567890.jpg</span></code></pre>
+<hr>
+<h2 id="sec-15">Multer 方法速查表</h2>
+<table><thead><tr><th>方法</th><th>作用</th><th>返回</th><th>示例</th></tr></thead><tbody><tr><td><code>multer(options)</code></td><td>创建上传实例</td><td>upload 对象</td><td><code>multer({ storage: ... })</code></td></tr><tr><td><code>upload.single('字段名')</code></td><td>单文件上传中间件</td><td>—</td><td><code>upload.single('pic')</code></td></tr><tr><td><code>upload.array('字段名', 最大数量)</code></td><td>多文件上传中间件</td><td>—</td><td><code>upload.array('pics', 10)</code></td></tr><tr><td><code>upload.fields([{name, maxCount}])</code></td><td>多字段上传中间件</td><td>—</td><td><code>upload.fields([{name:'pic1', maxCount:1}])</code></td></tr></tbody></table>
+<table><thead><tr><th>storage 配置</th><th>作用</th><th>示例</th></tr></thead><tbody><tr><td><code>multer.diskStorage()</code></td><td>文件存到磁盘</td><td><code>multer.diskStorage({ destination, filename })</code></td></tr><tr><td><code>multer.memoryStorage()</code></td><td>文件存到内存</td><td><code>multer.memoryStorage()</code></td></tr><tr><td><code>destination</code></td><td>文件保存的文件夹</td><td><code>(req, file, cb) =&gt; cb(null, 'uploads')</code></td></tr><tr><td><code>filename</code></td><td>文件的保存名称</td><td><code>(req, file, cb) =&gt; cb(null, Date.now() + '.jpg')</code></td></tr></tbody></table>
+<table><thead><tr><th>配置项</th><th>作用</th><th>示例</th></tr></thead><tbody><tr><td><code>limits.fileSize</code></td><td>限制文件大小</td><td><code>5 * 1024 * 1024</code>（5MB）</td></tr><tr><td><code>fileFilter</code></td><td>文件过滤函数</td><td><code>(req, file, cb) =&gt; { if (...) cb(null, true) }</code></td></tr></tbody></table>
+<table><thead><tr><th>req 属性</th><th>说明</th><th>单文件</th><th>多文件</th></tr></thead><tbody><tr><td><code>req.body</code></td><td>表单中的其他字段</td><td>✅</td><td>✅</td></tr><tr><td><code>req.file</code></td><td>上传的文件信息</td><td>✅</td><td>—</td></tr><tr><td><code>req.files</code></td><td>上传的文件数组</td><td>—</td><td>✅</td></tr></tbody></table>
+<table><thead><tr><th>path 方法</th><th>作用</th><th>示例</th></tr></thead><tbody><tr><td><code>path.join()</code></td><td>拼接路径</td><td><code>path.join('static', 'upload')</code></td></tr><tr><td><code>path.extname()</code></td><td>获取文件后缀</td><td><code>path.extname('test.jpg')</code> → <code>.jpg</code></td></tr><tr><td><code>path.dirname()</code></td><td>获取目录名</td><td><code>path.dirname('/uploads/test.jpg')</code> → <code>/uploads</code></td></tr><tr><td><code>path.basename()</code></td><td>获取文件名</td><td><code>path.basename('/uploads/test.jpg')</code> → <code>test.jpg</code></td></tr></tbody></table>
+<table><thead><tr><th>crypto 方法</th><th>作用</th><th>示例</th></tr></thead><tbody><tr><td><code>crypto.randomBytes(n)</code></td><td>生成随机字节</td><td><code>crypto.randomBytes(4)</code> → <code>Buffer</code></td></tr><tr><td><code>.toString('hex')</code></td><td>转成十六进制字符串</td><td><code>'a3f2b1c4'</code></td></tr></tbody></table>
+<hr>
+<blockquote><p><strong>考试重点：</strong></p>
+<ol><li><code>enctype=&quot;multipart/form-data&quot;</code> 表单必须加这个属性</li><li><code>single()</code> 单文件、<code>array()</code> 多文件、<code>fields()</code> 多字段</li><li><code>req.file</code>（单文件）和 <code>req.files</code>（多文件）</li><li><code>destination</code> 和 <code>filename</code> 回调函数</li><li><code>path.extname()</code> 获取后缀、<code>Date.now()</code> 时间戳重命名</li><li><code>limits.fileSize</code> 限制文件大小</li><li><code>fileFilter</code> 过滤文件类型</li><li><code>express.static()</code> 提供静态文件服务</li></ol></blockquote></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：作业/期末/复习资料/03-Multer-文件上传.md</span></footer>
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], processEscapes: true }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'math', 'annotation', 'annotation-xml', 'mjx-container'] }, chtml: { scale: 1.0 } };</script>
+<script src="../../../../共享配置/vendor/mathjax/es5/tex-chtml-full.js?v=1797778049539"></script>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1797778049539"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1797778049539"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>
