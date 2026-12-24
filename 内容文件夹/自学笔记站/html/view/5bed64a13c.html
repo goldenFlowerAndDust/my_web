@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>函数的结尾案例第二次写 · 自学笔记</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("dsh-notes-theme")||localStorage.getItem("programmingTutor.theme")||"light"}catch(e){}</script>
+<link rel="stylesheet" href="../../共享配置/css/notes.css?v=1798091944312">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" id="back-to-directory" href="../index.html#dir=Python%2Fpython_study%2F%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98%2F%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95%2F%E5%87%BD%E6%95%B0%2F%E5%87%BD%E6%95%B0%E8%BF%9B%E9%98%B6%2F%E5%87%BD%E6%95%B0%E7%9A%84%E7%BB%93%E5%B0%BE%E6%A1%88%E4%BE%8B">← 目录</a>
+  <span class="topbar-title">PY · 自学笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../自建本地网站/导航栏内容/博客/python博客.html">← 学习主页</a>
+    <a class="icon-btn" href="../../../../index.html" title="返回网站主页">⌂ 网站主页</a>
+    <a class="icon-btn" href="../../../AI答疑/编程语言AI/index.html?lang=python">问 AI</a>
+    <button class="icon-btn" id="copy" type="button" aria-label="复制源文件">复制</button>
+    <button class="icon-btn" id="theme" type="button" aria-label="切换深色模式">☾</button>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">PY</span>
+      <h1>函数的结尾案例第二次写</h1>
+      <div class="doc-meta"><span>181 行 · 6262 B · 静态只读渲染</span><span>Python/python_study/哔哩哔哩UP主——黑马程序员/第二部分——python核心语法/函数/函数进阶/函数的结尾案例/函数的结尾案例第二次写.py</span></div>
+    </header>
+    <article class="doc" id="doc"><pre class="node-sql"><code><span class="sql-comment"># 电商订单计算器</span>
+
+<span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">    定义一个而函数，用于根据传入的一批商品信息(商品名、价格、数量)</span>
+<span class="sql-string">    优惠(优惠券、积分抵扣)</span>
+<span class="sql-string">    运费信息计算订单的总金额</span>
+<span class="sql-string">    具体规则如下：</span>
+<span class="sql-string">        优惠券需要商品金额满5000才可以使用，且优惠券金额不能超过商品总价（打七折）</span>
+<span class="sql-string">        积分抵扣需要商品总金额满5000才可以使用，100 积分 = 1元，</span>
+<span class="sql-string">            抵扣金额不能超过商品总价，积分只能整百抵扣</span>
+<span class="sql-string">&quot;&quot;&quot;</span>
+
+
+<span class="sql-keyword">class</span> <span class="sql-ident">SHopping</span><span class="sql-operator">:</span>
+    <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">        创建实例对象：存储商品信息</span>
+<span class="sql-string">    &quot;&quot;&quot;</span>
+
+    <span class="sql-comment"># 创建实例对象</span>
+    <span class="sql-keyword">def</span> <span class="sql-ident">__init__</span>(<span class="sql-ident">self</span>)<span class="sql-operator">:</span>
+        <span class="sql-ident">self</span>.<span class="sql-ident">data</span> <span class="sql-operator">=</span> {}  <span class="sql-comment"># 必须放在最上面</span>
+
+    <span class="sql-comment"># 添加商品</span>
+
+    <span class="sql-keyword">def</span> <span class="sql-ident">add</span>(<span class="sql-ident">self</span>, <span class="sql-ident">name</span>, <span class="sql-ident">price</span>, <span class="sql-ident">quantity</span><span class="sql-operator">=</span><span class="sql-string">'1'</span>)<span class="sql-operator">:</span>
+        <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">            该函数用于添加商品：</span>
+
+<span class="sql-string">            :param name: 商品名称</span>
+<span class="sql-string">            :param price:商品价格</span>
+<span class="sql-string">            :param quantity: 商品购买数量</span>
+<span class="sql-string">            :return: 添加成功返回True , 失败则返回None</span>
+<span class="sql-string">        &quot;&quot;&quot;</span>
+        <span class="sql-comment"># 创建商品信息：键为后续拉链做准备</span>
+        <span class="sql-ident">information</span> <span class="sql-operator">=</span> [<span class="sql-string">&quot;价格&quot;</span>, <span class="sql-string">&quot;数量&quot;</span>]
+        <span class="sql-comment"># 价格与数量应为数字，数量应为整数</span>
+        <span class="sql-keyword">try</span><span class="sql-operator">:</span>
+            <span class="sql-ident">price</span> <span class="sql-operator">=</span> <span class="sql-function">abs</span>(<span class="sql-function">float</span>(<span class="sql-ident">price</span>))
+            <span class="sql-ident">quantity</span> <span class="sql-operator">=</span> <span class="sql-function">abs</span>(<span class="sql-function">int</span>(<span class="sql-ident">quantity</span>))
+        <span class="sql-keyword">except</span> <span class="sql-ident">ValueError</span><span class="sql-operator">:</span>
+            <span class="sql-function">print</span>(<span class="sql-string">&quot;价格与数量应为数字类型，且数量为整数。&quot;</span>)
+            <span class="sql-keyword">return</span> <span class="sql-keyword">None</span>
+
+        <span class="sql-comment"># 创建内层字典：价格、数量</span>
+        <span class="sql-ident">information_dict</span> <span class="sql-operator">=</span> <span class="sql-function">dict</span>(<span class="sql-function">zip</span>(<span class="sql-ident">information</span>, [<span class="sql-ident">price</span>, <span class="sql-ident">quantity</span>]))
+
+        <span class="sql-comment"># 添加商品信息</span>
+        <span class="sql-ident">self</span>.<span class="sql-ident">data</span>[<span class="sql-ident">name</span>] <span class="sql-operator">=</span> <span class="sql-ident">information_dict</span>
+
+        <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;商品 [{name}] 添加成功&quot;</span>)
+        <span class="sql-keyword">return</span> <span class="sql-keyword">True</span>
+
+    <span class="sql-comment"># 计算应付款</span>
+    <span class="sql-keyword">def</span> <span class="sql-ident">calc</span>(<span class="sql-ident">self</span>, <span class="sql-ident">freight</span><span class="sql-operator">=</span><span class="sql-string">'0'</span>, <span class="sql-ident">coupon</span><span class="sql-operator">=</span><span class="sql-string">'0'</span>)<span class="sql-operator">:</span>
+        <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">            该函数用于计算各种优惠后，应付金额</span>
+
+<span class="sql-string">            :param freight:运费价格</span>
+<span class="sql-string">            :param coupon: 账户积分</span>
+<span class="sql-string">            :return:成功计算则返回True，否则返回None</span>
+
+<span class="sql-string">        &quot;&quot;&quot;</span>
+
+        <span class="sql-comment"># 运费与积分应是数字类型</span>
+        <span class="sql-keyword">try</span><span class="sql-operator">:</span>
+            <span class="sql-ident">freight</span> <span class="sql-operator">=</span> <span class="sql-function">abs</span>(<span class="sql-function">float</span>(<span class="sql-ident">freight</span>))
+            <span class="sql-ident">coupon</span> <span class="sql-operator">=</span> <span class="sql-function">abs</span>(<span class="sql-function">float</span>(<span class="sql-ident">coupon</span>))
+
+        <span class="sql-keyword">except</span> <span class="sql-ident">ValueError</span><span class="sql-operator">:</span>
+            <span class="sql-function">print</span>(<span class="sql-string">&quot;运费与积分应是数字类型&quot;</span>)
+            <span class="sql-keyword">return</span> <span class="sql-keyword">None</span>
+
+        <span class="sql-comment"># 整体运算步骤：计算总金额——优惠券——积分抵扣——运费</span>
+
+        <span class="sql-comment"># 计算总金额：sums = 价格 * 数量</span>
+        <span class="sql-comment"># total = 0</span>
+        <span class="sql-comment"># for name, information in self.data.items():</span>
+        <span class="sql-comment">#     total += information[&quot;价格&quot;] * information[&quot;数量&quot;]</span>
+
+        <span class="sql-ident">total</span> <span class="sql-operator">=</span> <span class="sql-function">sum</span>(<span class="sql-ident">s</span>[<span class="sql-string">&quot;价格&quot;</span>] <span class="sql-operator">*</span> <span class="sql-ident">s</span>[<span class="sql-string">&quot;数量&quot;</span>] <span class="sql-keyword">for</span> <span class="sql-ident">s</span> <span class="sql-keyword">in</span> <span class="sql-ident">self</span>.<span class="sql-ident">data</span>.<span class="sql-ident">values</span>())
+
+        <span class="sql-comment"># 计算优惠券后的金额 总金额大于5000才能，优惠券打七折</span>
+        <span class="sql-keyword">if</span> <span class="sql-ident">total</span> <span class="sql-operator">&gt;</span> <span class="sql-number">5000</span><span class="sql-operator">:</span>
+            <span class="sql-ident">total_coupon</span> <span class="sql-operator">=</span> <span class="sql-ident">total</span> <span class="sql-operator">*</span> <span class="sql-number">0.7</span>
+
+            <span class="sql-comment"># 计算积分抵扣后的金额。100 积分 = 1元，且不大于总金额。</span>
+
+            <span class="sql-comment"># 计算总抵扣积分</span>
+            <span class="sql-ident">sums_coupon</span> <span class="sql-operator">=</span> (<span class="sql-ident">coupon</span> <span class="sql-operator">/</span><span class="sql-operator">/</span> <span class="sql-number">100</span>) <span class="sql-operator">*</span> <span class="sql-number">1</span>
+
+            <span class="sql-comment"># 计算抵扣后的金额</span>
+            <span class="sql-keyword">if</span> <span class="sql-ident">sums_coupon</span> <span class="sql-operator">&gt;</span><span class="sql-operator">=</span> <span class="sql-function">int</span>(<span class="sql-ident">total_coupon</span>)<span class="sql-operator">:</span>
+                <span class="sql-ident">sums_coupon</span> <span class="sql-operator">=</span> <span class="sql-function">int</span>(<span class="sql-ident">total_coupon</span>)
+                <span class="sql-ident">total_coupon</span> <span class="sql-operator">=</span> <span class="sql-ident">total_coupon</span> <span class="sql-operator">-</span> <span class="sql-ident">sums_coupon</span>
+                <span class="sql-comment"># 使用积分</span>
+                <span class="sql-ident">coupon_rest</span> <span class="sql-operator">=</span> <span class="sql-ident">sums_coupon</span> <span class="sql-operator">*</span> <span class="sql-number">100</span>
+                <span class="sql-ident">coupon</span> <span class="sql-operator">=</span> <span class="sql-ident">coupon</span> <span class="sql-operator">-</span> <span class="sql-ident">coupon_rest</span>
+
+                <span class="sql-comment"># 添加进运费</span>
+                <span class="sql-ident">total_coupon</span> <span class="sql-operator">=</span> <span class="sql-ident">total_coupon</span> <span class="sql-operator">+</span> <span class="sql-ident">freight</span>
+
+            <span class="sql-keyword">else</span><span class="sql-operator">:</span>
+                <span class="sql-ident">total_coupon</span> <span class="sql-operator">=</span> <span class="sql-ident">total_coupon</span> <span class="sql-operator">-</span> <span class="sql-ident">sums_coupon</span>
+                <span class="sql-ident">coupon</span> <span class="sql-operator">=</span> <span class="sql-ident">coupon</span> <span class="sql-operator">-</span> <span class="sql-ident">sums_coupon</span> <span class="sql-operator">*</span> <span class="sql-number">100</span>  <span class="sql-comment"># 计算剩余积分</span>
+
+                <span class="sql-comment"># 添加进运费</span>
+
+                <span class="sql-ident">total_coupon</span> <span class="sql-operator">=</span> <span class="sql-ident">total_coupon</span> <span class="sql-operator">+</span> <span class="sql-ident">freight</span>
+
+
+
+        <span class="sql-keyword">else</span><span class="sql-operator">:</span>
+            <span class="sql-ident">total_coupon</span> <span class="sql-operator">=</span> <span class="sql-ident">total</span> <span class="sql-operator">+</span> <span class="sql-ident">freight</span>
+            <span class="sql-ident">coupon</span> <span class="sql-operator">=</span> <span class="sql-ident">f</span><span class="sql-string">&quot;{coupon} 未使用积分&quot;</span>
+
+        <span class="sql-comment"># 打印结果</span>
+
+        <span class="sql-comment"># 打印所有物品</span>
+        <span class="sql-keyword">for</span> <span class="sql-ident">name</span>, <span class="sql-ident">information</span> <span class="sql-keyword">in</span> <span class="sql-ident">self</span>.<span class="sql-ident">data</span>.<span class="sql-ident">items</span>()<span class="sql-operator">:</span>
+            <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;商品：{name},价格：{information['价格']}，数量：{information['数量']}&quot;</span>)
+
+        <span class="sql-comment"># 打印应付结果</span>
+        <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;应付金额：{total},实收金额：{total_coupon}，包含运费：{freight}，剩余积分：{coupon}&quot;</span>)
+        <span class="sql-function">print</span>(<span class="sql-string">&quot;具体优惠过程：总金额 &gt; 5000 则：优惠七折 + 积分抵扣 + 运费，总金额 &lt; 5000 则：总金额 + 运费&quot;</span>)
+
+        <span class="sql-keyword">return</span> <span class="sql-keyword">True</span>
+
+
+<span class="sql-comment"># 制作用户交互菜单</span>
+<span class="sql-keyword">def</span> <span class="sql-ident">shop_ing</span>()<span class="sql-operator">:</span>
+    <span class="sql-comment"># 创建实例对象</span>
+    <span class="sql-ident">shop</span> <span class="sql-operator">=</span> <span class="sql-ident">SHopping</span>()
+
+    <span class="sql-function">print</span>(<span class="sql-string">&quot;欢迎使用，购物车计算器&quot;</span>)
+
+    <span class="sql-comment"># 创建用户菜单</span>
+    <span class="sql-keyword">while</span> <span class="sql-keyword">True</span><span class="sql-operator">:</span>
+        <span class="sql-function">print</span>(<span class="sql-string">&quot;==========1.添加商品============2.查询实付金额===========3.退出计算器&quot;</span>)
+        <span class="sql-ident">count</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入您要执行的操作：&quot;</span>)
+
+        <span class="sql-keyword">match</span> <span class="sql-ident">count</span><span class="sql-operator">:</span>
+            <span class="sql-keyword">case</span> <span class="sql-string">'1'</span><span class="sql-operator">:</span>
+                <span class="sql-ident">name</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入您要添加的商品：name=&quot;</span>)
+                <span class="sql-ident">price</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;请输入 【{name}】的价格：price=&quot;</span>)
+                <span class="sql-ident">quantity</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;请输入 【{name}】的购买数量(默认1，回车即时默认),quantity=&quot;</span>)
+                <span class="sql-keyword">if</span> <span class="sql-ident">quantity</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">''</span><span class="sql-operator">:</span>
+                    <span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-ident">shop</span>.<span class="sql-ident">add</span>(<span class="sql-ident">name</span>, <span class="sql-ident">price</span>)
+                <span class="sql-keyword">else</span><span class="sql-operator">:</span>
+                    <span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-ident">shop</span>.<span class="sql-ident">add</span>(<span class="sql-ident">name</span>, <span class="sql-ident">price</span>, <span class="sql-ident">quantity</span>)
+                <span class="sql-keyword">if</span> <span class="sql-ident">result</span> <span class="sql-keyword">is</span> <span class="sql-keyword">None</span><span class="sql-operator">:</span>
+                    <span class="sql-keyword">continue</span>
+
+            <span class="sql-keyword">case</span> <span class="sql-string">'2'</span><span class="sql-operator">:</span>
+                <span class="sql-ident">freight</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入运费价格：freight=&quot;</span>)
+                <span class="sql-ident">coupon</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入现有积分：coupon=&quot;</span>)
+                <span class="sql-keyword">if</span> <span class="sql-ident">freight</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">''</span> <span class="sql-keyword">and</span> <span class="sql-ident">coupon</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">''</span><span class="sql-operator">:</span>
+                    <span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-ident">shop</span>.<span class="sql-ident">calc</span>()
+                <span class="sql-keyword">elif</span> <span class="sql-ident">freight</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">''</span><span class="sql-operator">:</span>
+                    <span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-ident">shop</span>.<span class="sql-ident">calc</span>(<span class="sql-ident">coupon</span> <span class="sql-operator">=</span> <span class="sql-ident">coupon</span>)
+                <span class="sql-keyword">elif</span> <span class="sql-ident">coupon</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">''</span><span class="sql-operator">:</span>
+                    <span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-ident">shop</span>.<span class="sql-ident">calc</span>(<span class="sql-ident">freight</span><span class="sql-operator">=</span><span class="sql-ident">freight</span>)
+                <span class="sql-keyword">else</span><span class="sql-operator">:</span>
+                    <span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-ident">shop</span>.<span class="sql-ident">calc</span>(<span class="sql-ident">freight</span>,<span class="sql-ident">coupon</span>)
+                <span class="sql-keyword">if</span> <span class="sql-ident">result</span> <span class="sql-keyword">is</span> <span class="sql-keyword">None</span><span class="sql-operator">:</span>
+                    <span class="sql-keyword">continue</span>
+
+            <span class="sql-keyword">case</span> <span class="sql-string">'3'</span><span class="sql-operator">:</span>
+                <span class="sql-function">print</span>(<span class="sql-string">&quot;计算器已退出，欢迎下次使用&quot;</span>)
+                <span class="sql-keyword">break</span>
+
+            <span class="sql-keyword">case</span> <span class="sql-ident">_</span><span class="sql-operator">:</span>
+                <span class="sql-function">print</span>(<span class="sql-string">&quot;请输入支持的功能&quot;</span>)
+
+
+<span class="sql-ident">shop_ing</span>()
+
+<span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">    写代码遇到的问题：</span>
+<span class="sql-string">        非常严重的知识误区：在for循环内解包 values()\\keys()   int(float()) 是完全可行的，截断小数  int(str()) 就需要判断 如果是非整数数字类型，其他均报错</span>
+<span class="sql-string">&quot;&quot;&quot;</span>
+</code></pre></article>
+    <p class="search-hint">原文件未改，本页是只读语法高亮渲染；<a href="../../python_study/%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98/%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95/%E5%87%BD%E6%95%B0/%E5%87%BD%E6%95%B0%E8%BF%9B%E9%98%B6/%E5%87%BD%E6%95%B0%E7%9A%84%E7%BB%93%E5%B0%BE%E6%A1%88%E4%BE%8B/%E5%87%BD%E6%95%B0%E7%9A%84%E7%BB%93%E5%B0%BE%E6%A1%88%E4%BE%8B%E7%AC%AC%E4%BA%8C%E6%AC%A1%E5%86%99.py">查看原始文件</a>。返回目录请用「← 目录」或浏览器后退。</p>
+  </div>
+</main>
+<footer class="page-footer"><span>自学笔记 · PY 阅读</span><span>生成版本 059af44665d9</span></footer>
+<script src="../../共享配置/js/code-view.js?v=1798091944312"></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>面向对象——创建类-实例对象-实例方法概念 · 自学笔记</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("dsh-notes-theme")||localStorage.getItem("programmingTutor.theme")||"light"}catch(e){}</script>
+<link rel="stylesheet" href="../../共享配置/css/notes.css?v=1798091944312">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" id="back-to-directory" href="../index.html#dir=Python%2Fpython_study%2F%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98%2F%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95%2F%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%2F%E5%9F%BA%E7%A1%80%2F%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E2%80%94%E2%80%94%E5%88%9B%E5%BB%BA%E7%B1%BB-%E5%AE%9E%E4%BE%8B%E5%AF%B9%E8%B1%A1-%E5%AE%9E%E4%BE%8B%E6%96%B9%E6%B3%95%E6%A6%82%E5%BF%B5%2F%E4%BB%A3%E7%A0%81">← 目录</a>
+  <span class="topbar-title">PY · 自学笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../自建本地网站/导航栏内容/博客/python博客.html">← 学习主页</a>
+    <a class="icon-btn" href="../../../../index.html" title="返回网站主页">⌂ 网站主页</a>
+    <a class="icon-btn" href="../../../AI答疑/编程语言AI/index.html?lang=python">问 AI</a>
+    <button class="icon-btn" id="copy" type="button" aria-label="复制源文件">复制</button>
+    <button class="icon-btn" id="theme" type="button" aria-label="切换深色模式">☾</button>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">PY</span>
+      <h1>面向对象——创建类-实例对象-实例方法概念</h1>
+      <div class="doc-meta"><span>64 行 · 2305 B · 静态只读渲染</span><span>Python/python_study/哔哩哔哩UP主——黑马程序员/第二部分——python核心语法/面向对象/基础/面向对象——创建类-实例对象-实例方法概念/代码/面向对象——创建类-实例对象-实例方法概念.py</span></div>
+    </header>
+    <article class="doc" id="doc"><pre class="node-sql"><code><span class="sql-comment"># 要求定义一个学生类，初始化属性（班级、姓名、年龄、性别,城市），建立一个实例方法，输出学生信息。</span>
+
+<span class="sql-keyword">class</span> <span class="sql-ident">Student</span><span class="sql-operator">:</span>  <span class="sql-comment"># 首字母大写——约定</span>
+    <span class="sql-comment"># 将所有属性和方法封装到类中,通过类实例化对象,通过实例对象调用类内部的方法,达到对应结果,结果的过程不可见,就是面向对象</span>
+    <span class="sql-comment"># 通过 __init__ 方法是初始化方法，会在对象创建时自动调用</span>
+    <span class="sql-keyword">def</span> <span class="sql-ident">__init__</span>(<span class="sql-ident">self</span>, <span class="sql-ident">name</span>, <span class="sql-ident">cls</span>, <span class="sql-ident">age</span><span class="sql-operator">:</span> <span class="sql-function">int</span>, <span class="sql-ident">gender</span>, <span class="sql-ident">city</span>)<span class="sql-operator">:</span>
+        <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">        创建实例对象</span>
+<span class="sql-string">        :param name: 学生姓名</span>
+<span class="sql-string">        :param cls: 学生所在班级</span>
+<span class="sql-string">        :param age: 学生年龄</span>
+<span class="sql-string">        :param gender: 学生性别</span>
+<span class="sql-string">        :param city: 学生所在城市</span>
+<span class="sql-string">        &quot;&quot;&quot;</span>
+        <span class="sql-comment"># 通过 实例对象(self).属性 = 实参(传入的实参) 整个过程：添加实例属性</span>
+        <span class="sql-ident">self</span>.<span class="sql-ident">cls</span> <span class="sql-operator">=</span> <span class="sql-ident">cls</span>
+        <span class="sql-ident">self</span>.<span class="sql-ident">name</span> <span class="sql-operator">=</span> <span class="sql-ident">name</span>
+        <span class="sql-ident">self</span>.<span class="sql-ident">age</span> <span class="sql-operator">=</span> <span class="sql-ident">age</span>
+        <span class="sql-ident">self</span>.<span class="sql-ident">gender</span> <span class="sql-operator">=</span> <span class="sql-ident">gender</span>
+        <span class="sql-ident">self</span>.<span class="sql-ident">city</span> <span class="sql-operator">=</span> <span class="sql-ident">city</span>
+        <span class="sql-comment"># 创建所有是实例属性，每实例化一个对象，实例方法便会执行一次。</span>
+        <span class="sql-comment"># 所以每个实例对象都会有默认的属性，统一管理：统一修改、统一删除、统一添加。</span>
+        <span class="sql-comment"># 这才是将类是'蓝图'、'模板'贯彻极致</span>
+
+        <span class="sql-comment"># 方法代码从上往下执行,每一步清晰可见,就是面向过程</span>
+
+    <span class="sql-comment"># 创建实例方法，用于输出实例对象</span>
+    <span class="sql-keyword">def</span> <span class="sql-ident">print_student</span>(<span class="sql-ident">self</span>)<span class="sql-operator">:</span>
+        <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">        以字典的形式打印学生信息</span>
+
+<span class="sql-string">        :return: 无返回值</span>
+<span class="sql-string">        &quot;&quot;&quot;</span>
+        <span class="sql-keyword">for</span> <span class="sql-ident">value</span> <span class="sql-keyword">in</span> <span class="sql-ident">self</span>.<span class="sql-ident">__dict__</span>.<span class="sql-ident">values</span>()<span class="sql-operator">:</span>
+            <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;{value}&quot;</span>, <span class="sql-ident">end</span><span class="sql-operator">=</span><span class="sql-string">&quot; &quot;</span>)
+        <span class="sql-function">print</span>(<span class="sql-ident">end</span><span class="sql-operator">=</span><span class="sql-string">&quot;\n&quot;</span>)
+        <span class="sql-comment"># 方法代码从上往下执行,每一步清晰可见,就是面向过程</span>
+
+    <span class="sql-comment"># def __str__(self):</span>
+        <span class="sql-comment"># return &quot;我在用魔法(钩子)：__str__&quot;</span>
+
+    <span class="sql-comment"># def __repr__(self):</span>
+        <span class="sql-comment"># return &quot;我在用魔法(钩子)：__repr__&quot;</span>
+
+
+<span class="sql-comment"># 实例化对象</span>
+
+<span class="sql-comment"># 第一位学生</span>
+<span class="sql-ident">student1</span> <span class="sql-operator">=</span> <span class="sql-ident">Student</span>(<span class="sql-string">'小明'</span>, <span class="sql-string">'软件三班'</span>, <span class="sql-number">20</span>, <span class="sql-string">'男'</span>, <span class="sql-string">'江西省吉安市'</span>)
+
+<span class="sql-comment"># 调用实例方法</span>
+<span class="sql-ident">student1</span>.<span class="sql-ident">print_student</span>()
+
+<span class="sql-comment"># 第二位学生</span>
+<span class="sql-ident">student2</span> <span class="sql-operator">=</span> <span class="sql-ident">Student</span>(<span class="sql-string">'小红'</span>, <span class="sql-string">'数控一班'</span>, <span class="sql-number">20</span>, <span class="sql-string">'女'</span>, <span class="sql-string">'江西省吉安市'</span>)
+<span class="sql-ident">student2</span>.<span class="sql-ident">print_student</span>()
+
+
+
+<span class="sql-ident">student2</span>.<span class="sql-ident">age</span> <span class="sql-operator">=</span> <span class="sql-number">60</span>
+<span class="sql-function">print</span>(<span class="sql-ident">student2</span>.<span class="sql-ident">__dict__</span>)
+<span class="sql-function">print</span>(<span class="sql-ident">Student</span>.<span class="sql-ident">__dict__</span>)
+<span class="sql-function">print</span>(<span class="sql-ident">student1</span>)
+</code></pre></article>
+    <p class="search-hint">原文件未改，本页是只读语法高亮渲染；<a href="../../python_study/%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98/%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/%E5%9F%BA%E7%A1%80/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E2%80%94%E2%80%94%E5%88%9B%E5%BB%BA%E7%B1%BB-%E5%AE%9E%E4%BE%8B%E5%AF%B9%E8%B1%A1-%E5%AE%9E%E4%BE%8B%E6%96%B9%E6%B3%95%E6%A6%82%E5%BF%B5/%E4%BB%A3%E7%A0%81/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E2%80%94%E2%80%94%E5%88%9B%E5%BB%BA%E7%B1%BB-%E5%AE%9E%E4%BE%8B%E5%AF%B9%E8%B1%A1-%E5%AE%9E%E4%BE%8B%E6%96%B9%E6%B3%95%E6%A6%82%E5%BF%B5.py">查看原始文件</a>。返回目录请用「← 目录」或浏览器后退。</p>
+  </div>
+</main>
+<footer class="page-footer"><span>自学笔记 · PY 阅读</span><span>生成版本 059af44665d9</span></footer>
+<script src="../../共享配置/js/code-view.js?v=1798091944312"></script>
+</body>
+</html>

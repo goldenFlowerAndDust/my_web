@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>无定长参数——课程练习 · 自学笔记</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("dsh-notes-theme")||localStorage.getItem("programmingTutor.theme")||"light"}catch(e){}</script>
+<link rel="stylesheet" href="../../共享配置/css/notes.css?v=1798091944312">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" id="back-to-directory" href="../index.html#dir=Python%2Fpython_study%2F%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98%2F%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95%2F%E5%87%BD%E6%95%B0%2F%E5%87%BD%E6%95%B0%E8%BF%9B%E9%98%B6%2F%E5%87%BD%E6%95%B0%E8%BF%9B%E9%98%B6%E2%80%94%E2%80%94%E4%BC%A0%E5%8F%82%E6%96%B9%E5%BC%8F%2F%E4%BB%A3%E7%A0%81">← 目录</a>
+  <span class="topbar-title">PY · 自学笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../自建本地网站/导航栏内容/博客/python博客.html">← 学习主页</a>
+    <a class="icon-btn" href="../../../../index.html" title="返回网站主页">⌂ 网站主页</a>
+    <a class="icon-btn" href="../../../AI答疑/编程语言AI/index.html?lang=python">问 AI</a>
+    <button class="icon-btn" id="copy" type="button" aria-label="复制源文件">复制</button>
+    <button class="icon-btn" id="theme" type="button" aria-label="切换深色模式">☾</button>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">PY</span>
+      <h1>无定长参数——课程练习</h1>
+      <div class="doc-meta"><span>28 行 · 909 B · 静态只读渲染</span><span>Python/python_study/哔哩哔哩UP主——黑马程序员/第二部分——python核心语法/函数/函数进阶/函数进阶——传参方式/代码/无定长参数——课程练习.py</span></div>
+    </header>
+    <article class="doc" id="doc"><pre class="node-sql"><code><span class="sql-comment"># 定义一个函数，根据传入的数据，计算这批数据种的最小值、最大值、平均值</span>
+
+<span class="sql-keyword">def</span> <span class="sql-ident">judge</span>(<span class="sql-operator">*</span><span class="sql-ident">num</span>)<span class="sql-operator">:</span>
+    <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">        用于输入用户输入的数据最大值，最小值，平均值</span>
+<span class="sql-string">        </span>
+<span class="sql-string">        :param num:用户输入的数字容器，通过不定长参数收集</span>
+<span class="sql-string">        :return:是数字，输出结果，包含非数字类型，输出None</span>
+<span class="sql-string">    &quot;&quot;&quot;</span>
+    <span class="sql-keyword">try</span><span class="sql-operator">:</span>
+        <span class="sql-ident">num</span> <span class="sql-operator">=</span> [<span class="sql-function">float</span>(<span class="sql-ident">n</span>) <span class="sql-keyword">for</span> <span class="sql-ident">n</span> <span class="sql-keyword">in</span> <span class="sql-ident">num</span>]
+        <span class="sql-keyword">return</span> <span class="sql-function">max</span>(<span class="sql-ident">num</span>),<span class="sql-function">min</span>(<span class="sql-ident">num</span>),<span class="sql-ident">round</span>(<span class="sql-function">sum</span>(<span class="sql-ident">num</span>)<span class="sql-operator">/</span><span class="sql-function">len</span>(<span class="sql-ident">num</span>),<span class="sql-number">2</span>)
+    <span class="sql-keyword">except</span> <span class="sql-ident">ValueError</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-keyword">None</span>
+
+<span class="sql-ident">num_list</span> <span class="sql-operator">=</span> []
+<span class="sql-keyword">while</span> <span class="sql-keyword">True</span><span class="sql-operator">:</span>
+    <span class="sql-ident">num</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入数字(直接按回车结束输入)：number=&quot;</span>)
+    <span class="sql-keyword">if</span> <span class="sql-ident">num</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">&quot;&quot;</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">break</span>
+    <span class="sql-ident">num_list</span>.<span class="sql-ident">append</span>(<span class="sql-ident">num</span>)
+    
+<span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-ident">judge</span>(<span class="sql-operator">*</span><span class="sql-ident">num_list</span>)
+<span class="sql-keyword">if</span> <span class="sql-ident">result</span> <span class="sql-keyword">is</span> <span class="sql-keyword">None</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-string">&quot;包含非数字类型&quot;</span>)
+<span class="sql-keyword">else</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;所输出数据最大值：{result[0]}，最小值：{result[1]}，平均值：{result[2]}&quot;</span>)
+</code></pre></article>
+    <p class="search-hint">原文件未改，本页是只读语法高亮渲染；<a href="../../python_study/%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98/%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95/%E5%87%BD%E6%95%B0/%E5%87%BD%E6%95%B0%E8%BF%9B%E9%98%B6/%E5%87%BD%E6%95%B0%E8%BF%9B%E9%98%B6%E2%80%94%E2%80%94%E4%BC%A0%E5%8F%82%E6%96%B9%E5%BC%8F/%E4%BB%A3%E7%A0%81/%E6%97%A0%E5%AE%9A%E9%95%BF%E5%8F%82%E6%95%B0%E2%80%94%E2%80%94%E8%AF%BE%E7%A8%8B%E7%BB%83%E4%B9%A0.py">查看原始文件</a>。返回目录请用「← 目录」或浏览器后退。</p>
+  </div>
+</main>
+<footer class="page-footer"><span>自学笔记 · PY 阅读</span><span>生成版本 059af44665d9</span></footer>
+<script src="../../共享配置/js/code-view.js?v=1798091944312"></script>
+</body>
+</html>

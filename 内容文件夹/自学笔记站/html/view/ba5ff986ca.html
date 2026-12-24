@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>数据容器——字典dict-常规操作 · 自学笔记</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("dsh-notes-theme")||localStorage.getItem("programmingTutor.theme")||"light"}catch(e){}</script>
+<link rel="stylesheet" href="../../共享配置/css/notes.css?v=1798091944312">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" id="back-to-directory" href="../index.html#dir=Python%2Fpython_study%2F%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98%2F%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95%2F%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%2F%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%E2%80%94%E2%80%94%E5%AD%97%E5%85%B8dict%2F%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%E2%80%94%E2%80%94%E5%AD%97%E5%85%B8dict-%E5%B8%B8%E8%A7%84%E6%93%8D%E4%BD%9C%2F%E4%BB%A3%E7%A0%81">← 目录</a>
+  <span class="topbar-title">PY · 自学笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../自建本地网站/导航栏内容/博客/python博客.html">← 学习主页</a>
+    <a class="icon-btn" href="../../../../index.html" title="返回网站主页">⌂ 网站主页</a>
+    <a class="icon-btn" href="../../../AI答疑/编程语言AI/index.html?lang=python">问 AI</a>
+    <button class="icon-btn" id="copy" type="button" aria-label="复制源文件">复制</button>
+    <button class="icon-btn" id="theme" type="button" aria-label="切换深色模式">☾</button>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">PY</span>
+      <h1>数据容器——字典dict-常规操作</h1>
+      <div class="doc-meta"><span>87 行 · 3933 B · 静态只读渲染</span><span>Python/python_study/哔哩哔哩UP主——黑马程序员/第二部分——python核心语法/数据容器/数据容器——字典dict/数据容器——字典dict-常规操作/代码/数据容器——字典dict-常规操作.py</span></div>
+    </header>
+    <article class="doc" id="doc"><pre class="node-sql"><code><span class="sql-comment"># 定义空字典</span>
+<span class="sql-ident">dict1</span> <span class="sql-operator">=</span> {}
+
+<span class="sql-ident">dict2</span> <span class="sql-operator">=</span> <span class="sql-function">dict</span>()
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;{dict1}&quot;</span>)
+<span class="sql-comment"># 增操作 字面量[key] = 值   注意：字典不是序列，但是有序</span>
+<span class="sql-ident">dict1</span>[<span class="sql-string">&quot;学习&quot;</span>], <span class="sql-ident">dict1</span>[<span class="sql-string">&quot;姓名&quot;</span>] <span class="sql-operator">=</span> <span class="sql-string">&quot;字典&quot;</span>, <span class="sql-string">&quot;小明&quot;</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;执行增操作：{dict1}&quot;</span>)
+
+<span class="sql-comment"># 改操作  字面量[key] = 新值</span>
+<span class="sql-ident">dict1</span>[<span class="sql-string">&quot;姓名&quot;</span>] <span class="sql-operator">=</span> <span class="sql-string">&quot;小红&quot;</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;执行改操作：{dict1}&quot;</span>)
+
+<span class="sql-comment"># 删操作 字面量.pop(key) 注意：有返回值(键所对应的值)，需要字面量接收，或直接使用</span>
+<span class="sql-ident">remove</span> <span class="sql-operator">=</span> <span class="sql-ident">dict1</span>.<span class="sql-ident">pop</span>(<span class="sql-string">&quot;学习&quot;</span>)
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用(pop())方法删除：{dict1},返回值是：{remove}&quot;</span>)
+
+<span class="sql-keyword">del</span> <span class="sql-ident">dict1</span>[<span class="sql-string">&quot;姓名&quot;</span>]  <span class="sql-comment"># 删除指定键值对，直接删除，没有返回值</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用(del 字面量[key])：{dict1}&quot;</span>)
+
+<span class="sql-comment"># del dict 直接删除指定字典对象</span>
+<span class="sql-keyword">del</span> <span class="sql-ident">dict1</span>
+<span class="sql-keyword">try</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-ident">dict1</span>)
+<span class="sql-keyword">except</span> <span class="sql-ident">NameError</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-string">&quot;需要打印的对象：dict1 不存在&quot;</span>)
+
+<span class="sql-comment"># 查</span>
+<span class="sql-ident">new_dict</span> <span class="sql-operator">=</span> {<span class="sql-string">&quot;姓名&quot;</span><span class="sql-operator">:</span> <span class="sql-string">&quot;小红&quot;</span>, <span class="sql-string">&quot;班级&quot;</span><span class="sql-operator">:</span> <span class="sql-string">&quot;21软件三班&quot;</span>, <span class="sql-string">&quot;专业&quot;</span><span class="sql-operator">:</span> <span class="sql-string">&quot;软件技术&quot;</span>, <span class="sql-string">&quot;python&quot;</span><span class="sql-operator">:</span> <span class="sql-number">85</span>, <span class="sql-string">&quot;JavaScript&quot;</span><span class="sql-operator">:</span> <span class="sql-string">&quot;89&quot;</span>, <span class="sql-string">&quot;MySQL&quot;</span><span class="sql-operator">:</span> <span class="sql-number">90</span>}
+
+<span class="sql-comment"># 方法一：字面量[key] 查找 ： 指定查找，当键不存在，会报错</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;myName is {new_dict[&quot;</span>姓名<span class="sql-string">&quot;]}&quot;</span>)
+
+<span class="sql-comment"># 错误示范：new_dict[&quot;数学&quot;]</span>
+
+<span class="sql-comment"># 方法二：字面量.get(key) 插值 ：指定查找，当键不存在返回None，不会报错</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;我的数学成绩是：{new_dict.get(&quot;</span>数学<span class="sql-string">&quot;)}&quot;</span>)
+
+<span class="sql-comment"># 方法三：字面量，keys() 查找 ： 查找所有键，特点：返回的是视图，原字典更新，视图也会实时更新</span>
+<span class="sql-ident">keys</span> <span class="sql-operator">=</span> <span class="sql-ident">new_dict</span>.<span class="sql-ident">keys</span>()
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;字典：{new_dict}\n所有的键是：\n\t{keys}&quot;</span>)
+
+<span class="sql-comment"># 方法四：字面量.values() 查找 : 查找所有值，特点：返回的是视图，原字典更新，视图也会实时更新</span>
+<span class="sql-ident">values</span> <span class="sql-operator">=</span> <span class="sql-ident">new_dict</span>.<span class="sql-ident">values</span>()
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;字典：{new_dict}\n所有的值是：\n\t{values}&quot;</span>)
+
+<span class="sql-comment"># 方法五：字面量.items() 查找 : 查找所有键值对，特点：返回的是视图，原字典更新，视图也会实时更新，类似数组：(keys,values)</span>
+<span class="sql-ident">items</span> <span class="sql-operator">=</span> <span class="sql-ident">new_dict</span>.<span class="sql-ident">items</span>()
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;字典：{new_dict}\n所有的键值对是：\n\t{items}&quot;</span>)
+
+<span class="sql-comment"># 其他方法</span>
+
+<span class="sql-comment"># 查询：键值对是否存在 ： 使用方法：setdefault(keys, default)查找键是否存在，是返回对应值，否则返回默认值-default</span>
+<span class="sql-ident">real</span> <span class="sql-operator">=</span> <span class="sql-ident">new_dict</span>.<span class="sql-ident">setdefault</span>(<span class="sql-string">&quot;数学&quot;</span>, <span class="sql-string">&quot;不存在&quot;</span>)
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用方法：setdefault()查找键是否存在，\n数学键 ：{real}&quot;</span>)
+
+<span class="sql-comment"># 合并字典：update()，相同键被覆盖  字典1.update(字典2) 字典1 合并 字典2 字典1的键 会被 字典2相同键 覆盖</span>
+<span class="sql-comment"># 会更改原字典</span>
+<span class="sql-ident">new_dict2</span> <span class="sql-operator">=</span> {<span class="sql-string">&quot;数学&quot;</span><span class="sql-operator">:</span> <span class="sql-number">70</span>, <span class="sql-string">&quot;英语&quot;</span><span class="sql-operator">:</span> <span class="sql-number">75</span>, <span class="sql-string">&quot;姓名&quot;</span><span class="sql-operator">:</span> <span class="sql-string">&quot;宵夜&quot;</span>}
+
+<span class="sql-ident">new_dict</span>.<span class="sql-ident">update</span>(<span class="sql-ident">new_dict2</span>)
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用方法(update())合并字典：\n\t{new_dict}&quot;</span>)
+
+<span class="sql-comment"># 批量生成键，组成字典 ： dict.fromkeys(iterable, value) iterable必须是可迭代，容器内元素均为键，所以注意：可哈希。 默认值为：value</span>
+<span class="sql-ident">list_1</span> <span class="sql-operator">=</span> [<span class="sql-number">50</span>, <span class="sql-string">&quot;姓名&quot;</span>, <span class="sql-string">&quot;姓名&quot;</span>, (<span class="sql-string">&quot;你好&quot;</span>, <span class="sql-string">&quot;使用方法：dict,fromkeys创建字典&quot;</span>)]
+<span class="sql-ident">new_dict2</span> <span class="sql-operator">=</span> <span class="sql-function">dict</span>.<span class="sql-ident">fromkeys</span>(<span class="sql-ident">list_1</span>, <span class="sql-string">&quot;默认值&quot;</span>) <span class="sql-comment"># 可以利用字典键不可重复特性，去重</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用方法：dict.fromkeys()生成字典：\n\t{new_dict2}&quot;</span>)
+
+<span class="sql-comment"># 使用方法：popitem() 删除最后一个键值对，并返回对应的键值对 3.7+ 最后一个，之前随机</span>
+<span class="sql-ident">items</span> <span class="sql-operator">=</span> <span class="sql-ident">new_dict2</span>.<span class="sql-ident">popitem</span>()
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用方法：popitem()，删除最后一个键值对，\n\t删除后：{new_dict2} \n\t被删除的键值对是：{items}&quot;</span>)
+
+<span class="sql-comment"># 清空字典 ： clear()</span>
+<span class="sql-ident">new_dict2</span>.<span class="sql-ident">clear</span>()
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用方法：clear() 清空字典：{new_dict2}&quot;</span>)
+
+<span class="sql-comment"># 拷贝 ： copy()</span>
+<span class="sql-ident">new_dict2</span> <span class="sql-operator">=</span> <span class="sql-ident">new_dict</span>.<span class="sql-ident">copy</span>()
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用方法：copy() 浅拷贝new_dict \n\t{new_dict2}&quot;</span>)
+
+<span class="sql-comment"># for循环遍历</span>
+<span class="sql-keyword">for</span> <span class="sql-ident">key</span>, <span class="sql-ident">value</span> <span class="sql-keyword">in</span> <span class="sql-ident">new_dict</span>.<span class="sql-ident">items</span>()<span class="sql-operator">:</span> <span class="sql-comment"># 遍历所有键值对，通过解包赋值给多个变量</span>
+    <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;{key}: {value}&quot;</span>)
+
+
+<span class="sql-comment"># 判断键是否在字典内 ： key in dict 返回值是布尔值</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;通过：in 判断键是否在字典内：\n'数学' in new_dict : {'数学' in new_dict}&quot;</span>)</code></pre></article>
+    <p class="search-hint">原文件未改，本页是只读语法高亮渲染；<a href="../../python_study/%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98/%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95/%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8/%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%E2%80%94%E2%80%94%E5%AD%97%E5%85%B8dict/%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%E2%80%94%E2%80%94%E5%AD%97%E5%85%B8dict-%E5%B8%B8%E8%A7%84%E6%93%8D%E4%BD%9C/%E4%BB%A3%E7%A0%81/%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%E2%80%94%E2%80%94%E5%AD%97%E5%85%B8dict-%E5%B8%B8%E8%A7%84%E6%93%8D%E4%BD%9C.py">查看原始文件</a>。返回目录请用「← 目录」或浏览器后退。</p>
+  </div>
+</main>
+<footer class="page-footer"><span>自学笔记 · PY 阅读</span><span>生成版本 059af44665d9</span></footer>
+<script src="../../共享配置/js/code-view.js?v=1798091944312"></script>
+</body>
+</html>

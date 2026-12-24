@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>小作业——打印图形 · 自学笔记</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("dsh-notes-theme")||localStorage.getItem("programmingTutor.theme")||"light"}catch(e){}</script>
+<link rel="stylesheet" href="../../共享配置/css/notes.css?v=1798091944312">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" id="back-to-directory" href="../index.html#dir=Python%2Fpython_study%2F%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98%2F%E7%AC%AC%E4%B8%80%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E5%90%AF%E8%88%AA%2F%E7%AC%AC%E5%9B%9B~%E5%85%AB%E8%8A%82%5B4~7%E9%85%8D%E7%BD%AE%E7%8E%AF%E5%A2%83%E5%BF%BD%E7%95%A5%5D%E2%80%94%E2%80%94%E5%85%A5%E9%97%A8%E7%A8%8B%E5%BA%8F%E5%89%96%E6%9E%90%2F%E4%BB%A3%E7%A0%81">← 目录</a>
+  <span class="topbar-title">PY · 自学笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../自建本地网站/导航栏内容/博客/python博客.html">← 学习主页</a>
+    <a class="icon-btn" href="../../../../index.html" title="返回网站主页">⌂ 网站主页</a>
+    <a class="icon-btn" href="../../../AI答疑/编程语言AI/index.html?lang=python">问 AI</a>
+    <button class="icon-btn" id="copy" type="button" aria-label="复制源文件">复制</button>
+    <button class="icon-btn" id="theme" type="button" aria-label="切换深色模式">☾</button>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">PY</span>
+      <h1>小作业——打印图形</h1>
+      <div class="doc-meta"><span>81 行 · 2609 B · 静态只读渲染</span><span>Python/python_study/哔哩哔哩UP主——黑马程序员/第一部分——python启航/第四~八节[4~7配置环境忽略]——入门程序剖析/代码/小作业——打印图形.py</span></div>
+    </header>
+    <article class="doc" id="doc"><pre class="node-sql"><code><span class="sql-ident">a</span> <span class="sql-operator">=</span> <span class="sql-string">'白日依山尽'</span>
+<span class="sql-ident">b</span> <span class="sql-operator">=</span> <span class="sql-string">'黄河入海流'</span>
+<span class="sql-ident">c</span> <span class="sql-operator">=</span> <span class="sql-string">'欲穷千里目'</span>
+<span class="sql-ident">d</span> <span class="sql-operator">=</span> <span class="sql-string">'更上一层楼'</span>
+
+<span class="sql-ident">Array</span> <span class="sql-operator">=</span> [<span class="sql-ident">a</span>, <span class="sql-ident">b</span>, <span class="sql-ident">c</span>, <span class="sql-ident">d</span>]
+
+<span class="sql-ident">width</span> <span class="sql-operator">=</span> <span class="sql-number">10</span>
+<span class="sql-ident">height</span> <span class="sql-operator">=</span> <span class="sql-number">6</span>
+<span class="sql-keyword">for</span> <span class="sql-ident">i</span> <span class="sql-keyword">in</span> <span class="sql-function">range</span>(<span class="sql-ident">height</span>)<span class="sql-operator">:</span>  <span class="sql-comment"># i = 0 开始</span>
+    <span class="sql-keyword">if</span> <span class="sql-ident">i</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">0</span> <span class="sql-keyword">or</span> <span class="sql-ident">i</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-ident">height</span> <span class="sql-operator">-</span> <span class="sql-number">1</span><span class="sql-operator">:</span>  <span class="sql-comment"># 因为 i 从零开始，所以需要 -1 // 定义外层</span>
+        <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;{'*  ' * width}&quot;</span>)  <span class="sql-comment"># 外层 符号与空格各占1字符，总结就是外层长度：10*2 = 20个字符</span>
+    <span class="sql-keyword">elif</span> <span class="sql-ident">i</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">1</span><span class="sql-operator">:</span>  <span class="sql-comment"># 定义内层</span>
+        <span class="sql-function">print</span>(
+            <span class="sql-ident">f</span><span class="sql-string">&quot;* {' ' * (2 * 2 - 1)} {'  '.join(a)}  {' ' * (2 * 2 - 1)}*&quot;</span>)  <span class="sql-comment"># 一个中文占2个字符，去掉首尾2个*号，左右个3个空格，剩下汉字+两个空格共4个字符，所以：</span>
+    <span class="sql-keyword">elif</span> <span class="sql-ident">i</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">2</span><span class="sql-operator">:</span>  <span class="sql-comment"># 定义内层</span>
+        <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;* {' ' * (2 * 2 - 1)} {'  '.join(b)}  {' ' * (2 * 2 - 1)}*&quot;</span>)  <span class="sql-comment"># 最后内部长度为：2 + 3*2 + 4*4 = 20个字符</span>
+    <span class="sql-keyword">elif</span> <span class="sql-ident">i</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">3</span><span class="sql-operator">:</span>  <span class="sql-comment"># 定义内层</span>
+        <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;* {' ' * (2 * 2 - 1)} {'  '.join(c)}  {' ' * (2 * 2 - 1)}*&quot;</span>)  <span class="sql-comment"># 与外层相同，所以能对齐。</span>
+    <span class="sql-keyword">elif</span> <span class="sql-ident">i</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">4</span><span class="sql-operator">:</span>  <span class="sql-comment"># 定义内层</span>
+        <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;* {' ' * (2 * 2 - 1)} {'  '.join(d)}  {' ' * (2 * 2 - 1)}*&quot;</span>)
+
+
+<span class="sql-keyword">def</span> <span class="sql-ident">draw_diamond</span>(<span class="sql-ident">n</span>)<span class="sql-operator">:</span>
+    <span class="sql-comment"># n 必须是奇数</span>
+    <span class="sql-keyword">if</span> <span class="sql-ident">n</span> <span class="sql-operator">%</span> <span class="sql-number">2</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">0</span><span class="sql-operator">:</span>
+        <span class="sql-function">print</span>(<span class="sql-string">&quot;n必须为奇数&quot;</span>)
+        <span class="sql-keyword">return</span>
+        <span class="sql-comment"># 自动调整为奇数，或者直接报错</span>
+    <span class="sql-keyword">for</span> <span class="sql-ident">i</span> <span class="sql-keyword">in</span> <span class="sql-function">range</span>(<span class="sql-ident">n</span>)<span class="sql-operator">:</span>  <span class="sql-comment"># n为行数  i从0开始</span>
+        <span class="sql-ident">stars</span> <span class="sql-operator">=</span> <span class="sql-number">2</span> <span class="sql-operator">*</span> <span class="sql-function">min</span>(<span class="sql-ident">i</span>, <span class="sql-ident">n</span> <span class="sql-operator">-</span> <span class="sql-number">1</span> <span class="sql-operator">-</span> <span class="sql-ident">i</span>) <span class="sql-operator">+</span> <span class="sql-number">1</span>  <span class="sql-comment"># i 是当前行数  n 是总的行数  ，该表达式主要作用：获取每个行数</span>
+        <span class="sql-string">&quot;&quot;&quot; starts</span>
+<span class="sql-string">            i = 0 min = 1</span>
+<span class="sql-string">            i = 1 min = 3</span>
+<span class="sql-string">            i = 2 min = 5</span>
+<span class="sql-string">            i = 3 min = 7</span>
+<span class="sql-string">            i = 4 min = 9</span>
+<span class="sql-string">            i = 5 min = 11</span>
+<span class="sql-string">            i = 6 min = 9</span>
+<span class="sql-string">            i = 7 min = 7</span>
+<span class="sql-string">            </span>
+<span class="sql-string">        &quot;&quot;&quot;</span>
+        <span class="sql-ident">remove2</span> <span class="sql-operator">=</span> <span class="sql-ident">stars</span> <span class="sql-operator">-</span> <span class="sql-number">2</span>
+        <span class="sql-ident">spaces</span> <span class="sql-operator">=</span> (<span class="sql-ident">n</span> <span class="sql-operator">-</span> <span class="sql-ident">stars</span>) <span class="sql-operator">/</span><span class="sql-operator">/</span> <span class="sql-number">2</span>
+        <span class="sql-keyword">if</span> <span class="sql-ident">stars</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">1</span> <span class="sql-operator">:</span>
+            <span class="sql-function">print</span>(<span class="sql-string">&quot; &quot;</span> <span class="sql-operator">*</span> <span class="sql-ident">spaces</span> <span class="sql-operator">+</span> <span class="sql-string">&quot;*&quot;</span>)
+        <span class="sql-keyword">else</span> <span class="sql-operator">:</span>
+            <span class="sql-function">print</span>(<span class="sql-string">&quot; &quot;</span><span class="sql-operator">*</span><span class="sql-ident">spaces</span> <span class="sql-operator">+</span> <span class="sql-string">&quot;*&quot;</span> <span class="sql-operator">+</span> <span class="sql-string">&quot; &quot;</span> <span class="sql-operator">*</span> <span class="sql-ident">remove2</span> <span class="sql-operator">+</span> <span class="sql-string">'*'</span>)
+<span class="sql-comment"># 调用示例</span>
+<span class="sql-ident">draw_diamond</span>(<span class="sql-number">15</span>)
+
+<span class="sql-comment"># height = 9</span>
+<span class="sql-comment"># for i in range(height):</span>
+<span class="sql-comment">#     if i == 0 or i == height - 1:</span>
+<span class="sql-comment">#         print(f&quot;{' ' * height}*&quot;)</span>
+<span class="sql-comment">#     elif i == 1 or i == height -2 :</span>
+
+
+<span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">         spaces:</span>
+<span class="sql-string">         (11 - 1) = 5</span>
+<span class="sql-string">         (11 - 3) = 4</span>
+<span class="sql-string">         (11 - 5) = 3</span>
+<span class="sql-string">         (11 - 7) = 2</span>
+<span class="sql-string">         (11 - 9) = 1</span>
+<span class="sql-string">         (11 - 11) = 0</span>
+<span class="sql-string">         (11 - 9) = 1</span>
+<span class="sql-string">         (11 - 7) = 2</span>
+<span class="sql-string">         (11 - 5) = 3</span>
+<span class="sql-string">         (11 - 3) = 4</span>
+<span class="sql-string">         (11 - 1) = 5</span>
+<span class="sql-string">     &quot;&quot;&quot;</span>
+
+<span class="sql-keyword">def</span>  <span class="sql-ident">square_diamond</span>(<span class="sql-ident">g</span>) <span class="sql-operator">:</span>
+    <span class="sql-keyword">for</span> <span class="sql-ident">i</span> <span class="sql-keyword">in</span> <span class="sql-function">range</span>(<span class="sql-ident">g</span>)<span class="sql-operator">:</span>
+        <span class="sql-ident">stars</span> <span class="sql-operator">=</span> <span class="sql-ident">g</span>
+        <span class="sql-keyword">if</span> <span class="sql-ident">i</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">0</span> <span class="sql-keyword">or</span> <span class="sql-ident">i</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-ident">g</span> <span class="sql-operator">-</span> <span class="sql-number">1</span><span class="sql-operator">:</span>
+            <span class="sql-function">print</span>(<span class="sql-string">&quot;*  &quot;</span> <span class="sql-operator">*</span> <span class="sql-ident">stars</span>)
+        <span class="sql-keyword">else</span><span class="sql-operator">:</span>
+            <span class="sql-function">print</span>(<span class="sql-string">&quot;*&quot;</span> <span class="sql-operator">+</span> <span class="sql-string">&quot; &quot;</span> <span class="sql-operator">*</span> (<span class="sql-number">3</span><span class="sql-operator">*</span><span class="sql-ident">g</span> <span class="sql-operator">-</span><span class="sql-number">4</span>)<span class="sql-operator">+</span> <span class="sql-string">&quot;*&quot;</span>)
+<span class="sql-ident">square_diamond</span>(<span class="sql-number">10</span>)</code></pre></article>
+    <p class="search-hint">原文件未改，本页是只读语法高亮渲染；<a href="../../python_study/%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98/%E7%AC%AC%E4%B8%80%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E5%90%AF%E8%88%AA/%E7%AC%AC%E5%9B%9B~%E5%85%AB%E8%8A%82%5B4~7%E9%85%8D%E7%BD%AE%E7%8E%AF%E5%A2%83%E5%BF%BD%E7%95%A5%5D%E2%80%94%E2%80%94%E5%85%A5%E9%97%A8%E7%A8%8B%E5%BA%8F%E5%89%96%E6%9E%90/%E4%BB%A3%E7%A0%81/%E5%B0%8F%E4%BD%9C%E4%B8%9A%E2%80%94%E2%80%94%E6%89%93%E5%8D%B0%E5%9B%BE%E5%BD%A2.py">查看原始文件</a>。返回目录请用「← 目录」或浏览器后退。</p>
+  </div>
+</main>
+<footer class="page-footer"><span>自学笔记 · PY 阅读</span><span>生成版本 059af44665d9</span></footer>
+<script src="../../共享配置/js/code-view.js?v=1798091944312"></script>
+</body>
+</html>

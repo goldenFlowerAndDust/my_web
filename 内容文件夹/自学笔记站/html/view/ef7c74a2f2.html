@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>变量案例 · 自学笔记</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("dsh-notes-theme")||localStorage.getItem("programmingTutor.theme")||"light"}catch(e){}</script>
+<link rel="stylesheet" href="../../共享配置/css/notes.css?v=1798091944312">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" id="back-to-directory" href="../index.html#dir=Python%2Fpython_study%2F%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98%2F%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95%2F%E6%95%B0%E6%8D%AE%E5%AD%98%E5%82%A8%E4%B8%8E%E8%BF%90%E7%AE%97%2F%E5%AD%97%E9%9D%A2%E9%87%8F(%E6%95%B0%E6%8D%AE%E7%B1%BB%E5%9E%8B%E5%88%9D%E6%AD%A5%E8%AE%A4%E8%AF%86)_%E5%8F%98%E9%87%8F_%E6%B3%A8%E9%87%8A%2F%E4%BB%A3%E7%A0%81">← 目录</a>
+  <span class="topbar-title">PY · 自学笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../自建本地网站/导航栏内容/博客/python博客.html">← 学习主页</a>
+    <a class="icon-btn" href="../../../../index.html" title="返回网站主页">⌂ 网站主页</a>
+    <a class="icon-btn" href="../../../AI答疑/编程语言AI/index.html?lang=python">问 AI</a>
+    <button class="icon-btn" id="copy" type="button" aria-label="复制源文件">复制</button>
+    <button class="icon-btn" id="theme" type="button" aria-label="切换深色模式">☾</button>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">PY</span>
+      <h1>变量案例</h1>
+      <div class="doc-meta"><span>35 行 · 1611 B · 静态只读渲染</span><span>Python/python_study/哔哩哔哩UP主——黑马程序员/第二部分——python核心语法/数据存储与运算/字面量(数据类型初步认识)_变量_注释/代码/变量案例.py</span></div>
+    </header>
+    <article class="doc" id="doc"><pre class="node-sql"><code><span class="sql-comment"># 案例：1.现有两个变量，分别为：a = 10, b = 20 ,现需要将这个变量值交换，然后输出到控制台</span>
+
+<span class="sql-comment"># 方法一：通过变量的方式。</span>
+<span class="sql-ident">a</span>, <span class="sql-ident">b</span> <span class="sql-operator">=</span> <span class="sql-number">10</span>, <span class="sql-number">20</span>  <span class="sql-comment"># 采用同时赋值的格式</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;交换前：a:{a}, b:{b}&quot;</span>)
+<span class="sql-ident">c</span> <span class="sql-operator">=</span> <span class="sql-ident">a</span>
+<span class="sql-ident">a</span> <span class="sql-operator">=</span> <span class="sql-ident">b</span>
+<span class="sql-ident">b</span> <span class="sql-operator">=</span> <span class="sql-ident">c</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;交换后：a:{a}, b:{b}&quot;</span>)
+<span class="sql-comment"># 原理：新建一个变量(容器)c，存储a或b的值，我是存储a的值，所以，先将b 的值 赋值给a，再将c 的值 赋值给a，最后完成交换。说白了，就是弄一个中间人。</span>
+
+<span class="sql-comment"># 方法二：通过交换格式的方式：a,b = b,a</span>
+<span class="sql-ident">a</span>, <span class="sql-ident">b</span> <span class="sql-operator">=</span> <span class="sql-ident">b</span>, <span class="sql-ident">a</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用方法二再次交换：a:{a}, b:{b}&quot;</span>)
+<span class="sql-comment"># 案例一 结尾</span>
+
+<span class="sql-function">print</span>(<span class="sql-string">&quot;案例二：===============================================&quot;</span>)
+<span class="sql-comment">#  案例二：现在在有三个变量，分别为：a_A = 100, b_B = 200 , c_C = 300</span>
+<span class="sql-comment"># 要求：将这三个变量值进行交换，将a_A , b_B , c_C的值 分别 赋值给 c_C , a_A , b_B，将结果输出在控制台</span>
+
+<span class="sql-comment"># 先建立容器存储原始数据</span>
+<span class="sql-ident">a_A</span>, <span class="sql-ident">b_B</span>, <span class="sql-ident">c_C</span> <span class="sql-operator">=</span> <span class="sql-number">100</span>, <span class="sql-number">200</span>, <span class="sql-number">300</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;交换前：a_A:{a_A}, b_B:{b_B}, c_C:{c_C}&quot;</span>)
+<span class="sql-comment"># 方法一：使用中间人的方法</span>
+<span class="sql-ident">d</span> <span class="sql-operator">=</span> <span class="sql-ident">a_A</span>     <span class="sql-comment"># 中间人1——获取 a_A 的值</span>
+<span class="sql-ident">e</span> <span class="sql-operator">=</span> <span class="sql-ident">b_B</span>     <span class="sql-comment"># 中间人2——获取 b_B 的值</span>
+<span class="sql-ident">a_A</span> <span class="sql-operator">=</span> <span class="sql-ident">c_C</span>   <span class="sql-comment"># 将 c_C 的值赋值给       a_A</span>
+<span class="sql-ident">b_B</span> <span class="sql-operator">=</span> <span class="sql-ident">d</span>     <span class="sql-comment"># 将 a_A 的原始值 赋值给   b_B</span>
+<span class="sql-ident">c_C</span> <span class="sql-operator">=</span> <span class="sql-ident">e</span>     <span class="sql-comment"># 将 b_B 的原始值 赋值给   c_C</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;交换后：a_A:{a_A}, b_B:{b_B}, c_C:{c_C}&quot;</span>)
+<span class="sql-comment"># 方法二 ：使用交换格式方法 a, b, c = c, a, b</span>
+<span class="sql-ident">a_A</span>, <span class="sql-ident">b_B</span>, <span class="sql-ident">c_C</span> <span class="sql-operator">=</span> <span class="sql-ident">c_C</span> , <span class="sql-ident">a_A</span> , <span class="sql-ident">b_B</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用方法二再次交换：a_A:{a_A}, b_B:{b_B}, c_C:{c_C}&quot;</span>)
+<span class="sql-comment"># 案例二 结尾</span>
+</code></pre></article>
+    <p class="search-hint">原文件未改，本页是只读语法高亮渲染；<a href="../../python_study/%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98/%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95/%E6%95%B0%E6%8D%AE%E5%AD%98%E5%82%A8%E4%B8%8E%E8%BF%90%E7%AE%97/%E5%AD%97%E9%9D%A2%E9%87%8F(%E6%95%B0%E6%8D%AE%E7%B1%BB%E5%9E%8B%E5%88%9D%E6%AD%A5%E8%AE%A4%E8%AF%86)_%E5%8F%98%E9%87%8F_%E6%B3%A8%E9%87%8A/%E4%BB%A3%E7%A0%81/%E5%8F%98%E9%87%8F%E6%A1%88%E4%BE%8B.py">查看原始文件</a>。返回目录请用「← 目录」或浏览器后退。</p>
+  </div>
+</main>
+<footer class="page-footer"><span>自学笔记 · PY 阅读</span><span>生成版本 059af44665d9</span></footer>
+<script src="../../共享配置/js/code-view.js?v=1798091944312"></script>
+</body>
+</html>

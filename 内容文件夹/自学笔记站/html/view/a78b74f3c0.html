@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>function_area_surfaceArea_volume_perimeter · 自学笔记</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("dsh-notes-theme")||localStorage.getItem("programmingTutor.theme")||"light"}catch(e){}</script>
+<link rel="stylesheet" href="../../共享配置/css/notes.css?v=1798091944312">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" id="back-to-directory" href="../index.html#dir=Python%2Fpython_study%2F%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98%2F%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95%2F%E6%A8%A1%E5%9D%97%2F%E6%A8%A1%E5%9D%97%E4%B8%8E%E5%8C%85%2F%E4%BB%A3%E7%A0%81">← 目录</a>
+  <span class="topbar-title">PY · 自学笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../自建本地网站/导航栏内容/博客/python博客.html">← 学习主页</a>
+    <a class="icon-btn" href="../../../../index.html" title="返回网站主页">⌂ 网站主页</a>
+    <a class="icon-btn" href="../../../AI答疑/编程语言AI/index.html?lang=python">问 AI</a>
+    <button class="icon-btn" id="copy" type="button" aria-label="复制源文件">复制</button>
+    <button class="icon-btn" id="theme" type="button" aria-label="切换深色模式">☾</button>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">PY</span>
+      <h1>function_area_surfaceArea_volume_perimeter</h1>
+      <div class="doc-meta"><span>124 行 · 4039 B · 静态只读渲染</span><span>Python/python_study/哔哩哔哩UP主——黑马程序员/第二部分——python核心语法/模块/模块与包/代码/function_area_surfaceArea_volume_perimeter.py</span></div>
+    </header>
+    <article class="doc" id="doc"><pre class="node-sql"><code><span class="sql-keyword">import</span> <span class="sql-ident">math</span>
+
+
+<span class="sql-comment"># 导入模块 math</span>
+
+
+<span class="sql-comment"># 圆形</span>
+<span class="sql-keyword">def</span> <span class="sql-ident">circle</span>(<span class="sql-ident">radius</span><span class="sql-operator">:</span> <span class="sql-function">float</span> <span class="sql-operator">|</span> <span class="sql-function">str</span>) <span class="sql-operator">-</span><span class="sql-operator">&gt;</span> <span class="sql-function">tuple</span>[<span class="sql-function">float</span>, <span class="sql-function">float</span>] <span class="sql-operator">|</span> <span class="sql-keyword">None</span> <span class="sql-operator">|</span> <span class="sql-function">dict</span><span class="sql-operator">:</span>
+    <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">    该函数主要计算，园的面积和周长  知识补充 : 二维图形没有体积，只有面积和周长</span>
+
+<span class="sql-string">    :param radius: 半径(非零数字或数字字符串)</span>
+<span class="sql-string">    :return: 输入为数字，返回值：(周长,面积) ，若为零 返回 空字典 , 非数字类型 返回 None</span>
+<span class="sql-string">    &quot;&quot;&quot;</span>
+
+    <span class="sql-keyword">try</span><span class="sql-operator">:</span>
+        <span class="sql-ident">radius</span> <span class="sql-operator">=</span> <span class="sql-function">abs</span>(<span class="sql-function">float</span>(<span class="sql-ident">radius</span>))
+        <span class="sql-keyword">if</span> <span class="sql-ident">radius</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">0</span><span class="sql-operator">:</span>
+            <span class="sql-keyword">return</span> {}
+        <span class="sql-ident">perimeter</span> <span class="sql-operator">=</span> <span class="sql-ident">round</span>(<span class="sql-number">2</span> <span class="sql-operator">*</span> <span class="sql-ident">math</span>.<span class="sql-ident">pi</span> <span class="sql-operator">*</span> <span class="sql-ident">radius</span>, <span class="sql-number">1</span>)
+        <span class="sql-ident">area</span> <span class="sql-operator">=</span> <span class="sql-ident">round</span>(<span class="sql-ident">math</span>.<span class="sql-ident">pi</span> <span class="sql-operator">*</span> (<span class="sql-ident">radius</span> <span class="sql-operator">*</span><span class="sql-operator">*</span> <span class="sql-number">2</span>), <span class="sql-number">1</span>)
+        <span class="sql-keyword">return</span> <span class="sql-ident">perimeter</span>, <span class="sql-ident">area</span>
+    <span class="sql-keyword">except</span> <span class="sql-ident">ValueError</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-keyword">None</span>
+
+
+<span class="sql-comment"># 矩形/正方形</span>
+<span class="sql-keyword">def</span> <span class="sql-ident">rectangle</span>(<span class="sql-ident">width</span><span class="sql-operator">:</span> <span class="sql-function">float</span> <span class="sql-operator">|</span> <span class="sql-function">str</span>, <span class="sql-ident">length</span><span class="sql-operator">:</span> <span class="sql-function">float</span> <span class="sql-operator">|</span> <span class="sql-function">str</span>) <span class="sql-operator">-</span><span class="sql-operator">&gt;</span> <span class="sql-function">tuple</span>[<span class="sql-function">str</span>, <span class="sql-function">float</span>, <span class="sql-function">float</span>] <span class="sql-operator">|</span> <span class="sql-keyword">None</span> <span class="sql-operator">|</span> <span class="sql-function">dict</span><span class="sql-operator">:</span>
+    <span class="sql-string">&quot;&quot;&quot;</span>
+
+<span class="sql-string">    Parameters</span>
+<span class="sql-string">    ----------</span>
+<span class="sql-string">    width: float | int | str</span>
+<span class="sql-string">          矩形/正方形宽度 (非零数字或数字字符串)</span>
+<span class="sql-string">    length: float | int | str</span>
+<span class="sql-string">         矩形/正方形长度 (非零数字或数字字符串)</span>
+
+<span class="sql-string">    Returns</span>
+<span class="sql-string">    -------</span>
+<span class="sql-string">    tuple[str, float,float] | None]</span>
+<span class="sql-string">        输入为数字，返回一个元组 (矩形/正方形, 周长, 面积)</span>
+
+<span class="sql-string">        输入包含非数字字符，返回 None</span>
+
+<span class="sql-string">        输入包含零， 返回 空字典</span>
+<span class="sql-string">    &quot;&quot;&quot;</span>
+    <span class="sql-keyword">try</span><span class="sql-operator">:</span>
+        <span class="sql-ident">width</span>, <span class="sql-ident">length</span> <span class="sql-operator">=</span> <span class="sql-function">abs</span>(<span class="sql-function">float</span>(<span class="sql-ident">width</span>)), <span class="sql-function">abs</span>(<span class="sql-function">float</span>(<span class="sql-ident">length</span>))
+        <span class="sql-keyword">if</span> <span class="sql-ident">width</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">0</span> <span class="sql-keyword">or</span> <span class="sql-ident">length</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">0</span><span class="sql-operator">:</span>
+            <span class="sql-keyword">return</span> {}
+
+        <span class="sql-keyword">if</span> <span class="sql-ident">width</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-ident">length</span><span class="sql-operator">:</span>
+            <span class="sql-ident">perimeter</span> <span class="sql-operator">=</span> <span class="sql-ident">round</span>(<span class="sql-number">4</span> <span class="sql-operator">*</span> <span class="sql-ident">width</span>, <span class="sql-number">1</span>)
+            <span class="sql-ident">area</span> <span class="sql-operator">=</span> <span class="sql-ident">round</span>(<span class="sql-ident">width</span> <span class="sql-operator">*</span><span class="sql-operator">*</span> <span class="sql-number">2</span>, <span class="sql-number">1</span>)
+            <span class="sql-keyword">return</span> <span class="sql-string">'正方形'</span>, <span class="sql-ident">perimeter</span>, <span class="sql-ident">area</span>
+        <span class="sql-keyword">else</span><span class="sql-operator">:</span>
+            <span class="sql-comment"># 周长计算</span>
+            <span class="sql-ident">perimeter</span> <span class="sql-operator">=</span> <span class="sql-ident">round</span>(<span class="sql-number">2</span> <span class="sql-operator">*</span> (<span class="sql-ident">width</span> <span class="sql-operator">+</span> <span class="sql-ident">length</span>), <span class="sql-number">1</span>)
+            <span class="sql-comment"># 面积计算</span>
+            <span class="sql-ident">area</span> <span class="sql-operator">=</span> <span class="sql-ident">round</span>(<span class="sql-ident">width</span> <span class="sql-operator">*</span> <span class="sql-ident">length</span>, <span class="sql-number">1</span>)
+            <span class="sql-keyword">return</span> <span class="sql-string">'长方形'</span>, <span class="sql-ident">perimeter</span>, <span class="sql-ident">area</span>
+    <span class="sql-keyword">except</span> <span class="sql-ident">ValueError</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-keyword">None</span>
+
+
+<span class="sql-comment"># 球</span>
+
+<span class="sql-keyword">def</span> <span class="sql-ident">globular</span>(<span class="sql-ident">radius</span><span class="sql-operator">:</span> <span class="sql-function">float</span> <span class="sql-operator">|</span> <span class="sql-function">str</span>) <span class="sql-operator">-</span><span class="sql-operator">&gt;</span> <span class="sql-function">tuple</span>[<span class="sql-function">float</span>, <span class="sql-function">float</span>] <span class="sql-operator">|</span> <span class="sql-keyword">None</span> <span class="sql-operator">|</span> <span class="sql-function">dict</span><span class="sql-operator">:</span>
+    <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">    该函数主要求球(globular)的表面积、体积  知识补充：三维图形没有周长和面积、只有表面积和体积</span>
+
+<span class="sql-string">    球表面积：       S = 4Πr²</span>
+
+<span class="sql-string">    求体积：：       V = 3/4Πr³</span>
+
+<span class="sql-string">    :param radius: 球的半径(非零数字或数字字符串)</span>
+<span class="sql-string">    :return:输入的是数字，返回一个元组：(表面积，体积) ，若为零 返回 空字典 , 非数字类型 返回 None</span>
+<span class="sql-string">    &quot;&quot;&quot;</span>
+    <span class="sql-keyword">try</span><span class="sql-operator">:</span>
+        <span class="sql-ident">radius</span> <span class="sql-operator">=</span> <span class="sql-function">abs</span>(<span class="sql-function">float</span>(<span class="sql-ident">radius</span>))
+        <span class="sql-keyword">if</span> <span class="sql-ident">radius</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">0</span><span class="sql-operator">:</span>
+            <span class="sql-keyword">return</span> {}
+        <span class="sql-ident">surface_area</span> <span class="sql-operator">=</span> <span class="sql-ident">round</span>(<span class="sql-number">4</span> <span class="sql-operator">*</span> <span class="sql-ident">math</span>.<span class="sql-ident">pi</span> <span class="sql-operator">*</span> (<span class="sql-ident">radius</span> <span class="sql-operator">*</span><span class="sql-operator">*</span> <span class="sql-number">2</span>), <span class="sql-number">1</span>)
+        <span class="sql-ident">volume</span> <span class="sql-operator">=</span> <span class="sql-ident">round</span>((<span class="sql-number">4</span> <span class="sql-operator">*</span> <span class="sql-ident">math</span>.<span class="sql-ident">pi</span> <span class="sql-operator">*</span> (<span class="sql-ident">radius</span> <span class="sql-operator">*</span><span class="sql-operator">*</span> <span class="sql-number">3</span>)) <span class="sql-operator">/</span> <span class="sql-number">3</span>, <span class="sql-number">1</span>)
+        <span class="sql-keyword">return</span> <span class="sql-ident">surface_area</span>, <span class="sql-ident">volume</span>
+    <span class="sql-keyword">except</span> <span class="sql-ident">ValueError</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-keyword">None</span>
+
+
+<span class="sql-comment"># 长方体/立方体</span>
+
+<span class="sql-keyword">def</span> <span class="sql-ident">cuboid</span>(<span class="sql-ident">length</span><span class="sql-operator">:</span> <span class="sql-function">float</span> <span class="sql-operator">|</span> <span class="sql-function">str</span>, <span class="sql-ident">width</span><span class="sql-operator">:</span> <span class="sql-function">float</span> <span class="sql-operator">|</span> <span class="sql-function">str</span>, <span class="sql-ident">height</span><span class="sql-operator">:</span> <span class="sql-function">float</span> <span class="sql-operator">|</span> <span class="sql-function">str</span>) <span class="sql-operator">-</span><span class="sql-operator">&gt;</span> <span class="sql-function">tuple</span>[<span class="sql-function">str</span>, <span class="sql-function">float</span>, <span class="sql-function">float</span>] <span class="sql-operator">|</span> <span class="sql-keyword">None</span> <span class="sql-operator">|</span> <span class="sql-function">dict</span><span class="sql-operator">:</span>
+    <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">    该函数主要计算：长方体/正方体的体积与表面积</span>
+
+<span class="sql-string">    长方体体积： V = 长 * 宽 * 高</span>
+
+<span class="sql-string">    长方体表面积： S = 2 * (长*宽 + 长*高 + 宽*高)</span>
+
+<span class="sql-string">    正方体体积： V = 任意边长 ** 3</span>
+
+<span class="sql-string">    正方体表面积： S = 6 * (任意边长 ** 2)</span>
+
+<span class="sql-string">    :param length:  长(非零数字或数字字符串)</span>
+<span class="sql-string">    :param width:   宽(非零数字或数字字符串)</span>
+<span class="sql-string">    :param height:  高(非零数字或数字字符串)</span>
+<span class="sql-string">    :return: 输入的边长是数字或数字字符串，返回一个元组：(表面积,体积) ，若为零 返回 空字典 , 非数字类型 返回 None</span>
+<span class="sql-string">    &quot;&quot;&quot;</span>
+    <span class="sql-keyword">try</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">if</span> <span class="sql-function">any</span>(<span class="sql-function">float</span>(<span class="sql-ident">s</span>) <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">0</span> <span class="sql-keyword">for</span> <span class="sql-ident">s</span> <span class="sql-keyword">in</span> (<span class="sql-ident">length</span>, <span class="sql-ident">width</span>, <span class="sql-ident">height</span>))<span class="sql-operator">:</span>
+            <span class="sql-keyword">return</span> {}
+        <span class="sql-ident">length</span>, <span class="sql-ident">width</span>, <span class="sql-ident">height</span> <span class="sql-operator">=</span> [<span class="sql-function">abs</span>(<span class="sql-function">float</span>(<span class="sql-ident">s</span>)) <span class="sql-keyword">for</span> <span class="sql-ident">s</span> <span class="sql-keyword">in</span> (<span class="sql-ident">length</span>, <span class="sql-ident">width</span>, <span class="sql-ident">height</span>)]
+
+        <span class="sql-keyword">if</span> <span class="sql-ident">length</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-ident">width</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-ident">height</span><span class="sql-operator">:</span>  <span class="sql-comment"># 判断正方体</span>
+            <span class="sql-ident">surface_area</span> <span class="sql-operator">=</span> <span class="sql-ident">round</span>(<span class="sql-number">6</span> <span class="sql-operator">*</span> <span class="sql-ident">length</span> <span class="sql-operator">*</span><span class="sql-operator">*</span> <span class="sql-number">2</span>,<span class="sql-number">1</span>)
+            <span class="sql-ident">volume</span> <span class="sql-operator">=</span>  <span class="sql-ident">round</span>(<span class="sql-ident">length</span> <span class="sql-operator">*</span><span class="sql-operator">*</span> <span class="sql-number">3</span>,<span class="sql-number">1</span>)
+            <span class="sql-keyword">return</span> <span class="sql-string">'正方体'</span>, <span class="sql-ident">surface_area</span>, <span class="sql-ident">volume</span>
+        <span class="sql-keyword">else</span><span class="sql-operator">:</span>  <span class="sql-comment"># 长方体</span>
+            <span class="sql-ident">surface_area</span> <span class="sql-operator">=</span> <span class="sql-ident">round</span>(<span class="sql-number">2</span> <span class="sql-operator">*</span> (<span class="sql-ident">length</span> <span class="sql-operator">*</span> (<span class="sql-ident">width</span> <span class="sql-operator">+</span> <span class="sql-ident">height</span>) <span class="sql-operator">+</span> <span class="sql-ident">width</span> <span class="sql-operator">*</span> <span class="sql-ident">height</span>),<span class="sql-number">1</span>)
+            <span class="sql-ident">volume</span> <span class="sql-operator">=</span> <span class="sql-ident">round</span>(<span class="sql-ident">length</span> <span class="sql-operator">*</span> <span class="sql-ident">width</span> <span class="sql-operator">*</span> <span class="sql-ident">height</span>)
+            <span class="sql-keyword">return</span> <span class="sql-string">'长方体'</span>, <span class="sql-ident">surface_area</span>, <span class="sql-ident">volume</span>
+    <span class="sql-keyword">except</span> <span class="sql-ident">ValueError</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-keyword">None</span>
+</code></pre></article>
+    <p class="search-hint">原文件未改，本页是只读语法高亮渲染；<a href="../../python_study/%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98/%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95/%E6%A8%A1%E5%9D%97/%E6%A8%A1%E5%9D%97%E4%B8%8E%E5%8C%85/%E4%BB%A3%E7%A0%81/function_area_surfaceArea_volume_perimeter.py">查看原始文件</a>。返回目录请用「← 目录」或浏览器后退。</p>
+  </div>
+</main>
+<footer class="page-footer"><span>自学笔记 · PY 阅读</span><span>生成版本 059af44665d9</span></footer>
+<script src="../../共享配置/js/code-view.js?v=1798091944312"></script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>函数基础——课后作业 · 自学笔记</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("dsh-notes-theme")||localStorage.getItem("programmingTutor.theme")||"light"}catch(e){}</script>
+<link rel="stylesheet" href="../../共享配置/css/notes.css?v=1798091944312">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" id="back-to-directory" href="../index.html#dir=Python%2Fpython_study%2F%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98%2F%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95%2F%E5%87%BD%E6%95%B0%2F%E5%87%BD%E6%95%B0%E5%9F%BA%E7%A1%80%2F%E5%87%BD%E6%95%B0%E5%9F%BA%E7%A1%80%E2%80%94%E2%80%94%E6%A1%88%E4%BE%8B">← 目录</a>
+  <span class="topbar-title">PY · 自学笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../自建本地网站/导航栏内容/博客/python博客.html">← 学习主页</a>
+    <a class="icon-btn" href="../../../../index.html" title="返回网站主页">⌂ 网站主页</a>
+    <a class="icon-btn" href="../../../AI答疑/编程语言AI/index.html?lang=python">问 AI</a>
+    <button class="icon-btn" id="copy" type="button" aria-label="复制源文件">复制</button>
+    <button class="icon-btn" id="theme" type="button" aria-label="切换深色模式">☾</button>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">PY</span>
+      <h1>函数基础——课后作业</h1>
+      <div class="doc-meta"><span>141 行 · 4113 B · 静态只读渲染</span><span>Python/python_study/哔哩哔哩UP主——黑马程序员/第二部分——python核心语法/函数/函数基础/函数基础——案例/函数基础——课后作业.py</span></div>
+    </header>
+    <article class="doc" id="doc"><pre class="node-sql"><code><span class="sql-comment"># 课后作业</span>
+
+<span class="sql-comment"># 1.定义一个函数，根据传入的分数，计算对应的分数等级并返回</span>
+<span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">    分数 &gt;= 90：A</span>
+<span class="sql-string">    分数 &gt;= 75：B</span>
+<span class="sql-string">    分数 &gt;= 60：C</span>
+<span class="sql-string">    分数 &lt; 60：D</span>
+<span class="sql-string">&quot;&quot;&quot;</span>
+
+
+<span class="sql-keyword">def</span> <span class="sql-ident">judge_score_leven</span>(<span class="sql-ident">score</span>)<span class="sql-operator">:</span>
+    <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">        该函数主要判断分数等级(分数应在0~100之间)</span>
+<span class="sql-string">        分数 &gt;= 90：A</span>
+<span class="sql-string">        分数 &gt;= 75：B</span>
+<span class="sql-string">        分数 &gt;= 60：C</span>
+<span class="sql-string">        分数 &lt; 60：D</span>
+
+<span class="sql-string">        :param score:传入的分数</span>
+<span class="sql-string">        :return :返回值：(等级,成绩)元组形式</span>
+<span class="sql-string">    &quot;&quot;&quot;</span>
+    <span class="sql-keyword">try</span><span class="sql-operator">:</span>
+        <span class="sql-ident">score</span> <span class="sql-operator">=</span> <span class="sql-function">abs</span>(<span class="sql-function">float</span>(<span class="sql-ident">score</span>))
+    <span class="sql-keyword">except</span> <span class="sql-ident">ValueError</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-string">&quot;非数字&quot;</span>, <span class="sql-keyword">None</span>
+    <span class="sql-keyword">if</span> <span class="sql-ident">score</span> <span class="sql-operator">&gt;</span> <span class="sql-number">100</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-string">&quot;无等级&quot;</span>, <span class="sql-ident">score</span>
+    <span class="sql-keyword">elif</span> <span class="sql-ident">score</span> <span class="sql-operator">&gt;</span><span class="sql-operator">=</span> <span class="sql-number">90</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-string">'A'</span>, <span class="sql-ident">score</span>
+    <span class="sql-keyword">elif</span> <span class="sql-ident">score</span> <span class="sql-operator">&gt;</span><span class="sql-operator">=</span> <span class="sql-number">75</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-string">'B'</span>, <span class="sql-ident">score</span>
+    <span class="sql-keyword">elif</span> <span class="sql-ident">score</span> <span class="sql-operator">&gt;</span><span class="sql-operator">=</span> <span class="sql-number">60</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-string">'C'</span>, <span class="sql-ident">score</span>
+    <span class="sql-keyword">else</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-string">'D'</span>, <span class="sql-ident">score</span>
+
+
+<span class="sql-ident">score_input</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入分数(负数取绝对值，值域：[0,100]),number=&quot;</span>)
+<span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-ident">judge_score_leven</span>(<span class="sql-ident">score_input</span>)
+<span class="sql-keyword">if</span> <span class="sql-ident">result</span>[<span class="sql-number">1</span>] <span class="sql-keyword">is</span> <span class="sql-keyword">None</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-string">&quot;输入的不是数字类型&quot;</span>)
+<span class="sql-keyword">else</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;成绩评定：{result[0]}, 分数：{result[1]}分&quot;</span>)
+
+
+<span class="sql-comment"># 定义一个函数，用于判断一个字符串是否是回文字符串，返回bool值</span>
+<span class="sql-keyword">def</span> <span class="sql-ident">palindrome_str</span>(<span class="sql-ident">string</span>)<span class="sql-operator">:</span>
+    <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">        该函数主要判断是否为回文字符串。</span>
+
+<span class="sql-string">        回文字符串：正序与反序结果为同一字符串</span>
+
+<span class="sql-string">        :param string:传入的字符串</span>
+<span class="sql-string">        :return:是回文返回True，否则返回False</span>
+<span class="sql-string">    &quot;&quot;&quot;</span>
+    <span class="sql-keyword">if</span> <span class="sql-ident">string</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-ident">string</span>[<span class="sql-operator">:</span><span class="sql-operator">:</span><span class="sql-operator">-</span><span class="sql-number">1</span>]<span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-keyword">True</span>, <span class="sql-ident">string</span>
+    <span class="sql-keyword">else</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-keyword">False</span>, <span class="sql-ident">string</span>
+
+
+<span class="sql-ident">string_input</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入一个回文字符串：str=&quot;</span>)
+<span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-ident">palindrome_str</span>(<span class="sql-ident">string_input</span>)
+<span class="sql-keyword">if</span> <span class="sql-ident">result</span>[<span class="sql-number">0</span>] <span class="sql-keyword">is</span> <span class="sql-keyword">False</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;{result[1]} 不是回文字符串&quot;</span>)
+<span class="sql-keyword">else</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;{result[1]} 是回文字符串&quot;</span>)
+
+
+<span class="sql-comment"># 定义一个函数：完成时间转换功能，能转入的秒转换为小时：分钟：秒</span>
+
+
+<span class="sql-keyword">def</span> <span class="sql-ident">countdown</span>(<span class="sql-ident">times</span>)<span class="sql-operator">:</span>
+    <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">        该函数用于指定时间的倒计时</span>
+<span class="sql-string">        :parme times:需要倒计时的时间,默认时间为秒</span>
+<span class="sql-string">        :return : 实参为数字，返回对应时间，否则False</span>
+<span class="sql-string">        </span>
+<span class="sql-string">    &quot;&quot;&quot;</span>
+    <span class="sql-keyword">try</span><span class="sql-operator">:</span>
+        <span class="sql-ident">times</span> <span class="sql-operator">=</span> <span class="sql-function">int</span>(<span class="sql-ident">round</span>(<span class="sql-function">abs</span>(<span class="sql-function">float</span>(<span class="sql-ident">times</span>)), <span class="sql-number">0</span>))
+    <span class="sql-keyword">except</span> <span class="sql-ident">ValueError</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-keyword">False</span>
+
+    <span class="sql-ident">h</span> <span class="sql-operator">=</span> <span class="sql-ident">times</span> <span class="sql-operator">/</span><span class="sql-operator">/</span> <span class="sql-number">3600</span>
+    <span class="sql-ident">m</span> <span class="sql-operator">=</span> (<span class="sql-ident">times</span> <span class="sql-operator">%</span> <span class="sql-number">3600</span>) <span class="sql-operator">/</span><span class="sql-operator">/</span> <span class="sql-number">60</span>
+    <span class="sql-ident">s</span> <span class="sql-operator">=</span> (<span class="sql-ident">times</span> <span class="sql-operator">%</span> <span class="sql-number">3600</span>) <span class="sql-operator">%</span> <span class="sql-number">60</span>
+
+    <span class="sql-keyword">return</span> <span class="sql-ident">h</span>, <span class="sql-ident">m</span>, <span class="sql-ident">s</span>
+
+
+<span class="sql-function">print</span>(<span class="sql-string">&quot;=====================秒转，[时：分：秒]转换器==========================&quot;</span>)
+<span class="sql-ident">times_input</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入需要转换的时间(负数取绝对值)，time=&quot;</span>)
+<span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-ident">countdown</span>(<span class="sql-ident">times_input</span>)
+
+<span class="sql-keyword">if</span> <span class="sql-ident">result</span> <span class="sql-keyword">is</span> <span class="sql-keyword">False</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-string">&quot;输入的不是数字类型&quot;</span>)
+<span class="sql-keyword">else</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;{result[0]}时 ：{result[1]} 分：{result[2]}秒&quot;</span>)
+
+
+<span class="sql-comment"># 定义一个函数：根据传入的三角形三个边长，判定三角形的类型（等边、等腰、普通、或者不够成三角形）</span>
+<span class="sql-keyword">def</span> <span class="sql-ident">judeg_triangle</span>(<span class="sql-ident">brim</span>)<span class="sql-operator">:</span>
+    <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">        该函数用于判断，三角形的类型，或不构成三角形</span>
+
+<span class="sql-string">        :param brim:三条边长组成的容器</span>
+<span class="sql-string">        :return ：构成三角形，返回对应类型，不构成返回False，含非数字类型或0返回：None</span>
+<span class="sql-string">    &quot;&quot;&quot;</span>
+    <span class="sql-keyword">try</span><span class="sql-operator">:</span>
+        <span class="sql-ident">brim</span> <span class="sql-operator">=</span> [<span class="sql-function">abs</span>(<span class="sql-function">float</span>(<span class="sql-ident">b</span>)) <span class="sql-keyword">for</span> <span class="sql-ident">b</span> <span class="sql-keyword">in</span> <span class="sql-ident">brim</span>]
+        <span class="sql-keyword">if</span> <span class="sql-function">any</span>(<span class="sql-ident">b</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">0</span> <span class="sql-keyword">for</span> <span class="sql-ident">b</span> <span class="sql-keyword">in</span> <span class="sql-ident">brim</span>)<span class="sql-operator">:</span>
+            <span class="sql-keyword">return</span> <span class="sql-keyword">None</span>, <span class="sql-keyword">None</span>
+    <span class="sql-keyword">except</span> <span class="sql-ident">ValueError</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-keyword">None</span>, <span class="sql-keyword">None</span>
+    <span class="sql-ident">brim</span>.<span class="sql-ident">sort</span>()
+    <span class="sql-ident">set_brim</span> <span class="sql-operator">=</span> <span class="sql-function">set</span>(<span class="sql-ident">brim</span>)
+    <span class="sql-keyword">if</span> <span class="sql-ident">brim</span>[<span class="sql-number">0</span>] <span class="sql-operator">+</span> <span class="sql-ident">brim</span>[<span class="sql-number">1</span>] <span class="sql-operator">&lt;</span><span class="sql-operator">=</span> <span class="sql-ident">brim</span>[<span class="sql-number">2</span>]<span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-keyword">False</span>, <span class="sql-ident">brim</span>
+    <span class="sql-keyword">elif</span> <span class="sql-function">len</span>(<span class="sql-ident">set_brim</span>) <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">1</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-string">&quot;等边三角形&quot;</span>, <span class="sql-ident">brim</span>
+    <span class="sql-keyword">elif</span> <span class="sql-function">len</span>(<span class="sql-ident">set_brim</span>) <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">2</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-string">&quot;等腰三角形&quot;</span>, <span class="sql-ident">brim</span>
+    <span class="sql-keyword">else</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-string">&quot;普通三角形&quot;</span>, <span class="sql-ident">brim</span>
+
+
+<span class="sql-ident">brim</span> <span class="sql-operator">=</span> []
+<span class="sql-keyword">for</span> <span class="sql-ident">brims</span> <span class="sql-keyword">in</span> <span class="sql-function">range</span>(<span class="sql-number">1</span>, <span class="sql-number">4</span>)<span class="sql-operator">:</span>
+    <span class="sql-ident">b</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;请输入第{brims}条边(负数取绝对值、边长不为零)&quot;</span>)
+    <span class="sql-ident">brim</span>.<span class="sql-ident">append</span>(<span class="sql-ident">b</span>)
+
+<span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-ident">judeg_triangle</span>(<span class="sql-ident">brim</span>)
+<span class="sql-keyword">if</span> <span class="sql-ident">result</span>[<span class="sql-number">0</span>] <span class="sql-keyword">is</span> <span class="sql-keyword">None</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-string">&quot;包含非数字类型字符或存在边长为0情况&quot;</span>)
+<span class="sql-keyword">elif</span> <span class="sql-ident">result</span>[<span class="sql-number">0</span>] <span class="sql-keyword">is</span> <span class="sql-keyword">False</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;边长：{','.join(map(str, result))}不构成三角形&quot;</span>)
+<span class="sql-keyword">else</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;边长：{','.join(map(str, result))},构成：{result[0]}&quot;</span>)
+</code></pre></article>
+    <p class="search-hint">原文件未改，本页是只读语法高亮渲染；<a href="../../python_study/%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98/%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95/%E5%87%BD%E6%95%B0/%E5%87%BD%E6%95%B0%E5%9F%BA%E7%A1%80/%E5%87%BD%E6%95%B0%E5%9F%BA%E7%A1%80%E2%80%94%E2%80%94%E6%A1%88%E4%BE%8B/%E5%87%BD%E6%95%B0%E5%9F%BA%E7%A1%80%E2%80%94%E2%80%94%E8%AF%BE%E5%90%8E%E4%BD%9C%E4%B8%9A.py">查看原始文件</a>。返回目录请用「← 目录」或浏览器后退。</p>
+  </div>
+</main>
+<footer class="page-footer"><span>自学笔记 · PY 阅读</span><span>生成版本 059af44665d9</span></footer>
+<script src="../../共享配置/js/code-view.js?v=1798091944312"></script>
+</body>
+</html>

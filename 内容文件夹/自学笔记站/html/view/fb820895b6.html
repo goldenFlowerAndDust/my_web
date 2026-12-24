@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>数据容器——集合set-案例 · 自学笔记</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("dsh-notes-theme")||localStorage.getItem("programmingTutor.theme")||"light"}catch(e){}</script>
+<link rel="stylesheet" href="../../共享配置/css/notes.css?v=1798091944312">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" id="back-to-directory" href="../index.html#dir=Python%2Fpython_study%2F%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98%2F%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95%2F%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%2F%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%E2%80%94%E2%80%94%E9%9B%86%E5%90%88set%2F%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%E2%80%94%E2%80%94%E9%9B%86%E5%90%88set-%E6%A1%88%E4%BE%8B%2F%E4%BB%A3%E7%A0%81">← 目录</a>
+  <span class="topbar-title">PY · 自学笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../自建本地网站/导航栏内容/博客/python博客.html">← 学习主页</a>
+    <a class="icon-btn" href="../../../../index.html" title="返回网站主页">⌂ 网站主页</a>
+    <a class="icon-btn" href="../../../AI答疑/编程语言AI/index.html?lang=python">问 AI</a>
+    <button class="icon-btn" id="copy" type="button" aria-label="复制源文件">复制</button>
+    <button class="icon-btn" id="theme" type="button" aria-label="切换深色模式">☾</button>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">PY</span>
+      <h1>数据容器——集合set-案例</h1>
+      <div class="doc-meta"><span>150 行 · 6605 B · 静态只读渲染</span><span>Python/python_study/哔哩哔哩UP主——黑马程序员/第二部分——python核心语法/数据容器/数据容器——集合set/数据容器——集合set-案例/代码/数据容器——集合set-案例.py</span></div>
+    </header>
+    <article class="doc" id="doc"><pre class="node-sql"><code><span class="sql-ident">list_1</span> <span class="sql-operator">=</span> [<span class="sql-number">50</span>, <span class="sql-number">50</span>, <span class="sql-number">30</span>, <span class="sql-number">80</span>, <span class="sql-number">100</span>, <span class="sql-number">100</span>]
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;原列表：{list_1}&quot;</span>)
+<span class="sql-ident">set_1</span> <span class="sql-operator">=</span> <span class="sql-function">set</span>(<span class="sql-ident">list_1</span>)
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;去重后：{list(set_1)}&quot;</span>)
+
+<span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">    案例：根据提供的班级学生的选课情况，完成如下需求：</span>
+<span class="sql-string">        1.找出同时选修了法语和艺术的学生  同时——交集 方法：intersection() /&amp;  /element in container /issubset()</span>
+<span class="sql-string">        2.找出同时选修了所有四门课程的学生 同时——交集 方法 ： intersection() &amp; element in container /issubset()</span>
+<span class="sql-string">        3.找出选修了足球，但是没有选修篮球的学生  首集合，独一无二元素组成的集合 差集 difference() /- </span>
+<span class="sql-string">        4.统计每个学生选修的课程数量 统计元素个数 len()</span>
+<span class="sql-string">&quot;&quot;&quot;</span>
+
+
+<span class="sql-keyword">class</span> <span class="sql-ident">Student</span><span class="sql-operator">:</span>
+    <span class="sql-keyword">def</span> <span class="sql-ident">__init__</span>(<span class="sql-ident">self</span>, <span class="sql-ident">name</span>, <span class="sql-ident">teach</span>)<span class="sql-operator">:</span>
+        <span class="sql-ident">self</span>.姓名 <span class="sql-operator">=</span> <span class="sql-ident">name</span>
+        <span class="sql-ident">self</span>.课程 <span class="sql-operator">=</span> <span class="sql-ident">teach</span>
+
+    <span class="sql-keyword">def</span> <span class="sql-ident">french_and_art</span>(<span class="sql-ident">self</span>)<span class="sql-operator">:</span>
+        <span class="sql-keyword">if</span> (<span class="sql-string">&quot;法语&quot;</span> <span class="sql-keyword">in</span> <span class="sql-ident">self</span>.课程 <span class="sql-keyword">and</span> <span class="sql-string">&quot;艺术&quot;</span> <span class="sql-keyword">in</span> <span class="sql-ident">self</span>.课程) <span class="sql-keyword">or</span> (<span class="sql-string">&quot;French&quot;</span> <span class="sql-keyword">in</span> <span class="sql-ident">self</span>.课程 <span class="sql-keyword">and</span> <span class="sql-string">&quot;Art&quot;</span> <span class="sql-keyword">in</span> <span class="sql-ident">self</span>.课程)<span class="sql-operator">:</span>
+            <span class="sql-keyword">return</span> <span class="sql-ident">self</span>.姓名
+        <span class="sql-keyword">else</span><span class="sql-operator">:</span>
+            <span class="sql-keyword">return</span> <span class="sql-keyword">None</span>
+
+    <span class="sql-keyword">def</span> <span class="sql-ident">four_teach</span>(<span class="sql-ident">self</span>)<span class="sql-operator">:</span>
+        <span class="sql-keyword">if</span> <span class="sql-function">len</span>(<span class="sql-ident">self</span>.课程) <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">4</span><span class="sql-operator">:</span>
+            <span class="sql-keyword">return</span> <span class="sql-ident">self</span>.姓名
+        <span class="sql-keyword">else</span><span class="sql-operator">:</span>
+            <span class="sql-keyword">return</span> <span class="sql-keyword">None</span>
+
+    <span class="sql-keyword">def</span> <span class="sql-ident">football_not_basketball</span>(<span class="sql-ident">self</span>)<span class="sql-operator">:</span>
+        <span class="sql-keyword">if</span> <span class="sql-string">&quot;篮球&quot;</span> <span class="sql-keyword">not</span> <span class="sql-keyword">in</span> <span class="sql-ident">self</span>.课程<span class="sql-operator">:</span>
+            <span class="sql-keyword">return</span> <span class="sql-ident">self</span>.姓名
+        <span class="sql-keyword">else</span><span class="sql-operator">:</span>
+            <span class="sql-keyword">return</span> <span class="sql-keyword">None</span>
+
+    <span class="sql-keyword">def</span> <span class="sql-ident">count_stu_teach</span>(<span class="sql-ident">self</span>)<span class="sql-operator">:</span>
+        <span class="sql-ident">count</span> <span class="sql-operator">=</span> <span class="sql-function">len</span>(<span class="sql-ident">self</span>.课程)
+        <span class="sql-keyword">return</span> <span class="sql-ident">count</span>
+
+
+<span class="sql-keyword">def</span> <span class="sql-ident">teach_judge</span>(<span class="sql-ident">teach</span>)<span class="sql-operator">:</span>
+    <span class="sql-ident">allowed_chinese</span> <span class="sql-operator">=</span> {<span class="sql-string">&quot;法语&quot;</span>, <span class="sql-string">&quot;艺术&quot;</span>, <span class="sql-string">&quot;足球&quot;</span>, <span class="sql-string">&quot;篮球&quot;</span>}
+    <span class="sql-ident">allowed_english</span> <span class="sql-operator">=</span> {<span class="sql-string">&quot;French&quot;</span>, <span class="sql-string">&quot;Art&quot;</span>, <span class="sql-string">&quot;football&quot;</span>, <span class="sql-string">&quot;basketball&quot;</span>}
+    <span class="sql-keyword">if</span> <span class="sql-function">len</span>(<span class="sql-ident">teach</span>) <span class="sql-operator">&gt;</span> <span class="sql-number">4</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-keyword">None</span>
+    <span class="sql-keyword">else</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">if</span> <span class="sql-ident">teach</span>.<span class="sql-ident">issubset</span>(<span class="sql-ident">allowed_chinese</span>)<span class="sql-operator">:</span>  <span class="sql-comment"># issubset 判断集合teach内的元素是否都在集合allowed范围内</span>
+            <span class="sql-keyword">return</span> <span class="sql-ident">teach</span>
+        <span class="sql-keyword">elif</span> <span class="sql-ident">teach</span>.<span class="sql-ident">issubset</span>(<span class="sql-ident">allowed_english</span>)<span class="sql-operator">:</span>
+            <span class="sql-keyword">return</span> <span class="sql-ident">teach</span>
+        <span class="sql-keyword">else</span><span class="sql-operator">:</span>
+            <span class="sql-keyword">return</span> <span class="sql-keyword">False</span>
+
+
+<span class="sql-keyword">def</span> <span class="sql-ident">student_teach</span>()<span class="sql-operator">:</span>
+    <span class="sql-ident">stus</span> <span class="sql-operator">=</span> []
+    <span class="sql-keyword">while</span> <span class="sql-keyword">True</span><span class="sql-operator">:</span>
+        <span class="sql-function">print</span>(
+            <span class="sql-string">&quot;课程规定四门：法语(French)\t\t艺术(Art)\t\t足球(football)\t\t篮球(basketball)\n请输入全英文或全中文，不要中英混搭&quot;</span>)
+        <span class="sql-ident">name</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入学生姓名(输入0，则停止输入)：name=&quot;</span>)
+        <span class="sql-keyword">if</span> <span class="sql-ident">name</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">&quot;0&quot;</span><span class="sql-operator">:</span>
+            <span class="sql-keyword">return</span> <span class="sql-ident">stus</span>
+        <span class="sql-ident">teach</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入课程-可以同时选多门课，课程之间由英文逗号隔开(最多四门)：teach=&quot;</span>)
+        <span class="sql-ident">teach</span> <span class="sql-operator">=</span> <span class="sql-function">set</span>(<span class="sql-ident">teach</span>.<span class="sql-ident">split</span>(<span class="sql-string">','</span>))
+        <span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-ident">teach_judge</span>(<span class="sql-ident">teach</span>)
+        <span class="sql-keyword">if</span> <span class="sql-ident">result</span><span class="sql-operator">:</span>
+            <span class="sql-ident">students</span> <span class="sql-operator">=</span> <span class="sql-ident">Student</span>(<span class="sql-ident">name</span>, <span class="sql-ident">teach</span>)
+            <span class="sql-ident">stus</span>.<span class="sql-ident">append</span>(<span class="sql-ident">students</span>)
+        <span class="sql-keyword">elif</span> <span class="sql-ident">result</span> <span class="sql-keyword">is</span> <span class="sql-keyword">False</span><span class="sql-operator">:</span>
+            <span class="sql-function">print</span>(<span class="sql-string">&quot;请输入要求的四门科目,或中英混搭了&quot;</span>)
+        <span class="sql-keyword">else</span><span class="sql-operator">:</span>
+            <span class="sql-function">print</span>(<span class="sql-string">&quot;请输入最多四门科目&quot;</span>)
+
+
+<span class="sql-ident">topics1</span> <span class="sql-operator">=</span> []
+<span class="sql-ident">topics2</span> <span class="sql-operator">=</span> []
+<span class="sql-ident">topics3</span> <span class="sql-operator">=</span> []
+<span class="sql-ident">topics4</span> <span class="sql-operator">=</span> []
+<span class="sql-keyword">for</span> <span class="sql-ident">student_answer</span> <span class="sql-keyword">in</span> <span class="sql-ident">student_teach</span>()<span class="sql-operator">:</span>
+    <span class="sql-keyword">if</span> <span class="sql-ident">student_answer</span>.<span class="sql-ident">french_and_art</span>()<span class="sql-operator">:</span>
+        <span class="sql-ident">topics1</span>.<span class="sql-ident">append</span>(<span class="sql-ident">student_answer</span>.<span class="sql-ident">french_and_art</span>())
+    <span class="sql-keyword">if</span> <span class="sql-ident">student_answer</span>.<span class="sql-ident">four_teach</span>()<span class="sql-operator">:</span>
+        <span class="sql-ident">topics2</span>.<span class="sql-ident">append</span>(<span class="sql-ident">student_answer</span>.<span class="sql-ident">four_teach</span>())
+    <span class="sql-keyword">if</span> <span class="sql-ident">student_answer</span>.<span class="sql-ident">football_not_basketball</span>()<span class="sql-operator">:</span>
+        <span class="sql-ident">topics3</span>.<span class="sql-ident">append</span>(<span class="sql-ident">student_answer</span>.<span class="sql-ident">football_not_basketball</span>())
+    <span class="sql-keyword">if</span> <span class="sql-ident">student_answer</span>.<span class="sql-ident">count_stu_teach</span>()<span class="sql-operator">:</span>
+        <span class="sql-ident">topics4</span>.<span class="sql-ident">append</span>((<span class="sql-ident">student_answer</span>.姓名, <span class="sql-ident">student_answer</span>.<span class="sql-ident">count_stu_teach</span>()))
+
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;同时选修了法语和艺术的学生有：{','.join(map(str, topics1))}&quot;</span>)
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;同时选修了四门课程的学生有：{','.join(map(str, topics2))}&quot;</span>)
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;选修了足球，但没有选修篮球的学生有：{','.join(map(str, topics3))}&quot;</span>)
+<span class="sql-keyword">for</span> <span class="sql-ident">sty</span> <span class="sql-keyword">in</span> <span class="sql-ident">topics4</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;{sty[0]}选修了{sty[1]}门课程&quot;</span>)
+
+<span class="sql-comment">#     案例二：同样要求，不过已知学生选择课程</span>
+<span class="sql-comment"># 选修足球学生名单</span>
+<span class="sql-ident">football_set</span> <span class="sql-operator">=</span> {<span class="sql-string">&quot;王林&quot;</span>, <span class="sql-string">&quot;曾牛&quot;</span>, <span class="sql-string">&quot;徐立国&quot;</span>, <span class="sql-string">&quot;遁天&quot;</span>, <span class="sql-string">&quot;天运子&quot;</span>, <span class="sql-string">&quot;韩立&quot;</span>, <span class="sql-string">&quot;厉飞雨&quot;</span>, <span class="sql-string">&quot;乌丑&quot;</span>, <span class="sql-string">&quot;紫灵&quot;</span>}
+<span class="sql-comment"># 选修篮球学生名单</span>
+<span class="sql-ident">basketball_set</span> <span class="sql-operator">=</span> {<span class="sql-string">&quot;张铁&quot;</span>, <span class="sql-string">&quot;墨居仁&quot;</span>, <span class="sql-string">&quot;王林&quot;</span>, <span class="sql-string">&quot;姜老道&quot;</span>, <span class="sql-string">&quot;曾牛&quot;</span>, <span class="sql-string">&quot;王蝉&quot;</span>, <span class="sql-string">&quot;韩立&quot;</span>, <span class="sql-string">&quot;天运子&quot;</span>, <span class="sql-string">&quot;李化元&quot;</span>, <span class="sql-string">&quot;厉飞雨&quot;</span>, <span class="sql-string">&quot;云露&quot;</span>}
+<span class="sql-comment"># 选修法语学生名单</span>
+<span class="sql-ident">french_set</span> <span class="sql-operator">=</span> {<span class="sql-string">&quot;许木&quot;</span>, <span class="sql-string">&quot;王卓&quot;</span>, <span class="sql-string">&quot;十三&quot;</span>, <span class="sql-string">&quot;虎咆&quot;</span>, <span class="sql-string">&quot;姜老道&quot;</span>, <span class="sql-string">&quot;天运子&quot;</span>, <span class="sql-string">&quot;红蝶&quot;</span>, <span class="sql-string">&quot;厉飞雨&quot;</span>, <span class="sql-string">&quot;韩立&quot;</span>, <span class="sql-string">&quot;曾牛&quot;</span>}
+<span class="sql-comment"># 选修艺术学生名单</span>
+<span class="sql-ident">art_set</span> <span class="sql-operator">=</span> {<span class="sql-string">&quot;遁天&quot;</span>, <span class="sql-string">&quot;天运子&quot;</span>, <span class="sql-string">&quot;韩立&quot;</span>, <span class="sql-string">&quot;虎咆&quot;</span>, <span class="sql-string">&quot;姜老道&quot;</span>, <span class="sql-string">&quot;紫灵&quot;</span>}
+
+<span class="sql-comment">#      1.找出同时选修了法语和艺术的学生  同时——交集 方法：intersection() /&amp;  /element in container /issubset()</span>
+<span class="sql-comment">#   方法一：方法：intersection()</span>
+<span class="sql-ident">French</span> <span class="sql-operator">=</span> <span class="sql-ident">football_set</span>.<span class="sql-ident">intersection</span>(<span class="sql-ident">art_set</span>)
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;同时选择法语与艺术学生有：{'、'.join(French)}&quot;</span>)
+
+<span class="sql-comment"># 方法二：&amp;</span>
+<span class="sql-ident">French</span> <span class="sql-operator">=</span> <span class="sql-ident">football_set</span> <span class="sql-operator">&amp;</span> <span class="sql-ident">art_set</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;同时选择法语与艺术学生有：{'、'.join(French)}&quot;</span>)
+
+<span class="sql-comment">#     2.找出同时选修了所有四门课程的学生 同时——交集 方法 ： intersection() &amp; element in container /issubset()</span>
+<span class="sql-comment"># 方法一：intersection()</span>
+<span class="sql-ident">four_teach</span> <span class="sql-operator">=</span> <span class="sql-ident">football_set</span>.<span class="sql-ident">intersection</span>(<span class="sql-ident">basketball_set</span>, <span class="sql-ident">football_set</span>, <span class="sql-ident">art_set</span>)
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;同时选择四门科目的学生有：{'、'.join(four_teach)}&quot;</span>)
+
+<span class="sql-comment"># 方法二： &amp;</span>
+<span class="sql-ident">four_teach</span> <span class="sql-operator">=</span> <span class="sql-ident">football_set</span> <span class="sql-operator">&amp;</span> <span class="sql-ident">basketball_set</span> <span class="sql-operator">&amp;</span> <span class="sql-ident">football_set</span> <span class="sql-operator">&amp;</span> <span class="sql-ident">art_set</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;同时选择法语与艺术学生有：{'、'.join(four_teach)}&quot;</span>)
+
+<span class="sql-comment">#     3.找出选修了足球，但是没有选修篮球的学生  首集合，独一无二元素组成的集合 差集 difference() /-</span>
+<span class="sql-comment"># 方法一：intersection()</span>
+<span class="sql-ident">football_not_basketball</span> <span class="sql-operator">=</span> <span class="sql-ident">football_set</span>.<span class="sql-ident">difference</span>(<span class="sql-ident">basketball_set</span>)
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;同时选择足球，但是没有选择篮球学生有：{'、'.join(football_not_basketball)}&quot;</span>)
+
+<span class="sql-comment"># 方法二： -</span>
+<span class="sql-ident">football_not_basketball</span> <span class="sql-operator">=</span> <span class="sql-ident">football_set</span> <span class="sql-operator">-</span> <span class="sql-ident">basketball_set</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;同时选择足球，但是没有选择篮球学生有：{'、'.join(football_not_basketball)}&quot;</span>)
+
+<span class="sql-comment"># 方法三：集合推导式</span>
+<span class="sql-ident">football_not_basketball</span> <span class="sql-operator">=</span> {<span class="sql-ident">name</span> <span class="sql-keyword">for</span> <span class="sql-ident">name</span> <span class="sql-keyword">in</span> <span class="sql-ident">football_set</span> <span class="sql-keyword">if</span> <span class="sql-ident">name</span> <span class="sql-keyword">not</span> <span class="sql-keyword">in</span> <span class="sql-ident">basketball_set</span>}
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;同时选择足球，但是没有选择篮球学生有：{'、'.join(football_not_basketball)}&quot;</span>)
+
+<span class="sql-comment">#     4.统计每个学生选修的课程数量 统计元素个数 len()</span>
+
+<span class="sql-comment"># 要想求出每个学生的课程数量，就要先求出所有学生，然后获取四门课程所有报名名字，最后通过count(姓名)，获取每个学生的课程人数</span>
+<span class="sql-ident">names</span> <span class="sql-operator">=</span> {<span class="sql-operator">*</span><span class="sql-ident">football_set</span>, <span class="sql-operator">*</span><span class="sql-ident">basketball_set</span>, <span class="sql-operator">*</span><span class="sql-ident">art_set</span>, <span class="sql-operator">*</span><span class="sql-ident">french_set</span>}  <span class="sql-comment"># 通过集合，自动去重特性，获取全部学生姓名</span>
+
+<span class="sql-comment"># 将所有课程的包名学生组合起来</span>
+<span class="sql-ident">name_list</span> <span class="sql-operator">=</span> [<span class="sql-operator">*</span><span class="sql-ident">french_set</span>, <span class="sql-operator">*</span><span class="sql-ident">basketball_set</span>, <span class="sql-operator">*</span><span class="sql-ident">art_set</span>, <span class="sql-operator">*</span><span class="sql-ident">french_set</span>]
+
+<span class="sql-comment"># 先遍历出所有学生姓名：</span>
+<span class="sql-keyword">for</span> <span class="sql-ident">name</span> <span class="sql-keyword">in</span> <span class="sql-ident">names</span><span class="sql-operator">:</span>
+    <span class="sql-comment"># 通过获取的名字，统计出现的次数</span>
+    <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;学生{name}，共有{name_list.count(name)}门课程&quot;</span>)
+</code></pre></article>
+    <p class="search-hint">原文件未改，本页是只读语法高亮渲染；<a href="../../python_study/%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98/%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95/%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8/%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%E2%80%94%E2%80%94%E9%9B%86%E5%90%88set/%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%E2%80%94%E2%80%94%E9%9B%86%E5%90%88set-%E6%A1%88%E4%BE%8B/%E4%BB%A3%E7%A0%81/%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%E2%80%94%E2%80%94%E9%9B%86%E5%90%88set-%E6%A1%88%E4%BE%8B.py">查看原始文件</a>。返回目录请用「← 目录」或浏览器后退。</p>
+  </div>
+</main>
+<footer class="page-footer"><span>自学笔记 · PY 阅读</span><span>生成版本 059af44665d9</span></footer>
+<script src="../../共享配置/js/code-view.js?v=1798091944312"></script>
+</body>
+</html>

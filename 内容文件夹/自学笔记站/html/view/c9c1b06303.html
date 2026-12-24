@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>面向对象——实例属性与类属性 · 自学笔记</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("dsh-notes-theme")||localStorage.getItem("programmingTutor.theme")||"light"}catch(e){}</script>
+<link rel="stylesheet" href="../../共享配置/css/notes.css?v=1798091944312">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" id="back-to-directory" href="../index.html#dir=Python%2Fpython_study%2F%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98%2F%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95%2F%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%2F%E5%9F%BA%E7%A1%80%2F%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E2%80%94%E2%80%94%E5%AE%9E%E4%BE%8B%E5%B1%9E%E6%80%A7%E4%B8%8E%E7%B1%BB%E5%B1%9E%E6%80%A7%2F%E4%BB%A3%E7%A0%81">← 目录</a>
+  <span class="topbar-title">PY · 自学笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../自建本地网站/导航栏内容/博客/python博客.html">← 学习主页</a>
+    <a class="icon-btn" href="../../../../index.html" title="返回网站主页">⌂ 网站主页</a>
+    <a class="icon-btn" href="../../../AI答疑/编程语言AI/index.html?lang=python">问 AI</a>
+    <button class="icon-btn" id="copy" type="button" aria-label="复制源文件">复制</button>
+    <button class="icon-btn" id="theme" type="button" aria-label="切换深色模式">☾</button>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">PY</span>
+      <h1>面向对象——实例属性与类属性</h1>
+      <div class="doc-meta"><span>63 行 · 2557 B · 静态只读渲染</span><span>Python/python_study/哔哩哔哩UP主——黑马程序员/第二部分——python核心语法/面向对象/基础/面向对象——实例属性与类属性/代码/面向对象——实例属性与类属性.py</span></div>
+    </header>
+    <article class="doc" id="doc"><pre class="node-sql"><code><span class="sql-comment"># 创建类</span>
+
+<span class="sql-keyword">class</span> <span class="sql-ident">Student</span><span class="sql-operator">:</span>
+    <span class="sql-keyword">def</span> <span class="sql-ident">__init__</span>(<span class="sql-ident">self</span>, <span class="sql-ident">name</span>, <span class="sql-ident">age</span>, <span class="sql-ident">cls</span><span class="sql-operator">=</span><span class="sql-keyword">None</span>)<span class="sql-operator">:</span>
+        <span class="sql-keyword">try</span><span class="sql-operator">:</span>
+            <span class="sql-ident">age</span> <span class="sql-operator">=</span> <span class="sql-function">abs</span>(<span class="sql-function">int</span>(<span class="sql-ident">age</span>))  <span class="sql-comment"># 这里面的：age 就是 局部变量。方法内，不是self定义</span>
+        <span class="sql-keyword">except</span> <span class="sql-ident">ValueError</span><span class="sql-operator">:</span>
+            <span class="sql-function">print</span>(<span class="sql-string">&quot;年龄应该数正数&quot;</span>)
+
+        <span class="sql-comment"># 一下这些，通过self定义。其实就是：对象.属性 = 值。 是实例属性。</span>
+        <span class="sql-ident">self</span>.<span class="sql-ident">name</span> <span class="sql-operator">=</span> <span class="sql-ident">name</span>
+        <span class="sql-ident">self</span>.<span class="sql-ident">age</span> <span class="sql-operator">=</span> <span class="sql-ident">age</span>
+        <span class="sql-ident">self</span>.<span class="sql-ident">cls</span> <span class="sql-operator">=</span> <span class="sql-ident">cls</span> <span class="sql-keyword">if</span> <span class="sql-ident">cls</span> <span class="sql-keyword">is</span> <span class="sql-keyword">not</span> <span class="sql-keyword">None</span> <span class="sql-keyword">else</span> <span class="sql-ident">Student</span>.<span class="sql-ident">cls</span>
+        <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">            条件表达式：值1 if 条件 else 值2</span>
+<span class="sql-string">                当条件成立，使用值1，否则使用值2</span>
+<span class="sql-string">            等价于:</span>
+<span class="sql-string">                if cls is not None:</span>
+<span class="sql-string">                    self.cls = cls</span>
+<span class="sql-string">                else:</span>
+<span class="sql-string">                    self.cls = Student.cls</span>
+<span class="sql-string">        &quot;&quot;&quot;</span>
+
+    <span class="sql-comment"># 类中——方法外——非self定义的字面量。是类属性，所有对象均可访问。通过：__class__接口</span>
+    <span class="sql-ident">cls</span> <span class="sql-operator">=</span> <span class="sql-string">&quot;软件一班&quot;</span>
+
+    <span class="sql-keyword">def</span> <span class="sql-ident">__str__</span>(<span class="sql-ident">self</span>)<span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-ident">f</span><span class="sql-string">&quot;{self.cls},{self.name},{self.age}&quot;</span>
+
+
+<span class="sql-ident">stu1</span> <span class="sql-operator">=</span> <span class="sql-ident">Student</span>(<span class="sql-string">'小明'</span>, <span class="sql-number">15</span>)
+<span class="sql-function">print</span>(<span class="sql-ident">stu1</span>)
+
+<span class="sql-ident">stu2</span> <span class="sql-operator">=</span> <span class="sql-ident">Student</span>(<span class="sql-string">'小红'</span>, <span class="sql-number">20</span>, <span class="sql-string">'数控一班'</span>)
+<span class="sql-function">print</span>(<span class="sql-ident">stu2</span>)
+
+<span class="sql-comment"># 外部创建 实例属性：对象.属性 = 值。存放在对象的__dict__中</span>
+<span class="sql-ident">stu1</span>.<span class="sql-ident">score</span> <span class="sql-operator">=</span> <span class="sql-number">50</span>
+<span class="sql-function">print</span>(<span class="sql-ident">stu1</span>.<span class="sql-ident">__dict__</span>)
+
+<span class="sql-ident">stu2</span>.<span class="sql-ident">score</span> <span class="sql-operator">=</span> <span class="sql-number">100</span>
+<span class="sql-function">print</span>(<span class="sql-ident">stu2</span>.<span class="sql-ident">__dict__</span>)
+
+<span class="sql-comment"># 从输出可见，每个实例都有自己独立的 __dict__，互不影响——这为封装提供了技术基础。</span>
+<span class="sql-comment"># 而每个类也都有自己独立的 __dict__，同名方法在不同类中可以独立定义——这是多态能够成立的前提。。</span>
+
+<span class="sql-comment"># 外部创建类属性：类名.属性 = 值。存放在类的__dict__中</span>
+<span class="sql-ident">Student</span>.<span class="sql-ident">score</span> <span class="sql-operator">=</span> <span class="sql-number">90</span>
+<span class="sql-function">print</span>(<span class="sql-ident">Student</span>.<span class="sql-ident">score</span>)
+
+<span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">    总结：</span>
+<span class="sql-string">        1.通过[对象.属性] 的方式定义的属性叫 【实例属性】</span>
+<span class="sql-string">        2.在类中，方法外且非self定义的属性、在类外：[类名.属性] 的方式定义的属性叫 【类属性】</span>
+<span class="sql-string">        3.在方法中，非[self]定义的字面量或函数中定义的字面量，叫 [局部变量]</span>
+<span class="sql-string">        4.通过链式运算或链式比较，中间过程的结果叫：【临时对象，用完第一个销毁】</span>
+<span class="sql-string">        </span>
+<span class="sql-string">        查找顺序：</span>
+<span class="sql-string">            1.先了解：对象与类的接口：__class__。类与父类(基类)的接口：__bases__。</span>
+<span class="sql-string">            2.属性查询：对象本身：__dict__————&gt;类中：__dict__————&gt;父类中：__dict__————&gt;基类中：__dict__</span>
+<span class="sql-string">            3.方法查询：类中：__dict__————&gt;父类中：__dict__————&gt;基类中：__dict__</span>
+<span class="sql-string">&quot;&quot;&quot;</span>
+</code></pre></article>
+    <p class="search-hint">原文件未改，本页是只读语法高亮渲染；<a href="../../python_study/%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98/%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/%E5%9F%BA%E7%A1%80/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E2%80%94%E2%80%94%E5%AE%9E%E4%BE%8B%E5%B1%9E%E6%80%A7%E4%B8%8E%E7%B1%BB%E5%B1%9E%E6%80%A7/%E4%BB%A3%E7%A0%81/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E2%80%94%E2%80%94%E5%AE%9E%E4%BE%8B%E5%B1%9E%E6%80%A7%E4%B8%8E%E7%B1%BB%E5%B1%9E%E6%80%A7.py">查看原始文件</a>。返回目录请用「← 目录」或浏览器后退。</p>
+  </div>
+</main>
+<footer class="page-footer"><span>自学笔记 · PY 阅读</span><span>生成版本 059af44665d9</span></footer>
+<script src="../../共享配置/js/code-view.js?v=1798091944312"></script>
+</body>
+</html>

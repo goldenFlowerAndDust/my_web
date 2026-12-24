@@ -304,6 +304,16 @@
 
   /* ---------- 翻页 ---------- */
   const buildQuery = INDEX.buildId ? "?v=" + encodeURIComponent(INDEX.buildId) : "";
+  const incomingParams = new URLSearchParams(window.location.search);
+  const hasFolderFrom = incomingParams.has("from");
+  const folderFrom = hasFolderFrom ? (incomingParams.get("from") || "") : "";
+  const pagerQuery = buildQuery + (hasFolderFrom
+    ? (buildQuery ? "&" : "?") + "from=" + encodeURIComponent(folderFrom)
+    : "");
+  const directoryHref = "index.html" + buildQuery +
+    (hasFolderFrom ? "#dir=" + encodeURIComponent(folderFrom) : "#all");
+  const directoryLink = document.getElementById("back-to-directory");
+  if (directoryLink) directoryLink.href = directoryHref;
 
   const buildPager = (index) => {
     if (!pagerEl) return;
@@ -314,7 +324,7 @@
 
     if (prev) {
       const link = document.createElement("a");
-      link.href = "view.html" + buildQuery + "#doc=" + encodeURIComponent(prev.slug);
+      link.href = "view.html" + pagerQuery + "#doc=" + encodeURIComponent(prev.slug);
       link.innerHTML = `<small>← 上一篇</small><strong>${prev.title}</strong>`;
       pagerEl.appendChild(link);
     } else {
@@ -324,7 +334,7 @@
     if (next) {
       const link = document.createElement("a");
       link.className = "next";
-      link.href = "view.html" + buildQuery + "#doc=" + encodeURIComponent(next.slug);
+      link.href = "view.html" + pagerQuery + "#doc=" + encodeURIComponent(next.slug);
       link.innerHTML = `<small>下一篇 →</small><strong>${next.title}</strong>`;
       pagerEl.appendChild(link);
     } else {
@@ -478,7 +488,7 @@
       if (tocPanel && tocPanel.classList.contains("is-open")) {
         tocPanel.classList.remove("is-open");
       } else {
-        window.location.href = "index.html" + buildQuery;
+        window.location.href = directoryHref;
       }
     }
     if (event.key === "ArrowLeft") {

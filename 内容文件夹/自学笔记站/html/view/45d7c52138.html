@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>match模式匹配 · 自学笔记</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("dsh-notes-theme")||localStorage.getItem("programmingTutor.theme")||"light"}catch(e){}</script>
+<link rel="stylesheet" href="../../共享配置/css/notes.css?v=1798091944312">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" id="back-to-directory" href="../index.html#dir=Python%2Fpython_study%2F%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98%2F%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95%2F%E6%B5%81%E7%A8%8B%E6%8E%A7%E5%88%B6%E8%AF%AD%E5%8F%A5%2Fmatch%E6%A8%A1%E5%BC%8F%E5%8C%B9%E9%85%8D%2F%E4%BB%A3%E7%A0%81">← 目录</a>
+  <span class="topbar-title">PY · 自学笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../自建本地网站/导航栏内容/博客/python博客.html">← 学习主页</a>
+    <a class="icon-btn" href="../../../../index.html" title="返回网站主页">⌂ 网站主页</a>
+    <a class="icon-btn" href="../../../AI答疑/编程语言AI/index.html?lang=python">问 AI</a>
+    <button class="icon-btn" id="copy" type="button" aria-label="复制源文件">复制</button>
+    <button class="icon-btn" id="theme" type="button" aria-label="切换深色模式">☾</button>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">PY</span>
+      <h1>match模式匹配</h1>
+      <div class="doc-meta"><span>117 行 · 4507 B · 静态只读渲染</span><span>Python/python_study/哔哩哔哩UP主——黑马程序员/第二部分——python核心语法/流程控制语句/match模式匹配/代码/match模式匹配.py</span></div>
+    </header>
+    <article class="doc" id="doc"><pre class="node-sql"><code><span class="sql-comment"># 案例一：实现一个计算器，可以实现+、-、*、/ 运算，用户输入运算的两个数以及运算符之后，就可以进行计算</span>
+
+<span class="sql-keyword">def</span> <span class="sql-ident">calculator</span>(<span class="sql-ident">num1</span>, <span class="sql-ident">num2</span>, <span class="sql-ident">symbol</span>)<span class="sql-operator">:</span>
+    <span class="sql-keyword">try</span><span class="sql-operator">:</span>
+        <span class="sql-ident">num1</span> <span class="sql-operator">=</span> <span class="sql-function">float</span>(<span class="sql-ident">num1</span>)
+        <span class="sql-ident">num2</span> <span class="sql-operator">=</span> <span class="sql-function">float</span>(<span class="sql-ident">num2</span>)
+    <span class="sql-keyword">except</span> <span class="sql-ident">ValueError</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-keyword">None</span>
+    <span class="sql-keyword">match</span> <span class="sql-ident">symbol</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">case</span> <span class="sql-string">'+'</span><span class="sql-operator">:</span>
+            <span class="sql-keyword">return</span> <span class="sql-ident">num1</span> <span class="sql-operator">+</span> <span class="sql-ident">num2</span>
+        <span class="sql-keyword">case</span> <span class="sql-string">'-'</span><span class="sql-operator">:</span>
+            <span class="sql-keyword">return</span> <span class="sql-ident">num1</span> <span class="sql-operator">-</span> <span class="sql-ident">num2</span>
+        <span class="sql-keyword">case</span> <span class="sql-string">'*'</span><span class="sql-operator">:</span>
+            <span class="sql-keyword">return</span> <span class="sql-ident">num1</span> <span class="sql-operator">*</span> <span class="sql-ident">num2</span>
+        <span class="sql-keyword">case</span> <span class="sql-string">'/'</span><span class="sql-operator">:</span>
+            <span class="sql-keyword">if</span> <span class="sql-ident">num2</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">0</span><span class="sql-operator">:</span>
+                <span class="sql-keyword">return</span> <span class="sql-keyword">False</span>
+            <span class="sql-keyword">else</span><span class="sql-operator">:</span>
+                <span class="sql-keyword">return</span> <span class="sql-ident">num1</span> <span class="sql-operator">/</span> <span class="sql-ident">num2</span>
+        <span class="sql-keyword">case</span> <span class="sql-ident">_</span><span class="sql-operator">:</span>
+            <span class="sql-keyword">return</span> <span class="sql-keyword">None</span>
+
+
+<span class="sql-function">print</span>(<span class="sql-string">&quot;===================只是简易计算器，只能输入两个参数=====================&quot;</span>)
+<span class="sql-ident">number_1</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入第一个数(必须是数值类型)：&quot;</span>)
+<span class="sql-ident">number_2</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入第二个数(必须是数值类型)：&quot;</span>)
+<span class="sql-ident">symbols</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入要进行的运算(+、-、*、/)：&quot;</span>)
+<span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-ident">calculator</span>(<span class="sql-ident">number_1</span>, <span class="sql-ident">number_2</span>, <span class="sql-ident">symbols</span>)
+<span class="sql-keyword">if</span> <span class="sql-ident">result</span> <span class="sql-keyword">is</span> <span class="sql-keyword">None</span><span class="sql-operator">:</span>  <span class="sql-comment"># None、False、True都是单例对象，可以使用 is 或 is not 进行身份匹配</span>
+    <span class="sql-function">print</span>(<span class="sql-string">&quot;请输入数值类型或合法运算符&quot;</span>)
+<span class="sql-keyword">elif</span> <span class="sql-ident">result</span> <span class="sql-keyword">is</span> <span class="sql-keyword">False</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-string">&quot;除数不能为0&quot;</span>)
+<span class="sql-keyword">else</span><span class="sql-operator">:</span>  <span class="sql-comment"># 以后遇到多个假值尽量将输出结果放入else内。或直接在函数内部返回结果，就以：见名知意的字符串，或数字返回结果，直接使用 == 判断，更加清晰</span>
+    <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;{number_1} {symbols} {number_2} = {result}&quot;</span>)
+
+
+<span class="sql-comment"># 写法二</span>
+<span class="sql-keyword">def</span> <span class="sql-ident">calculator</span>(<span class="sql-ident">num1</span>, <span class="sql-ident">num2</span>, <span class="sql-ident">symbol</span>)<span class="sql-operator">:</span>
+    <span class="sql-keyword">try</span><span class="sql-operator">:</span>
+        <span class="sql-ident">num1</span> <span class="sql-operator">=</span> <span class="sql-function">float</span>(<span class="sql-ident">num1</span>)
+        <span class="sql-ident">num2</span> <span class="sql-operator">=</span> <span class="sql-function">float</span>(<span class="sql-ident">num2</span>)
+    <span class="sql-keyword">except</span> <span class="sql-ident">ValueError</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-keyword">None</span>
+    <span class="sql-keyword">match</span> <span class="sql-ident">symbol</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">case</span> <span class="sql-string">'+'</span><span class="sql-operator">:</span>
+            <span class="sql-keyword">return</span> <span class="sql-ident">num1</span> <span class="sql-operator">+</span> <span class="sql-ident">num2</span>
+        <span class="sql-keyword">case</span> <span class="sql-string">'-'</span><span class="sql-operator">:</span>
+            <span class="sql-keyword">return</span> <span class="sql-ident">num1</span> <span class="sql-operator">-</span> <span class="sql-ident">num2</span>
+        <span class="sql-keyword">case</span> <span class="sql-string">'*'</span><span class="sql-operator">:</span>
+            <span class="sql-keyword">return</span> <span class="sql-ident">num1</span> <span class="sql-operator">*</span> <span class="sql-ident">num2</span>
+        <span class="sql-keyword">case</span> <span class="sql-string">'/'</span> <span class="sql-keyword">if</span> <span class="sql-ident">num2</span> <span class="sql-operator">!</span><span class="sql-operator">=</span> <span class="sql-number">0</span><span class="sql-operator">:</span> <span class="sql-comment"># 注意：match支持case + 守卫，但是返回边界模糊，最后用于只要结果的项目</span>
+            <span class="sql-keyword">return</span> <span class="sql-ident">num1</span> <span class="sql-operator">/</span> <span class="sql-ident">num2</span>
+        <span class="sql-keyword">case</span> <span class="sql-ident">_</span><span class="sql-operator">:</span>
+            <span class="sql-keyword">return</span> <span class="sql-keyword">None</span>
+
+
+<span class="sql-comment"># 案例二：编写一个游戏角色移动控制系统。根据玩家输入的不同指令，控制游戏角色执行相应的动作(输出控制台)</span>
+<span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">    具体按键：</span>
+<span class="sql-string">        玩家输入                                    对应动作</span>
+<span class="sql-string">       上 / w / W                                角色向上移动</span>
+<span class="sql-string">       下 / s / S                                角色向下移动</span>
+<span class="sql-string">       左 / a / A                                角色向左移动</span>
+<span class="sql-string">       右 / d / D                                角色向右移动</span>
+<span class="sql-string">       '跳' | ' space' | 'SPACE'                 角色跳跃</span>
+<span class="sql-string">       攻击 / j /J                               角色发动攻击</span>
+<span class="sql-string">       退出 / esc / ESC                          角色退出游戏</span>
+<span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-function">print</span>(<span class="sql-string">&quot;==================来玩个游戏吧==================&quot;</span>)
+<span class="sql-function">print</span>(<span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">    具体按键：</span>
+<span class="sql-string">        玩家输入                                    对应动作</span>
+<span class="sql-string">       上 / w / W                                角色向上移动</span>
+<span class="sql-string">       下 / s / S                                角色向下移动</span>
+<span class="sql-string">       左 / a / A                                角色向左移动</span>
+<span class="sql-string">       右 / d / D                                角色向右移动</span>
+<span class="sql-string">       '跳' | ' space' | 'SPACE'                 角色跳跃</span>
+<span class="sql-string">       攻击 / j /J                               角色发动攻击</span>
+<span class="sql-string">       退出 / esc / ESC                          角色退出游戏</span>
+<span class="sql-string">&quot;&quot;&quot;</span>)
+<span class="sql-keyword">def</span> <span class="sql-ident">game</span>(<span class="sql-ident">key</span>)<span class="sql-operator">:</span>
+        <span class="sql-keyword">match</span> <span class="sql-ident">key</span><span class="sql-operator">:</span>
+            <span class="sql-keyword">case</span> <span class="sql-string">'上'</span> <span class="sql-operator">|</span> <span class="sql-string">'w'</span> <span class="sql-operator">|</span> <span class="sql-string">'W'</span><span class="sql-operator">:</span>
+                <span class="sql-keyword">return</span> <span class="sql-string">'on'</span>
+            <span class="sql-keyword">case</span> <span class="sql-string">'下'</span> <span class="sql-operator">|</span> <span class="sql-string">'s'</span> <span class="sql-operator">|</span> <span class="sql-string">'S'</span><span class="sql-operator">:</span>
+                <span class="sql-keyword">return</span> <span class="sql-string">'downward'</span>
+            <span class="sql-keyword">case</span> <span class="sql-string">'左'</span> <span class="sql-operator">|</span> <span class="sql-string">'a'</span> <span class="sql-operator">|</span> <span class="sql-string">'A'</span><span class="sql-operator">:</span>
+                <span class="sql-keyword">return</span> <span class="sql-string">'forward'</span>
+            <span class="sql-keyword">case</span> <span class="sql-string">'右'</span> <span class="sql-operator">|</span> <span class="sql-string">'d'</span> <span class="sql-operator">|</span> <span class="sql-string">'D'</span><span class="sql-operator">:</span>
+                <span class="sql-keyword">return</span> <span class="sql-string">'backward'</span>
+            <span class="sql-keyword">case</span> <span class="sql-string">'跳'</span> <span class="sql-operator">|</span> <span class="sql-string">'space'</span> <span class="sql-operator">|</span> <span class="sql-string">'SPACE'</span><span class="sql-operator">:</span>
+                <span class="sql-keyword">return</span> <span class="sql-string">'jump'</span>
+            <span class="sql-keyword">case</span> <span class="sql-string">'退出'</span> <span class="sql-operator">|</span> <span class="sql-string">'esc'</span> <span class="sql-operator">|</span> <span class="sql-string">'ESC'</span><span class="sql-operator">:</span>
+                <span class="sql-keyword">return</span> <span class="sql-string">'exited'</span>
+            <span class="sql-keyword">case</span> <span class="sql-ident">_</span><span class="sql-operator">:</span>
+                <span class="sql-keyword">return</span> <span class="sql-keyword">None</span>
+<span class="sql-keyword">while</span> <span class="sql-keyword">True</span><span class="sql-operator">:</span>
+    <span class="sql-ident">keys</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入键位, key=&quot;</span>)
+    <span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-ident">game</span>(<span class="sql-ident">keys</span>)
+
+    <span class="sql-keyword">if</span> <span class="sql-ident">result</span> <span class="sql-keyword">is</span> <span class="sql-keyword">None</span><span class="sql-operator">:</span>
+        <span class="sql-function">print</span>(<span class="sql-string">&quot;请输入合法键位&quot;</span>)
+    <span class="sql-keyword">elif</span> <span class="sql-ident">result</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">'on'</span><span class="sql-operator">:</span>
+        <span class="sql-function">print</span>(<span class="sql-string">&quot;角色向上移动&quot;</span>)
+    <span class="sql-keyword">elif</span> <span class="sql-ident">result</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">'downward'</span><span class="sql-operator">:</span>
+        <span class="sql-function">print</span>(<span class="sql-string">&quot;角色向下移动&quot;</span>)
+    <span class="sql-keyword">elif</span> <span class="sql-ident">result</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">'forward'</span><span class="sql-operator">:</span>
+        <span class="sql-function">print</span>(<span class="sql-string">&quot;角色向左移动&quot;</span>)
+    <span class="sql-keyword">elif</span> <span class="sql-ident">result</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">'backward'</span><span class="sql-operator">:</span>
+        <span class="sql-function">print</span>(<span class="sql-string">&quot;角色向右移动&quot;</span>)
+    <span class="sql-keyword">elif</span> <span class="sql-ident">result</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">'jump'</span><span class="sql-operator">:</span>
+        <span class="sql-function">print</span>(<span class="sql-string">&quot;角色跳跃&quot;</span>)
+    <span class="sql-keyword">elif</span> <span class="sql-ident">result</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">'exited'</span><span class="sql-operator">:</span>
+        <span class="sql-function">print</span>(<span class="sql-string">&quot;角色退出游戏&quot;</span>)
+        <span class="sql-keyword">break</span>
+</code></pre></article>
+    <p class="search-hint">原文件未改，本页是只读语法高亮渲染；<a href="../../python_study/%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98/%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95/%E6%B5%81%E7%A8%8B%E6%8E%A7%E5%88%B6%E8%AF%AD%E5%8F%A5/match%E6%A8%A1%E5%BC%8F%E5%8C%B9%E9%85%8D/%E4%BB%A3%E7%A0%81/match%E6%A8%A1%E5%BC%8F%E5%8C%B9%E9%85%8D.py">查看原始文件</a>。返回目录请用「← 目录」或浏览器后退。</p>
+  </div>
+</main>
+<footer class="page-footer"><span>自学笔记 · PY 阅读</span><span>生成版本 059af44665d9</span></footer>
+<script src="../../共享配置/js/code-view.js?v=1798091944312"></script>
+</body>
+</html>

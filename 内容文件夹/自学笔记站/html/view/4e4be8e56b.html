@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>函数基础——函数嵌套调用 · 自学笔记</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("dsh-notes-theme")||localStorage.getItem("programmingTutor.theme")||"light"}catch(e){}</script>
+<link rel="stylesheet" href="../../共享配置/css/notes.css?v=1798091944312">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" id="back-to-directory" href="../index.html#dir=Python%2Fpython_study%2F%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98%2F%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95%2F%E5%87%BD%E6%95%B0%2F%E5%87%BD%E6%95%B0%E5%9F%BA%E7%A1%80%2F%E5%87%BD%E6%95%B0%E5%9F%BA%E7%A1%80%E2%80%94%E2%80%94%E5%87%BD%E6%95%B0%E5%B5%8C%E5%A5%97%E8%B0%83%E7%94%A8%2F%E4%BB%A3%E7%A0%81">← 目录</a>
+  <span class="topbar-title">PY · 自学笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../自建本地网站/导航栏内容/博客/python博客.html">← 学习主页</a>
+    <a class="icon-btn" href="../../../../index.html" title="返回网站主页">⌂ 网站主页</a>
+    <a class="icon-btn" href="../../../AI答疑/编程语言AI/index.html?lang=python">问 AI</a>
+    <button class="icon-btn" id="copy" type="button" aria-label="复制源文件">复制</button>
+    <button class="icon-btn" id="theme" type="button" aria-label="切换深色模式">☾</button>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">PY</span>
+      <h1>函数基础——函数嵌套调用</h1>
+      <div class="doc-meta"><span>104 行 · 2807 B · 静态只读渲染</span><span>Python/python_study/哔哩哔哩UP主——黑马程序员/第二部分——python核心语法/函数/函数基础/函数基础——函数嵌套调用/代码/函数基础——函数嵌套调用.py</span></div>
+    </header>
+    <article class="doc" id="doc"><pre class="node-sql"><code><span class="sql-keyword">import</span> <span class="sql-ident">math</span>
+
+
+<span class="sql-comment">#  不适用嵌套：</span>
+
+<span class="sql-keyword">def</span> <span class="sql-ident">judge_number</span>(<span class="sql-operator">*</span><span class="sql-ident">num</span>)<span class="sql-operator">:</span>
+    <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">    判断实参是否均为数字</span>
+<span class="sql-string">    :param num: 无定长参数，接收传入实参</span>
+<span class="sql-string">    :return: 如果均为数字，返回无定长参数，否则None</span>
+<span class="sql-string">    &quot;&quot;&quot;</span>
+    <span class="sql-keyword">try</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-function">tuple</span>(<span class="sql-function">float</span>(<span class="sql-ident">n</span>) <span class="sql-keyword">for</span> <span class="sql-ident">n</span> <span class="sql-keyword">in</span> <span class="sql-ident">num</span>)
+    <span class="sql-keyword">except</span> <span class="sql-ident">ValueError</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-keyword">None</span>
+
+
+<span class="sql-keyword">def</span> <span class="sql-ident">input_number</span>()<span class="sql-operator">:</span>
+    <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">    接收用户输入的实参</span>
+<span class="sql-string">    :return: 返回用户输入的实参</span>
+<span class="sql-string">    &quot;&quot;&quot;</span>
+    <span class="sql-ident">a</span>, <span class="sql-ident">b</span>, <span class="sql-ident">c</span>, <span class="sql-ident">y</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入二次项系数(数字)，a=&quot;</span>), <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入一次项系数(数字)，b=&quot;</span>), <span class="sql-function">input</span>(
+        <span class="sql-string">&quot;请输出常数项(数字)，c=&quot;</span>), <span class="sql-function">input</span>(
+        <span class="sql-string">&quot;请输出函数值(数字)，y=&quot;</span>)
+    <span class="sql-keyword">return</span> <span class="sql-ident">a</span>, <span class="sql-ident">b</span>, <span class="sql-ident">c</span>, <span class="sql-ident">y</span>
+
+
+<span class="sql-keyword">def</span> <span class="sql-ident">judge_prove</span>(<span class="sql-ident">a</span>, <span class="sql-ident">b</span>, <span class="sql-ident">c</span>)<span class="sql-operator">:</span>
+    <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">    判断函数类别：二次函数(是否有解)、一次函数</span>
+
+<span class="sql-string">    动态码：</span>
+
+<span class="sql-string">        一次函数(a = 0) : 0, None</span>
+
+<span class="sql-string">        二次函数误解(Δ &lt; 0): 3, None</span>
+
+<span class="sql-string">        二次函数一个解(Δ = 0): 1, Δ ** 0.5</span>
+
+<span class="sql-string">        二次函数两个解(Δ &gt; 0): 2, Δ **0.5</span>
+<span class="sql-string">    :param a: 二次项系数</span>
+<span class="sql-string">    :param b: 一次项系数</span>
+<span class="sql-string">    :param c: 常数项</span>
+<span class="sql-string">    :return: 返回动态码</span>
+<span class="sql-string">    &quot;&quot;&quot;</span>
+    <span class="sql-keyword">if</span> <span class="sql-ident">a</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">0</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-number">0</span>, <span class="sql-keyword">None</span>
+    <span class="sql-ident">drt</span> <span class="sql-operator">=</span> <span class="sql-ident">b</span> <span class="sql-operator">*</span><span class="sql-operator">*</span> <span class="sql-number">2</span> <span class="sql-operator">-</span> <span class="sql-number">4</span> <span class="sql-operator">*</span> <span class="sql-ident">a</span> <span class="sql-operator">*</span> <span class="sql-ident">c</span>
+    <span class="sql-keyword">if</span> <span class="sql-ident">drt</span> <span class="sql-operator">&lt;</span> <span class="sql-number">0</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-number">3</span>, <span class="sql-keyword">None</span>
+    <span class="sql-ident">sqrt_drt</span> <span class="sql-operator">=</span> <span class="sql-ident">math</span>.<span class="sql-ident">sqrt</span>(<span class="sql-ident">drt</span>)
+    <span class="sql-keyword">if</span> <span class="sql-ident">drt</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">0</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-number">1</span>, <span class="sql-ident">sqrt_drt</span>
+    <span class="sql-keyword">else</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-number">2</span>, <span class="sql-ident">sqrt_drt</span>
+
+
+<span class="sql-keyword">def</span> <span class="sql-ident">quadratic_formula</span>()<span class="sql-operator">:</span>
+    <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">    求二次函数解：</span>
+
+<span class="sql-string">    通过函数：judge_number、input_number实现用户输入以及判断，judge_prove判断函数是什么函数、是否有解</span>
+
+<span class="sql-string">    最后该函数统一计算结果，以及输出结果</span>
+
+<span class="sql-string">    :return: 返回值为None，所有结果均在函数内部输出</span>
+<span class="sql-string">    &quot;&quot;&quot;</span>
+    <span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-ident">judge_number</span>(<span class="sql-operator">*</span><span class="sql-ident">input_number</span>())  <span class="sql-comment"># 获取用户输入的值，并判断是都为数字</span>
+    <span class="sql-keyword">if</span> <span class="sql-ident">result</span><span class="sql-operator">:</span>
+        <span class="sql-ident">a</span>, <span class="sql-ident">b</span>, <span class="sql-ident">c</span>, <span class="sql-ident">y</span> <span class="sql-operator">=</span> <span class="sql-ident">result</span>
+        <span class="sql-ident">result2</span>, <span class="sql-ident">drt</span> <span class="sql-operator">=</span> <span class="sql-ident">judge_prove</span>(<span class="sql-ident">a</span>, <span class="sql-ident">b</span>, <span class="sql-ident">c</span>)
+        <span class="sql-keyword">if</span> <span class="sql-ident">result2</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">0</span><span class="sql-operator">:</span>
+            <span class="sql-keyword">if</span> <span class="sql-ident">b</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">0</span><span class="sql-operator">:</span>
+                <span class="sql-keyword">if</span> <span class="sql-ident">y</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-ident">c</span><span class="sql-operator">:</span>
+                    <span class="sql-function">print</span>(<span class="sql-string">&quot;恒等式，有无数个解&quot;</span>)
+                <span class="sql-keyword">else</span><span class="sql-operator">:</span>
+                    <span class="sql-function">print</span>(<span class="sql-string">&quot;无解或有无数个解&quot;</span>)
+            <span class="sql-keyword">else</span><span class="sql-operator">:</span>
+                <span class="sql-ident">x</span> <span class="sql-operator">=</span> <span class="sql-ident">round</span>((<span class="sql-ident">y</span> <span class="sql-operator">-</span> <span class="sql-ident">c</span>) <span class="sql-operator">/</span> <span class="sql-ident">b</span>, <span class="sql-number">2</span>)
+                <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;该一次函数的解是：{x}&quot;</span>)
+        <span class="sql-keyword">elif</span> <span class="sql-ident">result2</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">3</span><span class="sql-operator">:</span>
+            <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;该二次函数，无实数解&quot;</span>)
+        <span class="sql-keyword">elif</span> <span class="sql-ident">result2</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">1</span><span class="sql-operator">:</span>
+            <span class="sql-ident">x</span> <span class="sql-operator">=</span> <span class="sql-ident">round</span>(<span class="sql-operator">-</span><span class="sql-ident">b</span> <span class="sql-operator">/</span> (<span class="sql-number">2</span> <span class="sql-operator">*</span> <span class="sql-ident">a</span>))
+            <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;该二次函数，有一个实数解：{x}&quot;</span>)
+        <span class="sql-keyword">else</span><span class="sql-operator">:</span>
+            <span class="sql-ident">x1</span> <span class="sql-operator">=</span> <span class="sql-ident">round</span>((<span class="sql-operator">-</span><span class="sql-ident">b</span> <span class="sql-operator">+</span> <span class="sql-ident">drt</span>) <span class="sql-operator">/</span> (<span class="sql-number">2</span> <span class="sql-operator">*</span> <span class="sql-ident">a</span>),<span class="sql-number">2</span>)
+            <span class="sql-ident">x2</span> <span class="sql-operator">=</span> <span class="sql-ident">round</span>((<span class="sql-operator">-</span><span class="sql-ident">b</span> <span class="sql-operator">-</span> <span class="sql-ident">drt</span>) <span class="sql-operator">/</span> (<span class="sql-number">2</span> <span class="sql-operator">*</span> <span class="sql-ident">a</span>),<span class="sql-number">2</span>)
+            <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;该二次函数有两个实数解：x1={x1}, x2={x2}&quot;</span>)
+    <span class="sql-keyword">else</span><span class="sql-operator">:</span>
+        <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;包含非数字&quot;</span>)
+
+
+<span class="sql-ident">quadratic_formula</span>()
+
+<span class="sql-ident">a</span>  <span class="sql-operator">=</span> <span class="sql-number">10</span>
+<span class="sql-ident">b</span> <span class="sql-operator">=</span> <span class="sql-number">10</span>
+<span class="sql-function">print</span>(<span class="sql-ident">a</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-ident">b</span>)
+
+<span class="sql-ident">a</span> <span class="sql-operator">=</span> [<span class="sql-number">10</span>, <span class="sql-number">50</span>, <span class="sql-number">30</span>]
+<span class="sql-ident">b</span> <span class="sql-operator">=</span> [<span class="sql-number">10</span>, <span class="sql-number">50</span>, <span class="sql-number">30</span>]
+
+<span class="sql-function">print</span>(<span class="sql-ident">a</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-ident">b</span>)</code></pre></article>
+    <p class="search-hint">原文件未改，本页是只读语法高亮渲染；<a href="../../python_study/%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98/%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95/%E5%87%BD%E6%95%B0/%E5%87%BD%E6%95%B0%E5%9F%BA%E7%A1%80/%E5%87%BD%E6%95%B0%E5%9F%BA%E7%A1%80%E2%80%94%E2%80%94%E5%87%BD%E6%95%B0%E5%B5%8C%E5%A5%97%E8%B0%83%E7%94%A8/%E4%BB%A3%E7%A0%81/%E5%87%BD%E6%95%B0%E5%9F%BA%E7%A1%80%E2%80%94%E2%80%94%E5%87%BD%E6%95%B0%E5%B5%8C%E5%A5%97%E8%B0%83%E7%94%A8.py">查看原始文件</a>。返回目录请用「← 目录」或浏览器后退。</p>
+  </div>
+</main>
+<footer class="page-footer"><span>自学笔记 · PY 阅读</span><span>生成版本 059af44665d9</span></footer>
+<script src="../../共享配置/js/code-view.js?v=1798091944312"></script>
+</body>
+</html>

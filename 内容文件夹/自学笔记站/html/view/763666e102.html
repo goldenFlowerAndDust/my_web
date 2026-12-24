@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>数据容器——元组tuple-案例 · 自学笔记</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("dsh-notes-theme")||localStorage.getItem("programmingTutor.theme")||"light"}catch(e){}</script>
+<link rel="stylesheet" href="../../共享配置/css/notes.css?v=1798091944312">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" id="back-to-directory" href="../index.html#dir=Python%2Fpython_study%2F%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98%2F%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95%2F%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%2F%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%E2%80%94%E2%80%94%E5%85%83%E7%BB%84tuple%2F%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%E2%80%94%E2%80%94%E5%85%83%E7%BB%84tuple-%E6%A1%88%E4%BE%8B">← 目录</a>
+  <span class="topbar-title">PY · 自学笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../自建本地网站/导航栏内容/博客/python博客.html">← 学习主页</a>
+    <a class="icon-btn" href="../../../../index.html" title="返回网站主页">⌂ 网站主页</a>
+    <a class="icon-btn" href="../../../AI答疑/编程语言AI/index.html?lang=python">问 AI</a>
+    <button class="icon-btn" id="copy" type="button" aria-label="复制源文件">复制</button>
+    <button class="icon-btn" id="theme" type="button" aria-label="切换深色模式">☾</button>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">PY</span>
+      <h1>数据容器——元组tuple-案例</h1>
+      <div class="doc-meta"><span>95 行 · 3232 B · 静态只读渲染</span><span>Python/python_study/哔哩哔哩UP主——黑马程序员/第二部分——python核心语法/数据容器/数据容器——元组tuple/数据容器——元组tuple-案例/数据容器——元组tuple-案例.py</span></div>
+    </header>
+    <article class="doc" id="doc"><pre class="node-sql"><code><span class="sql-comment"># a =100 b=200 c=300 三个值分别进行交换 a, b, c 分别赋值为 c, a, b</span>
+
+<span class="sql-ident">a</span> <span class="sql-operator">=</span> <span class="sql-number">100</span>
+<span class="sql-ident">b</span> <span class="sql-operator">=</span> <span class="sql-number">200</span>
+<span class="sql-ident">c</span> <span class="sql-operator">=</span> <span class="sql-number">300</span>
+
+<span class="sql-ident">a</span>, <span class="sql-ident">b</span>, <span class="sql-ident">c</span> <span class="sql-operator">=</span> <span class="sql-ident">c</span>, <span class="sql-ident">a</span>, <span class="sql-ident">b</span>
+<span class="sql-function">print</span>(<span class="sql-ident">a</span>)
+<span class="sql-function">print</span>(<span class="sql-ident">b</span>)
+<span class="sql-function">print</span>(<span class="sql-ident">c</span>)
+
+<span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">    案例一：</span>
+<span class="sql-string">        根据提供的学生成绩单，完成如下需求：</span>
+<span class="sql-string">            1.计算每个学生的总分，各科平均分，然后一并输出出来</span>
+<span class="sql-string">            2.统计各科成绩的最低分、最高分、平均分，并输出</span>
+<span class="sql-string">            3.查找成绩优秀(平均分大于90) 的学生，并输出</span>
+<span class="sql-string">&quot;&quot;&quot;</span>
+
+
+<span class="sql-comment"># 录入成绩 + 计算总分 以及 平均分</span>
+<span class="sql-keyword">class</span> <span class="sql-ident">StudentScore</span><span class="sql-operator">:</span>
+    <span class="sql-keyword">def</span> <span class="sql-ident">__init__</span>(<span class="sql-ident">self</span>, <span class="sql-ident">name</span>, <span class="sql-ident">math</span>, <span class="sql-ident">chinese</span>, <span class="sql-ident">english</span>)<span class="sql-operator">:</span>
+        <span class="sql-ident">self</span>.姓名 <span class="sql-operator">=</span> <span class="sql-ident">name</span>
+        <span class="sql-ident">self</span>.数学 <span class="sql-operator">=</span> <span class="sql-ident">math</span>
+        <span class="sql-ident">self</span>.语文 <span class="sql-operator">=</span> <span class="sql-ident">chinese</span>
+        <span class="sql-ident">self</span>.英语 <span class="sql-operator">=</span> <span class="sql-ident">english</span>
+
+    <span class="sql-keyword">def</span> <span class="sql-ident">sum_score</span>(<span class="sql-ident">self</span>)<span class="sql-operator">:</span>
+        <span class="sql-ident">sum_scorex</span> <span class="sql-operator">=</span> <span class="sql-ident">self</span>.语文 <span class="sql-operator">+</span> <span class="sql-ident">self</span>.英语 <span class="sql-operator">+</span> <span class="sql-ident">self</span>.数学
+        <span class="sql-keyword">return</span> <span class="sql-ident">sum_scorex</span>
+
+    <span class="sql-keyword">def</span> <span class="sql-ident">score_avg</span>(<span class="sql-ident">self</span>)<span class="sql-operator">:</span>
+        <span class="sql-ident">avg</span> <span class="sql-operator">=</span> <span class="sql-ident">self</span>.<span class="sql-ident">sum_score</span>() <span class="sql-operator">/</span> <span class="sql-number">3</span>
+        <span class="sql-keyword">return</span> <span class="sql-ident">avg</span>
+
+
+<span class="sql-keyword">def</span> <span class="sql-ident">judge</span>(<span class="sql-ident">math</span>, <span class="sql-ident">chinese</span>, <span class="sql-ident">english</span>)<span class="sql-operator">:</span>
+    <span class="sql-keyword">try</span><span class="sql-operator">:</span>
+        <span class="sql-ident">math</span>, <span class="sql-ident">chinese</span>, <span class="sql-ident">english</span> <span class="sql-operator">=</span> <span class="sql-function">abs</span>(<span class="sql-function">float</span>(<span class="sql-ident">math</span>)), <span class="sql-function">abs</span>(<span class="sql-function">float</span>(<span class="sql-ident">chinese</span>)), <span class="sql-function">abs</span>(<span class="sql-function">float</span>(<span class="sql-ident">english</span>))
+        <span class="sql-ident">values</span> <span class="sql-operator">=</span> [<span class="sql-ident">math</span>, <span class="sql-ident">chinese</span>, <span class="sql-ident">english</span>]
+        <span class="sql-keyword">if</span> <span class="sql-function">all</span>(<span class="sql-number">0</span> <span class="sql-operator">&lt;</span><span class="sql-operator">=</span> <span class="sql-ident">n</span> <span class="sql-operator">&lt;</span><span class="sql-operator">=</span> <span class="sql-number">100</span> <span class="sql-keyword">for</span> <span class="sql-ident">n</span> <span class="sql-keyword">in</span> <span class="sql-ident">values</span>)<span class="sql-operator">:</span>
+            <span class="sql-keyword">return</span> <span class="sql-ident">math</span>, <span class="sql-ident">chinese</span>, <span class="sql-ident">english</span>
+        <span class="sql-keyword">else</span><span class="sql-operator">:</span>
+            <span class="sql-keyword">return</span> <span class="sql-keyword">None</span>
+    <span class="sql-keyword">except</span> <span class="sql-ident">ValueError</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-keyword">None</span>  <span class="sql-comment"># 直接返回 None</span>
+
+
+<span class="sql-keyword">def</span> <span class="sql-ident">student_stu</span>()<span class="sql-operator">:</span>
+    <span class="sql-ident">student</span> <span class="sql-operator">=</span> []
+    <span class="sql-keyword">while</span> <span class="sql-keyword">True</span><span class="sql-operator">:</span>
+        <span class="sql-ident">name</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入学生姓名(输入0，则停止成绩录入), name=&quot;</span>)
+        <span class="sql-keyword">if</span> <span class="sql-ident">name</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">&quot;0&quot;</span><span class="sql-operator">:</span>
+            <span class="sql-keyword">return</span> <span class="sql-ident">student</span>
+        <span class="sql-ident">math</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;请输入{name}数学成绩, math=&quot;</span>)
+        <span class="sql-ident">chinese</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;请输入{name}语文成绩, chinese=&quot;</span>)
+        <span class="sql-ident">english</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;请输入{name}英语成绩, english=&quot;</span>)
+        <span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-ident">judge</span>(<span class="sql-ident">math</span>, <span class="sql-ident">chinese</span>, <span class="sql-ident">english</span>)
+        <span class="sql-keyword">if</span> <span class="sql-ident">result</span> <span class="sql-keyword">is</span> <span class="sql-keyword">not</span> <span class="sql-keyword">None</span><span class="sql-operator">:</span>
+            <span class="sql-ident">stu</span> <span class="sql-operator">=</span> <span class="sql-ident">StudentScore</span>(<span class="sql-ident">name</span>, <span class="sql-operator">*</span><span class="sql-ident">result</span>)
+            <span class="sql-ident">student</span>.<span class="sql-ident">append</span>(<span class="sql-ident">stu</span>)
+        <span class="sql-keyword">else</span><span class="sql-operator">:</span>
+            <span class="sql-function">print</span>(<span class="sql-string">&quot;分数必须为数字,且在0~100之间&quot;</span>)
+
+
+<span class="sql-ident">score_avg</span> <span class="sql-operator">=</span> []
+<span class="sql-ident">students</span> <span class="sql-operator">=</span> <span class="sql-ident">student_stu</span>()
+<span class="sql-ident">score_chinese</span> <span class="sql-operator">=</span> [<span class="sql-ident">s</span>.语文 <span class="sql-keyword">for</span> <span class="sql-ident">s</span> <span class="sql-keyword">in</span> <span class="sql-ident">students</span>]
+<span class="sql-ident">score_math</span> <span class="sql-operator">=</span> [<span class="sql-ident">s</span>.数学 <span class="sql-keyword">for</span> <span class="sql-ident">s</span> <span class="sql-keyword">in</span> <span class="sql-ident">students</span>]
+<span class="sql-ident">score_english</span> <span class="sql-operator">=</span> [<span class="sql-ident">s</span>.英语 <span class="sql-keyword">for</span> <span class="sql-ident">s</span> <span class="sql-keyword">in</span> <span class="sql-ident">students</span>]
+<span class="sql-function">print</span>(<span class="sql-string">&quot;姓名\t\t数学\t\t语文\t\t英语\t\t总分\t\t平均分&quot;</span>)
+<span class="sql-keyword">for</span> <span class="sql-ident">stus</span> <span class="sql-keyword">in</span> <span class="sql-ident">students</span><span class="sql-operator">:</span>
+    <span class="sql-ident">sum_score</span> <span class="sql-operator">=</span> <span class="sql-ident">stus</span>.<span class="sql-ident">sum_score</span>()
+    <span class="sql-ident">avg</span> <span class="sql-operator">=</span> <span class="sql-ident">stus</span>.<span class="sql-ident">score_avg</span>()
+    <span class="sql-ident">score_avg</span>.<span class="sql-ident">append</span>((<span class="sql-ident">stus</span>.姓名, <span class="sql-ident">avg</span>))
+    <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;{stus.姓名}\t\t{stus.数学}\t{stus.语文}\t{stus.英语}\t{sum_score}\t{avg:.2f}&quot;</span>)
+
+<span class="sql-comment"># 统计各科平均分，最高分，最低分</span>
+<span class="sql-function">print</span>(
+    <span class="sql-ident">f</span><span class="sql-string">&quot;其中英语最高分：{max(score_english)},最低分是：{min(score_english)},平均分是：{sum(score_english) / len(score_english):.2f}&quot;</span>)
+<span class="sql-function">print</span>(
+    <span class="sql-ident">f</span><span class="sql-string">&quot;其中语文最高分：{max(score_chinese)},最低分是：{min(score_chinese)},平均分是：{sum(score_chinese) / len(score_chinese):.2f}&quot;</span>)
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;其中数学最高分：{max(score_math)},最低分是：{min(score_math)},平均分是：{sum(score_math) / len(score_math):.2f}&quot;</span>)
+
+<span class="sql-ident">cracking_student</span> <span class="sql-operator">=</span> []
+<span class="sql-keyword">for</span> <span class="sql-ident">score</span> <span class="sql-keyword">in</span> <span class="sql-ident">score_avg</span><span class="sql-operator">:</span>
+    <span class="sql-keyword">if</span> <span class="sql-ident">score</span>[<span class="sql-number">1</span>] <span class="sql-operator">&gt;</span> <span class="sql-number">90</span><span class="sql-operator">:</span>
+        <span class="sql-ident">cracking_student</span>.<span class="sql-ident">append</span>(<span class="sql-ident">score</span>[<span class="sql-number">0</span>])
+
+<span class="sql-keyword">if</span> <span class="sql-ident">cracking_student</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;其中以下学生是优秀学生[平均分大于90]：{','.join(cracking_student)}&quot;</span>)
+<span class="sql-keyword">else</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-string">&quot;没有优秀的学生&quot;</span>)
+</code></pre></article>
+    <p class="search-hint">原文件未改，本页是只读语法高亮渲染；<a href="../../python_study/%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98/%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95/%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8/%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%E2%80%94%E2%80%94%E5%85%83%E7%BB%84tuple/%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%E2%80%94%E2%80%94%E5%85%83%E7%BB%84tuple-%E6%A1%88%E4%BE%8B/%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%E2%80%94%E2%80%94%E5%85%83%E7%BB%84tuple-%E6%A1%88%E4%BE%8B.py">查看原始文件</a>。返回目录请用「← 目录」或浏览器后退。</p>
+  </div>
+</main>
+<footer class="page-footer"><span>自学笔记 · PY 阅读</span><span>生成版本 059af44665d9</span></footer>
+<script src="../../共享配置/js/code-view.js?v=1798091944312"></script>
+</body>
+</html>

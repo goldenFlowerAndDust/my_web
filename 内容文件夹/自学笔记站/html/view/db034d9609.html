@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>函数进阶——匿名函数 · 自学笔记</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("dsh-notes-theme")||localStorage.getItem("programmingTutor.theme")||"light"}catch(e){}</script>
+<link rel="stylesheet" href="../../共享配置/css/notes.css?v=1798091944312">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" id="back-to-directory" href="../index.html#dir=Python%2Fpython_study%2F%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98%2F%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95%2F%E5%87%BD%E6%95%B0%2F%E5%87%BD%E6%95%B0%E8%BF%9B%E9%98%B6%2F%E5%87%BD%E6%95%B0%E8%BF%9B%E9%98%B6%E2%80%94%E2%80%94%E5%8C%BF%E5%90%8D%E5%87%BD%E6%95%B0%2F%E4%BB%A3%E7%A0%81">← 目录</a>
+  <span class="topbar-title">PY · 自学笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../自建本地网站/导航栏内容/博客/python博客.html">← 学习主页</a>
+    <a class="icon-btn" href="../../../../index.html" title="返回网站主页">⌂ 网站主页</a>
+    <a class="icon-btn" href="../../../AI答疑/编程语言AI/index.html?lang=python">问 AI</a>
+    <button class="icon-btn" id="copy" type="button" aria-label="复制源文件">复制</button>
+    <button class="icon-btn" id="theme" type="button" aria-label="切换深色模式">☾</button>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">PY</span>
+      <h1>函数进阶——匿名函数</h1>
+      <div class="doc-meta"><span>60 行 · 2021 B · 静态只读渲染</span><span>Python/python_study/哔哩哔哩UP主——黑马程序员/第二部分——python核心语法/函数/函数进阶/函数进阶——匿名函数/代码/函数进阶——匿名函数.py</span></div>
+    </header>
+    <article class="doc" id="doc"><pre class="node-sql"><code><span class="sql-ident">sqrt</span> <span class="sql-operator">=</span> <span class="sql-keyword">lambda</span> <span class="sql-ident">x</span><span class="sql-operator">:</span> <span class="sql-number">30</span> <span class="sql-operator">*</span><span class="sql-operator">*</span> <span class="sql-number">0.5</span>
+<span class="sql-function">print</span>(<span class="sql-ident">sqrt</span>(<span class="sql-number">10</span>))
+
+<span class="sql-comment"># 任务(必须使用lambda)：</span>
+<span class="sql-comment"># 1.按成绩从高到低排序，并打印出所有学生的姓名和成绩。</span>
+<span class="sql-comment"># 2.筛选出成绩大于等于 80 分的学生，并打印他们的姓名。</span>
+<span class="sql-ident">students</span> <span class="sql-operator">=</span> [
+    {<span class="sql-string">&quot;name&quot;</span><span class="sql-operator">:</span> <span class="sql-string">&quot;小明&quot;</span>, <span class="sql-string">&quot;score&quot;</span><span class="sql-operator">:</span> <span class="sql-number">85</span>},
+    {<span class="sql-string">&quot;name&quot;</span><span class="sql-operator">:</span> <span class="sql-string">&quot;小红&quot;</span>, <span class="sql-string">&quot;score&quot;</span><span class="sql-operator">:</span> <span class="sql-number">92</span>},
+    {<span class="sql-string">&quot;name&quot;</span><span class="sql-operator">:</span> <span class="sql-string">&quot;小兰&quot;</span>, <span class="sql-string">&quot;score&quot;</span><span class="sql-operator">:</span> <span class="sql-number">78</span>},
+    {<span class="sql-string">&quot;name&quot;</span><span class="sql-operator">:</span> <span class="sql-string">&quot;小刚&quot;</span>, <span class="sql-string">&quot;score&quot;</span><span class="sql-operator">:</span> <span class="sql-number">88</span>},
+    {<span class="sql-string">&quot;name&quot;</span><span class="sql-operator">:</span> <span class="sql-string">&quot;小丽&quot;</span>, <span class="sql-string">&quot;score&quot;</span><span class="sql-operator">:</span> <span class="sql-number">95</span>},
+]
+
+<span class="sql-comment"># 按成绩从高到低排序</span>
+<span class="sql-ident">students</span>.<span class="sql-ident">sort</span>(<span class="sql-ident">key</span><span class="sql-operator">=</span><span class="sql-keyword">lambda</span> <span class="sql-ident">x</span><span class="sql-operator">:</span> <span class="sql-ident">x</span>[<span class="sql-string">&quot;score&quot;</span>], <span class="sql-ident">reverse</span><span class="sql-operator">=</span><span class="sql-keyword">True</span>)
+<span class="sql-function">print</span>(<span class="sql-string">&quot;按成绩大小排序，从高到低：&quot;</span>)
+<span class="sql-keyword">for</span> <span class="sql-ident">s</span> <span class="sql-keyword">in</span> <span class="sql-ident">students</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;{s[&quot;</span><span class="sql-ident">name</span><span class="sql-string">&quot;]} : {s[&quot;</span><span class="sql-ident">score</span><span class="sql-string">&quot;]}&quot;</span>)
+
+<span class="sql-comment"># 筛选出成绩大于等于 80 分的学生</span>
+<span class="sql-ident">name</span> <span class="sql-operator">=</span> []
+<span class="sql-keyword">for</span> <span class="sql-ident">s</span> <span class="sql-keyword">in</span> <span class="sql-function">filter</span>(<span class="sql-keyword">lambda</span> <span class="sql-ident">x</span><span class="sql-operator">:</span> <span class="sql-ident">x</span>[<span class="sql-string">&quot;score&quot;</span>] <span class="sql-operator">&gt;</span><span class="sql-operator">=</span> <span class="sql-number">80</span>, <span class="sql-ident">students</span>)<span class="sql-operator">:</span>
+    <span class="sql-ident">name</span>.<span class="sql-ident">append</span>(<span class="sql-ident">s</span>[<span class="sql-string">&quot;name&quot;</span>])
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;成绩 &gt;= 80的学生有：{','.join(name)}&quot;</span>)
+
+<span class="sql-comment"># 给每个学生实际成绩提升 5 分 # subscriptable 数字不能使用方括号访问</span>
+<span class="sql-comment"># for s in map(lambda x: x[&quot;score&quot;] + 5, students):</span>
+<span class="sql-comment">#     print(f&quot;{s['name']} : {s['score']}&quot;)</span>
+<span class="sql-comment"># s是数字，不能使用中括号法，访问键</span>
+
+<span class="sql-keyword">for</span> <span class="sql-ident">s</span> <span class="sql-keyword">in</span> <span class="sql-function">map</span>(<span class="sql-keyword">lambda</span> <span class="sql-ident">x</span><span class="sql-operator">:</span> {<span class="sql-string">&quot;name&quot;</span><span class="sql-operator">:</span> <span class="sql-ident">x</span>[<span class="sql-string">&quot;name&quot;</span>], <span class="sql-string">&quot;score&quot;</span><span class="sql-operator">:</span> <span class="sql-ident">x</span>[<span class="sql-string">&quot;score&quot;</span>] <span class="sql-operator">+</span> <span class="sql-number">5</span>}, <span class="sql-ident">students</span>)<span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;{s['name']} : {s['score']}&quot;</span>)
+
+
+<span class="sql-comment"># 使用def + sort ，将成绩从低到高排序，且不更改原容器</span>
+<span class="sql-keyword">def</span> <span class="sql-ident">sort_score</span>(<span class="sql-ident">x</span>)<span class="sql-operator">:</span>
+    <span class="sql-keyword">return</span> <span class="sql-ident">x</span>[<span class="sql-string">&quot;score&quot;</span>]
+
+
+<span class="sql-ident">students</span> <span class="sql-operator">=</span> <span class="sql-function">sorted</span>(<span class="sql-ident">students</span>, <span class="sql-ident">key</span><span class="sql-operator">=</span><span class="sql-ident">sort_score</span>)
+<span class="sql-function">print</span>(<span class="sql-string">&quot;从低到高排序&quot;</span>)
+<span class="sql-keyword">for</span> <span class="sql-ident">s</span> <span class="sql-keyword">in</span> <span class="sql-ident">students</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;{s['name']} : {s['score']}&quot;</span>)
+
+<span class="sql-comment"># 课堂练习</span>
+<span class="sql-comment"># 1.打印一个分割线</span>
+<span class="sql-ident">divide</span> <span class="sql-operator">=</span> <span class="sql-keyword">lambda</span><span class="sql-operator">:</span> <span class="sql-string">&quot;|&quot;</span> <span class="sql-operator">*</span> <span class="sql-number">50</span>
+<span class="sql-function">print</span>(<span class="sql-ident">divide</span>())
+
+<span class="sql-comment"># 2.求n个数的合</span>
+<span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-keyword">lambda</span> <span class="sql-operator">*</span><span class="sql-ident">args</span><span class="sql-operator">:</span> <span class="sql-function">sum</span>([<span class="sql-function">float</span>(<span class="sql-ident">n</span>) <span class="sql-keyword">for</span> <span class="sql-ident">n</span> <span class="sql-keyword">in</span> <span class="sql-ident">args</span>])  <span class="sql-comment"># 局限性：不能包含语句：异常处理、if-elif-else</span>
+<span class="sql-function">print</span>(<span class="sql-ident">result</span>(<span class="sql-number">100</span>, <span class="sql-number">500</span>, <span class="sql-number">60</span>, <span class="sql-number">80</span>, <span class="sql-number">70</span>))
+
+<span class="sql-comment"># 案例三：完成如下列表的排序操作，按字符串字符个数排序，从小到达</span>
+<span class="sql-ident">data_list</span> <span class="sql-operator">=</span> [<span class="sql-string">&quot;C++&quot;</span>, <span class="sql-string">&quot;C&quot;</span>, <span class="sql-string">&quot;python&quot;</span>, <span class="sql-string">&quot;jack&quot;</span>, <span class="sql-string">&quot;PHP&quot;</span>, <span class="sql-string">&quot;java&quot;</span>, <span class="sql-string">&quot;go&quot;</span>, <span class="sql-string">&quot;JavaScript&quot;</span>, <span class="sql-string">&quot;Rust&quot;</span>]
+<span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-function">sorted</span>(<span class="sql-ident">data_list</span>, <span class="sql-ident">key</span><span class="sql-operator">=</span><span class="sql-keyword">lambda</span> <span class="sql-ident">x</span><span class="sql-operator">:</span> <span class="sql-function">len</span>(<span class="sql-ident">x</span>))
+<span class="sql-function">print</span>(<span class="sql-ident">data_list</span>)
+<span class="sql-function">print</span>(<span class="sql-function">list</span>(<span class="sql-ident">result</span>))
+</code></pre></article>
+    <p class="search-hint">原文件未改，本页是只读语法高亮渲染；<a href="../../python_study/%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98/%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95/%E5%87%BD%E6%95%B0/%E5%87%BD%E6%95%B0%E8%BF%9B%E9%98%B6/%E5%87%BD%E6%95%B0%E8%BF%9B%E9%98%B6%E2%80%94%E2%80%94%E5%8C%BF%E5%90%8D%E5%87%BD%E6%95%B0/%E4%BB%A3%E7%A0%81/%E5%87%BD%E6%95%B0%E8%BF%9B%E9%98%B6%E2%80%94%E2%80%94%E5%8C%BF%E5%90%8D%E5%87%BD%E6%95%B0.py">查看原始文件</a>。返回目录请用「← 目录」或浏览器后退。</p>
+  </div>
+</main>
+<footer class="page-footer"><span>自学笔记 · PY 阅读</span><span>生成版本 059af44665d9</span></footer>
+<script src="../../共享配置/js/code-view.js?v=1798091944312"></script>
+</body>
+</html>

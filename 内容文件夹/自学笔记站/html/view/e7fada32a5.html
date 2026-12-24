@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>数据容器——字典dict-案例 · 自学笔记</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("dsh-notes-theme")||localStorage.getItem("programmingTutor.theme")||"light"}catch(e){}</script>
+<link rel="stylesheet" href="../../共享配置/css/notes.css?v=1798091944312">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" id="back-to-directory" href="../index.html#dir=Python%2Fpython_study%2F%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98%2F%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95%2F%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%2F%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%E2%80%94%E2%80%94%E5%AD%97%E5%85%B8dict%2F%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%E2%80%94%E2%80%94%E5%AD%97%E5%85%B8dict-%E6%A1%88%E4%BE%8B">← 目录</a>
+  <span class="topbar-title">PY · 自学笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../自建本地网站/导航栏内容/博客/python博客.html">← 学习主页</a>
+    <a class="icon-btn" href="../../../../index.html" title="返回网站主页">⌂ 网站主页</a>
+    <a class="icon-btn" href="../../../AI答疑/编程语言AI/index.html?lang=python">问 AI</a>
+    <button class="icon-btn" id="copy" type="button" aria-label="复制源文件">复制</button>
+    <button class="icon-btn" id="theme" type="button" aria-label="切换深色模式">☾</button>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">PY</span>
+      <h1>数据容器——字典dict-案例</h1>
+      <div class="doc-meta"><span>359 行 · 13253 B · 静态只读渲染</span><span>Python/python_study/哔哩哔哩UP主——黑马程序员/第二部分——python核心语法/数据容器/数据容器——字典dict/数据容器——字典dict-案例/数据容器——字典dict-案例.py</span></div>
+    </header>
+    <article class="doc" id="doc"><pre class="node-sql"><code><span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">    案例：开发一个购物车管理系统，实现商品信息的添加、修改、删除、查询功能。</span>
+<span class="sql-string">        系统使用字典结构存储商品数据，通过控制台菜单与用户交互。具体功能如下。</span>
+<span class="sql-string">&quot;&quot;&quot;</span>
+
+
+<span class="sql-comment"># 购物车信息：商品名称，数量，价格</span>
+<span class="sql-keyword">class</span> <span class="sql-ident">ShoppingCar</span><span class="sql-operator">:</span>
+    <span class="sql-keyword">def</span> <span class="sql-ident">__init__</span>(<span class="sql-ident">self</span>, <span class="sql-ident">wares</span>, <span class="sql-ident">price</span>, <span class="sql-ident">quantity</span>)<span class="sql-operator">:</span>
+        <span class="sql-ident">self</span>.商品名称 <span class="sql-operator">=</span> <span class="sql-ident">wares</span>
+        <span class="sql-ident">self</span>.价格 <span class="sql-operator">=</span> <span class="sql-ident">price</span>
+        <span class="sql-ident">self</span>.数量 <span class="sql-operator">=</span> <span class="sql-ident">quantity</span>
+
+    <span class="sql-keyword">def</span> <span class="sql-ident">add_shopping</span>(<span class="sql-ident">self</span>)<span class="sql-operator">:</span>
+        <span class="sql-ident">shop_dict</span> <span class="sql-operator">=</span> {<span class="sql-ident">self</span>.商品名称<span class="sql-operator">:</span> {<span class="sql-string">&quot;价格&quot;</span><span class="sql-operator">:</span> <span class="sql-ident">self</span>.价格, <span class="sql-string">&quot;数量&quot;</span><span class="sql-operator">:</span> <span class="sql-ident">self</span>.数量}}  <span class="sql-comment"># 当前情况，最好使用二维字典。符合实际应用</span>
+        <span class="sql-keyword">return</span> <span class="sql-ident">shop_dict</span>
+
+
+<span class="sql-keyword">def</span> <span class="sql-ident">judge_number</span>(<span class="sql-ident">num1</span>, <span class="sql-ident">num2</span>)<span class="sql-operator">:</span>
+    <span class="sql-keyword">try</span><span class="sql-operator">:</span>
+        <span class="sql-ident">num1</span>, <span class="sql-ident">num2</span> <span class="sql-operator">=</span> <span class="sql-function">float</span>(<span class="sql-ident">num1</span>), <span class="sql-function">float</span>(<span class="sql-ident">num2</span>)
+        <span class="sql-keyword">return</span> <span class="sql-ident">num1</span>, <span class="sql-ident">num2</span>
+    <span class="sql-keyword">except</span> <span class="sql-ident">ValueError</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-keyword">None</span>
+
+
+<span class="sql-ident">shopping_list</span> <span class="sql-operator">=</span> []
+
+
+<span class="sql-keyword">def</span> <span class="sql-ident">shopping</span>()<span class="sql-operator">:</span>
+    <span class="sql-keyword">while</span> <span class="sql-keyword">True</span><span class="sql-operator">:</span>
+        <span class="sql-function">print</span>(
+            <span class="sql-ident">f</span><span class="sql-string">&quot;\t本系统是一个购物车管理系统功能如下(按输入的编号使用对应功能，第一次添加商品，会默认执行一次添加商品操作)：&quot;</span>
+            <span class="sql-ident">f</span><span class="sql-string">&quot;\n\t\t1.添加商品\t2.修改商品\t3.删除商品\t4.查询购物车\t5.退出购物车&quot;</span>)
+        <span class="sql-ident">operation</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输出您要执行的操作：operation=&quot;</span>)
+        <span class="sql-keyword">if</span> <span class="sql-ident">operation</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">&quot;1&quot;</span> <span class="sql-keyword">or</span> <span class="sql-function">len</span>(<span class="sql-ident">shopping_list</span>) <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">0</span><span class="sql-operator">:</span>
+            <span class="sql-ident">wares_add</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入需要购买的商品：wares=&quot;</span>)
+            <span class="sql-ident">price_add</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入商品价格， price=&quot;</span>)
+            <span class="sql-ident">quantity_add</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入商品购买数量，quantity=&quot;</span>)
+            <span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-ident">judge_number</span>(<span class="sql-ident">price_add</span>, <span class="sql-ident">quantity_add</span>)
+            <span class="sql-keyword">if</span> <span class="sql-ident">result</span><span class="sql-operator">:</span>
+                <span class="sql-ident">shopping_add</span> <span class="sql-operator">=</span> <span class="sql-ident">ShoppingCar</span>(<span class="sql-ident">wares_add</span>, <span class="sql-operator">*</span><span class="sql-ident">result</span>)
+                <span class="sql-ident">shopping_list</span>.<span class="sql-ident">append</span>(<span class="sql-ident">shopping_add</span>.<span class="sql-ident">add_shopping</span>())
+            <span class="sql-keyword">else</span><span class="sql-operator">:</span>
+                <span class="sql-function">print</span>(<span class="sql-string">&quot;商品价格与金额，请输入数字！！！&quot;</span>)
+        <span class="sql-keyword">elif</span> <span class="sql-ident">operation</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">&quot;2&quot;</span><span class="sql-operator">:</span>
+            <span class="sql-ident">revise_wares</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入需要修改的商品名称：wares=&quot;</span>)
+            <span class="sql-keyword">for</span> <span class="sql-ident">shop</span> <span class="sql-keyword">in</span> <span class="sql-ident">shopping_list</span><span class="sql-operator">:</span>  <span class="sql-comment"># shop 是商品存储字典</span>
+                <span class="sql-keyword">if</span> <span class="sql-ident">revise_wares</span> <span class="sql-keyword">in</span> <span class="sql-ident">shop</span><span class="sql-operator">:</span>
+                    <span class="sql-ident">revise_price</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入修改后的价格, price=&quot;</span>)
+                    <span class="sql-ident">revise_quantity</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入修改后的数量, quantity=&quot;</span>)
+                    <span class="sql-ident">rsult</span> <span class="sql-operator">=</span> <span class="sql-ident">judge_number</span>(<span class="sql-ident">revise_price</span>, <span class="sql-ident">revise_quantity</span>)
+                    <span class="sql-keyword">if</span> <span class="sql-ident">rsult</span><span class="sql-operator">:</span>
+                        <span class="sql-ident">new_dict</span> <span class="sql-operator">=</span> {<span class="sql-ident">revise_wares</span><span class="sql-operator">:</span> {<span class="sql-string">&quot;价格&quot;</span><span class="sql-operator">:</span> <span class="sql-ident">rsult</span>[<span class="sql-number">0</span>], <span class="sql-string">&quot;数量&quot;</span><span class="sql-operator">:</span> <span class="sql-ident">rsult</span>[<span class="sql-number">1</span>]}}
+                        <span class="sql-ident">shop</span>.<span class="sql-ident">update</span>(<span class="sql-ident">new_dict</span>)
+                        <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;您的商品{revise_wares}修改完成！！！&quot;</span>)
+                        <span class="sql-keyword">break</span>
+                    <span class="sql-keyword">else</span><span class="sql-operator">:</span>
+                        <span class="sql-function">print</span>(<span class="sql-string">&quot;价格、数量应该为数字&quot;</span>)
+                <span class="sql-keyword">else</span><span class="sql-operator">:</span>
+                    <span class="sql-function">print</span>(<span class="sql-string">&quot;您要更改的商品，未添加进购物车！！！&quot;</span>)
+        <span class="sql-keyword">elif</span> <span class="sql-ident">operation</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">&quot;3&quot;</span><span class="sql-operator">:</span>
+            <span class="sql-ident">remove_wares</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入需要删除的商品， wares=&quot;</span>)
+            <span class="sql-ident">found</span> <span class="sql-operator">=</span> <span class="sql-keyword">False</span>
+            <span class="sql-keyword">for</span> <span class="sql-ident">shop</span> <span class="sql-keyword">in</span> <span class="sql-ident">shopping_list</span><span class="sql-operator">:</span>
+                <span class="sql-keyword">for</span> <span class="sql-ident">key</span> <span class="sql-keyword">in</span> <span class="sql-ident">shop</span>.<span class="sql-ident">keys</span>()<span class="sql-operator">:</span>
+                    <span class="sql-keyword">if</span> <span class="sql-ident">remove_wares</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-ident">key</span><span class="sql-operator">:</span>
+                        <span class="sql-ident">shopping_list</span>.<span class="sql-ident">remove</span>(<span class="sql-ident">shop</span>)
+                        <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;商品{remove_wares}已移除购物车&quot;</span>)
+                        <span class="sql-ident">found</span> <span class="sql-operator">=</span> <span class="sql-keyword">True</span>
+                        <span class="sql-keyword">break</span>
+            <span class="sql-keyword">if</span> <span class="sql-ident">found</span> <span class="sql-keyword">is</span> <span class="sql-keyword">False</span><span class="sql-operator">:</span>
+                <span class="sql-function">print</span>(<span class="sql-string">&quot;您要删除的商品，未添加进购物车&quot;</span>)
+
+        <span class="sql-keyword">elif</span> <span class="sql-ident">operation</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">&quot;4&quot;</span><span class="sql-operator">:</span>
+            <span class="sql-ident">seeAbout_shop</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入需要查询的商品，wares=&quot;</span>)
+            <span class="sql-keyword">for</span> <span class="sql-ident">shop</span> <span class="sql-keyword">in</span> <span class="sql-ident">shopping_list</span><span class="sql-operator">:</span>  <span class="sql-comment"># 字典 {商品：{价格,数量}}</span>
+                <span class="sql-keyword">if</span> <span class="sql-ident">seeAbout_shop</span> <span class="sql-keyword">in</span> <span class="sql-ident">shop</span><span class="sql-operator">:</span>
+                    <span class="sql-keyword">for</span> <span class="sql-ident">key</span>, <span class="sql-ident">value</span> <span class="sql-keyword">in</span> <span class="sql-ident">shop</span>.<span class="sql-ident">items</span>()<span class="sql-operator">:</span>  <span class="sql-comment"># (商品，{价格，数量})</span>
+                        <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;{key}: 价格：{value[&quot;</span>价格<span class="sql-string">&quot;]}，数量：{value[&quot;</span>数量<span class="sql-string">&quot;]}&quot;</span>)
+                        <span class="sql-keyword">break</span>
+            <span class="sql-keyword">else</span><span class="sql-operator">:</span>
+                <span class="sql-function">print</span>(<span class="sql-string">&quot;您要查询的商品，未添加进购物车&quot;</span>)
+        <span class="sql-keyword">elif</span> <span class="sql-ident">operation</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">&quot;5&quot;</span><span class="sql-operator">:</span>
+            <span class="sql-function">print</span>(<span class="sql-string">&quot;购物清单&quot;</span>)
+            <span class="sql-function">print</span>(<span class="sql-string">&quot;商品\t\t\t\t价格\t\t\t\t数量\t\t\t\t小计&quot;</span>)
+            <span class="sql-keyword">for</span> <span class="sql-ident">shop</span> <span class="sql-keyword">in</span> <span class="sql-ident">shopping_list</span><span class="sql-operator">:</span>
+                <span class="sql-keyword">for</span> <span class="sql-ident">key</span>, <span class="sql-ident">value</span> <span class="sql-keyword">in</span> <span class="sql-ident">shop</span>.<span class="sql-ident">items</span>()<span class="sql-operator">:</span>
+                    <span class="sql-ident">sum_shop_price</span> <span class="sql-operator">=</span> <span class="sql-ident">value</span>[<span class="sql-string">&quot;价格&quot;</span>] <span class="sql-operator">*</span> <span class="sql-ident">value</span>[<span class="sql-string">&quot;数量&quot;</span>]
+                    <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;{key}\t\t\t{value['价格']:.2f}\t\t\t{value['数量']}\t\t\t\t{sum_shop_price:.2f}&quot;</span>)
+            <span class="sql-keyword">return</span>
+        <span class="sql-keyword">else</span><span class="sql-operator">:</span>
+            <span class="sql-function">print</span>(<span class="sql-string">&quot;请输入，具体功能(1~5)&quot;</span>)
+
+
+<span class="sql-ident">shopping</span>()
+
+
+<span class="sql-comment"># 方式二：所有操作均在，；类 与 类方法内完成 AI 检查 ， 目前关于类的知识储备不足，后续回来理解</span>
+<span class="sql-keyword">class</span> <span class="sql-ident">ShoppingCart</span><span class="sql-operator">:</span>
+    <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">    购物车类：管理一个购物车的所有操作</span>
+<span class="sql-string">    一个实例就代表一个购物车</span>
+<span class="sql-string">    &quot;&quot;&quot;</span>
+
+    <span class="sql-keyword">def</span> <span class="sql-ident">__init__</span>(<span class="sql-ident">self</span>)<span class="sql-operator">:</span>
+        <span class="sql-comment"># 实例属性：购物车数据，用字典存储 {商品名: {&quot;价格&quot;: 价格, &quot;数量&quot;: 数量}}</span>
+        <span class="sql-ident">self</span>.<span class="sql-ident">cart</span> <span class="sql-operator">=</span> {}
+
+    <span class="sql-comment"># ========== 增 ==========</span>
+    <span class="sql-keyword">def</span> <span class="sql-ident">add</span>(<span class="sql-ident">self</span>, <span class="sql-ident">name</span>, <span class="sql-ident">price</span>, <span class="sql-ident">qty</span>)<span class="sql-operator">:</span>
+        <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">        添加商品到购物车</span>
+<span class="sql-string">        参数：name(商品名), price(价格), qty(数量)</span>
+<span class="sql-string">        返回：bool 添加成功返回True，否则返回False</span>
+<span class="sql-string">        &quot;&quot;&quot;</span>
+        <span class="sql-comment"># 1. 校验参数类型</span>
+        <span class="sql-keyword">try</span><span class="sql-operator">:</span>
+            <span class="sql-ident">price</span> <span class="sql-operator">=</span> <span class="sql-function">float</span>(<span class="sql-ident">price</span>)
+            <span class="sql-ident">qty</span> <span class="sql-operator">=</span> <span class="sql-function">float</span>(<span class="sql-ident">qty</span>)
+        <span class="sql-keyword">except</span> <span class="sql-ident">ValueError</span><span class="sql-operator">:</span>
+            <span class="sql-function">print</span>(<span class="sql-string">&quot;价格和数量必须是数字&quot;</span>)
+            <span class="sql-keyword">return</span> <span class="sql-keyword">False</span>
+
+        <span class="sql-comment"># 2. 检查商品是否已存在</span>
+        <span class="sql-keyword">if</span> <span class="sql-ident">name</span> <span class="sql-keyword">in</span> <span class="sql-ident">self</span>.<span class="sql-ident">cart</span><span class="sql-operator">:</span>
+            <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;商品'{name}'已存在，请使用修改功能&quot;</span>)
+            <span class="sql-keyword">return</span> <span class="sql-keyword">False</span>
+
+        <span class="sql-comment"># 3. 添加到购物车</span>
+        <span class="sql-ident">self</span>.<span class="sql-ident">cart</span>[<span class="sql-ident">name</span>] <span class="sql-operator">=</span> {<span class="sql-string">&quot;价格&quot;</span><span class="sql-operator">:</span> <span class="sql-ident">price</span>, <span class="sql-string">&quot;数量&quot;</span><span class="sql-operator">:</span> <span class="sql-ident">qty</span>}
+        <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;✅ {name} 已添加&quot;</span>)
+        <span class="sql-keyword">return</span> <span class="sql-keyword">True</span>
+
+    <span class="sql-comment"># ========== 改 ==========</span>
+    <span class="sql-keyword">def</span> <span class="sql-ident">update</span>(<span class="sql-ident">self</span>, <span class="sql-ident">name</span>, <span class="sql-ident">price</span><span class="sql-operator">=</span><span class="sql-keyword">None</span>, <span class="sql-ident">qty</span><span class="sql-operator">=</span><span class="sql-keyword">None</span>)<span class="sql-operator">:</span>
+        <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">        修改购物车中的商品信息</span>
+<span class="sql-string">        参数：name(商品名), price(新价格，可选), qty(新数量，可选)</span>
+<span class="sql-string">        返回：bool 修改成功返回True，否则返回False</span>
+<span class="sql-string">        &quot;&quot;&quot;</span>
+        <span class="sql-comment"># 1. 检查商品是否存在</span>
+        <span class="sql-keyword">if</span> <span class="sql-ident">name</span> <span class="sql-keyword">not</span> <span class="sql-keyword">in</span> <span class="sql-ident">self</span>.<span class="sql-ident">cart</span><span class="sql-operator">:</span>
+            <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;商品'{name}'不存在&quot;</span>)
+            <span class="sql-keyword">return</span> <span class="sql-keyword">False</span>
+
+        <span class="sql-comment"># 2. 校验并更新价格</span>
+        <span class="sql-keyword">if</span> <span class="sql-ident">price</span> <span class="sql-keyword">is</span> <span class="sql-keyword">not</span> <span class="sql-keyword">None</span><span class="sql-operator">:</span>
+            <span class="sql-keyword">try</span><span class="sql-operator">:</span>
+                <span class="sql-ident">price</span> <span class="sql-operator">=</span> <span class="sql-function">float</span>(<span class="sql-ident">price</span>)
+                <span class="sql-ident">self</span>.<span class="sql-ident">cart</span>[<span class="sql-ident">name</span>][<span class="sql-string">&quot;价格&quot;</span>] <span class="sql-operator">=</span> <span class="sql-ident">price</span>
+            <span class="sql-keyword">except</span> <span class="sql-ident">ValueError</span><span class="sql-operator">:</span>
+                <span class="sql-function">print</span>(<span class="sql-string">&quot;价格必须是数字&quot;</span>)
+                <span class="sql-keyword">return</span> <span class="sql-keyword">False</span>
+
+        <span class="sql-comment"># 3. 校验并更新数量</span>
+        <span class="sql-keyword">if</span> <span class="sql-ident">qty</span> <span class="sql-keyword">is</span> <span class="sql-keyword">not</span> <span class="sql-keyword">None</span><span class="sql-operator">:</span>
+            <span class="sql-keyword">try</span><span class="sql-operator">:</span>
+                <span class="sql-ident">qty</span> <span class="sql-operator">=</span> <span class="sql-function">float</span>(<span class="sql-ident">qty</span>)
+                <span class="sql-ident">self</span>.<span class="sql-ident">cart</span>[<span class="sql-ident">name</span>][<span class="sql-string">&quot;数量&quot;</span>] <span class="sql-operator">=</span> <span class="sql-ident">qty</span>
+            <span class="sql-keyword">except</span> <span class="sql-ident">ValueError</span><span class="sql-operator">:</span>
+                <span class="sql-function">print</span>(<span class="sql-string">&quot;数量必须是数字&quot;</span>)
+                <span class="sql-keyword">return</span> <span class="sql-keyword">False</span>
+
+        <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;✅ {name} 已修改&quot;</span>)
+        <span class="sql-keyword">return</span> <span class="sql-keyword">True</span>
+
+    <span class="sql-comment"># ========== 删 ==========</span>
+    <span class="sql-keyword">def</span> <span class="sql-ident">remove</span>(<span class="sql-ident">self</span>, <span class="sql-ident">name</span>)<span class="sql-operator">:</span>
+        <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">        从购物车中删除商品</span>
+<span class="sql-string">        参数：name(商品名)</span>
+<span class="sql-string">        返回：bool 删除成功返回True，否则返回False</span>
+<span class="sql-string">        &quot;&quot;&quot;</span>
+        <span class="sql-keyword">if</span> <span class="sql-ident">name</span> <span class="sql-keyword">not</span> <span class="sql-keyword">in</span> <span class="sql-ident">self</span>.<span class="sql-ident">cart</span><span class="sql-operator">:</span>
+            <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;商品'{name}'不存在&quot;</span>)
+            <span class="sql-keyword">return</span> <span class="sql-keyword">False</span>
+
+        <span class="sql-keyword">del</span> <span class="sql-ident">self</span>.<span class="sql-ident">cart</span>[<span class="sql-ident">name</span>]
+        <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;✅ {name} 已删除&quot;</span>)
+        <span class="sql-keyword">return</span> <span class="sql-keyword">True</span>
+
+    <span class="sql-comment"># ========== 查 ==========</span>
+    <span class="sql-keyword">def</span> <span class="sql-ident">search</span>(<span class="sql-ident">self</span>, <span class="sql-ident">name</span>)<span class="sql-operator">:</span>
+        <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">        查询单个商品信息</span>
+<span class="sql-string">        参数：name(商品名)</span>
+<span class="sql-string">        返回：dict 商品信息，不存在返回None</span>
+<span class="sql-string">        &quot;&quot;&quot;</span>
+        <span class="sql-keyword">if</span> <span class="sql-ident">name</span> <span class="sql-keyword">not</span> <span class="sql-keyword">in</span> <span class="sql-ident">self</span>.<span class="sql-ident">cart</span><span class="sql-operator">:</span>
+            <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;商品'{name}'不存在&quot;</span>)
+            <span class="sql-keyword">return</span> <span class="sql-keyword">None</span>
+
+        <span class="sql-ident">item</span> <span class="sql-operator">=</span> <span class="sql-ident">self</span>.<span class="sql-ident">cart</span>[<span class="sql-ident">name</span>]
+        <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;商品：{name}，价格：{item['价格']:.2f}，数量：{item['数量']}&quot;</span>)
+        <span class="sql-keyword">return</span> <span class="sql-ident">item</span>
+
+    <span class="sql-comment"># ========== 显示全部 ==========</span>
+    <span class="sql-keyword">def</span> <span class="sql-ident">show</span>(<span class="sql-ident">self</span>)<span class="sql-operator">:</span>
+        <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">        显示购物车所有商品及总计</span>
+<span class="sql-string">        &quot;&quot;&quot;</span>
+        <span class="sql-keyword">if</span> <span class="sql-keyword">not</span> <span class="sql-ident">self</span>.<span class="sql-ident">cart</span><span class="sql-operator">:</span>
+            <span class="sql-function">print</span>(<span class="sql-string">&quot;🛒 购物车为空&quot;</span>)
+            <span class="sql-keyword">return</span>
+
+        <span class="sql-function">print</span>(<span class="sql-string">&quot;\n&quot;</span> <span class="sql-operator">+</span> <span class="sql-string">&quot;=&quot;</span> <span class="sql-operator">*</span> <span class="sql-number">50</span>)
+        <span class="sql-function">print</span>(<span class="sql-string">&quot;商品名称\t价格\t\t数量\t\t小计&quot;</span>)
+        <span class="sql-function">print</span>(<span class="sql-string">&quot;-&quot;</span> <span class="sql-operator">*</span> <span class="sql-number">50</span>)
+
+        <span class="sql-ident">total</span> <span class="sql-operator">=</span> <span class="sql-number">0</span>
+        <span class="sql-keyword">for</span> <span class="sql-ident">name</span>, <span class="sql-ident">info</span> <span class="sql-keyword">in</span> <span class="sql-ident">self</span>.<span class="sql-ident">cart</span>.<span class="sql-ident">items</span>()<span class="sql-operator">:</span>
+            <span class="sql-ident">subtotal</span> <span class="sql-operator">=</span> <span class="sql-ident">info</span>[<span class="sql-string">&quot;价格&quot;</span>] <span class="sql-operator">*</span> <span class="sql-ident">info</span>[<span class="sql-string">&quot;数量&quot;</span>]
+            <span class="sql-ident">total</span> <span class="sql-operator">+</span><span class="sql-operator">=</span> <span class="sql-ident">subtotal</span>
+            <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;{name}\t\t{info['价格']:.2f}\t\t{info['数量']}\t\t{subtotal:.2f}&quot;</span>)
+
+        <span class="sql-function">print</span>(<span class="sql-string">&quot;-&quot;</span> <span class="sql-operator">*</span> <span class="sql-number">50</span>)
+        <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;总计：{total:.2f}&quot;</span>)
+        <span class="sql-function">print</span>(<span class="sql-string">&quot;=&quot;</span> <span class="sql-operator">*</span> <span class="sql-number">50</span> <span class="sql-operator">+</span> <span class="sql-string">&quot;\n&quot;</span>)
+
+    <span class="sql-comment"># ========== 清空 ==========</span>
+    <span class="sql-keyword">def</span> <span class="sql-ident">clear</span>(<span class="sql-ident">self</span>)<span class="sql-operator">:</span>
+        <span class="sql-string">&quot;&quot;&quot;清空购物车&quot;&quot;&quot;</span>
+        <span class="sql-ident">self</span>.<span class="sql-ident">cart</span>.<span class="sql-ident">clear</span>()
+        <span class="sql-function">print</span>(<span class="sql-string">&quot;🛒 购物车已清空&quot;</span>)
+
+
+<span class="sql-comment"># ========== 主程序（交互界面） ==========</span>
+<span class="sql-keyword">def</span> <span class="sql-ident">main</span>()<span class="sql-operator">:</span>
+    <span class="sql-comment"># 核心：只创建一个购物车实例，所有操作都围绕这个实例进行</span>
+    <span class="sql-ident">cart</span> <span class="sql-operator">=</span> <span class="sql-ident">ShoppingCart</span>()
+
+    <span class="sql-keyword">while</span> <span class="sql-keyword">True</span><span class="sql-operator">:</span>
+        <span class="sql-function">print</span>(<span class="sql-string">&quot;\n1.添加商品  2.修改商品  3.删除商品&quot;</span>)
+        <span class="sql-function">print</span>(<span class="sql-string">&quot;4.查询商品  5.查看购物车  6.清空购物车  7.退出&quot;</span>)
+
+        <span class="sql-ident">choice</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请选择操作：&quot;</span>)
+
+        <span class="sql-keyword">if</span> <span class="sql-ident">choice</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">&quot;1&quot;</span><span class="sql-operator">:</span>
+            <span class="sql-ident">name</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;商品名称：&quot;</span>)
+            <span class="sql-ident">price</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;价格：&quot;</span>)
+            <span class="sql-ident">qty</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;数量：&quot;</span>)
+            <span class="sql-ident">cart</span>.<span class="sql-ident">add</span>(<span class="sql-ident">name</span>, <span class="sql-ident">price</span>, <span class="sql-ident">qty</span>)
+
+        <span class="sql-keyword">elif</span> <span class="sql-ident">choice</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">&quot;2&quot;</span><span class="sql-operator">:</span>
+            <span class="sql-ident">name</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;要修改的商品名称：&quot;</span>)
+            <span class="sql-ident">price</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;新价格（直接回车跳过）：&quot;</span>)
+            <span class="sql-ident">qty</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;新数量（直接回车跳过）：&quot;</span>)
+            <span class="sql-ident">cart</span>.<span class="sql-ident">update</span>(<span class="sql-ident">name</span>, <span class="sql-ident">price</span> <span class="sql-keyword">if</span> <span class="sql-ident">price</span> <span class="sql-keyword">else</span> <span class="sql-keyword">None</span>, <span class="sql-ident">qty</span> <span class="sql-keyword">if</span> <span class="sql-ident">qty</span> <span class="sql-keyword">else</span> <span class="sql-keyword">None</span>)
+
+        <span class="sql-keyword">elif</span> <span class="sql-ident">choice</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">&quot;3&quot;</span><span class="sql-operator">:</span>
+            <span class="sql-ident">name</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;要删除的商品名称：&quot;</span>)
+            <span class="sql-ident">cart</span>.<span class="sql-ident">remove</span>(<span class="sql-ident">name</span>)
+
+        <span class="sql-keyword">elif</span> <span class="sql-ident">choice</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">&quot;4&quot;</span><span class="sql-operator">:</span>
+            <span class="sql-ident">name</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;要查询的商品名称：&quot;</span>)
+            <span class="sql-ident">cart</span>.<span class="sql-ident">search</span>(<span class="sql-ident">name</span>)
+
+        <span class="sql-keyword">elif</span> <span class="sql-ident">choice</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">&quot;5&quot;</span><span class="sql-operator">:</span>
+            <span class="sql-ident">cart</span>.<span class="sql-ident">show</span>()
+
+        <span class="sql-keyword">elif</span> <span class="sql-ident">choice</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">&quot;6&quot;</span><span class="sql-operator">:</span>
+            <span class="sql-ident">cart</span>.<span class="sql-ident">clear</span>()
+
+        <span class="sql-keyword">elif</span> <span class="sql-ident">choice</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">&quot;7&quot;</span><span class="sql-operator">:</span>
+            <span class="sql-function">print</span>(<span class="sql-string">&quot;👋 退出购物车&quot;</span>)
+            <span class="sql-keyword">break</span>
+
+        <span class="sql-keyword">else</span><span class="sql-operator">:</span>
+            <span class="sql-function">print</span>(<span class="sql-string">&quot;请输入1~7&quot;</span>)
+
+
+<span class="sql-keyword">if</span> <span class="sql-ident">__name__</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">&quot;__main__&quot;</span><span class="sql-operator">:</span>
+    <span class="sql-ident">main</span>()
+
+<span class="sql-comment"># 课堂知识：</span>
+<span class="sql-comment"># 1.使用字典嵌套方式：{商品:{价格:&quot;&quot;, 数量:&quot;&quot;}}</span>
+<span class="sql-comment"># 2.快捷键：Alt+Shift/按住鼠标滚轮也可以 可连续选中多行</span>
+<span class="sql-comment"># 3.非必要强制添加一件商品使用：match-case 模式匹配更好</span>
+<span class="sql-comment"># 4.三引号可以换行打印，且不会改变形式</span>
+
+<span class="sql-ident">open_btn</span> <span class="sql-operator">=</span> <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">############购物车管理系统############</span>
+<span class="sql-string">#           1.添加商品              #</span>
+<span class="sql-string">#           2.修改商品              #</span>
+<span class="sql-string">#           3.删除商品              #</span>
+<span class="sql-string">#           4.查询购物车            #</span>
+<span class="sql-string">#           5.退出购物车            #</span>
+<span class="sql-string">###################################    </span>
+<span class="sql-string">&quot;&quot;&quot;</span>
+
+<span class="sql-comment"># 1. 制作菜单</span>
+<span class="sql-function">print</span>(<span class="sql-string">&quot;欢饮使用购物车管理系统 ~&quot;</span>)
+
+
+
+
+<span class="sql-comment"># 制作列表存储商品</span>
+<span class="sql-ident">shopping_list</span> <span class="sql-operator">=</span> []
+
+<span class="sql-keyword">while</span> <span class="sql-keyword">True</span><span class="sql-operator">:</span>
+    <span class="sql-comment"># 执行具体操作</span>
+    <span class="sql-function">print</span>(<span class="sql-ident">open_btn</span>)
+    <span class="sql-ident">choice</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请选择要执行的操作(1~5), choice=&quot;</span>)
+    <span class="sql-keyword">match</span> <span class="sql-ident">choice</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">case</span> <span class="sql-string">&quot;1&quot;</span><span class="sql-operator">:</span>
+            <span class="sql-ident">wares</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入需要添加的商品，wares=&quot;</span>)
+            <span class="sql-keyword">try</span><span class="sql-operator">:</span>
+                <span class="sql-ident">price</span> <span class="sql-operator">=</span> <span class="sql-function">float</span>(<span class="sql-function">input</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;请输出({wares})的单价，price=&quot;</span>))
+                <span class="sql-ident">quantity</span> <span class="sql-operator">=</span> <span class="sql-function">float</span>(<span class="sql-function">input</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;请输入({wares})购买数量=&quot;</span>))
+                <span class="sql-ident">shopping_list</span>.<span class="sql-ident">append</span>({<span class="sql-ident">wares</span><span class="sql-operator">:</span> {<span class="sql-string">&quot;price&quot;</span><span class="sql-operator">:</span> <span class="sql-ident">price</span>, <span class="sql-string">&quot;quantity&quot;</span><span class="sql-operator">:</span> <span class="sql-ident">quantity</span>}})
+                <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;商品({wares})已添加到购物车&quot;</span>)
+            <span class="sql-keyword">except</span> <span class="sql-ident">ValueError</span><span class="sql-operator">:</span>
+                <span class="sql-function">print</span>(<span class="sql-string">&quot;单价，数量应为数字&quot;</span>)
+
+        <span class="sql-keyword">case</span> <span class="sql-string">&quot;2&quot;</span><span class="sql-operator">:</span>
+            <span class="sql-ident">wares</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入需要修改的商品, wares=&quot;</span>)
+            <span class="sql-ident">judge</span> <span class="sql-operator">=</span> <span class="sql-keyword">True</span>
+            <span class="sql-keyword">for</span> <span class="sql-ident">item</span> <span class="sql-keyword">in</span> <span class="sql-ident">shopping_list</span><span class="sql-operator">:</span>
+                <span class="sql-keyword">if</span> <span class="sql-ident">wares</span> <span class="sql-keyword">in</span> <span class="sql-ident">item</span><span class="sql-operator">:</span>
+                    <span class="sql-ident">inner</span> <span class="sql-operator">=</span> <span class="sql-ident">item</span>[<span class="sql-ident">wares</span>]
+                    <span class="sql-keyword">while</span> <span class="sql-keyword">True</span><span class="sql-operator">:</span>
+                        <span class="sql-keyword">try</span><span class="sql-operator">:</span>
+                            <span class="sql-ident">price</span>, <span class="sql-ident">quantity</span> <span class="sql-operator">=</span> <span class="sql-function">float</span>(<span class="sql-function">input</span>(<span class="sql-string">&quot;请输入修改后的单价，price=&quot;</span>)), <span class="sql-function">float</span>(
+                                <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入修改后的数量，quantity=&quot;</span>))
+                            <span class="sql-ident">inner</span>[<span class="sql-string">&quot;price&quot;</span>] <span class="sql-operator">=</span> <span class="sql-ident">price</span>
+                            <span class="sql-ident">inner</span>[<span class="sql-string">&quot;quantity&quot;</span>] <span class="sql-operator">=</span> <span class="sql-ident">quantity</span>
+                            <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;商品({wares})修改完毕&quot;</span>)
+                            <span class="sql-ident">judge</span> <span class="sql-operator">=</span> <span class="sql-keyword">False</span>
+                            <span class="sql-keyword">break</span>
+                        <span class="sql-keyword">except</span> <span class="sql-ident">ValueError</span><span class="sql-operator">:</span>
+                            <span class="sql-function">print</span>(<span class="sql-string">&quot;数量，单价应为数字&quot;</span>)
+            <span class="sql-keyword">if</span> <span class="sql-ident">judge</span><span class="sql-operator">:</span>
+                <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;商品({wares})未添加进购物车&quot;</span>)
+        <span class="sql-keyword">case</span> <span class="sql-string">&quot;3&quot;</span><span class="sql-operator">:</span>
+            <span class="sql-ident">wares</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入需要移除的商品, wares=&quot;</span>)
+            <span class="sql-ident">judge</span> <span class="sql-operator">=</span> <span class="sql-keyword">True</span>
+            <span class="sql-keyword">for</span> <span class="sql-ident">item</span> <span class="sql-keyword">in</span> <span class="sql-ident">shopping_list</span><span class="sql-operator">:</span>
+                <span class="sql-keyword">if</span> <span class="sql-ident">wares</span> <span class="sql-keyword">in</span> <span class="sql-ident">item</span><span class="sql-operator">:</span>
+                    <span class="sql-keyword">del</span> <span class="sql-ident">item</span>[<span class="sql-ident">wares</span>]
+                    <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;商品(({wares}))已移除购物车&quot;</span>)
+                    <span class="sql-ident">judge</span> <span class="sql-operator">=</span> <span class="sql-keyword">False</span>
+            <span class="sql-keyword">if</span> <span class="sql-ident">judge</span><span class="sql-operator">:</span>
+                <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;商品({wares})未添加进购物车&quot;</span>)
+
+        <span class="sql-keyword">case</span> <span class="sql-string">&quot;4&quot;</span><span class="sql-operator">:</span>
+            <span class="sql-function">print</span>(<span class="sql-string">&quot;&quot;&quot;商品     单价      数量      小计&quot;&quot;&quot;</span>)
+            <span class="sql-keyword">for</span> <span class="sql-ident">item</span> <span class="sql-keyword">in</span> <span class="sql-ident">shopping_list</span><span class="sql-operator">:</span>
+                <span class="sql-keyword">for</span> <span class="sql-ident">key</span>, <span class="sql-ident">value</span> <span class="sql-keyword">in</span> <span class="sql-ident">item</span>.<span class="sql-ident">items</span>()<span class="sql-operator">:</span>
+                    <span class="sql-ident">price</span> <span class="sql-operator">=</span> <span class="sql-ident">value</span>[<span class="sql-string">'price'</span>]
+                    <span class="sql-ident">quantity</span> <span class="sql-operator">=</span> <span class="sql-ident">value</span>[<span class="sql-string">'quantity'</span>]
+                    <span class="sql-ident">total</span> <span class="sql-operator">=</span> <span class="sql-ident">price</span> <span class="sql-operator">*</span> <span class="sql-ident">quantity</span>
+                    <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;{key}\t\t{price} \t{quantity} \t\t{total:.2f}&quot;</span>)
+        <span class="sql-keyword">case</span> <span class="sql-string">&quot;5&quot;</span><span class="sql-operator">:</span>
+            <span class="sql-function">print</span>(<span class="sql-string">&quot;已退出购物车，期待您的下一次购物&quot;</span>)
+            <span class="sql-keyword">break</span>
+        <span class="sql-keyword">case</span> <span class="sql-ident">_</span><span class="sql-operator">:</span>
+            <span class="sql-function">print</span>(<span class="sql-string">&quot;请输入具体操作：(1-5)&quot;</span>)
+</code></pre></article>
+    <p class="search-hint">原文件未改，本页是只读语法高亮渲染；<a href="../../python_study/%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98/%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95/%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8/%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%E2%80%94%E2%80%94%E5%AD%97%E5%85%B8dict/%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%E2%80%94%E2%80%94%E5%AD%97%E5%85%B8dict-%E6%A1%88%E4%BE%8B/%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%E2%80%94%E2%80%94%E5%AD%97%E5%85%B8dict-%E6%A1%88%E4%BE%8B.py">查看原始文件</a>。返回目录请用「← 目录」或浏览器后退。</p>
+  </div>
+</main>
+<footer class="page-footer"><span>自学笔记 · PY 阅读</span><span>生成版本 059af44665d9</span></footer>
+<script src="../../共享配置/js/code-view.js?v=1798091944312"></script>
+</body>
+</html>

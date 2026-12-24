@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>面向对象案例——课后作业 · 自学笔记</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("dsh-notes-theme")||localStorage.getItem("programmingTutor.theme")||"light"}catch(e){}</script>
+<link rel="stylesheet" href="../../共享配置/css/notes.css?v=1798091944312">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" id="back-to-directory" href="../index.html#dir=Python%2Fpython_study%2F%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98%2F%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95%2F%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%2F%E5%9F%BA%E7%A1%80%2F%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E5%9F%BA%E7%A1%80%E6%A1%88%E4%BE%8B%2F%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E6%A1%88%E4%BE%8B%E2%80%94%E2%80%94%E8%AF%BE%E5%90%8E%E4%BD%9C%E4%B8%9A">← 目录</a>
+  <span class="topbar-title">PY · 自学笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../自建本地网站/导航栏内容/博客/python博客.html">← 学习主页</a>
+    <a class="icon-btn" href="../../../../index.html" title="返回网站主页">⌂ 网站主页</a>
+    <a class="icon-btn" href="../../../AI答疑/编程语言AI/index.html?lang=python">问 AI</a>
+    <button class="icon-btn" id="copy" type="button" aria-label="复制源文件">复制</button>
+    <button class="icon-btn" id="theme" type="button" aria-label="切换深色模式">☾</button>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">PY</span>
+      <h1>面向对象案例——课后作业</h1>
+      <div class="doc-meta"><span>156 行 · 6600 B · 静态只读渲染</span><span>Python/python_study/哔哩哔哩UP主——黑马程序员/第二部分——python核心语法/面向对象/基础/面向对象基础案例/面向对象案例——课后作业/面向对象案例——课后作业.py</span></div>
+    </header>
+    <article class="doc" id="doc"><pre class="node-sql"><code><span class="sql-comment"># 采用面向对象编程思想完成如下需求</span>
+<span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">    采用面向对象的编程思想，开发一个购物车管理系统，实现商品信息的添加、修改、删除、查询功能</span>
+<span class="sql-string">        要求系统使用自定义对象存储商品数据，通过控制台菜单与用户交互。具体功能如下：</span>
+<span class="sql-string">            1.添加购物车：用户根据提示录入商品名称，以及该商品的价格、数量、保存该商品信息到购物车</span>
+<span class="sql-string">            2.修改购物车：要求用户输入要修改的购物车商品名称，然后再提示输入该商品的价格、数量、输入完成后修改该商品信息</span>
+<span class="sql-string">            3.删除购物车：要求用户输入要删除的购物车名称，根据名称删除购物车中的商品</span>
+<span class="sql-string">            4.查询购物车：将购物车中的商品信息展示出来，格式为：”商品名称：XXX，商品价格：XXX，商品数量：XXX“</span>
+<span class="sql-string">            5.退出购物车</span>
+<span class="sql-string">&quot;&quot;&quot;</span>
+
+
+<span class="sql-comment"># 思路：创建一个购物车类：收集商品信息。再创建一个系统类：执行功能。最后写一个控制台菜单函数。</span>
+<span class="sql-comment"># 尽量做到边界清晰，功能完善。</span>
+<span class="sql-comment"># 相比课堂案例采用：字典存储学生信息，类中：学生信息创建+功能在一起。这一次尝试分开来。</span>
+
+<span class="sql-comment"># 创建购物车类</span>
+<span class="sql-keyword">class</span> <span class="sql-ident">Shopping</span><span class="sql-operator">:</span>
+    <span class="sql-comment"># 初始化方法、实例对象</span>
+    <span class="sql-keyword">def</span> <span class="sql-ident">__init__</span>(<span class="sql-ident">self</span>, <span class="sql-ident">name</span>, <span class="sql-ident">price</span>, <span class="sql-ident">quantity</span>)<span class="sql-operator">:</span>
+        <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">            创建购物车实例属性</span>
+<span class="sql-string">        :param name: 商品名称</span>
+<span class="sql-string">        :param price: 商品价格</span>
+<span class="sql-string">        :param quantity: 商品数量</span>
+<span class="sql-string">        &quot;&quot;&quot;</span>
+        <span class="sql-ident">self</span>.<span class="sql-ident">name</span> <span class="sql-operator">=</span> <span class="sql-ident">name</span>
+        <span class="sql-ident">self</span>.<span class="sql-ident">price</span> <span class="sql-operator">=</span> <span class="sql-ident">price</span>
+        <span class="sql-ident">self</span>.<span class="sql-ident">quantity</span> <span class="sql-operator">=</span> <span class="sql-ident">quantity</span>
+
+    <span class="sql-comment"># 输出格式定义：</span>
+    <span class="sql-keyword">def</span> <span class="sql-ident">__str__</span>(<span class="sql-ident">self</span>)<span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-ident">f</span><span class="sql-string">'商品名称：{self.name},商品价格：{self.price},商品数量：{self.quantity}'</span>
+
+
+<span class="sql-comment"># 创建管理系统类</span>
+<span class="sql-keyword">class</span> <span class="sql-ident">ShopGoverns</span><span class="sql-operator">:</span>
+    <span class="sql-comment"># 创建实例属性，用于存放购物车实例对象</span>
+    <span class="sql-keyword">def</span> <span class="sql-ident">__init__</span>(<span class="sql-ident">self</span>)<span class="sql-operator">:</span>
+        <span class="sql-ident">self</span>.<span class="sql-ident">shopping</span> <span class="sql-operator">=</span> []
+
+    <span class="sql-comment"># 添加一个判断用户输入是否合法的方法</span>
+    <span class="sql-keyword">def</span> <span class="sql-ident">judgment_data</span>(<span class="sql-ident">self</span>, <span class="sql-ident">price</span>, <span class="sql-ident">quantity</span>) <span class="sql-operator">-</span><span class="sql-operator">&gt;</span> <span class="sql-function">tuple</span> <span class="sql-operator">|</span> <span class="sql-keyword">None</span><span class="sql-operator">:</span>
+        <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">            该函数主要判断用户输入是否准确</span>
+<span class="sql-string">        :param price: 价格</span>
+<span class="sql-string">        :param quantity: 数量</span>
+<span class="sql-string">        :return: 合法：返回元组（价格，数量），否则返回None</span>
+<span class="sql-string">        &quot;&quot;&quot;</span>
+        <span class="sql-keyword">try</span><span class="sql-operator">:</span>
+            <span class="sql-ident">price</span>, <span class="sql-ident">quantity</span> <span class="sql-operator">=</span> <span class="sql-function">abs</span>(<span class="sql-function">float</span>(<span class="sql-ident">price</span>)), <span class="sql-function">abs</span>(<span class="sql-function">int</span>(<span class="sql-ident">quantity</span>))
+            <span class="sql-keyword">return</span> <span class="sql-ident">price</span>, <span class="sql-ident">quantity</span>
+        <span class="sql-keyword">except</span> <span class="sql-ident">ValueError</span><span class="sql-operator">:</span>
+            <span class="sql-function">print</span>(<span class="sql-string">&quot;商品必须为数字，数量必须为整数&quot;</span>)
+            <span class="sql-keyword">return</span> <span class="sql-keyword">None</span>
+
+    <span class="sql-comment"># 查询商品是否存在：</span>
+    <span class="sql-keyword">def</span> <span class="sql-ident">judgment_indata</span>(<span class="sql-ident">self</span>, <span class="sql-ident">name</span>)<span class="sql-operator">:</span>
+        <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">            该函数主要用于查找，商品是存在</span>
+<span class="sql-string">        :param name: 商品名称</span>
+<span class="sql-string">        :return: 存在返回：True，否则返回：None</span>
+<span class="sql-string">        &quot;&quot;&quot;</span>
+        <span class="sql-ident">shop_name</span> <span class="sql-operator">=</span> []
+        <span class="sql-keyword">for</span> <span class="sql-ident">shop</span> <span class="sql-keyword">in</span> <span class="sql-ident">self</span>.<span class="sql-ident">shopping</span><span class="sql-operator">:</span>
+            <span class="sql-ident">shop_name</span>.<span class="sql-ident">append</span>(<span class="sql-ident">shop</span>.<span class="sql-ident">name</span>)
+        <span class="sql-keyword">if</span> <span class="sql-ident">name</span> <span class="sql-keyword">in</span> <span class="sql-ident">shop_name</span><span class="sql-operator">:</span>
+            <span class="sql-keyword">return</span> <span class="sql-keyword">True</span>
+        <span class="sql-keyword">return</span> <span class="sql-keyword">None</span>
+
+    <span class="sql-comment"># 功能一：增加商品。用户根据提示录入商品名称，以及该商品的价格、数量、保存该商品信息到购物车</span>
+    <span class="sql-keyword">def</span> <span class="sql-ident">add_shop</span>(<span class="sql-ident">self</span>, <span class="sql-ident">name</span>, <span class="sql-ident">price</span>, <span class="sql-ident">quantity</span>)<span class="sql-operator">:</span>
+        <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">            该函数主要用于添加商品信息，包含判断价格与数量的合法。</span>
+<span class="sql-string">        :param name: 商品名称</span>
+<span class="sql-string">        :param price: 商品价格</span>
+<span class="sql-string">        :param quantity: 商品数量</span>
+<span class="sql-string">        :return: 添加成功返回：True，否则返回：None</span>
+<span class="sql-string">        &quot;&quot;&quot;</span>
+        <span class="sql-comment"># 查询商品是否存在：</span>
+        <span class="sql-ident">result1</span> <span class="sql-operator">=</span> <span class="sql-ident">self</span>.<span class="sql-ident">judgment_indata</span>(<span class="sql-ident">name</span>)
+        <span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-ident">self</span>.<span class="sql-ident">judgment_data</span>(<span class="sql-ident">price</span>, <span class="sql-ident">quantity</span>)
+        <span class="sql-keyword">if</span> <span class="sql-ident">result1</span> <span class="sql-keyword">is</span> <span class="sql-keyword">None</span><span class="sql-operator">:</span>  <span class="sql-comment"># 不存在才添加</span>
+            <span class="sql-keyword">if</span> <span class="sql-ident">result</span> <span class="sql-keyword">is</span> <span class="sql-keyword">not</span> <span class="sql-keyword">None</span><span class="sql-operator">:</span>
+                <span class="sql-ident">shop</span> <span class="sql-operator">=</span> <span class="sql-ident">Shopping</span>(<span class="sql-ident">name</span>, <span class="sql-operator">*</span><span class="sql-ident">result</span>)
+                <span class="sql-ident">self</span>.<span class="sql-ident">shopping</span>.<span class="sql-ident">append</span>(<span class="sql-ident">shop</span>)
+                <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">'商品：[{name}] 添加成功'</span>)
+                <span class="sql-keyword">return</span> <span class="sql-keyword">True</span>
+        <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;商品：[{name}] 已在购物车中，请执行修改操作&quot;</span>)
+        <span class="sql-keyword">return</span> <span class="sql-keyword">None</span>
+
+    <span class="sql-comment"># 功能二：修改：要求用户输入要修改的购物车商品名称，然后再提示输入该商品的价格、数量、输入完成后修改该商品信息</span>
+    <span class="sql-keyword">def</span> <span class="sql-ident">revise_shop</span>(<span class="sql-ident">self</span>, <span class="sql-ident">name</span>, <span class="sql-ident">price</span>, <span class="sql-ident">quantity</span>)<span class="sql-operator">:</span>  <span class="sql-comment"># 暂时不考虑默认值</span>
+
+        <span class="sql-ident">result1</span> <span class="sql-operator">=</span> <span class="sql-ident">self</span>.<span class="sql-ident">judgment_indata</span>(<span class="sql-ident">name</span>)  <span class="sql-comment"># 商品不存在，无法修改</span>
+        <span class="sql-keyword">if</span> <span class="sql-ident">result1</span> <span class="sql-keyword">is</span> <span class="sql-keyword">None</span><span class="sql-operator">:</span>
+            <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;商品：[{name}] 未添加，请执行添加操作&quot;</span>)
+            <span class="sql-keyword">return</span> <span class="sql-keyword">None</span>
+        <span class="sql-comment"># 检查输入是否合法</span>
+        <span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-ident">self</span>.<span class="sql-ident">judgment_data</span>(<span class="sql-ident">price</span>, <span class="sql-ident">quantity</span>)
+        <span class="sql-comment"># # 检查商品是否存在以及修改商品信息</span>
+        <span class="sql-keyword">if</span> <span class="sql-ident">result</span> <span class="sql-keyword">is</span> <span class="sql-keyword">not</span> <span class="sql-keyword">None</span><span class="sql-operator">:</span>
+            <span class="sql-keyword">for</span> <span class="sql-ident">shop</span> <span class="sql-keyword">in</span> <span class="sql-ident">self</span>.<span class="sql-ident">shopping</span><span class="sql-operator">:</span>
+                <span class="sql-keyword">if</span> <span class="sql-ident">name</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-ident">shop</span>.<span class="sql-ident">name</span><span class="sql-operator">:</span>
+                    <span class="sql-ident">shop</span>.<span class="sql-ident">price</span> <span class="sql-operator">=</span> <span class="sql-ident">result</span>[<span class="sql-number">0</span>]
+                    <span class="sql-ident">shop</span>.<span class="sql-ident">quantity</span> <span class="sql-operator">=</span> <span class="sql-ident">result</span>[<span class="sql-number">1</span>]
+                    <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">'商品：[{name}] 信息修改完成'</span>)
+                    <span class="sql-keyword">return</span> <span class="sql-keyword">True</span>  <span class="sql-comment"># 本来想：str(shop)返回修改后的信息，但是为了整个框架稳定，一律成功True,失败：None</span>
+        <span class="sql-keyword">return</span> <span class="sql-keyword">None</span>
+
+    <span class="sql-comment"># 功能三：删除功能</span>
+    <span class="sql-keyword">def</span> <span class="sql-ident">remove_shop</span>(<span class="sql-ident">self</span>, <span class="sql-ident">name</span>)<span class="sql-operator">:</span>
+        <span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-ident">self</span>.<span class="sql-ident">judgment_indata</span>(<span class="sql-ident">name</span>)
+        <span class="sql-keyword">if</span> <span class="sql-ident">result</span> <span class="sql-keyword">is</span> <span class="sql-keyword">not</span> <span class="sql-keyword">None</span><span class="sql-operator">:</span>
+            <span class="sql-keyword">for</span> <span class="sql-ident">shop</span> <span class="sql-keyword">in</span> <span class="sql-ident">self</span>.<span class="sql-ident">shopping</span><span class="sql-operator">:</span>
+                <span class="sql-keyword">if</span> <span class="sql-ident">name</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-ident">shop</span>.<span class="sql-ident">name</span><span class="sql-operator">:</span>
+                    <span class="sql-ident">self</span>.<span class="sql-ident">shopping</span>.<span class="sql-ident">remove</span>(<span class="sql-ident">shop</span>)
+                    <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">'商品：[{name}] 已移除购物车'</span>)
+                    <span class="sql-keyword">return</span> <span class="sql-keyword">True</span>
+        <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;商品：[{name}] 未添加购物车&quot;</span>)
+        <span class="sql-keyword">return</span> <span class="sql-keyword">None</span>
+
+    <span class="sql-comment"># 查询购物车：将购物车中的商品信息展示出来，格式为：”商品名称：XXX，商品价格：XXX，商品数量：XXX“</span>
+    <span class="sql-keyword">def</span> <span class="sql-ident">refer_shop</span>(<span class="sql-ident">self</span>)<span class="sql-operator">:</span>
+        <span class="sql-keyword">if</span> <span class="sql-ident">self</span>.<span class="sql-ident">shopping</span><span class="sql-operator">:</span>
+            <span class="sql-keyword">for</span> <span class="sql-ident">shop</span> <span class="sql-keyword">in</span> <span class="sql-ident">self</span>.<span class="sql-ident">shopping</span><span class="sql-operator">:</span>
+                <span class="sql-function">print</span>(<span class="sql-ident">shop</span>)
+            <span class="sql-keyword">return</span> <span class="sql-keyword">True</span>
+        <span class="sql-function">print</span>(<span class="sql-string">'未添加任何商品'</span>)
+        <span class="sql-keyword">return</span> <span class="sql-keyword">None</span>
+
+
+<span class="sql-comment"># 测试</span>
+<span class="sql-keyword">if</span> <span class="sql-ident">__name__</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">'__main__'</span><span class="sql-operator">:</span>
+    <span class="sql-comment"># 测试购物车实例对象是否成功创建，商品信息是否正常添加，价格/数量是否合法</span>
+    <span class="sql-ident">shops</span> <span class="sql-operator">=</span> <span class="sql-ident">ShopGoverns</span>()
+    <span class="sql-ident">shops</span>.<span class="sql-ident">add_shop</span>(<span class="sql-string">'苹果'</span>, <span class="sql-number">50</span>, <span class="sql-number">30</span>)
+    <span class="sql-function">print</span>(<span class="sql-ident">shops</span>.<span class="sql-ident">shopping</span>[<span class="sql-number">0</span>])
+    <span class="sql-ident">shops</span>.<span class="sql-ident">add_shop</span>(<span class="sql-string">'香蕉'</span>, <span class="sql-string">'hello'</span>, <span class="sql-number">50</span>)
+    <span class="sql-ident">shops</span>.<span class="sql-ident">add_shop</span>(<span class="sql-string">'香蕉'</span>, <span class="sql-number">100</span>, <span class="sql-number">50</span>)
+
+    <span class="sql-comment"># 测试修改功能</span>
+    <span class="sql-ident">shops</span>.<span class="sql-ident">revise_shop</span>(<span class="sql-string">'苹果'</span>, <span class="sql-number">50</span>, <span class="sql-number">40</span>)
+    <span class="sql-function">print</span>(<span class="sql-ident">shops</span>.<span class="sql-ident">shopping</span>[<span class="sql-number">0</span>])
+    <span class="sql-ident">shops</span>.<span class="sql-ident">revise_shop</span>(<span class="sql-string">'西瓜'</span>, <span class="sql-number">50</span>, <span class="sql-string">'hello'</span>)
+    <span class="sql-ident">shops</span>.<span class="sql-ident">revise_shop</span>(<span class="sql-string">'西瓜'</span>, <span class="sql-number">50</span>, <span class="sql-number">101</span>)
+    <span class="sql-ident">shops</span>.<span class="sql-ident">revise_shop</span>(<span class="sql-string">'苹果'</span>, <span class="sql-number">50</span>, <span class="sql-string">'hello'</span>)
+
+    <span class="sql-comment"># 删除</span>
+    <span class="sql-ident">shops</span>.<span class="sql-ident">remove_shop</span>(<span class="sql-string">'香蕉'</span>)
+    <span class="sql-ident">shops</span>.<span class="sql-ident">remove_shop</span>(<span class="sql-string">'草莓'</span>)
+
+    <span class="sql-comment"># 查询</span>
+    <span class="sql-ident">shops</span>.<span class="sql-ident">add_shop</span>(<span class="sql-string">'香蕉'</span>, <span class="sql-number">100</span>, <span class="sql-number">50</span>)
+    <span class="sql-ident">shops</span>.<span class="sql-ident">refer_shop</span>()
+</code></pre></article>
+    <p class="search-hint">原文件未改，本页是只读语法高亮渲染；<a href="../../python_study/%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98/%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/%E5%9F%BA%E7%A1%80/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E5%9F%BA%E7%A1%80%E6%A1%88%E4%BE%8B/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E6%A1%88%E4%BE%8B%E2%80%94%E2%80%94%E8%AF%BE%E5%90%8E%E4%BD%9C%E4%B8%9A/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E6%A1%88%E4%BE%8B%E2%80%94%E2%80%94%E8%AF%BE%E5%90%8E%E4%BD%9C%E4%B8%9A.py">查看原始文件</a>。返回目录请用「← 目录」或浏览器后退。</p>
+  </div>
+</main>
+<footer class="page-footer"><span>自学笔记 · PY 阅读</span><span>生成版本 059af44665d9</span></footer>
+<script src="../../共享配置/js/code-view.js?v=1798091944312"></script>
+</body>
+</html>

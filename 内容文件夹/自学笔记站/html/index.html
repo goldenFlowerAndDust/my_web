@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>自学笔记 · 目录</title>
+<link rel="stylesheet" href="../共享配置/css/notes.css?v=1798091944312">
+</head>
+<body class="index-page self-study-page" data-view="folders">
+<div class="index-shell">
+  <header class="hero">
+    <div class="hero-nav">
+      <a class="hero-back" href="../../../index.html">⌂ 网站主页</a>
+    </div>
+    <span class="hero-kicker">PHASE 2 · HTML · CSS · JAVASCRIPT · PYTHON</span>
+    <h1>自学笔记</h1>
+    <p>四科自学笔记总目录：按真实文件夹逐层进入，或在「全部文档」里搜索。文件卡直接打开原文件，原 HTML / CSS / JS / Python 一律不改。</p>
+    <div class="hero-stats" id="hero-stats">
+      <div class="stat"><strong>399</strong><span>篇文档</span></div>
+      <div class="stat"><strong>3</strong><span>个来源</span></div>
+      <div class="stat"><strong>059af44665d9</strong><span>内容版本</span></div>
+    </div>
+  </header>
+
+  <section class="toolbar" aria-label="搜索与筛选">
+    <div class="browse-tabs" role="group" aria-label="浏览方式">
+      <a class="browse-tab" id="tabFolders" href="#dir=" aria-current="page">文件夹</a>
+      <a class="browse-tab" id="tabAll" href="#all">全部文档</a>
+    </div>
+    <label class="search-box" for="allSearch">
+      <span aria-hidden="true">⌕</span>
+      <input id="allSearch" type="search" autocomplete="off" placeholder="搜索标题、路径、类型、分类…" aria-label="搜索全部自学笔记">
+      <kbd>/</kbd>
+    </label>
+    <div class="chips" id="chips" role="group" aria-label="按科组筛选"></div>
+    <button class="icon-btn" id="theme" type="button" aria-label="切换深色模式">☾</button>
+  </section>
+
+  <section class="filters" aria-label="筛选、排序与跳转">
+    <label class="select-box">类型
+      <select id="typeFilter" aria-label="按文件类型筛选">
+        <option value="all">全部</option>
+        <option value="html">HTML</option>
+        <option value="js">JS</option>
+        <option value="css">CSS</option>
+        <option value="py">PY</option>
+        <option value="md">MD</option>
+        <option value="txt">TXT</option>
+      </select>
+    </label>
+    <label class="select-box">显示
+      <select id="typeMode" title="严格只显示该类型文件；包含组显示含该类型文件的整组">
+        <option value="strict">严格筛选</option>
+        <option value="group">包含组</option>
+      </select>
+    </label>
+    <div class="date-filter" id="dateFilter">
+      <span>日期</span>
+      <select id="filter-date-mode" aria-label="日期类型">
+        <option value="updated">修改日期</option>
+        <option value="created">初始日期</option>
+      </select>
+      <input id="filter-year" type="number" min="2000" max="2100" placeholder="年" aria-label="筛选年份" list="filter-year-options">
+      <datalist id="filter-year-options"></datalist>
+      <select id="filter-month" aria-label="筛选月份">
+        <option value="">全部月</option>
+        <option value="01">1 月</option>
+        <option value="02">2 月</option>
+        <option value="03">3 月</option>
+        <option value="04">4 月</option>
+        <option value="05">5 月</option>
+        <option value="06">6 月</option>
+        <option value="07">7 月</option>
+        <option value="08">8 月</option>
+        <option value="09">9 月</option>
+        <option value="10">10 月</option>
+        <option value="11">11 月</option>
+        <option value="12">12 月</option>
+      </select>
+      <div class="day-picker">
+        <button class="day-toggle" id="filter-day" type="button" aria-label="筛选日期" aria-expanded="false">全部日</button>
+        <div class="day-popover" id="filter-day-popover" hidden>
+          <p class="day-popover-title">选日期</p>
+          <div class="day-grid" id="filter-day-grid"></div>
+        </div>
+      </div>
+    </div>
+    <label class="select-box">跳到
+      <select id="groupJump"><option value="">全部分组</option></select>
+    </label>
+    <label class="select-box">排序
+      <select id="sort">
+        <option value="default">文件夹顺序</option>
+        <option value="updated">最近更新</option>
+        <option value="title">标题</option>
+      </select>
+    </label>
+    <button class="reset-filters" id="resetFilters" type="button">重置筛选</button>
+    <a class="latest-link" id="latestLink" href="#" hidden>最新归档</a>
+    <span class="result-info" id="resultInfo" role="status" aria-live="polite"></span>
+  </section>
+
+  <p class="search-hint">多个关键词用空格（全部满足）；可用 <code>date:2026-11-28</code>、<code>cat:完整项目</code>、<code>type:js</code>、<code>title:从零</code>，也可用 <code>-关键词</code> 排除。</p>
+  <button class="today-banner" id="todayBanner" type="button" hidden></button>
+
+  <section class="folder-view" id="folderView" aria-labelledby="folderTitle">
+    <div class="folder-tools">
+      <a class="folder-up" id="folderUp" href="#dir=" hidden>← 上一级</a>
+      <nav class="folder-breadcrumb" id="folderBreadcrumb" aria-label="当前文件夹路径"></nav>
+    </div>
+    <div class="folder-head">
+      <h2 class="folder-title" id="folderTitle" tabindex="-1">根目录</h2>
+      <span class="folder-info" id="folderInfo"></span>
+    </div>
+    <p class="sr-only" id="folderLive" role="status" aria-live="polite" aria-atomic="true"></p>
+    <div class="folder-grid" id="folderGrid"></div>
+  </section>
+
+  <section class="all-view" id="allView" aria-label="全部文档">
+    <main id="groups"></main>
+    <div class="empty" id="empty">
+      <strong>没有找到匹配内容</strong>
+      <span>换个关键词，或点“重置筛选”清除筛选。</span>
+    </div>
+  </section>
+</div>
+<button class="back-top" type="button" aria-label="返回顶部">↑</button>
+<footer class="page-footer"><span>自学笔记 · 第二阶段</span><span>生成版本 059af44665d9</span></footer>
+<script src="./data.js?v=059af44665d9-1798091944312"></script>
+<script src="../共享配置/js/index.js?v=1798091944312"></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>类型注释——介绍 · 自学笔记</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("dsh-notes-theme")||localStorage.getItem("programmingTutor.theme")||"light"}catch(e){}</script>
+<link rel="stylesheet" href="../../共享配置/css/notes.css?v=1798091944312">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" id="back-to-directory" href="../index.html#dir=Python%2Fpython_study%2F%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98%2F%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95%2F%E7%B1%BB%E5%9E%8B%E6%B3%A8%E9%87%8A%2F%E7%B1%BB%E5%9E%8B%E6%B3%A8%E9%87%8A%E2%80%94%E2%80%94%E4%BB%8B%E7%BB%8D">← 目录</a>
+  <span class="topbar-title">PY · 自学笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../自建本地网站/导航栏内容/博客/python博客.html">← 学习主页</a>
+    <a class="icon-btn" href="../../../../index.html" title="返回网站主页">⌂ 网站主页</a>
+    <a class="icon-btn" href="../../../AI答疑/编程语言AI/index.html?lang=python">问 AI</a>
+    <button class="icon-btn" id="copy" type="button" aria-label="复制源文件">复制</button>
+    <button class="icon-btn" id="theme" type="button" aria-label="切换深色模式">☾</button>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">PY</span>
+      <h1>类型注释——介绍</h1>
+      <div class="doc-meta"><span>61 行 · 2112 B · 静态只读渲染</span><span>Python/python_study/哔哩哔哩UP主——黑马程序员/第二部分——python核心语法/类型注释/类型注释——介绍/类型注释——介绍.py</span></div>
+    </header>
+    <article class="doc" id="doc"><pre class="node-sql"><code><span class="sql-keyword">from</span> <span class="sql-ident">typing</span> <span class="sql-keyword">import</span> <span class="sql-ident">Union</span>
+
+<span class="sql-comment"># 字面量注释</span>
+
+<span class="sql-comment"># 单个注释</span>
+<span class="sql-ident">name</span><span class="sql-operator">:</span> <span class="sql-function">str</span> <span class="sql-operator">=</span> <span class="sql-string">&quot;YLH&quot;</span>
+<span class="sql-comment"># 多个数据类型</span>
+<span class="sql-ident">age</span><span class="sql-operator">:</span> <span class="sql-function">int</span> <span class="sql-operator">|</span> <span class="sql-function">str</span> <span class="sql-operator">=</span> <span class="sql-function">float</span>(<span class="sql-function">input</span>(<span class="sql-string">&quot;请问你的年龄是：age=&quot;</span>))  <span class="sql-comment"># 只会提示，而不是报错</span>
+<span class="sql-function">print</span>(<span class="sql-ident">name</span>)
+<span class="sql-function">print</span>(<span class="sql-ident">age</span>)
+<span class="sql-comment"># 列表注释</span>
+
+<span class="sql-comment"># 指定所有元素，单个数据类型</span>
+<span class="sql-ident">my_list</span><span class="sql-operator">:</span> <span class="sql-function">list</span>[<span class="sql-function">str</span>] <span class="sql-operator">=</span> [<span class="sql-string">&quot;hello&quot;</span>, <span class="sql-number">50</span>, <span class="sql-string">&quot;必须是字符串&quot;</span>]  <span class="sql-comment"># 非使用 | 或 Union 指定的数据类型，所有元素必须遵守，同样只是提示，而非报错</span>
+<span class="sql-function">print</span>(<span class="sql-ident">my_list</span>)
+<span class="sql-comment"># 指定所有元素，可以是多个数据类型</span>
+
+<span class="sql-ident">my_list2</span><span class="sql-operator">:</span> <span class="sql-function">list</span>[<span class="sql-function">str</span> <span class="sql-operator">|</span> <span class="sql-function">int</span>] <span class="sql-operator">=</span> [<span class="sql-string">&quot;hello&quot;</span>, <span class="sql-number">50</span>, <span class="sql-string">&quot;必须是字符串&quot;</span>]  <span class="sql-comment"># 使用 或运算符 | 指定元素可以是多个数据类型</span>
+<span class="sql-function">print</span>(<span class="sql-ident">my_list</span>)
+<span class="sql-ident">my_list3</span><span class="sql-operator">:</span> <span class="sql-function">list</span>[<span class="sql-ident">Union</span>[<span class="sql-function">str</span>, <span class="sql-function">int</span>, <span class="sql-function">float</span>]] <span class="sql-operator">=</span> [<span class="sql-string">&quot;hello&quot;</span>, <span class="sql-number">50</span>, <span class="sql-string">&quot;必须是字符串&quot;</span>, (<span class="sql-number">50</span>, <span class="sql-number">100</span>)]  <span class="sql-comment"># 使用 模块与包 Union 指定元素可以是多个数据了类型</span>
+<span class="sql-function">print</span>(<span class="sql-ident">my_list3</span>)
+<span class="sql-comment"># 集合注释</span>
+
+<span class="sql-comment"># 指定所有元素，单个数据类型</span>
+<span class="sql-ident">my_set</span><span class="sql-operator">:</span> <span class="sql-function">set</span>[<span class="sql-function">str</span>] <span class="sql-operator">=</span> <span class="sql-function">set</span>()
+<span class="sql-ident">my_set</span>.<span class="sql-ident">add</span>(<span class="sql-string">&quot;hello&quot;</span>)
+<span class="sql-ident">my_set</span>.<span class="sql-ident">add</span>(<span class="sql-number">50</span>)  <span class="sql-comment"># 提示，但不会报错</span>
+<span class="sql-ident">my_set2</span><span class="sql-operator">:</span> <span class="sql-function">set</span>[<span class="sql-function">str</span> <span class="sql-operator">|</span> <span class="sql-function">int</span> <span class="sql-operator">|</span> <span class="sql-function">float</span>] <span class="sql-operator">=</span> <span class="sql-function">set</span>()  <span class="sql-comment"># 使用 或运算符 | 指定元素可以是多个数据类型</span>
+<span class="sql-ident">my_set2</span>.<span class="sql-ident">add</span>(<span class="sql-number">50</span>)
+<span class="sql-ident">my_set2</span>.<span class="sql-ident">add</span>(<span class="sql-string">&quot;hello&quot;</span>)
+<span class="sql-function">print</span>(<span class="sql-ident">my_set</span>)
+<span class="sql-comment"># 同一个字面量，后面的注释会覆盖前面的注释</span>
+<span class="sql-ident">my_set2</span><span class="sql-operator">:</span> <span class="sql-function">set</span>[<span class="sql-ident">Union</span>[<span class="sql-function">str</span>, <span class="sql-function">int</span>, <span class="sql-function">float</span>, <span class="sql-function">tuple</span>]] <span class="sql-operator">=</span> <span class="sql-function">set</span>()  <span class="sql-comment"># 使用 模块与包 Union 指定元素可以是多个数据了类型</span>
+<span class="sql-ident">my_set2</span>.<span class="sql-ident">add</span>(<span class="sql-number">50</span>)
+<span class="sql-ident">my_set2</span>.<span class="sql-ident">add</span>(<span class="sql-string">&quot;hello&quot;</span>)
+<span class="sql-ident">my_set2</span>.<span class="sql-ident">add</span>((<span class="sql-number">50</span>, <span class="sql-number">100</span>))
+
+<span class="sql-comment"># 字典注释</span>
+
+<span class="sql-comment"># 指定所有键和值，单个数据类型</span>
+<span class="sql-ident">my_dict</span><span class="sql-operator">:</span> <span class="sql-function">dict</span>[<span class="sql-function">str</span>, <span class="sql-function">int</span>] <span class="sql-operator">=</span> {<span class="sql-string">&quot;姓名&quot;</span><span class="sql-operator">:</span> <span class="sql-string">&quot;YLH&quot;</span>, <span class="sql-string">&quot;年龄&quot;</span><span class="sql-operator">:</span> <span class="sql-number">20</span>}
+<span class="sql-function">print</span>(<span class="sql-ident">my_dict</span>)
+
+<span class="sql-comment"># 同一个字面量，后面的注释会覆盖前面的注释</span>
+
+<span class="sql-ident">my_dict</span><span class="sql-operator">:</span> <span class="sql-function">dict</span>[<span class="sql-function">str</span> <span class="sql-operator">|</span> <span class="sql-function">int</span> <span class="sql-operator">|</span> <span class="sql-function">tuple</span>, <span class="sql-function">str</span> <span class="sql-operator">|</span> <span class="sql-function">float</span> <span class="sql-operator">|</span> <span class="sql-function">int</span> <span class="sql-operator">|</span> <span class="sql-function">list</span>] <span class="sql-operator">=</span> {<span class="sql-string">&quot;name&quot;</span><span class="sql-operator">:</span> <span class="sql-string">&quot;YLH&quot;</span>, <span class="sql-string">&quot;age&quot;</span><span class="sql-operator">:</span> <span class="sql-number">20</span>, (<span class="sql-number">50</span>, <span class="sql-number">30</span>)<span class="sql-operator">:</span> <span class="sql-string">&quot;元组&quot;</span>}
+<span class="sql-function">print</span>(<span class="sql-ident">my_dict</span>)
+<span class="sql-ident">my_dict</span><span class="sql-operator">:</span> <span class="sql-function">dict</span>[<span class="sql-ident">Union</span>[<span class="sql-function">str</span>, <span class="sql-function">int</span>, <span class="sql-function">tuple</span>], <span class="sql-ident">Union</span>[<span class="sql-function">str</span>,<span class="sql-function">int</span>,<span class="sql-function">bool</span>]] <span class="sql-operator">=</span> {<span class="sql-string">&quot;name&quot;</span><span class="sql-operator">:</span> <span class="sql-string">&quot;YLH&quot;</span>, <span class="sql-string">&quot;age&quot;</span><span class="sql-operator">:</span> <span class="sql-number">20</span>, (<span class="sql-number">50</span>, <span class="sql-number">30</span>)<span class="sql-operator">:</span> <span class="sql-string">&quot;元组&quot;</span>}
+
+<span class="sql-comment"># 元组注释</span>
+<span class="sql-comment"># 注意：... 不能作为类型使用</span>
+
+<span class="sql-comment"># 单个注释</span>
+<span class="sql-ident">my_tuple</span><span class="sql-operator">:</span> <span class="sql-function">tuple</span>[<span class="sql-function">str</span>, <span class="sql-function">int</span>, <span class="sql-function">float</span>] <span class="sql-operator">=</span> (<span class="sql-string">&quot;name&quot;</span>, <span class="sql-number">15</span>, <span class="sql-number">18.5</span>)
+
+<span class="sql-function">print</span>(<span class="sql-ident">my_tuple</span>)
+
+<span class="sql-comment"># 多个数据类型注释</span>
+<span class="sql-ident">my_tuple</span><span class="sql-operator">:</span> <span class="sql-function">tuple</span>[<span class="sql-function">str</span><span class="sql-operator">|</span><span class="sql-function">int</span><span class="sql-operator">|</span><span class="sql-function">float</span>,<span class="sql-function">int</span><span class="sql-operator">|</span><span class="sql-function">bool</span>] <span class="sql-operator">=</span> (<span class="sql-string">&quot;name&quot;</span>, <span class="sql-number">15</span>)
+<span class="sql-function">print</span>(<span class="sql-ident">my_tuple</span>)
+</code></pre></article>
+    <p class="search-hint">原文件未改，本页是只读语法高亮渲染；<a href="../../python_study/%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98/%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95/%E7%B1%BB%E5%9E%8B%E6%B3%A8%E9%87%8A/%E7%B1%BB%E5%9E%8B%E6%B3%A8%E9%87%8A%E2%80%94%E2%80%94%E4%BB%8B%E7%BB%8D/%E7%B1%BB%E5%9E%8B%E6%B3%A8%E9%87%8A%E2%80%94%E2%80%94%E4%BB%8B%E7%BB%8D.py">查看原始文件</a>。返回目录请用「← 目录」或浏览器后退。</p>
+  </div>
+</main>
+<footer class="page-footer"><span>自学笔记 · PY 阅读</span><span>生成版本 059af44665d9</span></footer>
+<script src="../../共享配置/js/code-view.js?v=1798091944312"></script>
+</body>
+</html>

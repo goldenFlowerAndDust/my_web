@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>属性display布局以及补充的标签和属性 · 自学笔记</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("dsh-notes-theme")||localStorage.getItem("programmingTutor.theme")||"light"}catch(e){}</script>
+<link rel="stylesheet" href="../../共享配置/css/notes.css?v=1798091944312">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" id="back-to-directory" href="../index.html#dir=HTML%C2%B7CSS%2F%E8%87%AA%E5%AD%A6%E5%86%85%E5%AE%B9%2F%E5%B1%9E%E6%80%A7display%E5%B8%83%E5%B1%80%E4%BB%A5%E5%8F%8A%E8%A1%A5%E5%85%85%E7%9A%84%E6%A0%87%E7%AD%BE%E5%92%8C%E5%B1%9E%E6%80%A7">← 目录</a>
+  <span class="topbar-title">CSS · 自学笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../自建本地网站/导航栏内容/博客/CSS博客.html">← 学习主页</a>
+    <a class="icon-btn" href="../../../../index.html" title="返回网站主页">⌂ 网站主页</a>
+    <a class="icon-btn" href="../../../AI答疑/编程语言AI/index.html?lang=web">问 AI</a>
+    <button class="icon-btn" id="copy" type="button" aria-label="复制源文件">复制</button>
+    <button class="icon-btn" id="theme" type="button" aria-label="切换深色模式">☾</button>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">CSS</span>
+      <h1>属性display布局以及补充的标签和属性</h1>
+      <div class="doc-meta"><span>251 行 · 5122 B · 静态只读渲染</span><span>HTML·CSS/自学内容/属性display布局以及补充的标签和属性/属性display布局以及补充的标签和属性.css</span></div>
+    </header>
+    <article class="doc" id="doc"><pre class="node-sql"><code><span class="sql-operator">:</span><span class="sql-ident">root</span> {
+    <span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-ident">font</span><span class="sql-operator">-</span><span class="sql-ident">size</span><span class="sql-operator">:</span> <span class="sql-number">1.8</span><span class="sql-ident">rem</span>;
+    <span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-ident">font</span><span class="sql-operator">-</span><span class="sql-ident">size</span><span class="sql-operator">-</span><span class="sql-ident">h1</span><span class="sql-operator">:</span> <span class="sql-number">2.5</span><span class="sql-ident">rem</span>;
+    <span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-ident">font</span><span class="sql-operator">-</span><span class="sql-ident">size</span><span class="sql-operator">-</span><span class="sql-ident">h2</span><span class="sql-operator">:</span> <span class="sql-number">2.3</span><span class="sql-ident">rem</span>;
+    <span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-ident">font</span><span class="sql-operator">-</span><span class="sql-ident">size</span><span class="sql-operator">-</span><span class="sql-ident">h3</span><span class="sql-operator">:</span> <span class="sql-number">2.1</span><span class="sql-ident">rem</span>;
+    <span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-ident">font</span><span class="sql-operator">-</span><span class="sql-ident">size</span><span class="sql-operator">-</span><span class="sql-ident">table</span><span class="sql-operator">:</span> <span class="sql-number">1.8</span><span class="sql-ident">rem</span>;
+    <span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-ident">font</span><span class="sql-operator">-</span><span class="sql-ident">size</span><span class="sql-operator">-</span><span class="sql-ident">td_left</span><span class="sql-operator">:</span> <span class="sql-number">2.0</span><span class="sql-ident">rem</span>;
+
+    <span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-keyword">color</span><span class="sql-operator">-</span><span class="sql-ident">h1</span><span class="sql-operator">:</span> <span class="sql-ident">orange</span>;
+    <span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-keyword">color</span><span class="sql-operator">-</span><span class="sql-ident">h2</span><span class="sql-operator">:</span> <span class="sql-ident">yellow</span>;
+    <span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-keyword">color</span><span class="sql-operator">-</span><span class="sql-ident">h3</span><span class="sql-operator">:</span> <span class="sql-ident">green</span>;
+    <span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-keyword">color</span><span class="sql-operator">-</span><span class="sql-ident">span</span><span class="sql-operator">:</span> <span class="sql-ident">red</span>;
+    <span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-keyword">color</span><span class="sql-operator">-</span><span class="sql-keyword">border</span><span class="sql-operator">-</span><span class="sql-keyword">container</span><span class="sql-operator">:</span> <span class="sql-ident">red</span>;
+    <span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-keyword">color</span><span class="sql-operator">-</span><span class="sql-keyword">border</span><span class="sql-operator">-</span><span class="sql-keyword">container</span><span class="sql-operator">-</span><span class="sql-ident">div</span><span class="sql-operator">:</span> <span class="sql-ident">green</span>;
+    <span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-keyword">color</span><span class="sql-operator">-</span><span class="sql-keyword">background</span><span class="sql-operator">-</span><span class="sql-keyword">container</span><span class="sql-operator">-</span><span class="sql-ident">div</span><span class="sql-operator">:</span> <span class="sql-ident">skyblue</span>;
+    <span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-keyword">color</span><span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-keyword">border</span><span class="sql-operator">-</span><span class="sql-ident">table</span><span class="sql-operator">:</span> <span class="sql-ident">black</span>;
+    <span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-keyword">color</span><span class="sql-operator">-</span><span class="sql-ident">table</span><span class="sql-operator">-</span><span class="sql-ident">th</span><span class="sql-operator">:</span> <span class="sql-ident">red</span>;
+    <span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-keyword">color</span><span class="sql-operator">-</span><span class="sql-ident">code</span><span class="sql-operator">:</span> <span class="sql-ident">yellow</span>;
+}
+
+<span class="sql-operator">*</span> {
+    <span class="sql-keyword">margin</span><span class="sql-operator">:</span> <span class="sql-number">0</span>;
+    <span class="sql-keyword">padding</span><span class="sql-operator">:</span> <span class="sql-number">0</span>;
+    <span class="sql-ident">box</span><span class="sql-operator">-</span><span class="sql-ident">sizing</span><span class="sql-operator">:</span> <span class="sql-keyword">border</span><span class="sql-operator">-</span><span class="sql-ident">box</span>;
+}
+
+<span class="sql-ident">body</span> {
+    <span class="sql-keyword">margin</span><span class="sql-operator">-</span><span class="sql-ident">top</span><span class="sql-operator">:</span> <span class="sql-number">1.5</span><span class="sql-ident">rem</span>;
+}
+
+<span class="sql-ident">main</span> {
+    <span class="sql-ident">width</span><span class="sql-operator">:</span> <span class="sql-number">90</span><span class="sql-ident">vw</span>;
+    <span class="sql-keyword">margin</span><span class="sql-operator">:</span> <span class="sql-number">2</span><span class="sql-ident">rem</span> <span class="sql-ident">auto</span>;
+    <span class="sql-keyword">background</span><span class="sql-operator">-</span><span class="sql-ident">image</span><span class="sql-operator">:</span> <span class="sql-ident">linear</span><span class="sql-operator">-</span><span class="sql-ident">gradient</span>(<span class="sql-number">45</span><span class="sql-ident">deg</span>, <span class="sql-ident">skyblue</span>, <span class="sql-ident">greenyellow</span>, <span class="sql-ident">pink</span>, <span class="sql-ident">skyblue</span>);
+}
+
+<span class="sql-ident">nav</span> {
+    <span class="sql-ident">width</span><span class="sql-operator">:</span> <span class="sql-number">90</span><span class="sql-ident">vw</span>;
+    <span class="sql-ident">height</span><span class="sql-operator">:</span> <span class="sql-number">10</span><span class="sql-ident">rem</span>;
+    <span class="sql-keyword">background</span><span class="sql-operator">-</span><span class="sql-keyword">color</span><span class="sql-operator">:</span> <span class="sql-ident">orange</span>;
+}
+<span class="sql-ident">ul</span>,<span class="sql-ident">ol</span>{
+    <span class="sql-keyword">padding</span><span class="sql-operator">:</span> <span class="sql-number">2</span><span class="sql-ident">rem</span>;
+}
+.<span class="sql-ident">nav_content</span> {
+    <span class="sql-keyword">display</span><span class="sql-operator">:</span> <span class="sql-keyword">flex</span>;
+    <span class="sql-keyword">flex</span><span class="sql-operator">-</span><span class="sql-ident">direction</span><span class="sql-operator">:</span> <span class="sql-ident">row</span>;
+    <span class="sql-ident">justify</span><span class="sql-operator">-</span><span class="sql-ident">content</span><span class="sql-operator">:</span> <span class="sql-ident">space</span><span class="sql-operator">-</span><span class="sql-ident">between</span>;
+    <span class="sql-ident">align</span><span class="sql-operator">-</span><span class="sql-ident">items</span><span class="sql-operator">:</span> <span class="sql-keyword">flex</span><span class="sql-operator">-</span><span class="sql-ident">start</span>;
+    <span class="sql-ident">height</span><span class="sql-operator">:</span> <span class="sql-number">10</span><span class="sql-ident">rem</span>;
+    <span class="sql-ident">list</span><span class="sql-operator">-</span><span class="sql-ident">style</span><span class="sql-operator">:</span> <span class="sql-ident">none</span>;
+    <span class="sql-keyword">position</span><span class="sql-operator">:</span> <span class="sql-ident">relative</span>;
+
+}
+
+.<span class="sql-ident">nav_content</span> <span class="sql-ident">li</span> {
+    <span class="sql-ident">width</span><span class="sql-operator">:</span> <span class="sql-number">100</span><span class="sql-operator">%</span>;
+    <span class="sql-ident">text</span><span class="sql-operator">-</span><span class="sql-ident">align</span><span class="sql-operator">:</span> <span class="sql-ident">center</span>;
+    <span class="sql-ident">line</span><span class="sql-operator">-</span><span class="sql-ident">height</span><span class="sql-operator">:</span> <span class="sql-number">10</span><span class="sql-ident">rem</span>;
+    <span class="sql-keyword">position</span><span class="sql-operator">:</span> <span class="sql-ident">relative</span>;
+}
+
+.<span class="sql-ident">nav_content</span> <span class="sql-ident">a</span> {
+    <span class="sql-keyword">display</span><span class="sql-operator">:</span> <span class="sql-ident">block</span>;
+    <span class="sql-ident">text</span><span class="sql-operator">-</span><span class="sql-ident">decoration</span><span class="sql-operator">:</span> <span class="sql-ident">none</span>;
+}
+
+.<span class="sql-ident">nav_ul</span> {
+    <span class="sql-keyword">display</span><span class="sql-operator">:</span> <span class="sql-keyword">flex</span>;
+    <span class="sql-keyword">flex</span><span class="sql-operator">-</span><span class="sql-ident">direction</span><span class="sql-operator">:</span> <span class="sql-ident">column</span>;
+    <span class="sql-ident">align</span><span class="sql-operator">-</span><span class="sql-ident">items</span><span class="sql-operator">:</span> <span class="sql-ident">center</span>;
+    <span class="sql-ident">justify</span><span class="sql-operator">-</span><span class="sql-ident">content</span><span class="sql-operator">:</span> <span class="sql-keyword">flex</span><span class="sql-operator">-</span><span class="sql-ident">start</span>; <span class="sql-comment"> 改为从顶部开始 */</span>
+    <span class="sql-function">max</span><span class="sql-operator">-</span><span class="sql-ident">height</span><span class="sql-operator">:</span> <span class="sql-number">20</span><span class="sql-ident">rem</span>; <span class="sql-comment"> 改为最大高度 */</span>
+    <span class="sql-ident">height</span><span class="sql-operator">:</span> <span class="sql-ident">auto</span>; <span class="sql-comment"> 自动高度 */</span>
+    <span class="sql-ident">list</span><span class="sql-operator">-</span><span class="sql-ident">style</span><span class="sql-operator">:</span> <span class="sql-ident">none</span>;
+    <span class="sql-ident">box</span><span class="sql-operator">-</span><span class="sql-ident">shadow</span><span class="sql-operator">:</span> <span class="sql-number">0</span> <span class="sql-number">0</span> <span class="sql-number">5</span><span class="sql-ident">px</span> <span class="sql-function">rgba</span>(<span class="sql-number">0</span>, <span class="sql-number">0</span>, <span class="sql-number">0</span>, <span class="sql-number">0.2</span>);
+    <span class="sql-keyword">transform</span><span class="sql-operator">:</span> <span class="sql-ident">scaleY</span>(<span class="sql-number">0</span>);
+    <span class="sql-keyword">transform</span><span class="sql-operator">-</span><span class="sql-ident">origin</span><span class="sql-operator">:</span> <span class="sql-number">50</span><span class="sql-operator">%</span> <span class="sql-number">0</span>;
+    <span class="sql-keyword">transition</span><span class="sql-operator">:</span> <span class="sql-ident">all</span> <span class="sql-number">0.4</span><span class="sql-ident">s</span>;
+    <span class="sql-ident">overflow</span><span class="sql-operator">-</span><span class="sql-ident">y</span><span class="sql-operator">:</span> <span class="sql-ident">auto</span>; <span class="sql-comment"> 添加垂直滚动条 */</span>
+    <span class="sql-ident">overflow</span><span class="sql-operator">-</span><span class="sql-ident">x</span><span class="sql-operator">:</span> <span class="sql-ident">hidden</span>; <span class="sql-comment"> 隐藏水平滚动条 */</span>
+    <span class="sql-keyword">position</span><span class="sql-operator">:</span> <span class="sql-ident">absolute</span>;
+    <span class="sql-ident">z</span><span class="sql-operator">-</span><span class="sql-ident">index</span><span class="sql-operator">:</span> <span class="sql-number">1000</span>;
+    <span class="sql-ident">width</span><span class="sql-operator">:</span> <span class="sql-number">100</span><span class="sql-operator">%</span>; <span class="sql-comment"> 确保宽度与父元素一致 */</span>
+    <span class="sql-keyword">background</span><span class="sql-operator">-</span><span class="sql-keyword">color</span><span class="sql-operator">:</span> <span class="sql-ident">white</span>; <span class="sql-comment"> 确保背景色 */</span>
+}
+
+.<span class="sql-ident">nav_ul</span> <span class="sql-ident">li</span> {
+    <span class="sql-ident">width</span><span class="sql-operator">:</span> <span class="sql-number">100</span><span class="sql-operator">%</span>;
+    <span class="sql-keyword">background</span><span class="sql-operator">-</span><span class="sql-keyword">color</span><span class="sql-operator">:</span> <span class="sql-ident">white</span>;
+    <span class="sql-ident">height</span><span class="sql-operator">:</span> <span class="sql-number">10</span><span class="sql-ident">rem</span>;
+}
+
+.<span class="sql-ident">nav_ul</span> <span class="sql-ident">a</span> {
+    <span class="sql-keyword">display</span><span class="sql-operator">:</span> <span class="sql-ident">block</span>;
+}
+
+.<span class="sql-ident">nav_ul</span> <span class="sql-ident">a</span><span class="sql-operator">:</span><span class="sql-ident">hover</span> {
+    <span class="sql-keyword">background</span><span class="sql-operator">-</span><span class="sql-keyword">color</span><span class="sql-operator">:</span> #<span class="sql-ident">dddddd</span>;
+}
+
+.<span class="sql-ident">nav_content</span> <span class="sql-operator">&gt;</span> <span class="sql-ident">li</span><span class="sql-operator">:</span><span class="sql-ident">hover</span> .<span class="sql-ident">nav_ul</span> {
+    <span class="sql-keyword">transform</span><span class="sql-operator">:</span> <span class="sql-ident">scale</span>(<span class="sql-number">1</span>);
+}
+
+<span class="sql-ident">main</span> <span class="sql-operator">&gt;</span> <span class="sql-ident">section</span> {
+    <span class="sql-keyword">margin</span><span class="sql-operator">-</span><span class="sql-ident">bottom</span><span class="sql-operator">:</span> <span class="sql-number">1.3</span><span class="sql-ident">rem</span>;
+}
+
+<span class="sql-ident">h1</span> {
+    <span class="sql-keyword">color</span><span class="sql-operator">:</span> <span class="sql-function">var</span>(<span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-keyword">color</span><span class="sql-operator">-</span><span class="sql-ident">h1</span>);
+    <span class="sql-ident">font</span><span class="sql-operator">-</span><span class="sql-ident">size</span><span class="sql-operator">:</span> <span class="sql-function">var</span>(<span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-ident">font</span><span class="sql-operator">-</span><span class="sql-ident">size</span><span class="sql-operator">-</span><span class="sql-ident">h1</span>);
+    <span class="sql-ident">text</span><span class="sql-operator">-</span><span class="sql-ident">align</span><span class="sql-operator">:</span> <span class="sql-ident">center</span>;
+}
+
+<span class="sql-ident">h2</span> {
+    <span class="sql-keyword">color</span><span class="sql-operator">:</span> <span class="sql-function">var</span>(<span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-keyword">color</span><span class="sql-operator">-</span><span class="sql-ident">h2</span>);
+    <span class="sql-ident">font</span><span class="sql-operator">-</span><span class="sql-ident">size</span><span class="sql-operator">:</span> <span class="sql-function">var</span>(<span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-ident">font</span><span class="sql-operator">-</span><span class="sql-ident">size</span><span class="sql-operator">-</span><span class="sql-ident">h2</span>);
+}
+
+<span class="sql-ident">h3</span> {
+    <span class="sql-keyword">color</span><span class="sql-operator">:</span> <span class="sql-function">var</span>(<span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-keyword">color</span><span class="sql-operator">-</span><span class="sql-ident">h3</span>);
+    <span class="sql-ident">font</span><span class="sql-operator">-</span><span class="sql-ident">size</span><span class="sql-operator">:</span> <span class="sql-function">var</span>(<span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-ident">font</span><span class="sql-operator">-</span><span class="sql-ident">size</span><span class="sql-operator">-</span><span class="sql-ident">h3</span>);
+}
+
+<span class="sql-ident">li</span>, <span class="sql-ident">p</span>, <span class="sql-ident">span</span>, <span class="sql-ident">div</span> {
+    <span class="sql-ident">font</span><span class="sql-operator">-</span><span class="sql-ident">size</span><span class="sql-operator">:</span> <span class="sql-function">var</span>(<span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-ident">font</span><span class="sql-operator">-</span><span class="sql-ident">size</span>);
+}
+
+<span class="sql-ident">span</span> {
+    <span class="sql-keyword">color</span><span class="sql-operator">:</span> <span class="sql-function">var</span>(<span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-keyword">color</span><span class="sql-operator">-</span><span class="sql-ident">span</span>);
+}
+
+<span class="sql-comment">弹性布局示例演示*/</span>
+.<span class="sql-keyword">container</span> {
+    <span class="sql-keyword">display</span><span class="sql-operator">:</span> <span class="sql-keyword">flex</span>;
+    <span class="sql-keyword">flex</span><span class="sql-operator">-</span><span class="sql-ident">direction</span><span class="sql-operator">:</span> <span class="sql-ident">row</span>;
+    <span class="sql-comment">justify-content: space-between;*/</span>
+    <span class="sql-comment">align-items: flex-start;*/</span>
+    <span class="sql-ident">gap</span><span class="sql-operator">:</span> <span class="sql-number">1.25</span><span class="sql-ident">rem</span>;
+    <span class="sql-comment">flex-wrap: wrap;*/</span>
+    <span class="sql-ident">width</span><span class="sql-operator">:</span> <span class="sql-number">100</span><span class="sql-operator">%</span>;
+    <span class="sql-ident">height</span><span class="sql-operator">:</span> <span class="sql-number">55</span><span class="sql-ident">rem</span>;
+    <span class="sql-keyword">border</span><span class="sql-operator">:</span> <span class="sql-number">5</span><span class="sql-ident">px</span> <span class="sql-ident">solid</span> <span class="sql-function">var</span>(<span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-keyword">color</span><span class="sql-operator">-</span><span class="sql-keyword">border</span><span class="sql-operator">-</span><span class="sql-keyword">container</span>);
+}
+
+.<span class="sql-keyword">container</span> <span class="sql-ident">div</span> {
+    <span class="sql-ident">width</span><span class="sql-operator">:</span> <span class="sql-number">8</span><span class="sql-ident">rem</span>;
+    <span class="sql-comment">flex-shrink: 0;*/</span>
+    <span class="sql-comment">flex-grow:1;*/</span>
+    <span class="sql-ident">height</span><span class="sql-operator">:</span> <span class="sql-number">10</span><span class="sql-ident">rem</span>;
+    <span class="sql-keyword">background</span><span class="sql-operator">-</span><span class="sql-keyword">color</span><span class="sql-operator">:</span> <span class="sql-function">var</span>(<span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-keyword">color</span><span class="sql-operator">-</span><span class="sql-keyword">background</span><span class="sql-operator">-</span><span class="sql-keyword">container</span><span class="sql-operator">-</span><span class="sql-ident">div</span>);
+    <span class="sql-keyword">border</span><span class="sql-operator">:</span> <span class="sql-number">4</span><span class="sql-ident">px</span> <span class="sql-ident">solid</span> <span class="sql-function">var</span>(<span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-keyword">color</span><span class="sql-operator">-</span><span class="sql-keyword">border</span><span class="sql-operator">-</span><span class="sql-keyword">container</span><span class="sql-operator">-</span><span class="sql-ident">div</span>);
+}
+
+.<span class="sql-ident">div_grow</span> {
+    <span class="sql-keyword">flex</span><span class="sql-operator">-</span><span class="sql-ident">grow</span><span class="sql-operator">:</span> <span class="sql-number">1</span>;
+}
+
+<span class="sql-comment">弹性布局主要属性解释*/</span>
+<span class="sql-ident">table</span>, <span class="sql-ident">tr</span>, <span class="sql-ident">td</span> {
+    <span class="sql-keyword">border</span><span class="sql-operator">:</span> <span class="sql-number">1</span><span class="sql-ident">px</span> <span class="sql-ident">solid</span> <span class="sql-function">var</span>(<span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-keyword">color</span><span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-keyword">border</span><span class="sql-operator">-</span><span class="sql-ident">table</span>);
+    <span class="sql-keyword">border</span><span class="sql-operator">-</span><span class="sql-ident">collapse</span><span class="sql-operator">:</span> <span class="sql-ident">collapse</span>;
+    <span class="sql-ident">text</span><span class="sql-operator">-</span><span class="sql-ident">align</span><span class="sql-operator">:</span> <span class="sql-ident">center</span>;
+    <span class="sql-ident">font</span><span class="sql-operator">-</span><span class="sql-ident">size</span><span class="sql-operator">:</span> <span class="sql-function">var</span>(<span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-ident">font</span><span class="sql-operator">-</span><span class="sql-ident">size</span><span class="sql-operator">-</span><span class="sql-ident">table</span>);
+    <span class="sql-function">min</span><span class="sql-operator">-</span><span class="sql-ident">height</span><span class="sql-operator">:</span> <span class="sql-number">4</span><span class="sql-ident">rem</span>;
+    <span class="sql-ident">vertical</span><span class="sql-operator">-</span><span class="sql-ident">align</span><span class="sql-operator">:</span> <span class="sql-ident">middle</span>; <span class="sql-comment"> 在表格当中要想文字垂直居中(用vertical-align:middle) */</span>
+    <span class="sql-ident">width</span><span class="sql-operator">:</span> <span class="sql-number">100</span><span class="sql-operator">%</span>;
+    <span class="sql-ident">table</span><span class="sql-operator">-</span><span class="sql-ident">layout</span><span class="sql-operator">:</span> <span class="sql-ident">fixed</span>; <span class="sql-comment"> 表格单元格平分容器宽度(必须同时存在width) */</span>
+    <span class="sql-comment">white-space: nowrap; 静止自动换行 */</span>
+}
+
+.<span class="sql-ident">td_left</span> {
+    <span class="sql-ident">text</span><span class="sql-operator">-</span><span class="sql-ident">align</span><span class="sql-operator">:</span> <span class="sql-ident">left</span>;
+    <span class="sql-ident">font</span><span class="sql-operator">-</span><span class="sql-ident">size</span><span class="sql-operator">:</span> <span class="sql-function">var</span>(<span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-ident">font</span><span class="sql-operator">-</span><span class="sql-ident">size</span><span class="sql-operator">-</span><span class="sql-ident">td_left</span>);
+    <span class="sql-ident">font</span><span class="sql-operator">-</span><span class="sql-ident">weight</span><span class="sql-operator">:</span> <span class="sql-ident">bolder</span>;
+}
+
+<span class="sql-ident">th</span> {
+    <span class="sql-ident">text</span><span class="sql-operator">-</span><span class="sql-ident">align</span><span class="sql-operator">:</span> <span class="sql-ident">center</span>;
+    <span class="sql-keyword">color</span><span class="sql-operator">:</span> <span class="sql-function">var</span>(<span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-keyword">color</span><span class="sql-operator">-</span><span class="sql-ident">table</span><span class="sql-operator">-</span><span class="sql-ident">th</span>);
+}
+
+<span class="sql-ident">img</span> {
+    <span class="sql-keyword">display</span><span class="sql-operator">:</span> <span class="sql-ident">block</span>;
+    <span class="sql-ident">width</span><span class="sql-operator">:</span> <span class="sql-number">90</span><span class="sql-operator">%</span>;
+    <span class="sql-ident">height</span><span class="sql-operator">:</span> <span class="sql-ident">auto</span>;
+    <span class="sql-keyword">margin</span><span class="sql-operator">-</span><span class="sql-ident">bottom</span><span class="sql-operator">:</span> <span class="sql-number">10</span><span class="sql-ident">px</span>;
+    <span class="sql-keyword">background</span><span class="sql-operator">-</span><span class="sql-ident">size</span><span class="sql-operator">:</span> <span class="sql-ident">cover</span>;
+    <span class="sql-keyword">background</span><span class="sql-operator">-</span><span class="sql-ident">repeat</span><span class="sql-operator">:</span> <span class="sql-ident">no</span><span class="sql-operator">-</span><span class="sql-ident">repeat</span>;
+}
+
+<span class="sql-ident">table</span> .<span class="sql-ident">td_img</span> {
+    <span class="sql-keyword">display</span><span class="sql-operator">:</span> <span class="sql-keyword">flex</span>;
+    <span class="sql-keyword">flex</span><span class="sql-operator">-</span><span class="sql-ident">direction</span><span class="sql-operator">:</span> <span class="sql-ident">column</span>;
+    <span class="sql-ident">align</span><span class="sql-operator">-</span><span class="sql-ident">items</span><span class="sql-operator">:</span> <span class="sql-ident">center</span>;
+}
+
+.<span class="sql-ident">div_font</span><span class="sql-operator">-</span><span class="sql-ident">size</span> {
+    <span class="sql-ident">text</span><span class="sql-operator">-</span><span class="sql-ident">align</span><span class="sql-operator">:</span> <span class="sql-ident">center</span>;
+    <span class="sql-ident">line</span><span class="sql-operator">-</span><span class="sql-ident">height</span><span class="sql-operator">:</span> <span class="sql-number">10</span><span class="sql-ident">rem</span>;
+}
+
+<span class="sql-ident">code</span> {
+    <span class="sql-ident">font</span><span class="sql-operator">-</span><span class="sql-ident">size</span><span class="sql-operator">:</span> <span class="sql-function">var</span>(<span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-ident">font</span><span class="sql-operator">-</span><span class="sql-ident">size</span><span class="sql-operator">-</span><span class="sql-ident">h3</span>);
+    <span class="sql-keyword">color</span><span class="sql-operator">:</span> <span class="sql-function">var</span>(<span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-keyword">color</span><span class="sql-operator">-</span><span class="sql-ident">code</span>);
+}
+
+<span class="sql-comment">Grid布局示例*/</span>
+.<span class="sql-ident">container_grid</span> {
+    <span class="sql-keyword">display</span><span class="sql-operator">:</span> <span class="sql-keyword">grid</span>;
+    <span class="sql-keyword">grid</span><span class="sql-operator">-</span><span class="sql-ident">template</span><span class="sql-operator">-</span><span class="sql-ident">columns</span><span class="sql-operator">:</span><span class="sql-ident">repeat</span>(<span class="sql-number">3</span> ,<span class="sql-number">8</span><span class="sql-ident">rem</span>);
+    <span class="sql-keyword">grid</span><span class="sql-operator">-</span><span class="sql-ident">template</span><span class="sql-operator">-</span><span class="sql-ident">rows</span><span class="sql-operator">:</span><span class="sql-ident">repeat</span>(<span class="sql-number">3</span> ,<span class="sql-number">8</span><span class="sql-ident">rem</span>) ;
+    <span class="sql-ident">justify</span><span class="sql-operator">-</span><span class="sql-ident">items</span><span class="sql-operator">:</span><span class="sql-ident">stretch</span>;
+    <span class="sql-ident">align</span><span class="sql-operator">-</span><span class="sql-ident">items</span><span class="sql-operator">:</span> <span class="sql-ident">stretch</span>;
+    <span class="sql-ident">justify</span><span class="sql-operator">-</span><span class="sql-ident">content</span><span class="sql-operator">:</span> <span class="sql-ident">space</span><span class="sql-operator">-</span><span class="sql-ident">evenly</span>;
+    <span class="sql-ident">align</span><span class="sql-operator">-</span><span class="sql-ident">content</span><span class="sql-operator">:</span> <span class="sql-ident">center</span>;
+    <span class="sql-function">min</span><span class="sql-operator">-</span><span class="sql-ident">width</span><span class="sql-operator">:</span> <span class="sql-number">80</span><span class="sql-operator">%</span>;
+    <span class="sql-function">min</span><span class="sql-operator">-</span><span class="sql-ident">height</span><span class="sql-operator">:</span> <span class="sql-number">30</span><span class="sql-ident">rem</span>;
+    <span class="sql-keyword">margin</span><span class="sql-operator">:</span> <span class="sql-number">0</span> <span class="sql-ident">auto</span>;
+    <span class="sql-keyword">border</span><span class="sql-operator">:</span> <span class="sql-number">10</span><span class="sql-ident">px</span> <span class="sql-ident">solid</span> <span class="sql-function">var</span>(<span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-keyword">color</span><span class="sql-operator">-</span><span class="sql-keyword">border</span><span class="sql-operator">-</span><span class="sql-keyword">container</span>);
+}
+
+.<span class="sql-ident">item</span> {
+    <span class="sql-function">min</span><span class="sql-operator">-</span><span class="sql-ident">width</span><span class="sql-operator">:</span> <span class="sql-number">0</span>;
+    <span class="sql-function">min</span><span class="sql-operator">-</span><span class="sql-ident">height</span><span class="sql-operator">:</span> <span class="sql-number">0</span>;
+    <span class="sql-keyword">border</span><span class="sql-operator">:</span> <span class="sql-number">8</span><span class="sql-ident">px</span> <span class="sql-ident">solid</span> <span class="sql-function">var</span>(<span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-keyword">color</span><span class="sql-operator">-</span><span class="sql-keyword">border</span><span class="sql-operator">-</span><span class="sql-keyword">container</span><span class="sql-operator">-</span><span class="sql-ident">div</span>);
+    <span class="sql-keyword">background</span><span class="sql-operator">-</span><span class="sql-keyword">color</span><span class="sql-operator">:</span> <span class="sql-function">var</span>(<span class="sql-operator">-</span><span class="sql-operator">-</span><span class="sql-keyword">color</span><span class="sql-operator">-</span><span class="sql-keyword">background</span><span class="sql-operator">-</span><span class="sql-keyword">container</span><span class="sql-operator">-</span><span class="sql-ident">div</span>);
+}
+.<span class="sql-ident">item</span><span class="sql-operator">-</span><span class="sql-number">1</span> {
+    <span class="sql-ident">justify</span><span class="sql-operator">-</span><span class="sql-ident">self</span><span class="sql-operator">:</span><span class="sql-ident">stretch</span>;
+    <span class="sql-ident">align</span><span class="sql-operator">-</span><span class="sql-ident">self</span><span class="sql-operator">:</span> <span class="sql-ident">stretch</span>;
+}
+<span class="sql-comment">媒体查询*/</span>
+<span class="sql-operator">@</span><span class="sql-keyword">media</span> (<span class="sql-function">max</span><span class="sql-operator">-</span><span class="sql-ident">width</span><span class="sql-operator">:</span> <span class="sql-number">1024</span><span class="sql-ident">px</span>) {
+    .<span class="sql-ident">nav_ul</span> <span class="sql-ident">a</span> {
+        <span class="sql-ident">font</span><span class="sql-operator">-</span><span class="sql-ident">size</span><span class="sql-operator">:</span> <span class="sql-number">1.2</span><span class="sql-ident">rem</span>;
+    }
+}
+
+<span class="sql-operator">@</span><span class="sql-keyword">media</span> (<span class="sql-function">max</span><span class="sql-operator">-</span><span class="sql-ident">width</span><span class="sql-operator">:</span> <span class="sql-number">1800</span><span class="sql-ident">px</span>) {
+    .<span class="sql-ident">nav_ul</span> <span class="sql-ident">a</span> {
+        <span class="sql-ident">font</span><span class="sql-operator">-</span><span class="sql-ident">size</span><span class="sql-operator">:</span> <span class="sql-number">1.5</span><span class="sql-ident">rem</span>;
+    }
+}
+
+<span class="sql-operator">@</span><span class="sql-keyword">media</span> (<span class="sql-function">min</span><span class="sql-operator">-</span><span class="sql-ident">width</span><span class="sql-operator">:</span> <span class="sql-number">2000</span><span class="sql-ident">px</span>) {
+    .<span class="sql-ident">nav_ul</span> <span class="sql-ident">a</span> {
+        <span class="sql-ident">font</span><span class="sql-operator">-</span><span class="sql-ident">size</span><span class="sql-operator">:</span> <span class="sql-number">2.5</span><span class="sql-ident">rem</span>;
+    }
+}</code></pre></article>
+    <p class="search-hint">原文件未改，本页是只读语法高亮渲染；<a href="../../%E8%87%AA%E5%BB%BA%E6%9C%AC%E5%9C%B0%E7%BD%91%E7%AB%99/%E5%AF%BC%E8%88%AA%E6%A0%8F%E5%86%85%E5%AE%B9/%E8%87%AA%E5%AD%A6%E5%86%85%E5%AE%B9/%E5%B1%9E%E6%80%A7display%E5%B8%83%E5%B1%80%E4%BB%A5%E5%8F%8A%E8%A1%A5%E5%85%85%E7%9A%84%E6%A0%87%E7%AD%BE%E5%92%8C%E5%B1%9E%E6%80%A7/%E5%B1%9E%E6%80%A7display%E5%B8%83%E5%B1%80%E4%BB%A5%E5%8F%8A%E8%A1%A5%E5%85%85%E7%9A%84%E6%A0%87%E7%AD%BE%E5%92%8C%E5%B1%9E%E6%80%A7.css">查看原始文件</a>。返回目录请用「← 目录」或浏览器后退。</p>
+  </div>
+</main>
+<footer class="page-footer"><span>自学笔记 · CSS 阅读</span><span>生成版本 059af44665d9</span></footer>
+<script src="../../共享配置/js/code-view.js?v=1798091944312"></script>
+</body>
+</html>

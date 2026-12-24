@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>数据容器——列表list-方法 · 自学笔记</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("dsh-notes-theme")||localStorage.getItem("programmingTutor.theme")||"light"}catch(e){}</script>
+<link rel="stylesheet" href="../../共享配置/css/notes.css?v=1798091944312">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" id="back-to-directory" href="../index.html#dir=Python%2Fpython_study%2F%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98%2F%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95%2F%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%2F%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%E2%80%94%E2%80%94%E5%88%97%E8%A1%A8list%2F%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%E2%80%94%E2%80%94%E5%88%97%E8%A1%A8list-%E6%96%B9%E6%B3%95%2F%E4%BB%A3%E7%A0%81">← 目录</a>
+  <span class="topbar-title">PY · 自学笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../自建本地网站/导航栏内容/博客/python博客.html">← 学习主页</a>
+    <a class="icon-btn" href="../../../../index.html" title="返回网站主页">⌂ 网站主页</a>
+    <a class="icon-btn" href="../../../AI答疑/编程语言AI/index.html?lang=python">问 AI</a>
+    <button class="icon-btn" id="copy" type="button" aria-label="复制源文件">复制</button>
+    <button class="icon-btn" id="theme" type="button" aria-label="切换深色模式">☾</button>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">PY</span>
+      <h1>数据容器——列表list-方法</h1>
+      <div class="doc-meta"><span>114 行 · 7071 B · 静态只读渲染</span><span>Python/python_study/哔哩哔哩UP主——黑马程序员/第二部分——python核心语法/数据容器/数据容器——列表list/数据容器——列表list-方法/代码/数据容器——列表list-方法.py</span></div>
+    </header>
+    <article class="doc" id="doc"><pre class="node-sql"><code><span class="sql-ident">list_1</span> <span class="sql-operator">=</span> [<span class="sql-number">90</span>, <span class="sql-keyword">False</span>, <span class="sql-string">&quot;hello&quot;</span>, [<span class="sql-string">&quot;list2&quot;</span>], (<span class="sql-string">&quot;元组&quot;</span>, <span class="sql-string">&quot;tuple&quot;</span>), {<span class="sql-string">&quot;集合&quot;</span>, <span class="sql-string">&quot;set&quot;</span>}, {<span class="sql-string">&quot;字典&quot;</span><span class="sql-operator">:</span> <span class="sql-string">&quot;dict&quot;</span>}, <span class="sql-number">80</span>, <span class="sql-keyword">True</span>]
+
+<span class="sql-comment"># 获取列表长度</span>
+<span class="sql-ident">leng</span> <span class="sql-operator">=</span> <span class="sql-function">len</span>(<span class="sql-ident">list_1</span>)
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;原列表：\n    {list_1},\n    列表长度：{leng}&quot;</span>)
+
+<span class="sql-function">print</span>()
+<span class="sql-function">print</span>(<span class="sql-string">&quot;============================增删改查方法=====================&quot;</span>)
+
+<span class="sql-comment"># 改操作 :</span>
+<span class="sql-comment"># 1.索引赋值 ：访问索引，索引必须存在(否则报错)，重新赋值</span>
+<span class="sql-ident">list_1</span>[<span class="sql-number">0</span>] <span class="sql-operator">=</span> <span class="sql-number">80</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;执行改操作(将索引0重新赋值)：\n     {list_1}&quot;</span>)
+<span class="sql-comment"># 2.切片赋值：写入切片范围，</span>
+<span class="sql-comment"># 情况一：切片范围均在或部分在原列表内，则更改源列表内的元素：(部分在原列表内，则替换在原列表内的元素，超出部分直接忽略)</span>
+<span class="sql-comment">#       如果切片内的元素数量 = 重新赋值元素数量，则逐一替换，原列表长度不变</span>
+<span class="sql-comment">#       如果切片内的元素数量 &lt; 重新赋值元素数量，则按顺序替换，未被替换部分直接删除，原列表长度减少</span>
+<span class="sql-comment">#       如果切片内的元素数量 &gt; 重新赋值元素数量，则按顺序替换，多余部分直接插入原列表，原列表长度增加</span>
+<span class="sql-comment"># 情况二：切牌你范围均不在原列表内:</span>
+<span class="sql-comment">#       直接报错[indexError: cannot assign to a slice that is completely out of bounds]</span>
+<span class="sql-ident">list_1</span>[<span class="sql-operator">-</span><span class="sql-number">3</span><span class="sql-operator">:</span><span class="sql-number">8</span>] <span class="sql-operator">=</span> [{<span class="sql-string">&quot;学习改操作&quot;</span><span class="sql-operator">:</span> <span class="sql-string">&quot;切片赋值&quot;</span>}]
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;执行改操作(切片赋值：[-3:8],赋值元素少于切片元素)：\n    {list_1}，\n    原列表长度：{leng},现在列表长度：{len(list_1)}&quot;</span>)
+
+<span class="sql-comment"># 查操作：</span>
+<span class="sql-comment"># 1.索引查找：访问索引，索引必须存在(否则报错)，返回值就是索引对应元素，可以直接打印，或使用字面量接收</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;执行查操作(查找索引为0的元素)：\n    {list_1[0]}&quot;</span>)
+<span class="sql-comment"># 2.切片查找：定义切片范围，情况一：当定义的切片范围，一部分在原列表内，则只会查找在列表内的部分。情况二：切片范围完全不在列表内，则返回空切片。返回值是切片内所有元素，可以直接打印，或使用字面量接收</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;执行查操作(查找切片范围为：[-7:0,-1]内的元素)：\n    {list_1[-7:0:-1]}&quot;</span>)
+
+<span class="sql-comment"># 增操作：</span>
+<span class="sql-comment"># 方法一：append() 特点：列表末尾添加，传参是啥就是啥，不做任何改变吗，没有返回值，会更改原来列表</span>
+<span class="sql-ident">list_1</span>.<span class="sql-ident">append</span>([<span class="sql-string">&quot;Hello&quot;</span>, <span class="sql-string">&quot;我使用方法：append()，执行增操作&quot;</span>, <span class="sql-string">&quot;我们是一个整体，是一个列表&quot;</span>, <span class="sql-string">&quot;我没有返回值&quot;</span>, <span class="sql-string">&quot;会更改原列表&quot;</span>])
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用方法：append(),执行增操作：\n    {list_1},\n    原列表长度：{leng},现在列表长度：{len(list_1)}&quot;</span>)
+<span class="sql-comment"># 方法二：insert() 特点：指定元素之前添加，传参是啥就是啥，不做任何改变，没有返回值，会更改原来列表</span>
+<span class="sql-ident">list_1</span>.<span class="sql-ident">insert</span>(<span class="sql-number">1</span>,
+              [<span class="sql-string">&quot;Hello&quot;</span>, <span class="sql-string">&quot;我使用方法：insert()，执行增操作&quot;</span>, <span class="sql-string">&quot;我们是一个整体，是一个列表&quot;</span>, <span class="sql-string">&quot;我没有返回值&quot;</span>, <span class="sql-string">&quot;会更改原列表&quot;</span>])
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用方法：insert(),执行增操作：\n    {list_1},\n    原列表长度：{leng},现在列表长度：{len(list_1)}&quot;</span>)
+
+<span class="sql-comment"># 方法三：extend() 特点：列表末尾添加，传参必须是可迭代对象，数字不是可迭代对象，先遍历，然后逐个末尾添加，没有返回值，会更改原来列表</span>
+<span class="sql-ident">list_1</span>.<span class="sql-ident">extend</span>(
+    [<span class="sql-string">&quot;Hello&quot;</span>, <span class="sql-string">&quot;我使用方法：extend()，执行增操作&quot;</span>, <span class="sql-string">&quot;我们不是一个整体，原本是一个列表&quot;</span>, <span class="sql-string">&quot;我没有返回值&quot;</span>, <span class="sql-string">&quot;会更改原列表&quot;</span>])
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用方法：insert(),执行增操作：\n    {list_1},\n     原列表长度：{leng + 1},现在列表长度：{len(list_1)}&quot;</span>)
+
+<span class="sql-ident">leng</span> <span class="sql-operator">=</span> <span class="sql-function">len</span>(<span class="sql-ident">list_1</span>)
+
+<span class="sql-comment"># 删操作：</span>
+<span class="sql-comment"># 方法一：remove() 特点：删除第一个匹配传参的值，没有返回值，更改原列表，元素必须存在，否则报错</span>
+<span class="sql-ident">list_1</span>.<span class="sql-ident">remove</span>(<span class="sql-string">&quot;hello&quot;</span>)
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用方法：remove()——实参是'hello',执行删除操作：\n    {list_1},\n    原列表长度：{leng},现在列表长度：{len(list_1)}&quot;</span>)
+
+<span class="sql-comment"># 方法二： pop() 特点：删除指定索引的元素，如果不传参则默认删除最后一个元素，只能是索引，不能是切片，返回值是删除的元素，更改原列表</span>
+<span class="sql-ident">leng</span> <span class="sql-operator">=</span> <span class="sql-function">len</span>(<span class="sql-ident">list_1</span>)
+<span class="sql-ident">removes</span> <span class="sql-operator">=</span> <span class="sql-ident">list_1</span>.<span class="sql-ident">pop</span>(<span class="sql-number">1</span>)
+<span class="sql-function">print</span>(
+    <span class="sql-ident">f</span><span class="sql-string">&quot;使用方法：pop()——删除索引为1的元素,执行删除操作：\n    {list_1} \n    删除的元素是：{removes} \n    原列表长度：{leng},现在列表长度：{len(list_1)}&quot;</span>)
+
+<span class="sql-comment"># 方法三： del 索引 : 索引必须存在，否则报错 indexError</span>
+<span class="sql-ident">leng</span> <span class="sql-operator">=</span> <span class="sql-function">len</span>(<span class="sql-ident">list_1</span>)
+<span class="sql-keyword">del</span> <span class="sql-ident">list_1</span>[<span class="sql-number">0</span>]
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用方法：del 删除索引为0的元素,执行删除操作：\n    {list_1} \n    原列表长度：{leng},现在列表长度：{len(list_1)}&quot;</span>)
+
+<span class="sql-comment"># 方法四：del 切片 ：删除切片范围内的元素。情况一：切片范围有部分在原列表内，则删除在原列表内的部分。</span>
+<span class="sql-comment"># 情况二：当切片范围完全不在原列表内，不会执行任何操作。</span>
+<span class="sql-comment"># 没有返回值，更改原列表</span>
+<span class="sql-ident">leng</span> <span class="sql-operator">=</span> <span class="sql-function">len</span>(<span class="sql-ident">list_1</span>)
+<span class="sql-keyword">del</span> <span class="sql-ident">list_1</span>[<span class="sql-operator">-</span><span class="sql-number">1</span><span class="sql-operator">:</span><span class="sql-operator">-</span><span class="sql-number">6</span><span class="sql-operator">:</span><span class="sql-operator">-</span><span class="sql-number">1</span>]  <span class="sql-comment"># 正向切片相同写法 ：[11,6,-1]</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用方法：del 删除切片[-1:-6,-1]的元素,执行删除操作：\n    {list_1} \n    原列表长度：{leng},现在列表长度：{len(list_1)}&quot;</span>)
+
+<span class="sql-comment"># 方法五：clear() ：清除列表内的所有元素。原列表存在，变为空列表，没有返回值，更改原列表</span>
+<span class="sql-ident">leng</span> <span class="sql-operator">=</span> <span class="sql-function">len</span>(<span class="sql-ident">list_1</span>)
+<span class="sql-ident">list_1</span>.<span class="sql-ident">clear</span>()
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用方法：clear() 清除列表内所有的元素,执行删除操作：\n    {list_1} \n    原列表长度：{leng},现在列表长度：{len(list_1)}&quot;</span>)
+
+<span class="sql-comment"># 方法六：clear() : 直接删除列表，该列表永久消失</span>
+<span class="sql-keyword">del</span> <span class="sql-ident">list_1</span>
+<span class="sql-comment"># print(list_1) 直接报错：name 'list_1' is not defined. Did you mean: 'list'? 名字为 list_1 的列表未定义</span>
+
+<span class="sql-function">print</span>()
+<span class="sql-function">print</span>()
+<span class="sql-function">print</span>()
+
+<span class="sql-comment"># 除增删改查以外的列表方法</span>
+<span class="sql-ident">num</span> <span class="sql-operator">=</span> [<span class="sql-number">20</span>, <span class="sql-number">60</span>, <span class="sql-number">30</span>, <span class="sql-number">40</span>, <span class="sql-number">1</span>, <span class="sql-number">60</span>, <span class="sql-number">20</span>, <span class="sql-number">60</span>, <span class="sql-number">80</span>, <span class="sql-number">60</span>]
+<span class="sql-ident">score</span> <span class="sql-operator">=</span> [{<span class="sql-string">&quot;语文&quot;</span><span class="sql-operator">:</span> <span class="sql-number">100</span>}, {<span class="sql-string">&quot;数学&quot;</span><span class="sql-operator">:</span> <span class="sql-number">100</span>}, {<span class="sql-string">&quot;英语&quot;</span><span class="sql-operator">:</span> <span class="sql-number">100</span>}]
+<span class="sql-function">print</span>(<span class="sql-string">&quot;============================除增删改查以外的列表方法==============================&quot;</span>)
+<span class="sql-comment"># 反转列表：无返回值，更改原列表</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;原列表：{score}&quot;</span>)
+<span class="sql-ident">score</span>.<span class="sql-ident">reverse</span>()
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用方法：reverse()，反转列表后 \n    {score}&quot;</span>)
+
+<span class="sql-comment"># 正序排序：无返回值，更改原列表</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;原列表：{num}&quot;</span>)
+<span class="sql-ident">num</span>.<span class="sql-ident">sort</span>()
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用方法：sort()，正序排序 \n    {num}&quot;</span>)
+
+<span class="sql-comment"># 反序排序：无返回值，更改原列表</span>
+<span class="sql-ident">num</span>.<span class="sql-ident">sort</span>(<span class="sql-ident">reverse</span><span class="sql-operator">=</span><span class="sql-keyword">True</span>)
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用方法：sort(reverse = True)，反序排序 \n    {num}&quot;</span>)
+
+<span class="sql-comment"># 计数 返回值为个数, 不更改原列表</span>
+<span class="sql-ident">count</span> <span class="sql-operator">=</span>  <span class="sql-ident">num</span>.<span class="sql-ident">count</span>(<span class="sql-number">60</span>)
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用方法，count()，计列表内60的个数： \n    列表{num} \n    60有{count}个&quot;</span>)
+
+<span class="sql-comment"># 某个元素第一次出现的索引</span>
+<span class="sql-ident">index</span> <span class="sql-operator">=</span> <span class="sql-ident">num</span>.<span class="sql-ident">index</span>(<span class="sql-number">60</span>)
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用方法，index()，查找元素60第一次出现的索引 \n    列表{num} \n    60第一次出现的索引是：{index}&quot;</span>)
+
+<span class="sql-comment"># 拷贝原列表：</span>
+<span class="sql-ident">num2</span> <span class="sql-operator">=</span> <span class="sql-ident">num</span>.<span class="sql-ident">copy</span>()
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;原列表num:\n    {num} \n 拷贝列表num: \n    {num2}&quot;</span>)
+<span class="sql-ident">num2</span>.<span class="sql-ident">clear</span>()
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;原列表num:\n    {num} \n为拷贝列表使用方法：clear(): \n    {num2}，可见不会影响原列表&quot;</span>)
+
+</code></pre></article>
+    <p class="search-hint">原文件未改，本页是只读语法高亮渲染；<a href="../../python_study/%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98/%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95/%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8/%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%E2%80%94%E2%80%94%E5%88%97%E8%A1%A8list/%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%E2%80%94%E2%80%94%E5%88%97%E8%A1%A8list-%E6%96%B9%E6%B3%95/%E4%BB%A3%E7%A0%81/%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%E2%80%94%E2%80%94%E5%88%97%E8%A1%A8list-%E6%96%B9%E6%B3%95.py">查看原始文件</a>。返回目录请用「← 目录」或浏览器后退。</p>
+  </div>
+</main>
+<footer class="page-footer"><span>自学笔记 · PY 阅读</span><span>生成版本 059af44665d9</span></footer>
+<script src="../../共享配置/js/code-view.js?v=1798091944312"></script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>第八节课 · 自学笔记</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("dsh-notes-theme")||localStorage.getItem("programmingTutor.theme")||"light"}catch(e){}</script>
+<link rel="stylesheet" href="../../共享配置/css/notes.css?v=1798091944312">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" id="back-to-directory" href="../index.html#dir=Python%2Fpython_study%2F%E5%AD%A6%E6%A0%A1%E7%BA%BF%E4%B8%8A%E7%BD%91%E8%AF%BE%2F%E4%BB%A5%E5%89%8D%E7%BA%BF%E4%B8%8B%E5%AD%A6%E4%B9%A0%2F%E4%BB%A3%E7%A0%81%2F%E7%AC%AC%E5%85%AB%E8%8A%82%E8%AF%BE">← 目录</a>
+  <span class="topbar-title">PY · 自学笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../自建本地网站/导航栏内容/博客/python博客.html">← 学习主页</a>
+    <a class="icon-btn" href="../../../../index.html" title="返回网站主页">⌂ 网站主页</a>
+    <a class="icon-btn" href="../../../AI答疑/编程语言AI/index.html?lang=python">问 AI</a>
+    <button class="icon-btn" id="copy" type="button" aria-label="复制源文件">复制</button>
+    <button class="icon-btn" id="theme" type="button" aria-label="切换深色模式">☾</button>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">PY</span>
+      <h1>第八节课</h1>
+      <div class="doc-meta"><span>72 行 · 2074 B · 静态只读渲染</span><span>Python/python_study/学校线上网课/以前线下学习/代码/第八节课/第八节课.py</span></div>
+    </header>
+    <article class="doc" id="doc"><pre class="node-sql"><code><span class="sql-comment"># 任务管理器 1.做作业 2.打游戏  3.打卡</span>
+
+<span class="sql-comment"># 功能设置：  1.任务添加 2.删除任务 3.查看任务 4.退出</span>
+
+<span class="sql-ident">mylist</span> <span class="sql-operator">=</span> []
+
+
+<span class="sql-keyword">def</span> <span class="sql-ident">tj</span>(<span class="sql-ident">task</span>)<span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-string">&quot;添加任务&quot;</span>)
+    <span class="sql-ident">text</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入你的任务:&quot;</span>)
+    <span class="sql-ident">task</span>.<span class="sql-ident">append</span>(<span class="sql-ident">text</span>)
+
+
+<span class="sql-keyword">def</span> <span class="sql-ident">showcase</span>(<span class="sql-ident">task</span>)<span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-string">&quot;查看任务&quot;</span>)
+    <span class="sql-keyword">for</span> <span class="sql-ident">index</span>, <span class="sql-ident">value</span> <span class="sql-keyword">in</span> <span class="sql-function">enumerate</span>(<span class="sql-ident">task</span>, <span class="sql-ident">start</span><span class="sql-operator">=</span><span class="sql-number">1</span>)<span class="sql-operator">:</span>
+        <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;{index}. {value}&quot;</span>)
+
+
+<span class="sql-keyword">def</span> <span class="sql-ident">delete</span>(<span class="sql-ident">task</span>)<span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-string">&quot;删除任务&quot;</span>)
+    <span class="sql-keyword">if</span> <span class="sql-keyword">not</span> <span class="sql-ident">task</span><span class="sql-operator">:</span>
+        <span class="sql-function">print</span>(<span class="sql-string">&quot;没有任何任务能删除&quot;</span>)
+        <span class="sql-keyword">return</span>
+    <span class="sql-ident">showcase</span>(<span class="sql-ident">task</span>)
+    <span class="sql-keyword">try</span><span class="sql-operator">:</span>
+        <span class="sql-ident">num</span> <span class="sql-operator">=</span> <span class="sql-function">int</span>(<span class="sql-function">input</span>(<span class="sql-string">&quot;请输入你要删除的任务编号：&quot;</span>))
+        <span class="sql-keyword">if</span> <span class="sql-operator">-</span><span class="sql-number">1</span> <span class="sql-operator">&lt;</span><span class="sql-operator">=</span> <span class="sql-ident">num</span> <span class="sql-operator">&lt;</span><span class="sql-operator">=</span> <span class="sql-function">len</span>(<span class="sql-ident">task</span>)<span class="sql-operator">:</span>
+            <span class="sql-ident">task2</span> <span class="sql-operator">=</span> <span class="sql-ident">task</span>.<span class="sql-ident">pop</span>(<span class="sql-ident">num</span> <span class="sql-operator">-</span> <span class="sql-number">1</span>)
+            <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;删除的任务是：{task2}&quot;</span>)
+        <span class="sql-keyword">else</span><span class="sql-operator">:</span>
+            <span class="sql-function">print</span>(<span class="sql-string">&quot;编号超出任务数量!!!&quot;</span>)
+    <span class="sql-keyword">except</span> <span class="sql-ident">ValueError</span><span class="sql-operator">:</span>
+        <span class="sql-function">print</span>(<span class="sql-string">&quot;请输入有效编号(正整数)!!!&quot;</span>)
+
+<span class="sql-keyword">def</span> <span class="sql-ident">modify</span>(<span class="sql-ident">task</span>) <span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-string">&quot;修改任务&quot;</span>)
+    <span class="sql-keyword">if</span> <span class="sql-keyword">not</span> <span class="sql-ident">task</span><span class="sql-operator">:</span>
+        <span class="sql-function">print</span>(<span class="sql-string">&quot;没有任何任务可以修改&quot;</span>)
+        <span class="sql-keyword">return</span>
+    <span class="sql-ident">showcase</span>(<span class="sql-ident">task</span>)
+    <span class="sql-keyword">try</span><span class="sql-operator">:</span>
+        <span class="sql-ident">num</span> <span class="sql-operator">=</span> <span class="sql-function">int</span>(<span class="sql-function">input</span>(<span class="sql-string">&quot;请输入要修改的任务编号：&quot;</span>))
+        <span class="sql-keyword">if</span> <span class="sql-ident">num</span> <span class="sql-operator">&lt;</span><span class="sql-operator">=</span> <span class="sql-function">len</span>(<span class="sql-ident">task</span>)<span class="sql-operator">:</span>
+            <span class="sql-ident">text</span> <span class="sql-operator">=</span> <span class="sql-function">str</span>(<span class="sql-function">input</span>(<span class="sql-string">&quot;请输入需要修改的任务内容：&quot;</span>))
+            <span class="sql-ident">task</span>[<span class="sql-ident">num</span> <span class="sql-operator">-</span> <span class="sql-number">1</span>] <span class="sql-operator">=</span> <span class="sql-ident">text</span>
+            <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;修改的任务编号是：{num - 1},修改的内容是：{text}&quot;</span>)
+        <span class="sql-keyword">else</span><span class="sql-operator">:</span>
+            <span class="sql-function">print</span>(<span class="sql-string">&quot;编号超出任务数量&quot;</span>)
+    <span class="sql-keyword">except</span> <span class="sql-ident">ValueError</span><span class="sql-operator">:</span>
+        <span class="sql-function">print</span>(<span class="sql-string">&quot;请输入有效编号(正整数)&quot;</span>)
+
+<span class="sql-keyword">while</span> <span class="sql-keyword">True</span><span class="sql-operator">:</span>
+    <span class="sql-keyword">try</span><span class="sql-operator">:</span>
+        <span class="sql-ident">choose</span> <span class="sql-operator">=</span> <span class="sql-function">int</span>(<span class="sql-function">input</span>(<span class="sql-string">&quot;请输入你的选择(必须是整数)：1.添加任务 2.查看任务 3.删除任务 4.修改 5.退出:&quot;</span>))
+    <span class="sql-keyword">except</span> <span class="sql-ident">ValueError</span><span class="sql-operator">:</span>
+        <span class="sql-function">print</span>(<span class="sql-string">&quot;输入无效，请输入1-4之间的整数！&quot;</span>)
+        <span class="sql-keyword">continue</span>
+    <span class="sql-keyword">if</span> <span class="sql-ident">choose</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">1</span><span class="sql-operator">:</span>
+        <span class="sql-ident">tj</span>(<span class="sql-ident">mylist</span>)
+    <span class="sql-keyword">elif</span> <span class="sql-ident">choose</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">2</span><span class="sql-operator">:</span>
+        <span class="sql-ident">showcase</span>(<span class="sql-ident">mylist</span>)
+    <span class="sql-keyword">elif</span> <span class="sql-ident">choose</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">3</span><span class="sql-operator">:</span>
+        <span class="sql-ident">delete</span>(<span class="sql-ident">mylist</span>)
+    <span class="sql-keyword">elif</span> <span class="sql-ident">choose</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">4</span><span class="sql-operator">:</span>
+        <span class="sql-ident">modify</span>(<span class="sql-ident">mylist</span>)
+    <span class="sql-keyword">elif</span> <span class="sql-ident">choose</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">5</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">break</span>
+    <span class="sql-keyword">else</span><span class="sql-operator">:</span>
+        <span class="sql-function">print</span>(<span class="sql-string">&quot;输入的不对，请重新输入！&quot;</span>)
+<span class="sql-function">print</span>(<span class="sql-string">&quot;退出任务管理器&quot;</span>)
+</code></pre></article>
+    <p class="search-hint">原文件未改，本页是只读语法高亮渲染；<a href="../../python_study/%E5%AD%A6%E6%A0%A1%E7%BA%BF%E4%B8%8A%E7%BD%91%E8%AF%BE/%E4%BB%A5%E5%89%8D%E7%BA%BF%E4%B8%8B%E5%AD%A6%E4%B9%A0/%E4%BB%A3%E7%A0%81/%E7%AC%AC%E5%85%AB%E8%8A%82%E8%AF%BE/%E7%AC%AC%E5%85%AB%E8%8A%82%E8%AF%BE.py">查看原始文件</a>。返回目录请用「← 目录」或浏览器后退。</p>
+  </div>
+</main>
+<footer class="page-footer"><span>自学笔记 · PY 阅读</span><span>生成版本 059af44665d9</span></footer>
+<script src="../../共享配置/js/code-view.js?v=1798091944312"></script>
+</body>
+</html>

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>数据容器——字符串str-重点-方法 · 自学笔记</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("dsh-notes-theme")||localStorage.getItem("programmingTutor.theme")||"light"}catch(e){}</script>
+<link rel="stylesheet" href="../../共享配置/css/notes.css?v=1798091944312">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" id="back-to-directory" href="../index.html#dir=Python%2Fpython_study%2F%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98%2F%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95%2F%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%2F%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%E2%80%94%E2%80%94%E5%AD%97%E7%AC%A6%E4%B8%B2str%2F%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%E2%80%94%E2%80%94%E5%AD%97%E7%AC%A6%E4%B8%B2str-%E9%87%8D%E7%82%B9-%E6%96%B9%E6%B3%95%2F%E4%BB%A3%E7%A0%81">← 目录</a>
+  <span class="topbar-title">PY · 自学笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../自建本地网站/导航栏内容/博客/python博客.html">← 学习主页</a>
+    <a class="icon-btn" href="../../../../index.html" title="返回网站主页">⌂ 网站主页</a>
+    <a class="icon-btn" href="../../../AI答疑/编程语言AI/index.html?lang=python">问 AI</a>
+    <button class="icon-btn" id="copy" type="button" aria-label="复制源文件">复制</button>
+    <button class="icon-btn" id="theme" type="button" aria-label="切换深色模式">☾</button>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">PY</span>
+      <h1>数据容器——字符串str-重点-方法</h1>
+      <div class="doc-meta"><span>216 行 · 8312 B · 静态只读渲染</span><span>Python/python_study/哔哩哔哩UP主——黑马程序员/第二部分——python核心语法/数据容器/数据容器——字符串str/数据容器——字符串str-重点-方法/代码/数据容器——字符串str-重点-方法.py</span></div>
+    </header>
+    <article class="doc" id="doc"><pre class="node-sql"><code><span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">在控制台输入一段英文文本（包含大写、小写字母和数字），要求：</span>
+
+<span class="sql-string">统计该文本中数字字符的总个数。</span>
+
+<span class="sql-string">将文本中所有大写字母转换为小写，并去除所有数字。</span>
+
+<span class="sql-string">输出转换后的文本，并同时输出数字的个数。</span>
+<span class="sql-string">&quot;&quot;&quot;</span>
+
+<span class="sql-comment"># 使用函数</span>
+<span class="sql-ident">string</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入一段英文文本(包含大写、小写字符和数字)，string=&quot;</span>)
+
+
+<span class="sql-comment"># 统计该文本中数字字符的总个数。</span>
+<span class="sql-keyword">def</span> <span class="sql-ident">isdigit</span>(<span class="sql-ident">str2</span>)<span class="sql-operator">:</span>
+    <span class="sql-ident">count</span> <span class="sql-operator">=</span> <span class="sql-number">0</span>
+    <span class="sql-keyword">for</span> <span class="sql-ident">num</span> <span class="sql-keyword">in</span> <span class="sql-ident">str2</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">if</span> <span class="sql-ident">num</span>.<span class="sql-ident">isdigit</span>()<span class="sql-operator">:</span>
+            <span class="sql-ident">count</span> <span class="sql-operator">+</span><span class="sql-operator">=</span> <span class="sql-number">1</span>
+    <span class="sql-keyword">return</span> <span class="sql-ident">count</span>
+
+
+<span class="sql-comment"># 将文本中所有大写字母转换为小写，并去除所有数字。</span>
+<span class="sql-keyword">def</span> <span class="sql-ident">lower</span>(<span class="sql-ident">char</span>)<span class="sql-operator">:</span>
+    <span class="sql-ident">string_lower</span> <span class="sql-operator">=</span> <span class="sql-string">&quot;&quot;</span>
+    <span class="sql-keyword">for</span> <span class="sql-ident">char</span> <span class="sql-keyword">in</span> <span class="sql-ident">char</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">if</span> <span class="sql-keyword">not</span> <span class="sql-ident">char</span>.<span class="sql-ident">isdigit</span>()<span class="sql-operator">:</span>
+            <span class="sql-ident">string_lower</span> <span class="sql-operator">+</span><span class="sql-operator">=</span> <span class="sql-ident">char</span>
+    <span class="sql-keyword">return</span> <span class="sql-ident">string_lower</span>.<span class="sql-ident">lower</span>()
+
+
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;输入的文本是：{string} \n 其中数字有：{isdigit(string)}个 \n 将所有大写转成小写并去除数字：{lower(string)}&quot;</span>)
+
+<span class="sql-comment"># 不适用函数</span>
+<span class="sql-ident">count</span> <span class="sql-operator">=</span> <span class="sql-number">0</span>
+<span class="sql-ident">string_2</span> <span class="sql-operator">=</span> <span class="sql-string">&quot;&quot;</span>
+<span class="sql-keyword">for</span> <span class="sql-ident">char</span> <span class="sql-keyword">in</span> <span class="sql-ident">string</span><span class="sql-operator">:</span>
+    <span class="sql-keyword">if</span> <span class="sql-ident">char</span>.<span class="sql-ident">isdigit</span>()<span class="sql-operator">:</span>
+        <span class="sql-ident">count</span> <span class="sql-operator">+</span><span class="sql-operator">=</span> <span class="sql-number">1</span>
+    <span class="sql-keyword">else</span><span class="sql-operator">:</span>
+        <span class="sql-ident">string_2</span> <span class="sql-operator">+</span><span class="sql-operator">=</span> <span class="sql-ident">char</span>
+<span class="sql-ident">string_2</span> <span class="sql-operator">=</span> <span class="sql-ident">lower</span>(<span class="sql-ident">string_2</span>)
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;有{count}个数字&quot;</span>)
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;全部转小写并去除数字：{string_2}&quot;</span>)
+
+<span class="sql-comment"># 案例2：</span>
+<span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">题目：文本分析与格式化处理</span>
+<span class="sql-string">题目描述：</span>
+
+<span class="sql-string">1.从控制台输入一段英文文本（包含大小写字母、数字、标点符号和空格），需要对这段文本进行分析和清洗，最终输出一个格式化后的统计报告。</span>
+
+<span class="sql-string">2.具体要求如下：</span>
+
+<span class="sql-string">2.统计行数：文本可能包含多行（以换行符分隔）。统计输入文本的行数。</span>
+
+<span class="sql-string">4.统计单词总数：按空白字符（空格、换行）拆分文本，统计单词总数。</span>
+
+<span class="sql-string">5.统计字符总数：统计整个文本的总字符数（包括空格和换行）。</span>
+
+<span class="sql-string">6.提取所有数字：将文本中所有的数字字符提取出来，组合成一个新字符串。</span>
+
+<span class="sql-string">7.统一大小写：将文本中的所有字母统一转换为大写。</span>
+
+<span class="sql-string">8.替换标点符号：将文本中的英文句号 .、逗号 , 替换为空格 。</span>
+
+<span class="sql-string">9.去除首尾空白：清洗后的文本去除首尾空白字符。</span>
+
+<span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-ident">text</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入一个文本(包含大小写字母、数字、标点符号和空格)，text=&quot;</span>)
+
+<span class="sql-comment"># 统计行数：文本可能包含多行（以换行符分隔）。统计输入文本的行数。</span>
+<span class="sql-comment"># 模拟多行情况</span>
+<span class="sql-ident">count</span> <span class="sql-operator">=</span> <span class="sql-number">0</span>
+<span class="sql-ident">text_2</span> <span class="sql-operator">=</span> <span class="sql-string">&quot;&quot;</span>
+<span class="sql-ident">leng</span> <span class="sql-operator">=</span> <span class="sql-number">0</span>
+<span class="sql-ident">row</span> <span class="sql-operator">=</span> <span class="sql-number">0</span>  <span class="sql-comment"># 行数</span>
+<span class="sql-keyword">for</span> <span class="sql-ident">char</span> <span class="sql-keyword">in</span> <span class="sql-ident">text</span><span class="sql-operator">:</span>
+    <span class="sql-keyword">if</span> <span class="sql-ident">count</span> <span class="sql-operator">&lt;</span> <span class="sql-number">10</span><span class="sql-operator">:</span>
+        <span class="sql-ident">text_2</span> <span class="sql-operator">+</span><span class="sql-operator">=</span> <span class="sql-ident">char</span>
+        <span class="sql-ident">count</span> <span class="sql-operator">+</span><span class="sql-operator">=</span> <span class="sql-number">1</span>
+    <span class="sql-keyword">else</span><span class="sql-operator">:</span>
+        <span class="sql-ident">count</span> <span class="sql-operator">=</span> <span class="sql-number">0</span>
+        <span class="sql-function">print</span>(<span class="sql-ident">text_2</span>)
+        <span class="sql-ident">text_2</span> <span class="sql-operator">=</span> <span class="sql-string">&quot;&quot;</span>
+        <span class="sql-ident">row</span> <span class="sql-operator">+</span><span class="sql-operator">=</span> <span class="sql-number">1</span>
+<span class="sql-ident">leng</span> <span class="sql-operator">+</span><span class="sql-operator">=</span> <span class="sql-number">1</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;一共{row}行&quot;</span>)
+<span class="sql-comment"># 4.统计单词总数：按空白字符（空格、换行）拆分文本，统计单词总数。</span>
+
+<span class="sql-comment"># 遍历函数</span>
+
+<span class="sql-ident">text</span>.<span class="sql-ident">split</span>(<span class="sql-string">&quot; &quot;</span>)
+<span class="sql-ident">English</span> <span class="sql-operator">=</span> <span class="sql-number">0</span>
+<span class="sql-keyword">for</span> <span class="sql-ident">char</span> <span class="sql-keyword">in</span> <span class="sql-ident">text</span><span class="sql-operator">:</span>
+    <span class="sql-keyword">if</span> <span class="sql-ident">char</span>.<span class="sql-ident">isalpha</span>()<span class="sql-operator">:</span>
+        <span class="sql-ident">English</span> <span class="sql-operator">+</span><span class="sql-operator">=</span> <span class="sql-number">1</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;单词有{English}个&quot;</span>)
+
+<span class="sql-comment"># 5.统计字符总数：统计整个文本的总字符数（包括空格和换行）。</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;文本总字符有：{len(text)}个&quot;</span>)
+
+<span class="sql-comment"># 6.提取所有数字：将文本中所有的数字字符提取出来，组合成一个新字符串。</span>
+<span class="sql-ident">num</span> <span class="sql-operator">=</span> <span class="sql-string">&quot;&quot;</span>
+<span class="sql-keyword">for</span> <span class="sql-ident">char</span> <span class="sql-keyword">in</span> <span class="sql-ident">text</span><span class="sql-operator">:</span>
+    <span class="sql-keyword">if</span> <span class="sql-ident">char</span>.<span class="sql-ident">isdigit</span>()<span class="sql-operator">:</span>
+        <span class="sql-ident">num</span> <span class="sql-operator">+</span><span class="sql-operator">=</span> <span class="sql-ident">char</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;提取数字：\n{num}&quot;</span>)
+
+<span class="sql-comment"># 7.统一大小写：将文本中的所有字母统一转换为大写。</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;统一转大写：\n{text.upper()}&quot;</span>)
+
+<span class="sql-comment"># 8.替换标点符号：将文本中的英文句号 .、逗号 , 替换为空格 。</span>
+<span class="sql-ident">word</span> <span class="sql-operator">=</span> <span class="sql-ident">text</span>.<span class="sql-ident">replace</span>(<span class="sql-string">&quot;.&quot;</span>, <span class="sql-string">&quot; &quot;</span>)
+<span class="sql-ident">word</span> <span class="sql-operator">=</span> <span class="sql-ident">word</span>.<span class="sql-ident">replace</span>(<span class="sql-string">&quot;、&quot;</span>, <span class="sql-string">&quot; &quot;</span>)
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;替换标点符号后：\n{word}&quot;</span>)
+<span class="sql-comment"># 9.去除首尾空白：清洗后的文本去除首尾空白字符。</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;去除首尾空白：\n{text.strip()}&quot;</span>)
+
+<span class="sql-comment"># 案例三、</span>
+<span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">    题目：文本关键词定位与替换工具</span>
+<span class="sql-string">题目描述：</span>
+
+<span class="sql-string">1.从控制台输入一段英文文本（可包含大小写字母、数字、标点符号和空格），然后输入一个关键词（一个单词）。程序需要完成以下操作：</span>
+
+<span class="sql-string">2.统计关键词首次出现的位置：使用 find() 方法查找关键词首次出现的起始索引，如果不存在则输出 -1。</span>
+
+<span class="sql-string">3.统计关键词最后一次出现的位置：使用 rfind() 方法查找关键词最后一次出现的起始索引，如果不存在则输出 -1。</span>
+
+<span class="sql-string">4.统计关键词出现的总次数：使用 count() 方法统计关键词在文本中出现的次数。</span>
+
+<span class="sql-string">5.将关键词替换为指定内容：将文本中所有关键词替换为 &quot;[已屏蔽]&quot;，并输出替换后的文本。</span>
+
+<span class="sql-string">6.提取关键词首次出现位置前后的字符：提取关键词首次出现位置的前 5 个字符和后 5 个字符（如果存在），并输出。</span>
+
+<span class="sql-string">7.统一大小写：将原始文本中的所有字母转换为小写，并输出。</span>
+
+<span class="sql-string">8.去除首尾空白：清洗后的文本去除首尾空白字符（假设输入可能包含首尾空格）。</span>
+
+<span class="sql-string">&quot;&quot;&quot;</span>
+
+<span class="sql-comment"># 1.从控制台输入一段英文文本（可包含大小写字母、数字、标点符号和空格），然后输入一个关键词（一个单词）。程序需要完成以下操作：</span>
+
+<span class="sql-ident">text</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入文本(可包含大小写字母、数字、标点符号和空格), text=&quot;</span>)
+<span class="sql-ident">key</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;请输入关键字：key(一个单词)=&quot;</span>)
+
+<span class="sql-comment"># 2.统计关键词首次出现的位置：使用 find() 方法查找关键词首次出现的起始索引，如果不存在则输出 -1。</span>
+
+<span class="sql-ident">index</span> <span class="sql-operator">=</span> <span class="sql-ident">text</span>.<span class="sql-ident">find</span>(<span class="sql-ident">key</span>)
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;字符{key}，首次出现在下标为：{index}&quot;</span>)
+<span class="sql-comment"># 3.统计关键词最后一次出现的位置：使用 rfind() 方法查找关键词最后一次出现的起始索引，如果不存在则输出 -1。</span>
+
+<span class="sql-ident">rindex</span> <span class="sql-operator">=</span> <span class="sql-ident">text</span>.<span class="sql-ident">rfind</span>(<span class="sql-ident">key</span>)
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;字符{key}，首次出现在下标为：{rindex}&quot;</span>)
+<span class="sql-comment"># 4.统计关键词出现的总次数：使用 count() 方法统计关键词在文本中出现的次数。</span>
+
+<span class="sql-ident">count</span> <span class="sql-operator">=</span> <span class="sql-ident">text</span>.<span class="sql-ident">count</span>(<span class="sql-ident">key</span>)
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;字符{key}，一共出现了：{count}次&quot;</span>)
+<span class="sql-comment"># 5.将关键词替换为指定内容：将文本中所有关键词替换为 &quot;[已屏蔽]&quot;，并输出替换后的文本。</span>
+
+<span class="sql-ident">replace_text</span> <span class="sql-operator">=</span> <span class="sql-ident">text</span>.<span class="sql-ident">replace</span>(<span class="sql-ident">f</span><span class="sql-string">'{key}'</span>, <span class="sql-string">&quot;[已屏蔽]&quot;</span>)
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;字符{key}替换为'[已屏蔽]'后：\n{replace_text}&quot;</span>)
+<span class="sql-comment"># 6.提取关键词首次出现位置前后的字符：提取关键词首次出现位置的前 5 个字符和后 5 个字符（如果存在），并输出。</span>
+<span class="sql-ident">into</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-ident">f</span><span class="sql-string">'请输入查找关键字前或后n个字符，n='</span>)
+<span class="sql-ident">key_index</span> <span class="sql-operator">=</span> <span class="sql-ident">text</span>.<span class="sql-ident">find</span>(<span class="sql-ident">key</span>)
+<span class="sql-function">print</span>(
+    <span class="sql-ident">f</span><span class="sql-string">&quot;关键字：{key}  首次出现在：{key_index},    他所在的前{into}个字符是：{text[key_index - int(into):key_index]},     它所在后{into}个字符是：{text[key_index + len(key):key_index + len(key) + int(into)]}&quot;</span>)
+
+<span class="sql-comment"># 7.统一大小写：将原始文本中的所有字母转换为小写，并输出。</span>
+
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;统一小写：{text.lower()}&quot;</span>)
+
+<span class="sql-comment"># 8.去除首尾空白：清洗后的文本去除首尾空白字符（假设输入可能包含首尾空格）。</span>
+
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;去首尾空白：\n{text.strip()}&quot;</span>)
+
+<span class="sql-comment"># 课程案例：</span>
+<span class="sql-comment">#   邮箱格式验证：用户输入一个邮箱，验证邮箱格式是否正确(包含一个@和至少一个.)，</span>
+<span class="sql-comment">#   如果输入正确，输出&quot;邮箱格式正确&quot;,否则输出&quot;邮箱格式错误&quot;</span>
+<span class="sql-ident">Email</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入一个邮箱(包含一个@和至少一个.), email=&quot;</span>)
+<span class="sql-keyword">if</span> <span class="sql-ident">Email</span>.<span class="sql-ident">count</span>(<span class="sql-string">&quot;@&quot;</span>) <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">1</span> <span class="sql-keyword">and</span> <span class="sql-string">'.'</span> <span class="sql-keyword">in</span> <span class="sql-ident">Email</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-string">&quot;邮箱格式正确&quot;</span>)
+<span class="sql-keyword">else</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-string">&quot;邮箱格式错误&quot;</span>)
+
+<span class="sql-comment"># 课程案例二：</span>
+<span class="sql-comment"># 输入一个字符串，判断该字符串是否回文(两边对称)——</span>
+<span class="sql-comment"># 如：黄山落叶松叶落山黄</span>
+<span class="sql-comment"># 如：上海自来水来自海上</span>
+<span class="sql-comment"># 就是正反字符串一致 ,单个字符永远回文</span>
+<span class="sql-ident">text</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入一个字符串，str=&quot;</span>)
+<span class="sql-keyword">if</span> <span class="sql-ident">text</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-ident">text</span>[<span class="sql-operator">:</span><span class="sql-operator">:</span><span class="sql-operator">-</span><span class="sql-number">1</span>]<span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;字符串：{text}，回文(两边对称)&quot;</span>)
+<span class="sql-keyword">else</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;字符串：{text}，不回文(两边对称)&quot;</span>)
+
+
+<span class="sql-comment"># 课程案例三：</span>
+<span class="sql-comment"># 将用户输入的10个字符串，反转后全部换成大写，然后记录在列表中，最后将列表内容，遍历输出出来</span>
+<span class="sql-ident">text</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入一个字符串（10个字符），str=&quot;</span>)
+<span class="sql-function">print</span>(<span class="sql-function">len</span>(<span class="sql-ident">text</span>))
+<span class="sql-keyword">if</span> <span class="sql-function">len</span>(<span class="sql-ident">text</span>) <span class="sql-operator">&lt;</span><span class="sql-operator">=</span> <span class="sql-number">10</span><span class="sql-operator">:</span>
+    <span class="sql-ident">text</span> <span class="sql-operator">=</span> <span class="sql-ident">text</span>[<span class="sql-operator">:</span><span class="sql-operator">:</span><span class="sql-operator">-</span><span class="sql-number">1</span>].<span class="sql-ident">upper</span>()
+    <span class="sql-ident">text</span>.<span class="sql-ident">split</span>() <span class="sql-comment"># split()不能传参空字符串</span>
+    <span class="sql-keyword">for</span> <span class="sql-ident">char</span> <span class="sql-keyword">in</span> <span class="sql-ident">text</span><span class="sql-operator">:</span>
+        <span class="sql-function">print</span>(<span class="sql-ident">char</span>)
+<span class="sql-keyword">else</span><span class="sql-operator">:</span>
+    <span class="sql-ident">text</span> <span class="sql-operator">=</span> <span class="sql-ident">text</span>[<span class="sql-number">0</span><span class="sql-operator">:</span><span class="sql-number">10</span>]
+    <span class="sql-ident">text</span> <span class="sql-operator">=</span> <span class="sql-ident">text</span>[<span class="sql-operator">:</span><span class="sql-operator">:</span><span class="sql-operator">-</span><span class="sql-number">1</span>].<span class="sql-ident">upper</span>()
+    <span class="sql-ident">text</span>.<span class="sql-ident">split</span>()
+    <span class="sql-keyword">for</span> <span class="sql-ident">char</span> <span class="sql-keyword">in</span> <span class="sql-ident">text</span><span class="sql-operator">:</span>
+        <span class="sql-function">print</span>(<span class="sql-ident">char</span>)
+
+</code></pre></article>
+    <p class="search-hint">原文件未改，本页是只读语法高亮渲染；<a href="../../python_study/%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98/%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95/%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8/%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%E2%80%94%E2%80%94%E5%AD%97%E7%AC%A6%E4%B8%B2str/%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%E2%80%94%E2%80%94%E5%AD%97%E7%AC%A6%E4%B8%B2str-%E9%87%8D%E7%82%B9-%E6%96%B9%E6%B3%95/%E4%BB%A3%E7%A0%81/%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%E2%80%94%E2%80%94%E5%AD%97%E7%AC%A6%E4%B8%B2str-%E9%87%8D%E7%82%B9-%E6%96%B9%E6%B3%95.py">查看原始文件</a>。返回目录请用「← 目录」或浏览器后退。</p>
+  </div>
+</main>
+<footer class="page-footer"><span>自学笔记 · PY 阅读</span><span>生成版本 059af44665d9</span></footer>
+<script src="../../共享配置/js/code-view.js?v=1798091944312"></script>
+</body>
+</html>

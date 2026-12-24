@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>数据容器——集合set-基本操作 · 自学笔记</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("dsh-notes-theme")||localStorage.getItem("programmingTutor.theme")||"light"}catch(e){}</script>
+<link rel="stylesheet" href="../../共享配置/css/notes.css?v=1798091944312">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" id="back-to-directory" href="../index.html#dir=Python%2Fpython_study%2F%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98%2F%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95%2F%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%2F%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%E2%80%94%E2%80%94%E9%9B%86%E5%90%88set%2F%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%E2%80%94%E2%80%94%E9%9B%86%E5%90%88set-%E5%9F%BA%E6%9C%AC%E6%93%8D%E4%BD%9C%2F%E4%BB%A3%E7%A0%81">← 目录</a>
+  <span class="topbar-title">PY · 自学笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../自建本地网站/导航栏内容/博客/python博客.html">← 学习主页</a>
+    <a class="icon-btn" href="../../../../index.html" title="返回网站主页">⌂ 网站主页</a>
+    <a class="icon-btn" href="../../../AI答疑/编程语言AI/index.html?lang=python">问 AI</a>
+    <button class="icon-btn" id="copy" type="button" aria-label="复制源文件">复制</button>
+    <button class="icon-btn" id="theme" type="button" aria-label="切换深色模式">☾</button>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">PY</span>
+      <h1>数据容器——集合set-基本操作</h1>
+      <div class="doc-meta"><span>123 行 · 4836 B · 静态只读渲染</span><span>Python/python_study/哔哩哔哩UP主——黑马程序员/第二部分——python核心语法/数据容器/数据容器——集合set/数据容器——集合set-基本操作/代码/数据容器——集合set-基本操作.py</span></div>
+    </header>
+    <article class="doc" id="doc"><pre class="node-sql"><code><span class="sql-comment"># 创建空集合</span>
+<span class="sql-ident">set_1</span> <span class="sql-operator">=</span> <span class="sql-function">set</span>()
+<span class="sql-comment"># set_1 = {} 错误，这是创建空字典</span>
+
+<span class="sql-comment"># 为集合添加元素</span>
+
+<span class="sql-comment"># 方法一：add() : 单个元素添加,参数视为整体增加</span>
+<span class="sql-ident">set_1</span>.<span class="sql-ident">add</span>(<span class="sql-string">&quot;helloSet&quot;</span>)
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用方法(add())添加元素：{set_1}&quot;</span>)
+
+<span class="sql-comment"># 方法二：update()：多个元素添加，先遍历参数，再逐个增加</span>
+<span class="sql-comment"># 因为自身：遍历再添加特性，如果参数为集合，则是集合运算中的并集</span>
+<span class="sql-ident">set_1</span>.<span class="sql-ident">update</span>([<span class="sql-number">50</span>, <span class="sql-string">&quot;只能传一个参数&quot;</span>, (<span class="sql-string">&quot;这个参数必须是可迭代对象&quot;</span>,), <span class="sql-number">40</span>, <span class="sql-number">60</span>, <span class="sql-number">30</span>])
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用方法(update())添加元素：{set_1}&quot;</span>)
+
+<span class="sql-comment"># 为集合删除元素</span>
+
+<span class="sql-comment"># 方法一：remove() : 指定删除，当元素不存在，报错</span>
+<span class="sql-ident">set_1</span>.<span class="sql-ident">remove</span>(<span class="sql-number">30</span>)
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用方法(remove())删除元素：{set_1}&quot;</span>)
+
+<span class="sql-comment"># 方法二：discard() : 指定删除，当元素不存在，不报错</span>
+<span class="sql-ident">set_1</span>.<span class="sql-ident">discard</span>(<span class="sql-number">50</span>)
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用方法(discard())删除元素：{set_1}&quot;</span>)
+
+<span class="sql-comment"># 方法三：pop : 随机删除，返回值是被删除的元素</span>
+<span class="sql-ident">pop_element</span> <span class="sql-operator">=</span> <span class="sql-ident">set_1</span>.<span class="sql-ident">pop</span>()
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用方法(pop())删除元素：{set_1},其中被删除的元素是：{pop_element}&quot;</span>)
+
+<span class="sql-comment"># 清空集合 clear()</span>
+<span class="sql-ident">set_1</span>.<span class="sql-ident">clear</span>()
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用方法(clear())清空集合：{set_1}&quot;</span>)
+
+<span class="sql-comment"># 删除集合对象</span>
+<span class="sql-keyword">del</span> <span class="sql-ident">set_1</span>
+<span class="sql-keyword">try</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-ident">set_1</span>)
+<span class="sql-keyword">except</span> <span class="sql-ident">NameError</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-string">&quot;使用del删除集合：删除当前集合对象，永久删除，强制访问报错&quot;</span>)
+<span class="sql-comment"># print(set_1) 报错，因为这个对象不存在</span>
+
+<span class="sql-comment"># 新建两个集合，执行集合运算</span>
+<span class="sql-ident">set2</span> <span class="sql-operator">=</span> {<span class="sql-number">50</span>, <span class="sql-number">60</span>, <span class="sql-number">40</span>, <span class="sql-number">30</span>, <span class="sql-number">90</span>,<span class="sql-number">101</span>}
+<span class="sql-ident">set3</span> <span class="sql-operator">=</span> {<span class="sql-number">30</span>, <span class="sql-number">40</span>, <span class="sql-number">50</span>, <span class="sql-number">60</span>}
+<span class="sql-ident">set4</span> <span class="sql-operator">=</span> {<span class="sql-number">70</span>, <span class="sql-number">80</span>, <span class="sql-number">90</span>, <span class="sql-number">100</span>}
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;set2: {set2}\nset3: {set3}\nset4: {set4}&quot;</span>)
+
+<span class="sql-comment"># 并集 ： 多个集合，所有元素，组成的集合</span>
+
+<span class="sql-comment"># 方法一 ： union() ：可以添加多个集合，取集合内所有元素，自动去重。</span>
+<span class="sql-ident">setUnion</span> <span class="sql-operator">=</span> <span class="sql-ident">set2</span>.<span class="sql-ident">union</span>(<span class="sql-ident">set3</span>,<span class="sql-ident">set4</span>) <span class="sql-comment"># 有返回值，需要字面量接收，不更改原集合</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用方法(union())求(set2、set3 以及 st4)并集：{setUnion}&quot;</span>)
+
+<span class="sql-comment"># 方法二：update() : 当参数为集合时</span>
+<span class="sql-comment"># set2.update(set3) # 无返回值，更改原集合</span>
+
+<span class="sql-comment"># 方法三：位运算符：| 或 ： 当位运算符两侧是集合时，执行并集</span>
+<span class="sql-ident">setUnion</span> <span class="sql-operator">=</span> <span class="sql-ident">set2</span> <span class="sql-operator">|</span> <span class="sql-ident">set4</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用(位运算符[|])求(set2 与 set3)并集：{setUnion}&quot;</span>)
+
+
+
+<span class="sql-comment"># 交集 ： 多个集合，同时存在的元素，所组成的集合</span>
+
+<span class="sql-comment"># 方法一 ： intersection() : 可以添加多个集合，取所有集合内，相同的元素</span>
+<span class="sql-ident">setIntersection</span> <span class="sql-operator">=</span> <span class="sql-ident">set2</span>.<span class="sql-ident">intersection</span>(<span class="sql-ident">set3</span>,<span class="sql-ident">set4</span>) <span class="sql-comment"># 有返回值，需要字面量接收，不更改原集合</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用方法(intersection())求(set2、set3 以及 st4)交集：{setIntersection}&quot;</span>)
+
+<span class="sql-comment"># 方法二：intersection_update() : 当参数为集合时</span>
+<span class="sql-comment"># set2.intersection_update(set3) # 无返回值，更改原集合</span>
+
+<span class="sql-comment"># 方法三：位运算符：&amp; 与 ： 当位运算符两侧是集合时，执行交集</span>
+<span class="sql-ident">setIntersection</span> <span class="sql-operator">=</span> <span class="sql-ident">set2</span> <span class="sql-operator">&amp;</span> <span class="sql-ident">set4</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用(位运算符[&amp;])求(set2 与 set3)交集：{setIntersection}&quot;</span>)
+
+
+
+<span class="sql-comment"># 差集 ： 多个集合：首集合独一无二的元素，所组成的集合</span>
+
+<span class="sql-comment"># 方法一：difference() : 可以添加多个集合，取首集合独一无二的元素，组成的集合</span>
+<span class="sql-ident">setDifference</span> <span class="sql-operator">=</span> <span class="sql-ident">set2</span>.<span class="sql-ident">difference</span>(<span class="sql-ident">set3</span>,<span class="sql-ident">set4</span>) <span class="sql-comment"># 有返回值，需要字面量接收，不更改原集合</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用方法(difference())求(set2、set3 以及 st4)差集：{setDifference}&quot;</span>)
+
+<span class="sql-comment"># 方法二：difference_update() : 当参数为集合时</span>
+<span class="sql-comment"># set2.difference_update(set3) # 无返回值，更改原集合</span>
+
+<span class="sql-comment"># 方法三：使用减法运算 ： 当运算符两侧是集合时，执行差集</span>
+<span class="sql-ident">setDifference</span> <span class="sql-operator">=</span> <span class="sql-ident">set2</span> <span class="sql-operator">-</span> <span class="sql-ident">set4</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用(运算符[-])求(set2 与 set4)差集：{setDifference}&quot;</span>)
+
+
+
+<span class="sql-comment"># 对称差集 ： 两个集合，每个集合，独一无二的元素，组成的集合</span>
+<span class="sql-comment"># 方法一：symmetric_difference() ： 只能添加一个集合，取每个集合独一无二的元素，组成的集合</span>
+<span class="sql-ident">setSymmetricDifference</span> <span class="sql-operator">=</span> <span class="sql-ident">set2</span>.<span class="sql-ident">symmetric_difference</span>(<span class="sql-ident">set3</span>) <span class="sql-comment"># 有返回值，需要字面量接收，不更改原集合</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用方法(symmetric_difference())求(set2 与 set3)对称差集：{setSymmetricDifference}&quot;</span>)
+
+<span class="sql-comment"># 方法二：symmetric_difference_update() : 当参数为集合时</span>
+<span class="sql-comment"># set2.symmetric_difference_update(set4) # 无返回值，更改原集合</span>
+
+<span class="sql-comment"># 方法三：使用位运算符 ^ 异或 ： 当运算符两侧是集合时，执行对称差集</span>
+<span class="sql-ident">setSymmetricDifference</span> <span class="sql-operator">=</span> <span class="sql-ident">set2</span> <span class="sql-operator">^</span> <span class="sql-ident">set4</span>
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;使用(运算符[-])求(set2 与 set4)对称差集：{setSymmetricDifference}&quot;</span>)
+
+<span class="sql-comment"># 其他操作</span>
+
+<span class="sql-comment"># 判断元素是否再集合内</span>
+<span class="sql-comment"># 方法 ： if 元素 in set 或 if 元素 not in set</span>
+<span class="sql-keyword">if</span> <span class="sql-number">50</span> <span class="sql-keyword">in</span> <span class="sql-ident">set3</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-string">&quot;50在set3内&quot;</span>)
+<span class="sql-keyword">else</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-string">&quot;50不在set3内&quot;</span>)
+
+<span class="sql-keyword">if</span> <span class="sql-number">50</span> <span class="sql-keyword">not</span> <span class="sql-keyword">in</span> <span class="sql-ident">set3</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-string">&quot;50不在set3内&quot;</span>)
+<span class="sql-keyword">else</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-string">&quot;50在set3内&quot;</span>)
+
+<span class="sql-comment"># 遍历，集合所有元素 ： for item in set</span>
+<span class="sql-keyword">for</span> <span class="sql-ident">item</span> <span class="sql-keyword">in</span> <span class="sql-ident">set3</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-ident">item</span>)
+
+</code></pre></article>
+    <p class="search-hint">原文件未改，本页是只读语法高亮渲染；<a href="../../python_study/%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98/%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95/%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8/%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%E2%80%94%E2%80%94%E9%9B%86%E5%90%88set/%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%E2%80%94%E2%80%94%E9%9B%86%E5%90%88set-%E5%9F%BA%E6%9C%AC%E6%93%8D%E4%BD%9C/%E4%BB%A3%E7%A0%81/%E6%95%B0%E6%8D%AE%E5%AE%B9%E5%99%A8%E2%80%94%E2%80%94%E9%9B%86%E5%90%88set-%E5%9F%BA%E6%9C%AC%E6%93%8D%E4%BD%9C.py">查看原始文件</a>。返回目录请用「← 目录」或浏览器后退。</p>
+  </div>
+</main>
+<footer class="page-footer"><span>自学笔记 · PY 阅读</span><span>生成版本 059af44665d9</span></footer>
+<script src="../../共享配置/js/code-view.js?v=1798091944312"></script>
+</body>
+</html>

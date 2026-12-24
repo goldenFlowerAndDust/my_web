@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>简易成绩查询——录入成绩 · 自学笔记</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("dsh-notes-theme")||localStorage.getItem("programmingTutor.theme")||"light"}catch(e){}</script>
+<link rel="stylesheet" href="../../共享配置/css/notes.css?v=1798091944312">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" id="back-to-directory" href="../index.html#dir=JavaScript%2F%E5%85%B6%E4%BB%96%E5%9C%B0%E6%96%B9%E7%9A%84%E7%9F%A5%E8%AF%86%2F%E8%87%AA%E5%AD%A6%E9%A1%B9%E7%9B%AE%2F%E7%AE%80%E6%98%93%E6%88%90%E7%BB%A9%E6%9F%A5%E8%AF%A2">← 目录</a>
+  <span class="topbar-title">JS · 自学笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../自建本地网站/导航栏内容/博客/JavaScript博客.html">← 学习主页</a>
+    <a class="icon-btn" href="../../../../index.html" title="返回网站主页">⌂ 网站主页</a>
+    <a class="icon-btn" href="../../../AI答疑/编程语言AI/index.html?lang=javascript">问 AI</a>
+    <button class="icon-btn" id="copy" type="button" aria-label="复制源文件">复制</button>
+    <button class="icon-btn" id="theme" type="button" aria-label="切换深色模式">☾</button>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">JS</span>
+      <h1>简易成绩查询——录入成绩</h1>
+      <div class="doc-meta"><span>52 行 · 1934 B · 静态只读渲染</span><span>JavaScript/其他地方的知识/自学项目/简易成绩查询/简易成绩查询——录入成绩.js</span></div>
+    </header>
+    <article class="doc" id="doc"><pre class="node-sql"><code><span class="sql-comment">// 录入学生成绩</span>
+
+<span class="sql-comment">// 创建数组收集信息</span>
+<span class="sql-keyword">let</span> <span class="sql-ident">students</span> <span class="sql-operator">=</span> []
+
+<span class="sql-comment">//获取&quot;录入成绩&quot;按钮</span>
+<span class="sql-ident">document</span>.<span class="sql-ident">getElementById</span>(<span class="sql-string">&quot;enter_grades&quot;</span>).<span class="sql-ident">onclick</span> <span class="sql-operator">=</span> <span class="sql-keyword">function</span> () {
+    <span class="sql-comment">// 每次点击，重新获取第一行输入的新值</span>
+    <span class="sql-keyword">const</span> <span class="sql-ident">fistRpw</span> <span class="sql-operator">=</span> <span class="sql-ident">document</span>.<span class="sql-ident">querySelectorAll</span>(<span class="sql-string">&quot;#inputRow .oper&quot;</span>)
+    <span class="sql-keyword">const</span> <span class="sql-ident">city</span> <span class="sql-operator">=</span> <span class="sql-ident">fistRpw</span>[<span class="sql-number">0</span>].<span class="sql-ident">innerText</span>.<span class="sql-ident">trim</span>()
+    <span class="sql-keyword">const</span> <span class="sql-ident">name</span> <span class="sql-operator">=</span> <span class="sql-ident">fistRpw</span>[<span class="sql-number">1</span>].<span class="sql-ident">innerText</span>.<span class="sql-ident">trim</span>()
+    <span class="sql-keyword">const</span> <span class="sql-ident">chinese</span> <span class="sql-operator">=</span> <span class="sql-ident">parseFloat</span>(<span class="sql-ident">fistRpw</span>[<span class="sql-number">2</span>].<span class="sql-ident">innerText</span>.<span class="sql-ident">trim</span>())
+    <span class="sql-keyword">const</span> <span class="sql-ident">math</span> <span class="sql-operator">=</span> <span class="sql-ident">parseFloat</span>(<span class="sql-ident">fistRpw</span>[<span class="sql-number">3</span>].<span class="sql-ident">innerText</span>.<span class="sql-ident">trim</span>())
+    <span class="sql-keyword">const</span> <span class="sql-ident">english</span> <span class="sql-operator">=</span> <span class="sql-ident">parseFloat</span>(<span class="sql-ident">fistRpw</span>[<span class="sql-number">4</span>].<span class="sql-ident">innerText</span>.<span class="sql-ident">trim</span>())
+
+    <span class="sql-comment">// 简单校验：城市、姓名不能为空，成绩必须是有效数字</span>
+    <span class="sql-keyword">if</span> (<span class="sql-operator">!</span><span class="sql-ident">city</span> <span class="sql-operator">|</span><span class="sql-operator">|</span> <span class="sql-operator">!</span><span class="sql-ident">name</span> <span class="sql-operator">|</span><span class="sql-operator">|</span> <span class="sql-ident">isNaN</span>(<span class="sql-ident">chinese</span>) <span class="sql-operator">|</span><span class="sql-operator">|</span> <span class="sql-ident">isNaN</span>(<span class="sql-ident">math</span>) <span class="sql-operator">|</span><span class="sql-operator">|</span> <span class="sql-ident">isNaN</span>(<span class="sql-ident">english</span>)) {
+        <span class="sql-keyword">return</span> <span class="sql-ident">alert</span>(<span class="sql-string">&quot;请完整填写城市、姓名和各科成绩(数字)&quot;</span>)
+
+    }
+
+    <span class="sql-comment">// 创建学生对象并存入数组</span>
+    <span class="sql-keyword">const</span> <span class="sql-ident">student</span> <span class="sql-operator">=</span> [<span class="sql-ident">city</span>, <span class="sql-ident">name</span>, <span class="sql-ident">chinese</span>, <span class="sql-ident">math</span>, <span class="sql-ident">english</span>]
+    <span class="sql-ident">students</span>.<span class="sql-ident">push</span>(<span class="sql-ident">student</span>)
+
+    <span class="sql-comment">//动态添加，显示表格 #score中</span>
+    <span class="sql-keyword">const</span> <span class="sql-ident">scoreTbody</span> <span class="sql-operator">=</span> <span class="sql-ident">document</span>.<span class="sql-ident">getElementById</span>(<span class="sql-string">&quot;score&quot;</span>)
+    <span class="sql-keyword">const</span> <span class="sql-ident">newRow</span> <span class="sql-operator">=</span> <span class="sql-ident">scoreTbody</span>.<span class="sql-ident">insertRow</span>() <span class="sql-comment">// 直接在 tbody末尾添加行</span>
+
+    <span class="sql-comment">//插入单元格 inseCell插入单元格</span>
+    <span class="sql-keyword">const</span> <span class="sql-ident">cityCell</span> <span class="sql-operator">=</span> <span class="sql-ident">newRow</span>.<span class="sql-ident">insertCell</span>(<span class="sql-number">0</span>)
+    <span class="sql-keyword">const</span> <span class="sql-ident">nameCell</span> <span class="sql-operator">=</span> <span class="sql-ident">newRow</span>.<span class="sql-ident">insertCell</span>(<span class="sql-number">1</span>)
+    <span class="sql-keyword">const</span> <span class="sql-ident">chineseCell</span> <span class="sql-operator">=</span> <span class="sql-ident">newRow</span>.<span class="sql-ident">insertCell</span>(<span class="sql-number">2</span>)
+    <span class="sql-keyword">const</span> <span class="sql-ident">mathCell</span> <span class="sql-operator">=</span> <span class="sql-ident">newRow</span>.<span class="sql-ident">insertCell</span>(<span class="sql-number">3</span>)
+    <span class="sql-keyword">const</span> <span class="sql-ident">englishCell</span> <span class="sql-operator">=</span> <span class="sql-ident">newRow</span>.<span class="sql-ident">insertCell</span>(<span class="sql-number">4</span>)
+    <span class="sql-keyword">const</span> <span class="sql-ident">AvgCell</span> <span class="sql-operator">=</span> <span class="sql-ident">newRow</span>.<span class="sql-ident">insertCell</span>(<span class="sql-number">5</span>)
+    <span class="sql-comment">//为单元格附上内容</span>
+    <span class="sql-ident">cityCell</span>.<span class="sql-ident">innerText</span> <span class="sql-operator">=</span> <span class="sql-ident">city</span>
+    <span class="sql-ident">nameCell</span>.<span class="sql-ident">innerText</span> <span class="sql-operator">=</span> <span class="sql-ident">name</span>
+    <span class="sql-ident">chineseCell</span>.<span class="sql-ident">innerText</span> <span class="sql-operator">=</span> <span class="sql-ident">chinese</span>
+    <span class="sql-ident">mathCell</span>.<span class="sql-ident">innerText</span> <span class="sql-operator">=</span> <span class="sql-ident">math</span>
+    <span class="sql-ident">englishCell</span>.<span class="sql-ident">innerText</span> <span class="sql-operator">=</span> <span class="sql-ident">english</span>
+    <span class="sql-keyword">const</span> <span class="sql-ident">avg</span> <span class="sql-operator">=</span> ((<span class="sql-ident">chinese</span> <span class="sql-operator">+</span> <span class="sql-ident">math</span> <span class="sql-operator">+</span> <span class="sql-ident">english</span>) <span class="sql-operator">/</span> <span class="sql-number">3</span>).<span class="sql-ident">toFixed</span>(<span class="sql-number">2</span>)
+    <span class="sql-ident">AvgCell</span>.<span class="sql-ident">innerText</span> <span class="sql-operator">=</span> <span class="sql-ident">avg</span>
+
+
+    <span class="sql-comment">// 清空第一行，方便继续录入</span>
+    <span class="sql-ident">fistRpw</span>.<span class="sql-ident">forEach</span>(<span class="sql-ident">cell</span> <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> <span class="sql-ident">cell</span>.<span class="sql-ident">innerText</span> <span class="sql-operator">=</span> <span class="sql-string">&quot;&quot;</span>)
+
+    <span class="sql-comment">//提示录入成功</span>
+    <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">`已录学生：${name},当前共有${students.length}人`</span>)
+}</code></pre></article>
+    <p class="search-hint">原文件未改，本页是只读语法高亮渲染；<a href="../../frontend%E2%80%94%E2%80%94%E5%89%8D%E7%AB%AF/JavaScript/%E5%85%B6%E4%BB%96%E5%9C%B0%E6%96%B9%E7%9A%84%E7%9F%A5%E8%AF%86/%E8%87%AA%E5%AD%A6%E9%A1%B9%E7%9B%AE/%E7%AE%80%E6%98%93%E6%88%90%E7%BB%A9%E6%9F%A5%E8%AF%A2/%E7%AE%80%E6%98%93%E6%88%90%E7%BB%A9%E6%9F%A5%E8%AF%A2%E2%80%94%E2%80%94%E5%BD%95%E5%85%A5%E6%88%90%E7%BB%A9.js">查看原始文件</a>。返回目录请用「← 目录」或浏览器后退。</p>
+  </div>
+</main>
+<footer class="page-footer"><span>自学笔记 · JS 阅读</span><span>生成版本 059af44665d9</span></footer>
+<script src="../../共享配置/js/code-view.js?v=1798091944312"></script>
+</body>
+</html>

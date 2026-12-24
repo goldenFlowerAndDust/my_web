@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>函数基础——函数说明文档 · 自学笔记</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("dsh-notes-theme")||localStorage.getItem("programmingTutor.theme")||"light"}catch(e){}</script>
+<link rel="stylesheet" href="../../共享配置/css/notes.css?v=1798091944312">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" id="back-to-directory" href="../index.html#dir=Python%2Fpython_study%2F%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98%2F%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95%2F%E5%87%BD%E6%95%B0%2F%E5%87%BD%E6%95%B0%E5%9F%BA%E7%A1%80%2F%E5%87%BD%E6%95%B0%E5%9F%BA%E7%A1%80%E2%80%94%E2%80%94%E5%87%BD%E6%95%B0%E8%AF%B4%E6%98%8E%E6%96%87%E6%A1%A3%2F%E4%BB%A3%E7%A0%81">← 目录</a>
+  <span class="topbar-title">PY · 自学笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../自建本地网站/导航栏内容/博客/python博客.html">← 学习主页</a>
+    <a class="icon-btn" href="../../../../index.html" title="返回网站主页">⌂ 网站主页</a>
+    <a class="icon-btn" href="../../../AI答疑/编程语言AI/index.html?lang=python">问 AI</a>
+    <button class="icon-btn" id="copy" type="button" aria-label="复制源文件">复制</button>
+    <button class="icon-btn" id="theme" type="button" aria-label="切换深色模式">☾</button>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">PY</span>
+      <h1>函数基础——函数说明文档</h1>
+      <div class="doc-meta"><span>77 行 · 2382 B · 静态只读渲染</span><span>Python/python_study/哔哩哔哩UP主——黑马程序员/第二部分——python核心语法/函数/函数基础/函数基础——函数说明文档/代码/函数基础——函数说明文档.py</span></div>
+    </header>
+    <article class="doc" id="doc"><pre class="node-sql"><code><span class="sql-comment"># 计算圆的面积</span>
+<span class="sql-keyword">import</span> <span class="sql-ident">math</span>
+
+
+<span class="sql-keyword">def</span> <span class="sql-ident">circle_area</span>(<span class="sql-ident">radius</span>)<span class="sql-operator">:</span>
+    <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">    function : 该函数，用于求圆的面积：area = math.pi * radius ** 2</span>
+
+<span class="sql-string">    judge ：使用了异常处理语句，判断传入的参数是否数字</span>
+
+<span class="sql-string">    :param radius: 圆的半径</span>
+<span class="sql-string">    :return: 当参数为数字，则返回计算后的面积，否则返回None</span>
+<span class="sql-string">    &quot;&quot;&quot;</span>
+    <span class="sql-keyword">try</span><span class="sql-operator">:</span>
+        <span class="sql-ident">radius</span> <span class="sql-operator">=</span> <span class="sql-function">float</span>(<span class="sql-ident">radius</span>)
+        <span class="sql-ident">area</span> <span class="sql-operator">=</span> <span class="sql-ident">math</span>.<span class="sql-ident">pi</span> <span class="sql-operator">*</span> <span class="sql-ident">radius</span> <span class="sql-operator">*</span><span class="sql-operator">*</span> <span class="sql-number">2</span>
+        <span class="sql-keyword">return</span> <span class="sql-ident">area</span>
+    <span class="sql-keyword">except</span> <span class="sql-ident">ValueError</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-keyword">False</span>
+
+
+<span class="sql-ident">radius_input</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;请输出圆的半径，radius=&quot;</span>)
+<span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-ident">circle_area</span>(<span class="sql-ident">radius_input</span>)
+<span class="sql-keyword">if</span> <span class="sql-ident">result</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;半径为{radius_input}，的圆形面积是：{result:.2f}cm²&quot;</span>)  <span class="sql-comment"># 字符串不能 :.f</span>
+<span class="sql-keyword">else</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-string">&quot;半径应为数字&quot;</span>)
+
+
+<span class="sql-comment"># 计算长方形面积</span>
+
+<span class="sql-keyword">def</span> <span class="sql-ident">rectangle_area</span>(<span class="sql-ident">width</span>, <span class="sql-ident">length</span>)<span class="sql-operator">:</span>
+    <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">    该函数用于计算矩形的面积：area = width * length</span>
+<span class="sql-string">    :param width: 矩形的宽</span>
+<span class="sql-string">    :param length: 矩形的长</span>
+<span class="sql-string">    :return: 当所有参数均为数字，返回值为面积计算后结果，否则返回值是None</span>
+<span class="sql-string">    &quot;&quot;&quot;</span>
+    <span class="sql-keyword">try</span><span class="sql-operator">:</span>
+        <span class="sql-ident">width</span> <span class="sql-operator">=</span> <span class="sql-function">float</span>(<span class="sql-ident">width</span>)
+        <span class="sql-ident">length</span> <span class="sql-operator">=</span> <span class="sql-function">float</span>(<span class="sql-ident">length</span>)
+        <span class="sql-keyword">return</span> <span class="sql-ident">width</span> <span class="sql-operator">*</span> <span class="sql-ident">length</span>
+    <span class="sql-keyword">except</span> <span class="sql-ident">ValueError</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-keyword">False</span>
+
+
+<span class="sql-ident">width_input</span>, <span class="sql-ident">length_input</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入宽度，width=&quot;</span>), <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入长度，height=&quot;</span>)
+<span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-ident">rectangle_area</span>(<span class="sql-ident">width_input</span>, <span class="sql-ident">length_input</span>)
+<span class="sql-keyword">if</span> <span class="sql-ident">result</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;长为{length_input}，宽为{width_input}，长发形面积是：{result:.2f}cm²&quot;</span>)
+<span class="sql-keyword">else</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-string">&quot;长或宽，应为数字&quot;</span>)
+
+
+<span class="sql-comment"># 计算圆的面积、周长</span>
+<span class="sql-keyword">def</span> <span class="sql-ident">circle_area_perimeter</span>(<span class="sql-ident">radius</span>)<span class="sql-operator">:</span>
+    <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">    该函数计算圆(circle)的面积(area)，周长(perimeter)</span>
+<span class="sql-string">    :param radius: 圆的半径</span>
+<span class="sql-string">    :return: 实参为数字，同时返回面积与周长，组包成元组，否则返回None</span>
+<span class="sql-string">    &quot;&quot;&quot;</span>
+    <span class="sql-keyword">try</span><span class="sql-operator">:</span>
+        <span class="sql-ident">radius</span> <span class="sql-operator">=</span> <span class="sql-function">float</span>(<span class="sql-ident">radius</span>)
+        <span class="sql-ident">area</span> <span class="sql-operator">=</span> <span class="sql-ident">math</span>.<span class="sql-ident">pi</span> <span class="sql-operator">*</span> <span class="sql-ident">radius</span> <span class="sql-operator">*</span><span class="sql-operator">*</span> <span class="sql-number">2</span>
+        <span class="sql-ident">perimeter</span> <span class="sql-operator">=</span> <span class="sql-number">2</span> <span class="sql-operator">*</span> <span class="sql-ident">math</span>.<span class="sql-ident">pi</span> <span class="sql-operator">*</span> <span class="sql-ident">radius</span>
+        <span class="sql-keyword">return</span> <span class="sql-ident">area</span>, <span class="sql-ident">round</span>(<span class="sql-ident">perimeter</span>, <span class="sql-number">2</span>)  <span class="sql-comment"># round(值，小数位数)函数：四舍五入</span>
+    <span class="sql-keyword">except</span> <span class="sql-ident">ValueError</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-keyword">None</span>
+
+<span class="sql-ident">help</span>(<span class="sql-ident">circle_area_perimeter</span>)
+<span class="sql-ident">radius_input</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;请输出园的半径，radius=&quot;</span>)
+<span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-ident">circle_area_perimeter</span>(<span class="sql-ident">radius_input</span>)
+<span class="sql-keyword">if</span> <span class="sql-ident">result</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;半径为：{radius_input}，圆的周长为：{result[1]}cm，面积为：{result[0]:.2f}cm²&quot;</span>)
+<span class="sql-keyword">else</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;半径应为数字&quot;</span>)
+</code></pre></article>
+    <p class="search-hint">原文件未改，本页是只读语法高亮渲染；<a href="../../python_study/%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98/%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95/%E5%87%BD%E6%95%B0/%E5%87%BD%E6%95%B0%E5%9F%BA%E7%A1%80/%E5%87%BD%E6%95%B0%E5%9F%BA%E7%A1%80%E2%80%94%E2%80%94%E5%87%BD%E6%95%B0%E8%AF%B4%E6%98%8E%E6%96%87%E6%A1%A3/%E4%BB%A3%E7%A0%81/%E5%87%BD%E6%95%B0%E5%9F%BA%E7%A1%80%E2%80%94%E2%80%94%E5%87%BD%E6%95%B0%E8%AF%B4%E6%98%8E%E6%96%87%E6%A1%A3.py">查看原始文件</a>。返回目录请用「← 目录」或浏览器后退。</p>
+  </div>
+</main>
+<footer class="page-footer"><span>自学笔记 · PY 阅读</span><span>生成版本 059af44665d9</span></footer>
+<script src="../../共享配置/js/code-view.js?v=1798091944312"></script>
+</body>
+</html>

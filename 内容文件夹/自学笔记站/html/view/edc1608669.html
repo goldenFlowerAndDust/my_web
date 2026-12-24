@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>函数基础——案例 · 自学笔记</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("dsh-notes-theme")||localStorage.getItem("programmingTutor.theme")||"light"}catch(e){}</script>
+<link rel="stylesheet" href="../../共享配置/css/notes.css?v=1798091944312">
+</head>
+<body class="reader-page">
+<header class="topbar">
+  <a class="topbar-back" id="back-to-directory" href="../index.html#dir=Python%2Fpython_study%2F%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98%2F%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95%2F%E5%87%BD%E6%95%B0%2F%E5%87%BD%E6%95%B0%E5%9F%BA%E7%A1%80%2F%E5%87%BD%E6%95%B0%E5%9F%BA%E7%A1%80%E2%80%94%E2%80%94%E6%A1%88%E4%BE%8B">← 目录</a>
+  <span class="topbar-title">PY · 自学笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../自建本地网站/导航栏内容/博客/python博客.html">← 学习主页</a>
+    <a class="icon-btn" href="../../../../index.html" title="返回网站主页">⌂ 网站主页</a>
+    <a class="icon-btn" href="../../../AI答疑/编程语言AI/index.html?lang=python">问 AI</a>
+    <button class="icon-btn" id="copy" type="button" aria-label="复制源文件">复制</button>
+    <button class="icon-btn" id="theme" type="button" aria-label="切换深色模式">☾</button>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">PY</span>
+      <h1>函数基础——案例</h1>
+      <div class="doc-meta"><span>204 行 · 8078 B · 静态只读渲染</span><span>Python/python_study/哔哩哔哩UP主——黑马程序员/第二部分——python核心语法/函数/函数基础/函数基础——案例/函数基础——案例.py</span></div>
+    </header>
+    <article class="doc" id="doc"><pre class="node-sql"><code><span class="sql-comment"># 基础函数案例</span>
+<span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">    1. 定义一个函数：根据传入的底和高计算三角形面积的函数（S三角形 = (底 * 高) / 2）</span>
+<span class="sql-string">    2. 定义一个函数，计算传入的字符串中原因字母的个数 （原因字母位 aeiouAEIOU）</span>
+<span class="sql-string">    3. 定义一个函数：计算传入的班级学员高考成绩列表中成绩的最高分、最低分、平均分(保留1位小数)，并返回</span>
+<span class="sql-string">    提示：高考科目：数学、语文、英语、物理、化学、生物</span>
+<span class="sql-string">&quot;&quot;&quot;</span>
+
+
+<span class="sql-comment"># 计算三角形面积</span>
+<span class="sql-keyword">def</span> <span class="sql-ident">shan_jiaoXing_area</span>(<span class="sql-ident">bed</span>, <span class="sql-ident">height</span>)<span class="sql-operator">:</span>
+    <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">        该函数主要判断用户输入的数据，以及计算面积</span>
+<span class="sql-string">        :param bed : 底</span>
+<span class="sql-string">        :param height: 高</span>
+<span class="sql-string">        :return : 数据合法，返回面积计算值，否则，返回None</span>
+<span class="sql-string">    &quot;&quot;&quot;</span>
+    <span class="sql-keyword">try</span><span class="sql-operator">:</span>
+        <span class="sql-ident">bed</span>, <span class="sql-ident">height</span> <span class="sql-operator">=</span> <span class="sql-function">float</span>(<span class="sql-ident">bed</span>), <span class="sql-function">float</span>(<span class="sql-ident">height</span>)
+        <span class="sql-keyword">if</span> <span class="sql-function">any</span>(<span class="sql-ident">n</span> <span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-number">0</span> <span class="sql-keyword">for</span> <span class="sql-ident">n</span> <span class="sql-keyword">in</span> (<span class="sql-ident">bed</span>, <span class="sql-ident">height</span>))<span class="sql-operator">:</span>
+            <span class="sql-keyword">raise</span> <span class="sql-ident">ValueError</span>(<span class="sql-string">&quot;不能位零&quot;</span>)
+        <span class="sql-ident">area</span> <span class="sql-operator">=</span> <span class="sql-ident">round</span>((<span class="sql-ident">bed</span> <span class="sql-operator">*</span> <span class="sql-ident">height</span>) <span class="sql-operator">/</span> <span class="sql-number">2</span>, <span class="sql-number">1</span>)
+        <span class="sql-keyword">return</span> <span class="sql-ident">area</span>
+    <span class="sql-keyword">except</span> <span class="sql-ident">ValueError</span><span class="sql-operator">:</span>
+        <span class="sql-keyword">return</span> <span class="sql-keyword">None</span>
+
+
+<span class="sql-ident">bed_input</span>, <span class="sql-ident">height_input</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入三角形的底(正数，负数取绝对值)，bed=&quot;</span>), <span class="sql-function">input</span>(
+    <span class="sql-string">&quot;请输入三角形的高(正数，负数取绝对值), height=&quot;</span>)
+<span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-ident">shan_jiaoXing_area</span>(<span class="sql-ident">bed_input</span>, <span class="sql-ident">height_input</span>)
+<span class="sql-keyword">if</span> <span class="sql-ident">result</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;三角形的底是：{bed_input}cm, 高是：{height_input}cm，面积是：{result}cm²&quot;</span>)
+<span class="sql-keyword">else</span><span class="sql-operator">:</span>
+    <span class="sql-function">print</span>(<span class="sql-string">&quot;请输入非零数字&quot;</span>)
+
+
+<span class="sql-comment"># 计算原因字母的个数，元音字母：aeiouAEIOU</span>
+
+<span class="sql-keyword">def</span> <span class="sql-ident">count_yuanYin</span>(<span class="sql-ident">word</span>)<span class="sql-operator">:</span>
+    <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">        该函数主要统计单词中的元音个数</span>
+<span class="sql-string">        :param word : 单词</span>
+<span class="sql-string">        :return : 返回元音单词个数</span>
+<span class="sql-string">    &quot;&quot;&quot;</span>
+    <span class="sql-comment"># 元组tuple()只能传一个参数、可以是单个元素，也可以是一个可迭代容器</span>
+    <span class="sql-ident">yuanYin</span> <span class="sql-operator">=</span> [<span class="sql-string">'a'</span>, <span class="sql-string">'e'</span>, <span class="sql-string">'i'</span>, <span class="sql-string">'o'</span>, <span class="sql-string">'u'</span>, <span class="sql-string">'A'</span>, <span class="sql-string">'E'</span>, <span class="sql-string">'I'</span>, <span class="sql-string">'O'</span>, <span class="sql-string">'U'</span>]  <span class="sql-comment"># 判断的是字符串，并非变量，要加引号</span>
+    <span class="sql-keyword">return</span> <span class="sql-function">len</span>(<span class="sql-function">tuple</span>(<span class="sql-ident">n</span> <span class="sql-keyword">for</span> <span class="sql-ident">n</span> <span class="sql-keyword">in</span> <span class="sql-ident">word</span> <span class="sql-keyword">if</span> <span class="sql-ident">n</span> <span class="sql-keyword">in</span> <span class="sql-ident">yuanYin</span>))
+
+
+<span class="sql-ident">word_input</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入一个单词，word=&quot;</span>)
+<span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-ident">count_yuanYin</span>(<span class="sql-ident">word_input</span>)
+<span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;单词：{word_input}，其中原因有：{result}个&quot;</span>)
+
+
+<span class="sql-comment"># 计算班级学员最高分，最低分，平均分</span>
+
+<span class="sql-keyword">class</span> <span class="sql-ident">StudentSystem</span><span class="sql-operator">:</span>
+    <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">        学生成绩管理系统</span>
+<span class="sql-string">        数据结构：self.data = {</span>
+<span class="sql-string">            “班级A”：{</span>
+<span class="sql-string">                    &quot;学生1&quot;：{成绩}</span>
+<span class="sql-string">                    &quot;学生2&quot;：{成绩}</span>
+<span class="sql-string">            },</span>
+<span class="sql-string">            “班级B”：{</span>
+<span class="sql-string">                    &quot;学生1&quot;：{成绩}</span>
+<span class="sql-string">                    &quot;学生2&quot;：{成绩}</span>
+
+<span class="sql-string">        }</span>
+
+<span class="sql-string">    &quot;&quot;&quot;</span>
+
+    <span class="sql-comment"># 创建实例对象</span>
+    <span class="sql-keyword">def</span> <span class="sql-ident">__init__</span>(<span class="sql-ident">self</span>)<span class="sql-operator">:</span>
+        <span class="sql-ident">self</span>.<span class="sql-ident">data</span> <span class="sql-operator">=</span> {}  <span class="sql-comment"># 班级————&gt;学生————&gt;成绩</span>
+
+    <span class="sql-comment"># 创建添加函数</span>
+    <span class="sql-keyword">def</span> <span class="sql-ident">add</span>(<span class="sql-ident">self</span>, <span class="sql-ident">name</span>, <span class="sql-ident">cls</span>, <span class="sql-ident">score</span>)<span class="sql-operator">:</span>
+        <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">        添加学生成绩</span>
+<span class="sql-string">        :param name:学生姓名</span>
+<span class="sql-string">        :param cls : 班级名称</span>
+<span class="sql-string">        :param score: 各科成绩</span>
+<span class="sql-string">        :return: 录入成功返回True,录入失败返回None</span>
+<span class="sql-string">        &quot;&quot;&quot;</span>
+        <span class="sql-comment"># subjects 学科</span>
+        <span class="sql-ident">subjects</span> <span class="sql-operator">=</span> [<span class="sql-string">&quot;数学&quot;</span>, <span class="sql-string">&quot;语文&quot;</span>, <span class="sql-string">&quot;英语&quot;</span>, <span class="sql-string">&quot;物理&quot;</span>, <span class="sql-string">&quot;化学&quot;</span>, <span class="sql-string">&quot;生物&quot;</span>]
+
+        <span class="sql-comment"># 添加检查机制</span>
+        <span class="sql-keyword">try</span><span class="sql-operator">:</span>
+            <span class="sql-ident">score_list</span> <span class="sql-operator">=</span> [<span class="sql-function">float</span>(<span class="sql-ident">s</span>) <span class="sql-keyword">for</span> <span class="sql-ident">s</span> <span class="sql-keyword">in</span> <span class="sql-ident">score</span>]  <span class="sql-comment"># 列表推到式，返回转型的数字，当无法转型会被expect ValueError捕获</span>
+
+            <span class="sql-comment"># 校验成绩合法性：</span>
+            <span class="sql-keyword">if</span> <span class="sql-function">any</span>(<span class="sql-ident">s</span> <span class="sql-operator">&gt;</span> <span class="sql-number">100</span> <span class="sql-keyword">or</span> <span class="sql-ident">s</span> <span class="sql-operator">&lt;</span> <span class="sql-number">0</span> <span class="sql-keyword">for</span> <span class="sql-ident">s</span> <span class="sql-keyword">in</span> <span class="sql-ident">score_list</span>)<span class="sql-operator">:</span>
+                <span class="sql-function">print</span>(<span class="sql-string">&quot;成绩应在0~100之间&quot;</span>)
+                <span class="sql-keyword">return</span> <span class="sql-keyword">None</span>
+
+            <span class="sql-comment"># 构建成绩字典 使用zip——拉链  将subjects 与 score_list 两个容器，合并为元组，同时生成字典。</span>
+            <span class="sql-comment"># zip : 多个容器，同一个索引，组成一个元组</span>
+            <span class="sql-ident">score_dict</span> <span class="sql-operator">=</span> <span class="sql-function">dict</span>(<span class="sql-function">zip</span>(<span class="sql-ident">subjects</span>, <span class="sql-ident">score_list</span>))
+
+            <span class="sql-comment"># 如果班级不存在则创建班级</span>
+            <span class="sql-keyword">if</span> <span class="sql-ident">cls</span> <span class="sql-keyword">not</span> <span class="sql-keyword">in</span> <span class="sql-ident">self</span>.<span class="sql-ident">data</span><span class="sql-operator">:</span>
+                <span class="sql-ident">self</span>.<span class="sql-ident">data</span>[<span class="sql-ident">cls</span>] <span class="sql-operator">=</span> {}
+
+            <span class="sql-comment"># 添加学生到班级</span>
+            <span class="sql-ident">self</span>.<span class="sql-ident">data</span>[<span class="sql-ident">cls</span>][<span class="sql-ident">name</span>] <span class="sql-operator">=</span> <span class="sql-ident">score_dict</span>
+            <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;学生 {name} 录入成功&quot;</span>)
+            <span class="sql-keyword">return</span> <span class="sql-keyword">True</span>
+        <span class="sql-keyword">except</span> <span class="sql-ident">ValueError</span><span class="sql-operator">:</span>
+            <span class="sql-function">print</span>(<span class="sql-string">&quot;成绩应为数字&quot;</span>)
+            <span class="sql-keyword">return</span> <span class="sql-keyword">None</span>
+
+        <span class="sql-comment"># 第一部分完成，整体来说还行：</span>
+        <span class="sql-comment"># 重点：使用zip创建元组，转字典，清晰外层，中层，内层关系。避免：{cls:{name:{score}}}自己写多层嵌套，避免错误，效率巨大提升</span>
+
+    <span class="sql-keyword">def</span> <span class="sql-ident">max_min_avg_score</span>(<span class="sql-ident">self</span>)<span class="sql-operator">:</span>
+        <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">            具体功能：目标：列出每个班级各科最高分，最低分以及对应姓名，每个班级的每个科目的平均分</span>
+<span class="sql-string">            :param self:实例对象</span>
+<span class="sql-string">            :return ：默认None</span>
+<span class="sql-string">        &quot;&quot;&quot;</span>
+
+        <span class="sql-comment"># 计算最高分以及最低分，对应姓名</span>
+        <span class="sql-ident">subjects</span> <span class="sql-operator">=</span> [<span class="sql-string">&quot;数学&quot;</span>, <span class="sql-string">&quot;语文&quot;</span>, <span class="sql-string">&quot;英语&quot;</span>, <span class="sql-string">&quot;物理&quot;</span>, <span class="sql-string">&quot;化学&quot;</span>, <span class="sql-string">&quot;生物&quot;</span>]
+        <span class="sql-ident">result</span> <span class="sql-operator">=</span> {}  <span class="sql-comment"># 统计最终结果</span>
+
+        <span class="sql-comment"># 1. 遍历每个班级</span>
+        <span class="sql-keyword">for</span> <span class="sql-ident">cls_name</span>, <span class="sql-ident">students</span> <span class="sql-keyword">in</span> <span class="sql-ident">self</span>.<span class="sql-ident">data</span>.<span class="sql-ident">items</span>()<span class="sql-operator">:</span>
+
+            <span class="sql-comment"># 初始化该班级，各科分数收集器</span>
+            <span class="sql-ident">cls_subjects_score</span> <span class="sql-operator">=</span> {<span class="sql-ident">sub</span><span class="sql-operator">:</span> [] <span class="sql-keyword">for</span> <span class="sql-ident">sub</span> <span class="sql-keyword">in</span> <span class="sql-ident">subjects</span>}  <span class="sql-comment"># 字典表达式，批量生成容器，键由定义好的学科容器遍历获得，默认空列表</span>
+
+            <span class="sql-comment"># 2.遍历每个班级的学生</span>
+            <span class="sql-keyword">for</span> <span class="sql-ident">stu_name</span>, <span class="sql-ident">score</span> <span class="sql-keyword">in</span> <span class="sql-ident">students</span>.<span class="sql-ident">items</span>()<span class="sql-operator">:</span>
+                <span class="sql-keyword">for</span> <span class="sql-ident">subj</span> <span class="sql-keyword">in</span> <span class="sql-ident">subjects</span><span class="sql-operator">:</span>
+                    <span class="sql-ident">cls_subjects_score</span>[<span class="sql-ident">subj</span>].<span class="sql-ident">append</span>(<span class="sql-ident">score</span>[<span class="sql-ident">subj</span>])  <span class="sql-comment"># 完美的定义变量，subjects比我想象的作用还大</span>
+
+            <span class="sql-comment"># 求出每个班级，各科最高分</span>
+            <span class="sql-ident">cls_result</span> <span class="sql-operator">=</span> {}
+            <span class="sql-keyword">for</span> <span class="sql-ident">subj</span>, <span class="sql-ident">score_list</span> <span class="sql-keyword">in</span> <span class="sql-ident">cls_subjects_score</span>.<span class="sql-ident">items</span>()<span class="sql-operator">:</span>
+                <span class="sql-keyword">if</span> <span class="sql-ident">score_list</span><span class="sql-operator">:</span>
+                    <span class="sql-ident">cls_result</span>[<span class="sql-ident">subj</span>] <span class="sql-operator">=</span> {
+                        <span class="sql-string">&quot;最高分&quot;</span><span class="sql-operator">:</span> <span class="sql-function">max</span>(<span class="sql-ident">score_list</span>),
+                        <span class="sql-string">&quot;最低分&quot;</span><span class="sql-operator">:</span> <span class="sql-function">min</span>(<span class="sql-ident">score_list</span>),
+                        <span class="sql-string">&quot;平均分&quot;</span><span class="sql-operator">:</span> <span class="sql-ident">round</span>(<span class="sql-function">sum</span>(<span class="sql-ident">score_list</span>) <span class="sql-operator">/</span> <span class="sql-function">len</span>(<span class="sql-ident">score_list</span>), <span class="sql-number">1</span>)
+                    }
+                <span class="sql-keyword">else</span><span class="sql-operator">:</span>
+                    <span class="sql-ident">cls_result</span>[<span class="sql-ident">subj</span>] <span class="sql-operator">=</span> {<span class="sql-string">&quot;最高分&quot;</span><span class="sql-operator">:</span> <span class="sql-keyword">None</span>, <span class="sql-string">&quot;最低分&quot;</span><span class="sql-operator">:</span> <span class="sql-keyword">None</span>, <span class="sql-string">&quot;平均分&quot;</span><span class="sql-operator">:</span> <span class="sql-keyword">None</span>}
+
+            <span class="sql-ident">result</span>[<span class="sql-ident">cls_name</span>] <span class="sql-operator">=</span> <span class="sql-ident">cls_result</span>
+
+        <span class="sql-comment"># 打印结果(格式化为易读形式)</span>
+        <span class="sql-function">print</span>(<span class="sql-string">&quot;\n&quot;</span> <span class="sql-operator">+</span> <span class="sql-string">&quot;=&quot;</span> <span class="sql-operator">*</span> <span class="sql-number">50</span>)
+        <span class="sql-function">print</span>(<span class="sql-string">&quot;各班级成绩统计&quot;</span>)
+        <span class="sql-function">print</span>(<span class="sql-string">&quot;=&quot;</span> <span class="sql-operator">*</span> <span class="sql-number">50</span>)
+        <span class="sql-keyword">for</span> <span class="sql-ident">cls_name</span>, <span class="sql-ident">cls_result</span> <span class="sql-keyword">in</span> <span class="sql-ident">result</span>.<span class="sql-ident">items</span>()<span class="sql-operator">:</span>
+            <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;\n 【班级：{cls_name}】&quot;</span>)
+            <span class="sql-keyword">for</span> <span class="sql-ident">subj</span>, <span class="sql-ident">starts</span> <span class="sql-keyword">in</span> <span class="sql-ident">cls_result</span>.<span class="sql-ident">items</span>()<span class="sql-operator">:</span>
+                <span class="sql-function">print</span>(<span class="sql-ident">f</span><span class="sql-string">&quot; {subj}:最高 {starts['最高分']}, 最低 {starts['最低分']}, 平均分 {starts['平均分']}&quot;</span>)
+        <span class="sql-keyword">return</span> <span class="sql-ident">result</span>
+
+
+<span class="sql-keyword">def</span> <span class="sql-ident">students_os</span>()<span class="sql-operator">:</span>
+    <span class="sql-string">&quot;&quot;&quot;</span>
+<span class="sql-string">    获取用户输入数据，以及创建实例对象</span>
+<span class="sql-string">    &quot;&quot;&quot;</span>
+
+    <span class="sql-comment"># 创建实例对象</span>
+    <span class="sql-ident">student</span> <span class="sql-operator">=</span> <span class="sql-ident">StudentSystem</span>()
+
+    <span class="sql-comment"># 循环，添加学生信息</span>
+    <span class="sql-keyword">while</span> <span class="sql-keyword">True</span><span class="sql-operator">:</span>
+        <span class="sql-function">print</span>(<span class="sql-string">&quot;=============================欢迎使用学生管理系统===============================&quot;</span>)
+        <span class="sql-function">print</span>(<span class="sql-string">&quot;&quot;&quot;1.添加学生信息    2.查询班级，各科最高分、最低分、平均分     3.退出管理系统 &quot;&quot;&quot;</span>)
+        <span class="sql-ident">count</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输出你要执行的操作(1~3): 操作=&quot;</span>)
+
+        <span class="sql-keyword">match</span> <span class="sql-ident">count</span><span class="sql-operator">:</span>
+            <span class="sql-keyword">case</span> <span class="sql-string">'1'</span><span class="sql-operator">:</span>
+                <span class="sql-ident">name</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-string">&quot;请输入学生姓名, name=&quot;</span>)
+                <span class="sql-ident">cls</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;请输入[{name}]所在班级名称,class=&quot;</span>)
+                <span class="sql-ident">math</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;请输入[{name}]的数学成绩，math=&quot;</span>)
+                <span class="sql-ident">chinese</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;请输入[{name}]的语文成绩，chinese=&quot;</span>)
+                <span class="sql-ident">english</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;请输入[{name}]的英语成绩，english=&quot;</span>)
+                <span class="sql-ident">physics</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;请输入[{name}]的物理成绩，physics=&quot;</span>)
+                <span class="sql-ident">chemistry</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;请输入[{name}]的化学成绩，chemistry=&quot;</span>)
+                <span class="sql-ident">biology</span> <span class="sql-operator">=</span> <span class="sql-function">input</span>(<span class="sql-ident">f</span><span class="sql-string">&quot;请输入[{name}]的生物成绩，biology=&quot;</span>)
+
+                <span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-ident">student</span>.<span class="sql-ident">add</span>(<span class="sql-ident">name</span>, <span class="sql-ident">cls</span>, (<span class="sql-ident">math</span>, <span class="sql-ident">chinese</span>, <span class="sql-ident">english</span>, <span class="sql-ident">physics</span>, <span class="sql-ident">chemistry</span>, <span class="sql-ident">biology</span>))
+                <span class="sql-keyword">if</span> <span class="sql-ident">result</span> <span class="sql-keyword">is</span> <span class="sql-keyword">None</span><span class="sql-operator">:</span>
+                    <span class="sql-keyword">continue</span>
+
+            <span class="sql-keyword">case</span> <span class="sql-string">'2'</span><span class="sql-operator">:</span>
+                <span class="sql-ident">student</span>.<span class="sql-ident">max_min_avg_score</span>()
+
+            <span class="sql-keyword">case</span> <span class="sql-string">'3'</span><span class="sql-operator">:</span>
+                <span class="sql-function">print</span>(<span class="sql-string">&quot;退出学生管理系统，欢迎下次使用&quot;</span>)
+                <span class="sql-keyword">break</span>
+            <span class="sql-keyword">case</span> <span class="sql-ident">_</span><span class="sql-operator">:</span>
+                <span class="sql-function">print</span>(<span class="sql-string">&quot;请输入合法操作&quot;</span>)
+
+
+<span class="sql-ident">students_os</span>()
+</code></pre></article>
+    <p class="search-hint">原文件未改，本页是只读语法高亮渲染；<a href="../../python_study/%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9UP%E4%B8%BB%E2%80%94%E2%80%94%E9%BB%91%E9%A9%AC%E7%A8%8B%E5%BA%8F%E5%91%98/%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E2%80%94%E2%80%94python%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95/%E5%87%BD%E6%95%B0/%E5%87%BD%E6%95%B0%E5%9F%BA%E7%A1%80/%E5%87%BD%E6%95%B0%E5%9F%BA%E7%A1%80%E2%80%94%E2%80%94%E6%A1%88%E4%BE%8B/%E5%87%BD%E6%95%B0%E5%9F%BA%E7%A1%80%E2%80%94%E2%80%94%E6%A1%88%E4%BE%8B.py">查看原始文件</a>。返回目录请用「← 目录」或浏览器后退。</p>
+  </div>
+</main>
+<footer class="page-footer"><span>自学笔记 · PY 阅读</span><span>生成版本 059af44665d9</span></footer>
+<script src="../../共享配置/js/code-view.js?v=1798091944312"></script>
+</body>
+</html>
