@@ -185,25 +185,26 @@
   }
 
   /* ---------- 三层渲染 ---------- */
-  const makeGrid = (list) => {
+  const makeCard = (doc, href) => {
+    const card = document.createElement("a");
+    card.className = "card";
+    card.href = href || viewHref(doc.slug);
+    const createdAt = String(doc.created || "").slice(0, 10);
+    const updatedAt = String(doc.updated || "").slice(0, 10);
+    const changed = createdAt && updatedAt && createdAt !== updatedAt;
+    card.innerHTML =
+      '<span class="card-tag">' + esc(doc.area) + '</span>' +
+      '<h3>' + esc(doc.title) + '</h3>' +
+      '<p>' + esc(doc.summary) + '</p>' +
+      '<span class="card-meta"><span>' + esc(doc.source) + '</span><span>' + doc.lines + ' 行</span></span>' +
+      '<span class="card-meta card-dates"><span>创建 ' + esc(createdAt || "—") + '</span>' +
+      (changed ? '<span class="is-updated">更新 ' + esc(updatedAt) + '</span>' : '') + '</span>';
+    return card;
+  };
+  const makeGrid = (list, hrefFor) => {
     const grid = document.createElement("div");
     grid.className = "grid";
-    list.forEach((doc) => {
-      const card = document.createElement("a");
-      card.className = "card";
-      card.href = viewHref(doc.slug);
-      const createdAt = String(doc.created || "").slice(0, 10);
-      const updatedAt = String(doc.updated || "").slice(0, 10);
-      const changed = createdAt && updatedAt && createdAt !== updatedAt;
-      card.innerHTML =
-        '<span class="card-tag">' + esc(doc.area) + '</span>' +
-        '<h3>' + esc(doc.title) + '</h3>' +
-        '<p>' + esc(doc.summary) + '</p>' +
-        '<span class="card-meta"><span>' + esc(doc.source) + '</span><span>' + doc.lines + ' 行</span></span>' +
-        '<span class="card-meta card-dates"><span>创建 ' + esc(createdAt || "—") + '</span>' +
-        (changed ? '<span class="is-updated">更新 ' + esc(updatedAt) + '</span>' : '') + '</span>';
-      grid.appendChild(card);
-    });
+    list.forEach((doc) => grid.appendChild(makeCard(doc, hrefFor ? hrefFor(doc) : undefined)));
     return grid;
   };
 
@@ -291,13 +292,15 @@
       closeDayPopover();
       updateDateDays();
       try {
-        history.replaceState(null, "", location.pathname);
+        /* 裸 index 现在是文件夹视图；重置筛选后仍留在旧的「全部文档」视图 */
+        history.replaceState(null, "", location.pathname + "#all");
       } catch (e) { /* file:// 下浏览器可能限制，不影响筛选重置 */ }
       render();
     });
   }
 
   document.addEventListener("keydown", (event) => {
+    if (document.body.dataset.view === "folders") return;
     if (event.key === "/" && document.activeElement !== searchEl) {
       event.preventDefault();
       searchEl?.focus();
@@ -355,5 +358,192 @@
     if (dayBtn) dayBtn.textContent = `${Number(requestedDay)} 日`;
   }
 
-  render();
+  /* ---------- 文件夹视图：按 DATA.tree 逐层进入（#dir= 路由） ---------- */
+  const folderGridEl = document.getElementById("folderGrid");
+  const folderCrumbEl = document.getElementById("folderBreadcrumb");
+  const folderUpEl = document.getElementById("folderUp");
+  const folderTitleEl = document.getElementById("folderTitle");
+  const folderInfoEl = document.getElementById("folderInfo");
+  const folderLiveEl = document.getElementById("folderLive");
+  const tabFoldersEl = document.getElementById("tabFolders");
+  const tabAllEl = document.getElementById("tabAll");
+  /* 旧筛选参数（v 只是缓存参数，单独出现不触发旧视图）；旧「全部文档」排序不动 */
+  const LEGACY_QUERY_KEYS = ["q", "area", "date", "year", "month", "day"];
+  const hasLegacyQuery = LEGACY_QUERY_KEYS.some((key) => params.has(key));
+  const folderRoot = DATA.tree && typeof DATA.tree === "object"
+    ? DATA.tree
+    : { name: "", path: "", folders: [], docs: DATA.docs.map((_, index) => index) };
+  const folderNodes = new Map();
+  const indexFolderTree = (node) => {
+    folderNodes.set(node.path, node);
+    (node.folders || []).forEach(indexFolderTree);
+  };
+  indexFolderTree(folderRoot);
+  let currentFolderPath = "";
+  const folderScroll = new Map();
+
+  const folderDirHref = (p) => "#dir=" + encodeURIComponent(p);
+  const readFolderHash = () => {
+    const hash = window.location.hash || "";
+    if (hash === "#all" || hasLegacyQuery) return null;
+    if (!hash.startsWith("#dir=")) return "";
+    try {
+      return decodeURIComponent(hash.slice(5)).replace(/\\/g, "/").replace(/^\/+|\/+$/g, "");
+    } catch (error) {
+      return "";
+    }
+  };
+  const folderStats = (node) => {
+    let folders = (node.folders || []).length;
+    let docs = (node.docs || []).length;
+    (node.folders || []).forEach((child) => {
+      const count = folderStats(child);
+      folders += count.folders;
+      docs += count.docs;
+    });
+    return { folders, docs };
+  };
+  const updateViewTabs = () => {
+    const folderMode = document.body.dataset.view === "folders";
+    if (tabFoldersEl) {
+      if (folderMode) tabFoldersEl.setAttribute("aria-current", "page");
+      else tabFoldersEl.removeAttribute("aria-current");
+    }
+    if (tabAllEl) {
+      if (folderMode) tabAllEl.removeAttribute("aria-current");
+      else tabAllEl.setAttribute("aria-current", "page");
+    }
+  };
+  /* 从文件夹进阅读页：带 from=<当前层完整路径>；根层直接文件时 from 为空字符串也必须可识别 */
+  const folderViewHref = (doc, folderPath) => {
+    const target = new URLSearchParams();
+    if (DATA.buildId) target.set("v", DATA.buildId);
+    target.set("from", folderPath);
+    return "view.html?" + target.toString() + "#doc=" + encodeURIComponent(doc.slug);
+  };
+  const renderFolder = (path, opts = {}) => {
+    if (!folderGridEl) return;
+    let node = folderNodes.get(path) || null;
+    let missing = false;
+    if (!node) { node = folderRoot; path = ""; missing = true; }
+    currentFolderPath = node.path || "";
+    const names = currentFolderPath ? currentFolderPath.split("/") : [];
+    const crumbs = ['<a href="#dir=">根目录</a>'];
+    let accumulated = "";
+    names.forEach((name, index) => {
+      accumulated += (index ? "/" : "") + name;
+      crumbs.push('<span class="folder-crumb-sep" aria-hidden="true">/</span>');
+      if (index === names.length - 1) {
+        crumbs.push(`<span class="folder-crumb-current" aria-current="page">${esc(name)}</span>`);
+      } else {
+        crumbs.push(`<a href="${folderDirHref(accumulated)}">${esc(name)}</a>`);
+      }
+    });
+    if (folderCrumbEl) folderCrumbEl.innerHTML = crumbs.join("");
+    if (folderTitleEl) folderTitleEl.textContent = names.length ? names[names.length - 1] : "根目录";
+    const counts = folderStats(node);
+    if (folderInfoEl) {
+      folderInfoEl.textContent = missing
+        ? "找不到该文件夹，已回到根目录"
+        : `${(node.folders || []).length} 个文件夹 · ${counts.docs} 篇文档`;
+    }
+    if (folderLiveEl) {
+      folderLiveEl.textContent = missing
+        ? "找不到该文件夹，已回到根目录。"
+        : `已进入${names.length ? "文件夹 " + currentFolderPath : "根目录"}，${(node.folders || []).length} 个文件夹，${counts.docs} 篇文档。`;
+    }
+    if (folderUpEl) {
+      if (names.length) {
+        folderUpEl.hidden = false;
+        folderUpEl.href = folderDirHref(names.slice(0, -1).join("/"));
+      } else {
+        folderUpEl.hidden = true;
+        folderUpEl.setAttribute("href", "#dir=");
+      }
+    }
+    const nodes = [];
+    (node.folders || []).forEach((child) => {
+      const card = document.createElement("a");
+      card.className = "folder-card";
+      card.href = folderDirHref(child.path);
+      card.setAttribute("aria-label", "打开文件夹：" + child.name);
+      card.innerHTML = `<span class="folder-icon" aria-hidden="true"></span><span class="folder-name">${esc(child.name)}</span>`;
+      nodes.push(card);
+    });
+    (node.docs || []).forEach((index) => {
+      const doc = DATA.docs[index];
+      if (!doc) return;
+      nodes.push(makeCard(doc, folderViewHref(doc, currentFolderPath)));
+    });
+    folderGridEl.replaceChildren(...nodes);
+    folderGridEl.classList.remove("folder-enter");
+    if (opts.animate !== false &&
+        (!window.matchMedia || !window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+      void folderGridEl.offsetWidth;
+      folderGridEl.classList.add("folder-enter");
+    }
+    if (opts.focus && folderTitleEl) {
+      try { folderTitleEl.focus({ preventScroll: true }); } catch (error) { folderTitleEl.focus(); }
+    }
+    if (opts.restore) {
+      const top = folderScroll.get(currentFolderPath) || 0;
+      window.requestAnimationFrame(() => {
+        const previous = document.documentElement.style.scrollBehavior;
+        document.documentElement.style.scrollBehavior = "auto";
+        window.scrollTo(0, top);
+        document.documentElement.style.scrollBehavior = previous;
+      });
+    }
+  };
+  const enterAllView = (opts = {}) => {
+    document.body.dataset.view = "all";
+    updateViewTabs();
+    if (folderGridEl) folderGridEl.replaceChildren();
+    render();
+    if (opts.scroll !== false) {
+      const previous = document.documentElement.style.scrollBehavior;
+      document.documentElement.style.scrollBehavior = "auto";
+      window.scrollTo(0, 0);
+      document.documentElement.style.scrollBehavior = previous;
+    }
+  };
+  const enterFolderView = (opts = {}) => {
+    const path = readFolderHash();
+    document.body.dataset.view = "folders";
+    updateViewTabs();
+    if (groupsEl) groupsEl.innerHTML = "";
+    renderFolder(path === null ? "" : path, {
+      animate: opts.animate !== false,
+      focus: Boolean(opts.focus),
+      restore: opts.restore !== false,
+    });
+  };
+  window.addEventListener("hashchange", () => {
+    if (hasLegacyQuery) return;
+    if (document.body.dataset.view === "folders") folderScroll.set(currentFolderPath, window.scrollY);
+    if (window.location.hash === "#all") {
+      enterAllView();
+    } else {
+      enterFolderView({ focus: true, restore: true });
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (document.body.dataset.view !== "folders" || event.key !== "Escape") return;
+    const target = event.target;
+    if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement ||
+        (target && target.isContentEditable)) return;
+    const parts = currentFolderPath ? currentFolderPath.split("/") : [];
+    if (!parts.length) return;
+    event.preventDefault();
+    window.location.hash = folderDirHref(parts.slice(0, -1).join("/"));
+  });
+
+  /* ---------- 启动 ---------- */
+  if (hasLegacyQuery || window.location.hash === "#all") {
+    document.body.dataset.view = "all";
+    enterAllView({ scroll: false });
+  } else {
+    document.body.dataset.view = "folders";
+    enterFolderView({ animate: false, restore: false });
+  }
 })();

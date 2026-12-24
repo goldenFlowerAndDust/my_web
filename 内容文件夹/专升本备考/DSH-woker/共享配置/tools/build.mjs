@@ -771,6 +771,42 @@ const collectSubject = (subject) => {
   return docs;
 };
 
+/* 从同一份已过 exclude 的 docs 的 source 派生「真实目录树」。
+   只建包含笔记的目录，不新 readdir、不建空目录；docs 存 data.docs 的下标，不复制正文。
+   顶层沿用 AREA_ORDER；二级及更深层沿用本店的 groupOrder → 课次 → 中文自然序。
+   文件仍按 data.docs 原有顺序（旧「全部文档」的 order/manualOrder/标题 排序）。 */
+const TREE_COLLATOR = new Intl.Collator("zh-Hans-CN", { numeric: true, sensitivity: "base" });
+const buildFolderTree = (docs) => {
+  const root = { name: "", path: "", folders: [], docs: [] };
+  docs.forEach((doc, index) => {
+    const parts = String(doc.source || "").replace(/\\/g, "/").split("/").filter(Boolean);
+    parts.pop();
+    let node = root;
+    for (let depth = 0; depth < parts.length; depth += 1) {
+      let child = node.folders.find((folder) => folder.name === parts[depth]);
+      if (!child) {
+        child = { name: parts[depth], path: parts.slice(0, depth + 1).join("/"), folders: [], docs: [] };
+        node.folders.push(child);
+      }
+      node = child;
+    }
+    node.docs.push(index);
+  });
+  const sortNode = (node, depth) => {
+    node.folders.sort((a, b) => {
+      if (depth === 0) return areaRank(a.name) - areaRank(b.name) || TREE_COLLATOR.compare(a.name, b.name);
+      const group = groupRank(a.name) - groupRank(b.name);
+      if (group !== 0) return group;
+      const lesson = lessonRankOf(a.name) - lessonRankOf(b.name);
+      if (lesson !== 0) return lesson;
+      return TREE_COLLATOR.compare(a.name, b.name);
+    });
+    node.folders.forEach((child) => sortNode(child, depth + 1));
+  };
+  sortNode(root, 0);
+  return root;
+};
+
 /* --------------------------------------------------------------------------
    3. 页面模板
    -------------------------------------------------------------------------- */
@@ -794,7 +830,7 @@ const head = (title, extra = "") => `<!DOCTYPE html>
 ${extra}<script src="../共享配置/js/paper.js?v=${ASSET_VERSION}" defer></script></head>`;
 
 const buildIndex = (subject, docs, version) => `${head(`${subject.name} · DSH 笔记`)}
-<body class="index-page">
+<body class="index-page" data-view="folders">
 <div class="index-shell">
   <header class="hero">
     <div class="hero-nav">
@@ -814,6 +850,10 @@ ${subject.areas
   </header>
 
   <section class="toolbar" aria-label="搜索与筛选">
+    <div class="browse-tabs" role="group" aria-label="浏览方式">
+      <a class="browse-tab" id="tabFolders" href="index.html#dir=" aria-current="page">文件夹</a>
+      <a class="browse-tab" id="tabAll" href="#all">全部文档</a>
+    </div>
     <label class="search-box" for="q">
       <span aria-hidden="true">⌕</span>
       <input id="q" type="search" autocomplete="off" placeholder="搜索标题、摘要、日期、分组…" aria-label="搜索笔记">
@@ -881,6 +921,18 @@ ${subject.areas
 
   <button class="today-banner" id="todayBanner" type="button" hidden></button>
 
+  <section class="folder-view" id="folderView" aria-labelledby="folderTitle">
+    <div class="folder-tools">
+      <a class="folder-up" id="folderUp" href="#dir=">← 上一级</a>
+      <nav class="folder-breadcrumb" id="folderBreadcrumb" aria-label="当前文件夹路径"></nav>
+    </div>
+    <div class="folder-head">
+      <h2 class="folder-title" id="folderTitle" tabindex="-1">根目录</h2>
+      <span class="folder-info" id="folderInfo" role="status" aria-live="polite"></span>
+    </div>
+    <div class="folder-grid" id="folderGrid"></div>
+  </section>
+
   <main id="groups"></main>
 
   <div class="empty" id="empty">
@@ -895,7 +947,7 @@ ${subject.areas
   <span>生成版本 ${version}</span>
 </footer>
 
-<script src="./data.js?v=${BUILD_ID}"></script>
+<script src="./data.js?v=${BUILD_ID}-${ASSET_VERSION}"></script>
 <script src="../共享配置/js/index.js?v=${ASSET_VERSION}"></script>
 </body>
 </html>
@@ -908,7 +960,7 @@ const buildView = (subject) => `${head(`阅读 · ${subject.name} · DSH 笔记`
 <header class="topbar">
   <span class="topbar-title" id="bar-title">${subject.name}笔记</span>
   <div class="topbar-actions">
-    <a class="icon-btn" href="index.html?v=${BUILD_ID}" title="返回笔记目录">← 目录</a>
+    <a class="icon-btn" id="back-to-directory" href="index.html?v=${BUILD_ID}#all" title="返回笔记目录">← 目录</a>
     <a class="icon-btn" id="subject-home" href="${subject.siteHome}" title="返回科目主页" hidden>← 科目主页</a>
     <a class="icon-btn" href="${subject.siteHome}" title="返回网站主页">⌂ 主页</a>
     <button class="icon-btn" id="toc-toggle" type="button" aria-label="展开页内目录">页内</button>
@@ -941,7 +993,7 @@ const buildView = (subject) => `${head(`阅读 · ${subject.name} · DSH 笔记`
   <span>← → 翻页 · Esc 返回目录</span>
 </footer>
 
-<script src="./data.js?v=${BUILD_ID}"></script>
+<script src="./data.js?v=${BUILD_ID}-${ASSET_VERSION}"></script>
 <script>window.MathJax = { tex: { inlineMath: [['\\\\(', '\\\\)']], displayMath: [['\\\\[', '\\\\]']], processEscapes: true }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'math', 'annotation', 'annotation-xml', 'mjx-container'] }, chtml: { scale: 1.0 } };</script>
 <script src="../共享配置/vendor/mathjax/es5/tex-chtml-full.js?v=${ASSET_VERSION}"></script>
 <script src="../共享配置/vendor/katex/katex.min.js?v=${ASSET_VERSION}"></script>
@@ -1153,7 +1205,7 @@ const indexDocs = docs.map((doc) => {
   const page = `${sourceComment(doc.source)}${head(`${doc.title} · 专升本 笔记`)}
 <body class="reader-page">
 <header class="topbar">
-  <a class="topbar-back" href="index.html?v=${BUILD_ID}">← 目录</a>
+  <a class="topbar-back" href="index.html?v=${BUILD_ID}#all">← 目录</a>
   ${CATALOG_ACTIVE && doc.slug !== CATALOG_ACTIVE ? `<a class="topbar-back" href="../../../view.html?v=${BUILD_ID}#doc=${encodeURIComponent(CATALOG_ACTIVE)}">▤ 总目录</a>` : ""}
   <span class="topbar-title">专升本 笔记</span>
   <div class="topbar-actions">
@@ -1246,11 +1298,12 @@ const data = {
   catalog: CATALOG_ACTIVE,
   buildId: BUILD_ID,
   docs: indexDocs,
+  tree: buildFolderTree(indexDocs),
 };
 writeIfChanged(path.join(OUTPUT_DIR, "data.json"), JSON.stringify(data, null, 2));
 writeIfChanged(path.join(OUTPUT_DIR, "data.js"), "// source: 共享配置/配置.json\n// source-root: 专升本备考/DSH-woker\nwindow.DSH_INDEX = " + JSON.stringify(data) + ";\n");
 writeIfChanged(path.join(OUTPUT_DIR, "index.html"), withSource(buildIndex(subject, docs, BUILD_ID), "共享配置/配置.json"));
-const viewHtml = buildView(subject).replace("</head>", `<script>if (!location.hash.startsWith("#doc=")) location.replace("index.html?v=${BUILD_ID}");</script></head>`);
+const viewHtml = buildView(subject).replace("</head>", `<script>if (!location.hash.startsWith("#doc=")) location.replace("index.html?v=${BUILD_ID}#all");</script></head>`);
 writeIfChanged(path.join(OUTPUT_DIR, "view.html"), withSource(viewHtml, "共享配置/配置.json"));
 
 if (copiedAssets.length) console.log(`  + 复制资源 ${copiedAssets.length} 个 → html/assets/`);

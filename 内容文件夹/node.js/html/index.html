@@ -8,11 +8,11 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="theme-color" content="#425fe8">
 <title>Node.js · DSH 笔记</title>
-<link rel="stylesheet" href="../共享配置/vendor/katex/katex.min.css?v=1797778049539">
-<link rel="stylesheet" href="../共享配置/css/notes.css?v=1797778049539">
-<link rel="stylesheet" href="../共享配置/css/notes-bili-study.css?v=1797778049539">
-<script src="../共享配置/js/paper.js?v=1797778049539" defer></script></head>
-<body class="index-page">
+<link rel="stylesheet" href="../共享配置/vendor/katex/katex.min.css?v=1798039815057">
+<link rel="stylesheet" href="../共享配置/css/notes.css?v=1798039815057">
+<link rel="stylesheet" href="../共享配置/css/notes-bili-study.css?v=1798039815057">
+<script src="../共享配置/js/paper.js?v=1798039815057" defer></script></head>
+<body class="index-page" data-view="folders">
 <div class="index-shell">
   <header class="hero">
     <div class="hero-nav">
@@ -29,6 +29,10 @@
   </header>
 
   <section class="toolbar" aria-label="搜索与筛选">
+    <div class="browse-tabs" role="group" aria-label="浏览方式">
+      <a class="browse-tab" id="tabFolders" href="index.html#dir=" aria-current="page">文件夹</a>
+      <a class="browse-tab" id="tabAll" href="#all">全部文档</a>
+    </div>
     <label class="search-box" for="q">
       <span aria-hidden="true">⌕</span>
       <input id="q" type="search" autocomplete="off" placeholder="搜索标题、摘要、日期、分组…" aria-label="搜索笔记">
@@ -107,6 +111,18 @@
 
   <button class="today-banner" id="todayBanner" type="button" hidden></button>
 
+  <section class="folder-view" id="folderView" aria-labelledby="folderTitle">
+    <div class="folder-tools">
+      <a class="folder-up" id="folderUp" href="#dir=">← 上一级</a>
+      <nav class="folder-breadcrumb" id="folderBreadcrumb" aria-label="当前文件夹路径"></nav>
+    </div>
+    <div class="folder-head">
+      <h2 class="folder-title" id="folderTitle" tabindex="-1">根目录</h2>
+      <span class="folder-info" id="folderInfo" role="status" aria-live="polite"></span>
+    </div>
+    <div class="folder-grid" id="folderGrid"></div>
+  </section>
+
   <main id="groups"></main>
 
   <div class="empty" id="empty">
@@ -121,7 +137,7 @@
   <span>生成版本 ef33b61871</span>
 </footer>
 
-<script src="./data.js?v=ef33b61871"></script>
-<script src="../共享配置/js/index.js?v=1797778049539"></script>
+<script src="./data.js?v=ef33b61871-1798039815057"></script>
+<script src="../共享配置/js/index.js?v=1798039815057"></script>
 </body>
 </html>

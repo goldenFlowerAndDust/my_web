@@ -94,6 +94,30 @@ MySql/html/
 - 卡片、返回目录、上一篇/下一篇、iframe 正文都带 `?v=<buildId>`，避免旧缓存；
 - 阅读页 slug 找不到时直接显示「找不到这篇 SQL 笔记」，不拿第一篇顶替。
 
+## 文件夹视图（2026-12-23）
+
+- 裸 `index.html` 默认从根目录开始逐层进入，只渲染当前层的文件夹与文件；文件夹卡只显示名字。
+  `笔记` → `学习笔记存放地 / 回顾数据库 / dudainfo`，`查询` → 直接放 2 篇 SQL。
+- 路由：`index.html#dir=<encodeURIComponent(完整相对路径)>`，路径分隔统一为 `/`；`#dir=` 是根目录。
+  不存在的路径回退根目录并给提示；`#all` 是旧的「全部文档」。
+- 面包屑 / 「← 上一级」/ `Esc` 回上层；浏览器后退、前进、刷新、复制地址都靠 hash 恢复层；
+  层内滚动位置在站内 hash 后退时恢复。进入层后焦点到层标题，`#folderLive`（`aria-live="polite"`）
+  报「已进入文件夹 …，N 个文件夹，M 篇文档」。
+- 旧的 `?q=&area=&date=&year=&month=&day=` 打开时仍自动进「全部文档」并按旧规则筛选；
+  `?v=` 只是缓存参数、单独出现不会触发旧视图。`?area=全部` 仍是全部 19 篇。
+  旧视图点「文件夹」走 `index.html#dir=`（清掉旧查询并回根）。
+- 文件夹里的文件卡链接：`view.html?v=<buildId>&from=<当前文件夹完整路径>#doc=<slug>`。
+  `mysql-view.js` 用 `from` 决定「← 目录」/ `Esc` 的返回目标（`from=` 空串也算根层来源）；
+  没有 `from` 的旧 `view.html#doc=…` 与静态 `doc-<id>.html` 的返回仍走 `index.html#all`。
+  iframe 内正文聚焦时按 `Esc` 会转交给外层返回；顶部返回链接不可见（embed 模式隐藏顶栏）。
+- `data.json` / `data.js` 只新增 `tree`：`{ name, path, folders, docs }`，`docs` 是 `data.docs` 的下标，
+  从同一份已过 exclude 的 `docs.source` 派生，不复制正文，不加空目录。顶层按 `areaOrder`、
+  二级按 `categoryOrder`、文件按 `noteOrder`，同层未配置时用 `Intl.Collator("zh-Hans-CN", { numeric: true })`。
+  旧的 `docs` 字段、顺序、slug、sha1 id、`file`、`buildId` 全部不变；旧「全部文档」排序一字不动。
+- 动效：进入层 200ms，只用 `transform` / `opacity`；`prefers-reduced-motion: reduce` 时不加动画类；
+  390px 竖屏单列，无横向溢出，文件夹 / 标签 / 主题 / 上一级 / 面包屑等触控目标 ≥44px。
+- 顺手修复：静态 doc 页脚上一篇/下一篇跨日期目录的相对链接（原来 2 条跨 `2026/11/10` ↔ `2026/11/17` 的链接指向不存在的同级文件）。
+
 ## SQL 能力
 
 - 关键字、注释、字符串、数字、函数、运算符高亮

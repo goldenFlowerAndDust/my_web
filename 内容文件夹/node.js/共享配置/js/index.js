@@ -107,7 +107,7 @@
   if (statsEl) {
     const items = [
       [String(DATA.docs.length), "篇笔记"],
-      [String(areaNames.length), "个分类"],
+      [String(areaNames.length), "个文件夹"],
       [chars >= 10000 ? (chars / 10000).toFixed(1) + " 万" : String(chars), "总字数"],
       [DATA.buildId || "—", "内容版本"],
     ];
@@ -646,7 +646,8 @@
       target instanceof HTMLInputElement ||
       target instanceof HTMLTextAreaElement ||
       (target && target.isContentEditable);
-    if (event.key === "/" && !typing && !event.ctrlKey && !event.metaKey) {
+    if (event.key === "/" && !typing && !event.ctrlKey && !event.metaKey &&
+        document.body.dataset.view !== "folders") {
       event.preventDefault();
       if (searchEl) {
         searchEl.focus();
@@ -761,8 +762,190 @@
   }
   updateChips();
 
+  /* ---------- 文件夹视图：从 DATA.tree 逐层进入 ---------- */
+  const folderViewEl = document.getElementById("folderView");
+  const folderGridEl = document.getElementById("folderGrid");
+  const folderCrumbEl = document.getElementById("folderBreadcrumb");
+  const folderUpEl = document.getElementById("folderUp");
+  const folderTitleEl = document.getElementById("folderTitle");
+  const folderInfoEl = document.getElementById("folderInfo");
+  const tabFoldersEl = document.getElementById("tabFolders");
+  const tabAllEl = document.getElementById("tabAll");
+  const LEGACY_QUERY_KEYS = ["q", "group", "area", "type", "date", "year", "month", "day", "sort"];
+  const hasLegacyQuery = LEGACY_QUERY_KEYS.some((key) => params.has(key));
+  const folderRoot = DATA.tree && typeof DATA.tree === "object"
+    ? DATA.tree
+    : { name: "", path: "", folders: [], docs: DATA.docs.map((_, i) => i) };
+  const folderNodes = new Map();
+  const indexFolderTree = (node) => {
+    folderNodes.set(node.path, node);
+    (node.folders || []).forEach(indexFolderTree);
+  };
+  indexFolderTree(folderRoot);
+  let currentFolderPath = "";
+  const folderScroll = new Map();
+
+  const folderDirHref = (p) => "#dir=" + encodeURIComponent(p);
+  const readFolderHash = () => {
+    const hash = window.location.hash || "";
+    if (hash === "#all" || hasLegacyQuery) return null;
+    if (!hash.startsWith("#dir=")) return "";
+    try {
+      return decodeURIComponent(hash.slice(5)).replace(/\\/g, "/").replace(/^\/+|\/+$/g, "");
+    } catch (error) {
+      return "";
+    }
+  };
+  const folderStats = (node) => {
+    let folders = (node.folders || []).length;
+    let docs = (node.docs || []).length;
+    (node.folders || []).forEach((child) => {
+      const count = folderStats(child);
+      folders += count.folders;
+      docs += count.docs;
+    });
+    return { folders, docs };
+  };
+  const updateViewTabs = () => {
+    const folderMode = document.body.dataset.view === "folders";
+    if (tabFoldersEl) {
+      if (folderMode) tabFoldersEl.setAttribute("aria-current", "page");
+      else tabFoldersEl.removeAttribute("aria-current");
+    }
+    if (tabAllEl) {
+      if (folderMode) tabAllEl.removeAttribute("aria-current");
+      else tabAllEl.setAttribute("aria-current", "page");
+    }
+  };
+  const renderFolder = (path, opts = {}) => {
+    if (!folderGridEl) return;
+    let node = folderNodes.get(path) || null;
+    let missing = false;
+    if (!node) { node = folderRoot; path = ""; missing = true; }
+    currentFolderPath = node.path || "";
+    const names = currentFolderPath ? currentFolderPath.split("/") : [];
+    const crumbs = ['<a href="#dir=">根目录</a>'];
+    let accumulated = "";
+    names.forEach((name, index) => {
+      accumulated += (index ? "/" : "") + name;
+      crumbs.push('<span class="folder-crumb-sep" aria-hidden="true">/</span>');
+      if (index === names.length - 1) {
+        crumbs.push(`<span class="folder-crumb-current" aria-current="page">${esc(name)}</span>`);
+      } else {
+        crumbs.push(`<a href="${folderDirHref(accumulated)}">${esc(name)}</a>`);
+      }
+    });
+    if (folderCrumbEl) folderCrumbEl.innerHTML = crumbs.join("");
+    if (folderTitleEl) folderTitleEl.textContent = names.length ? names[names.length - 1] : "根目录";
+    const counts = folderStats(node);
+    if (folderInfoEl) {
+      folderInfoEl.textContent = missing
+        ? "找不到该文件夹，已回到根目录"
+        : `${(node.folders || []).length} 个文件夹 · ${counts.docs} 篇文档`;
+    }
+    if (folderUpEl) {
+      if (names.length) {
+        folderUpEl.hidden = false;
+        folderUpEl.href = folderDirHref(names.slice(0, -1).join("/"));
+      } else {
+        folderUpEl.hidden = true;
+      }
+    }
+    const nodes = [];
+    (node.folders || []).forEach((child) => {
+      const card = document.createElement("a");
+      card.className = "folder-card";
+      card.href = folderDirHref(child.path);
+      card.setAttribute("aria-label", "打开文件夹：" + child.name);
+      card.innerHTML = `<span class="folder-icon" aria-hidden="true"></span><span class="folder-name">${esc(child.name)}</span>`;
+      nodes.push(card);
+    });
+    (node.docs || []).forEach((index) => {
+      const doc = DATA.docs[index];
+      if (!doc) return;
+      const card = makeCard(doc);
+      const target = new URLSearchParams();
+      if (DATA.buildId) target.set("v", DATA.buildId);
+      target.set("from", currentFolderPath);
+      card.href = "view.html?" + target.toString() + "#doc=" + encodeURIComponent(doc.slug);
+      nodes.push(card);
+    });
+    folderGridEl.replaceChildren(...nodes);
+    folderGridEl.classList.remove("folder-enter");
+    if (opts.animate !== false &&
+        (!window.matchMedia || !window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+      void folderGridEl.offsetWidth;
+      folderGridEl.classList.add("folder-enter");
+    }
+    if (opts.focus && folderTitleEl) {
+      try { folderTitleEl.focus({ preventScroll: true }); } catch (error) { folderTitleEl.focus(); }
+    }
+    if (opts.restore) {
+      const top = folderScroll.get(currentFolderPath) || 0;
+      window.requestAnimationFrame(() => {
+        const previous = document.documentElement.style.scrollBehavior;
+        document.documentElement.style.scrollBehavior = "auto";
+        window.scrollTo(0, top);
+        document.documentElement.style.scrollBehavior = previous;
+      });
+    }
+  };
+  const enterAllView = (opts = {}) => {
+    document.body.dataset.view = "all";
+    updateViewTabs();
+    if (folderGridEl) folderGridEl.replaceChildren();
+    renderAreas();
+    if (opts.scroll !== false) {
+      const previous = document.documentElement.style.scrollBehavior;
+      document.documentElement.style.scrollBehavior = "auto";
+      window.scrollTo(0, 0);
+      document.documentElement.style.scrollBehavior = previous;
+    }
+  };
+  const enterFolderView = (opts = {}) => {
+    const path = readFolderHash();
+    document.body.dataset.view = "folders";
+    updateViewTabs();
+    if (groupsEl) groupsEl.innerHTML = "";
+    areaNodes = [];
+    renderFolder(path === null ? "" : path, {
+      animate: opts.animate !== false,
+      focus: Boolean(opts.focus),
+      restore: opts.restore !== false,
+    });
+  };
+  window.addEventListener("hashchange", () => {
+    if (hasLegacyQuery) return;
+    if (document.body.dataset.view === "folders") folderScroll.set(currentFolderPath, window.scrollY);
+    if (window.location.hash === "#all") {
+      enterAllView({ scroll: false });
+      const previous = document.documentElement.style.scrollBehavior;
+      document.documentElement.style.scrollBehavior = "auto";
+      window.scrollTo(0, 0);
+      document.documentElement.style.scrollBehavior = previous;
+    } else {
+      enterFolderView({ focus: true, restore: true });
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (document.body.dataset.view !== "folders" || event.key !== "Escape") return;
+    const target = event.target;
+    if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement ||
+        (target && target.isContentEditable)) return;
+    const parts = currentFolderPath ? currentFolderPath.split("/") : [];
+    if (!parts.length) return;
+    event.preventDefault();
+    window.location.hash = folderDirHref(parts.slice(0, -1).join("/"));
+  });
+
   /* ---------- 启动 ---------- */
-  renderAreas();
+  if (hasLegacyQuery || window.location.hash === "#all") {
+    document.body.dataset.view = "all";
+    enterAllView({ scroll: false });
+  } else {
+    document.body.dataset.view = "folders";
+    enterFolderView({ animate: false, restore: false });
+  }
 
   /* ---------- 回到顶部 ---------- */
   if (backTop) {

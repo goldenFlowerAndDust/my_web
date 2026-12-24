@@ -15,10 +15,18 @@ const SITE_HOME = CFG.siteHome || path
   .join("/");
 /* 版本号取内容指纹，不用时间戳：内容没变，生成物就完全一致，配合 writeIfChanged 保住原 mtime */
 let BUILD_ID = String(Date.now());
-/* 2026-12-20：给 CSS/米白开关 JS 用 mtime 版本号，避免换色后仍吃旧缓存。 */
+/* 2026-12-20：给 CSS/米白开关 JS 用 mtime 版本号，避免换色后仍吃旧缓存。
+   2026-12-23：目录/阅读页 JS 与构建脚本也计入；本轮 docs 内容不变（buildId 不变），
+   必须靠它让 mysql-index.js / mysql-view.js / data.js 的缓存 URL 一起变化。 */
 const ASSET_VERSION = (() => {
   let latest = 0;
-  for (const rel of ["共享配置/css/mysql-notes.css", "共享配置/js/paper.js"]) {
+  for (const rel of [
+    "共享配置/css/mysql-notes.css",
+    "共享配置/js/paper.js",
+    "共享配置/js/mysql-index.js",
+    "共享配置/js/mysql-view.js",
+    "共享配置/tools/build.mjs",
+  ]) {
     try { latest = Math.max(latest, fs.statSync(path.join(ROOT, rel)).mtimeMs); } catch { /* 文件缺失时忽略 */ }
   }
   return String(Math.floor(latest));
@@ -198,6 +206,52 @@ const docs = walk(ROOT)
 
 docs.forEach((doc, index) => { doc.order = index; });
 
+/* 从同一份已过 exclude、已按旧规则排序的 docs 的 source 派生「真实目录树」。
+   只增 tree：节点里存 data.docs 的下标，不复制正文 / raw，也不新增 readdir 或空目录。
+   顶层沿用 CFG.areaOrder，二级沿用 CFG.categoryOrder，文件沿用 CFG.noteOrder；
+   未配置的同级名称按中文自然序。目录先、文件后。旧 docs 的排序完全不动。 */
+const TREE_COLLATOR = new Intl.Collator("zh-Hans-CN", { numeric: true });
+const buildFolderTree = (docs) => {
+  const root = { name: "", path: "", folders: [], docs: [] };
+  docs.forEach((doc, index) => {
+    const parts = String(doc.source || "").split("/").filter(Boolean);
+    parts.pop(); // 去掉文件名，文件名不参与建目录
+    let node = root;
+    for (let depth = 0; depth < parts.length; depth += 1) {
+      let child = node.folders.find((folder) => folder.name === parts[depth]);
+      if (!child) {
+        child = { name: parts[depth], path: parts.slice(0, depth + 1).join("/"), folders: [], docs: [] };
+        node.folders.push(child);
+      }
+      node = child;
+    }
+    node.docs.push(index);
+  });
+  const folderRank = (parentName, name, depth) => {
+    if (depth === 0) return areaOrder.get(name) ?? Infinity;
+    if (depth === 1) return categoryOrder.get(parentName + "\u0000" + name) ?? Infinity;
+    return Infinity;
+  };
+  const noteName = (doc) => path.basename(String(doc.source || ""), ".sql");
+  const sortNode = (node, depth) => {
+    node.folders.sort((a, b) => {
+      const ar = folderRank(node.name, a.name, depth);
+      const br = folderRank(node.name, b.name, depth);
+      if (ar !== br) return ar < br ? -1 : 1;
+      return TREE_COLLATOR.compare(a.name, b.name);
+    });
+    node.docs.sort((a, b) => {
+      const na = noteOrder.get(noteName(docs[a])) ?? Infinity;
+      const nb = noteOrder.get(noteName(docs[b])) ?? Infinity;
+      if (na !== nb) return na < nb ? -1 : 1;
+      return TREE_COLLATOR.compare(String(docs[a].title || ""), String(docs[b].title || "")) || a - b;
+    });
+    node.folders.forEach((folder) => sortNode(folder, depth + 1));
+  };
+  sortNode(root, 0);
+  return root;
+};
+
 /* 双时间：createdAt 第一次创建，updatedAt 最后一次内容变化。
    清单持久化，构建本身不刷新创建时间。 */
 const timesPath = path.join(OUT, "_meta", "file-times.json");
@@ -259,7 +313,7 @@ const renderDoc = (doc, prev, next) => `${sourceComment(doc.source)}${htmlHead(`
 <body class="doc-page">
 <script>if (location.search.includes("embed=1")) document.body.classList.add("is-embed");</script>
 <nav class="topbar">
-  <a class="topbar-back" href="index.html?v=${BUILD_ID}">← 目录</a>
+  <a class="topbar-back" href="index.html?v=${BUILD_ID}#all">← 目录</a>
   <span class="topbar-title">${escapeHtml(doc.title)}</span>
   <div class="topbar-actions">
     <a class="icon-btn" href="../../../${HOME}" title="返回 MySQL 博客">← 博客</a>
@@ -289,8 +343,8 @@ const renderDoc = (doc, prev, next) => `${sourceComment(doc.source)}${htmlHead(`
     <textarea id="sql-raw" hidden>${escapeHtml(doc.raw)}</textarea>
   </section>
   <footer class="doc-foot">
-    <span>${prev ? `<a href="doc-${prev.id}.html?v=${BUILD_ID}">← ${escapeHtml(prev.title)}</a>` : ""}</span>
-    <span>${next ? `<a href="doc-${next.id}.html?v=${BUILD_ID}">${escapeHtml(next.title)} →</a>` : ""}</span>
+    <span>${prev ? `<a href="${path.posix.relative(doc.dateDir, prev.dateDir) ? path.posix.relative(doc.dateDir, prev.dateDir) + "/" : ""}doc-${prev.id}.html?v=${BUILD_ID}">← ${escapeHtml(prev.title)}</a>` : ""}</span>
+    <span>${next ? `<a href="${path.posix.relative(doc.dateDir, next.dateDir) ? path.posix.relative(doc.dateDir, next.dateDir) + "/" : ""}doc-${next.id}.html?v=${BUILD_ID}">${escapeHtml(next.title)} →</a>` : ""}</span>
   </footer>
 </main>
 ${themeScript}
@@ -308,6 +362,11 @@ if (location.search.includes("embed=1")) {
       a.href = url.href;
     } catch (e) { /* file:// 下新旧浏览器都可忽略 */ }
   });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: "mysql-doc-escape" }, "*");
+    }
+  });
 }
 </script>
 </body>
@@ -319,7 +378,7 @@ const renderIndex = (docs, generatedAt) => {
   const areaCount = new Set(docs.map((doc) => doc.area)).size;
   const noteCount = docs.filter((doc) => doc.area === "笔记").length;
   return `${sourceComment("共享配置/配置.json")}${htmlHead("MySQL 笔记归档")}
-<body class="index-page">
+<body class="index-page" data-view="folders">
 <main class="index-shell">
   <header class="hero">
     <div class="hero-nav">
@@ -331,13 +390,17 @@ const renderIndex = (docs, generatedAt) => {
     <p>${escapeHtml(CFG.description)}</p>
     <div class="hero-stats">
       <div class="stat"><strong>${docs.length}</strong><span>篇 SQL</span></div>
-      <div class="stat"><strong>${areaCount}</strong><span>个分类</span></div>
+      <div class="stat"><strong>${areaCount}</strong><span>个文件夹</span></div>
       <div class="stat"><strong>${noteCount}</strong><span>篇笔记</span></div>
       <div class="stat"><strong>${BUILD_ID}</strong><span>内容版本</span></div>
     </div>
   </header>
 
   <div class="toolbar">
+    <div class="browse-tabs" role="group" aria-label="浏览方式">
+      <a class="browse-tab" id="tabFolders" href="index.html#dir=" aria-current="page">文件夹</a>
+      <a class="browse-tab" id="tabAll" href="#all">全部文档</a>
+    </div>
     <label class="search-box"><span>⌕</span><input id="q" type="search" placeholder="搜索标题、来源、注释…"><kbd>/</kbd></label>
     <div class="chips" id="chips"></div>
     <div class="date-filter" id="dateFilter">
@@ -377,11 +440,24 @@ const renderIndex = (docs, generatedAt) => {
     <span class="result-info" id="resultInfo" aria-live="polite"></span>
   </div>
 
+  <section class="folder-view" id="folderView" aria-labelledby="folderTitle">
+    <div class="folder-tools">
+      <a class="folder-up" id="folderUp" href="#dir=" hidden>← 上一级</a>
+      <nav class="folder-breadcrumb" id="folderBreadcrumb" aria-label="当前文件夹路径"></nav>
+    </div>
+    <div class="folder-head">
+      <h2 class="folder-title" id="folderTitle" tabindex="-1">根目录</h2>
+      <span class="folder-info" id="folderInfo"></span>
+    </div>
+    <p class="sr-only" id="folderLive" role="status" aria-live="polite" aria-atomic="true"></p>
+    <div class="folder-grid" id="folderGrid"></div>
+  </section>
+
   <main id="groups"></main>
   <div class="empty" id="empty">没有匹配的 SQL 笔记。</div>
 </main>
-<script src="data.js?v=${BUILD_ID}"></script>
-<script src="../共享配置/js/mysql-index.js?v=${BUILD_ID}"></script>
+<script src="data.js?v=${BUILD_ID}-${ASSET_VERSION}"></script>
+<script src="../共享配置/js/mysql-index.js?v=${ASSET_VERSION}"></script>
 ${themeScript}
 </body>
 </html>`;
@@ -391,7 +467,7 @@ const renderView = (docs, generatedAt) => {
   return `${sourceComment("共享配置/配置.json")}${htmlHead("阅读 · MySQL 笔记")}
 <body class="view-page">
 <nav class="topbar">
-  <a class="topbar-back" href="index.html?v=${BUILD_ID}">← 目录</a>
+  <a class="topbar-back" id="back-to-directory" href="index.html?v=${BUILD_ID}#all" title="返回笔记目录">← 目录</a>
   <span class="topbar-title" id="bar-title">MySQL 笔记</span>
   <div class="topbar-actions">
     <a class="icon-btn" href="../../../${HOME}" title="返回 MySQL 博客">← 博客</a>
@@ -409,8 +485,8 @@ const renderView = (docs, generatedAt) => {
     <iframe id="doc-frame" title="SQL 笔记正文"></iframe>
   </div>
 </div>
-<script src="data.js?v=${BUILD_ID}"></script>
-<script src="../共享配置/js/mysql-view.js?v=${BUILD_ID}"></script>
+<script src="data.js?v=${BUILD_ID}-${ASSET_VERSION}"></script>
+<script src="../共享配置/js/mysql-view.js?v=${ASSET_VERSION}"></script>
 ${themeScript}
 </body>
 </html>`;
@@ -431,12 +507,14 @@ const pages = docs.map((doc) => {
 pages.forEach((doc, index) => {
   writeIfChanged(path.join(OUT, doc.file), renderDoc(doc, pages[index - 1], pages[index + 1]));
 });
+const folderTree = buildFolderTree(pages);
 const indexData = {
   sourceRoot: SOURCE_ROOT,
   generatedFrom: "共享配置/配置.json",
   name: CFG.name,
   buildId: BUILD_ID,
   docs: pages.map(({ raw, mtime, birthtime, hash, ...doc }) => doc),
+  tree: folderTree,
 };
 writeIfChanged(path.join(OUT, "data.json"), JSON.stringify(indexData, null, 2));
 writeIfChanged(
@@ -449,6 +527,8 @@ writeIfChanged(path.join(OUT, "view.html"), renderView(pages, generatedAt));
 console.log(JSON.stringify({
   ok: true,
   sql: pages.length,
+  html: pages.length,
+  buildId: BUILD_ID,
   notes: pages.filter((doc) => doc.area === "笔记").length,
   queries: pages.filter((doc) => doc.area === "查询").length,
   areas: [...new Set(pages.map((doc) => doc.area))],

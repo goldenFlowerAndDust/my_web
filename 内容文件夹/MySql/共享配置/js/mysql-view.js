@@ -26,6 +26,17 @@
   const version = DATA.buildId ? "&v=" + encodeURIComponent(DATA.buildId) : "";
   const bySlug = new Map(DATA.docs.map((doc) => [doc.slug, doc]));
 
+  /* ---------- 返回目录：带 from 回原文件夹层；无 from 的旧 view 仍回旧「全部文档」 ---------- */
+  const incomingParams = new URLSearchParams(window.location.search);
+  const hasFolderFrom = incomingParams.has("from");
+  const folderFrom = hasFolderFrom ? (incomingParams.get("from") || "") : "";
+  const buildQuery = DATA.buildId ? "?v=" + encodeURIComponent(DATA.buildId) : "";
+  const directoryHref = "index.html" + buildQuery +
+    (hasFolderFrom ? "#dir=" + encodeURIComponent(folderFrom) : "#all");
+  const directoryLink = document.getElementById("back-to-directory");
+  if (directoryLink) directoryLink.href = directoryHref;
+  const goDirectory = () => { window.location.href = directoryHref; };
+
   const groupKey = (doc) => {
     const area = doc.area || "其他";
     const category = doc.category || area;
@@ -105,5 +116,17 @@
 
   if (searchEl) searchEl.addEventListener("input", render);
   window.addEventListener("hashchange", () => choose(slugFromHash()));
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    const target = event.target;
+    if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement ||
+        (target && target.isContentEditable)) return;
+    goDirectory();
+  });
+  /* iframe 内的静态文档页在 embed 模式下把 Esc 转发给外层（焦点在正文时也能返回目录） */
+  window.addEventListener("message", (event) => {
+    if (!frame || event.source !== frame.contentWindow) return;
+    if (event.data && event.data.type === "mysql-doc-escape") goDirectory();
+  });
   render();
 })();

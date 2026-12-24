@@ -886,6 +886,39 @@ const collectSubject = (subject) => {
   return docs;
 };
 
+/* 从同一份已排序的 docs 派生「真实目录树」。
+   docs 存的是 data.docs 的下标，不复制正文；目录 key 是完整相对路径。
+   顶层沿用 AREA_ORDER，二级沿用课次顺序，其余同级按中文自然序。 */
+const TREE_COLLATOR = new Intl.Collator("zh-Hans-CN", { numeric: true, sensitivity: "base" });
+const buildFolderTree = (docs) => {
+  const root = { name: "", path: "", folders: [], docs: [] };
+  docs.forEach((doc, index) => {
+    const parts = String(doc.source || "").split("/").filter(Boolean);
+    parts.pop(); // 去掉文件名，只建目录节点
+    let node = root;
+    for (let depth = 0; depth < parts.length; depth += 1) {
+      let child = node.folders.find((folder) => folder.name === parts[depth]);
+      if (!child) {
+        child = { name: parts[depth], path: parts.slice(0, depth + 1).join("/"), folders: [], docs: [] };
+        node.folders.push(child);
+      }
+      node = child;
+    }
+    node.docs.push(index);
+  });
+  const sortNode = (node, depth) => {
+    node.folders.sort((a, b) => {
+      if (depth === 0) return areaRank(a.name) - areaRank(b.name) || TREE_COLLATOR.compare(a.name, b.name);
+      if (depth === 1) return lessonRankOf(a.name) - lessonRankOf(b.name) || TREE_COLLATOR.compare(a.name, b.name);
+      return TREE_COLLATOR.compare(a.name, b.name);
+    });
+    node.docs.sort((a, b) => TREE_COLLATOR.compare(String(docs[a].title || ""), String(docs[b].title || "")));
+    node.folders.forEach((folder) => sortNode(folder, depth + 1));
+  };
+  sortNode(root, 0);
+  return root;
+};
+
 /* --------------------------------------------------------------------------
    3. 页面模板
    -------------------------------------------------------------------------- */
@@ -910,7 +943,7 @@ const head = (title, extra = "", htmlAttrs = "") => `<!DOCTYPE html>
 ${extra}<script src="../共享配置/js/paper.js?v=${ASSET_VERSION}" defer></script></head>`;
 
 const buildIndex = (subject, docs, version) => `${head(`${subject.name} · DSH 笔记`)}
-<body class="index-page">
+<body class="index-page" data-view="folders">
 <div class="index-shell">
   <header class="hero">
     <div class="hero-nav">
@@ -927,6 +960,10 @@ const buildIndex = (subject, docs, version) => `${head(`${subject.name} · DSH �
   </header>
 
   <section class="toolbar" aria-label="搜索与筛选">
+    <div class="browse-tabs" role="group" aria-label="浏览方式">
+      <a class="browse-tab" id="tabFolders" href="index.html#dir=" aria-current="page">文件夹</a>
+      <a class="browse-tab" id="tabAll" href="#all">全部文档</a>
+    </div>
     <label class="search-box" for="q">
       <span aria-hidden="true">⌕</span>
       <input id="q" type="search" autocomplete="off" placeholder="搜索标题、摘要、日期、分组…" aria-label="搜索笔记">
@@ -1005,6 +1042,18 @@ const buildIndex = (subject, docs, version) => `${head(`${subject.name} · DSH �
 
   <button class="today-banner" id="todayBanner" type="button" hidden></button>
 
+  <section class="folder-view" id="folderView" aria-labelledby="folderTitle">
+    <div class="folder-tools">
+      <a class="folder-up" id="folderUp" href="#dir=">← 上一级</a>
+      <nav class="folder-breadcrumb" id="folderBreadcrumb" aria-label="当前文件夹路径"></nav>
+    </div>
+    <div class="folder-head">
+      <h2 class="folder-title" id="folderTitle" tabindex="-1">根目录</h2>
+      <span class="folder-info" id="folderInfo" role="status" aria-live="polite"></span>
+    </div>
+    <div class="folder-grid" id="folderGrid"></div>
+  </section>
+
   <main id="groups"></main>
 
   <div class="empty" id="empty">
@@ -1019,7 +1068,7 @@ const buildIndex = (subject, docs, version) => `${head(`${subject.name} · DSH �
   <span>生成版本 ${version}</span>
 </footer>
 
-<script src="./data.js?v=${BUILD_ID}"></script>
+<script src="./data.js?v=${BUILD_ID}-${ASSET_VERSION}"></script>
 <script src="../共享配置/js/index.js?v=${ASSET_VERSION}"></script>
 </body>
 </html>
@@ -1032,7 +1081,7 @@ const buildView = (subject) => `${head(`阅读 · ${subject.name} · DSH 笔记`
 <header class="topbar">
   <span class="topbar-title" id="bar-title">${subject.name}笔记</span>
   <div class="topbar-actions">
-    <a class="icon-btn" href="index.html?v=${BUILD_ID}" title="返回笔记目录">← 目录</a>
+    <a class="icon-btn" href="index.html?v=${BUILD_ID}#all" id="back-to-directory" title="返回笔记目录">← 目录</a>
     <a class="icon-btn" href="${subject.home}" title="返回 Node.js 博客">← 博客</a>
     <a class="icon-btn" href="${subject.siteHome}" title="返回网站主页">⌂ 主页</a>
     <button class="icon-btn" id="toc-toggle" type="button" aria-label="展开页内目录">页内</button>
@@ -1065,7 +1114,7 @@ const buildView = (subject) => `${head(`阅读 · ${subject.name} · DSH 笔记`
   <span>← → 翻页 · Esc 返回目录</span>
 </footer>
 
-<script src="./data.js?v=${BUILD_ID}"></script>
+<script src="./data.js?v=${BUILD_ID}-${ASSET_VERSION}"></script>
 <script>window.MathJax = { tex: { inlineMath: [['\\\\(', '\\\\)']], displayMath: [['\\\\[', '\\\\]']], processEscapes: true }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'math', 'annotation', 'annotation-xml', 'mjx-container'] }, chtml: { scale: 1.0 } };</script>
 <script src="../共享配置/vendor/mathjax/es5/tex-chtml-full.js?v=${ASSET_VERSION}"></script>
 <script src="../共享配置/vendor/katex/katex.min.js?v=${ASSET_VERSION}"></script>
@@ -1186,7 +1235,7 @@ const assetRoot = "../../../../";   // 到 node.js 根（4 层）
   const page = `${sourceComment(doc.source)}${head(`${doc.title} · Node.js 笔记`, "", doc.theme ? `data-doc-theme="${doc.theme}"` : "")}
 <body class="reader-page">
 <header class="topbar">
-  <a class="topbar-back" href="${assetPrefix}index.html?v=${BUILD_ID}">← 目录</a>
+<a class="topbar-back" href="${assetPrefix}index.html?v=${BUILD_ID}#all">← 目录</a>
   <span class="topbar-title">Node.js 笔记</span>
   <div class="topbar-actions">
     <a class="icon-btn" href="${assetPrefix}${subject.home}" title="返回 Node.js 博客">← 博客</a>
@@ -1235,7 +1284,8 @@ try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",di
   };
 });
 
-const data = {
+  const folderTree = buildFolderTree(indexDocs);
+  const data = {
   sourceRoot: CFG.sourceRoot || ".",
   generatedFrom: "共享配置/配置.json",
   subject: "node",
@@ -1243,11 +1293,12 @@ const data = {
   description: CFG.description,
   buildId: BUILD_ID,
   docs: indexDocs,
+  tree: folderTree,
 };
 fs.writeFileSync(path.join(OUTPUT_DIR, "data.json"), JSON.stringify(data, null, 2), "utf8");
 fs.writeFileSync(path.join(OUTPUT_DIR, "data.js"), "// source: 共享配置/配置.json\n// source-root: node.js\nwindow.DSH_INDEX = " + JSON.stringify(data) + ";\n", "utf8");
 fs.writeFileSync(path.join(OUTPUT_DIR, "index.html"), withSource(buildIndex(subject, docs, BUILD_ID), "共享配置/配置.json"), "utf8");
-const viewHtml = buildView(subject).replace("</head>", `<script>if (!location.hash.startsWith("#doc=")) location.replace("index.html?v=${BUILD_ID}");</script></head>`);
+const viewHtml = buildView(subject).replace("</head>", `<script>if (!location.hash.startsWith("#doc=")) location.replace("index.html?v=${BUILD_ID}#all");</script></head>`);
 fs.writeFileSync(path.join(OUTPUT_DIR, "view.html"), withSource(viewHtml, "共享配置/配置.json"), "utf8");
 
 console.log(`✓ Node.js：${docs.length} 篇，输出 ${path.relative(ROOT, OUTPUT_DIR)}/，索引 ${(fs.statSync(path.join(OUTPUT_DIR, "data.js")).size / 1024).toFixed(1)} KB`);

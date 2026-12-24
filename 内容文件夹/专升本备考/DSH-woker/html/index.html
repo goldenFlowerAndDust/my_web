@@ -8,10 +8,10 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="theme-color" content="#425fe8">
 <title>专升本 · DSH 笔记</title>
-<link rel="stylesheet" href="../共享配置/vendor/katex/katex.min.css?v=1797778049527">
-<link rel="stylesheet" href="../共享配置/css/notes.css?v=1797778049527">
-<script src="../共享配置/js/paper.js?v=1797778049527" defer></script></head>
-<body class="index-page">
+<link rel="stylesheet" href="../共享配置/vendor/katex/katex.min.css?v=1798042498576">
+<link rel="stylesheet" href="../共享配置/css/notes.css?v=1798042498576">
+<script src="../共享配置/js/paper.js?v=1798042498576" defer></script></head>
+<body class="index-page" data-view="folders">
 <div class="index-shell">
   <header class="hero">
     <div class="hero-nav">
@@ -32,6 +32,10 @@
   </header>
 
   <section class="toolbar" aria-label="搜索与筛选">
+    <div class="browse-tabs" role="group" aria-label="浏览方式">
+      <a class="browse-tab" id="tabFolders" href="index.html#dir=" aria-current="page">文件夹</a>
+      <a class="browse-tab" id="tabAll" href="#all">全部文档</a>
+    </div>
     <label class="search-box" for="q">
       <span aria-hidden="true">⌕</span>
       <input id="q" type="search" autocomplete="off" placeholder="搜索标题、摘要、日期、分组…" aria-label="搜索笔记">
@@ -99,6 +103,18 @@
 
   <button class="today-banner" id="todayBanner" type="button" hidden></button>
 
+  <section class="folder-view" id="folderView" aria-labelledby="folderTitle">
+    <div class="folder-tools">
+      <a class="folder-up" id="folderUp" href="#dir=">← 上一级</a>
+      <nav class="folder-breadcrumb" id="folderBreadcrumb" aria-label="当前文件夹路径"></nav>
+    </div>
+    <div class="folder-head">
+      <h2 class="folder-title" id="folderTitle" tabindex="-1">根目录</h2>
+      <span class="folder-info" id="folderInfo" role="status" aria-live="polite"></span>
+    </div>
+    <div class="folder-grid" id="folderGrid"></div>
+  </section>
+
   <main id="groups"></main>
 
   <div class="empty" id="empty">
@@ -113,7 +129,7 @@
   <span>生成版本 5d7a5242ef</span>
 </footer>
 
-<script src="./data.js?v=5d7a5242ef"></script>
-<script src="../共享配置/js/index.js?v=1797778049527"></script>
+<script src="./data.js?v=5d7a5242ef-1798042498576"></script>
+<script src="../共享配置/js/index.js?v=1798042498576"></script>
 </body>
 </html>

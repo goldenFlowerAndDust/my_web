@@ -109,3 +109,12 @@ node.js/html/
 - `exclude`：扫描时跳过的目录/文件
 
 新增或修改 Markdown 后重新构建即可，不要手改 `html/` 里的生成文件。
+
+## 文件夹浏览（2026-12-23，node.js 试点）
+
+- 默认打开 `index.html`：从 node.js 根目录开始，只列出当前层的文件夹 / 文档；文件夹卡只显示文件夹名，**单击**进入下一层。
+- 当前层路径写入地址 hash：`index.html#dir=<encodeURIComponent(完整相对路径)>`（根目录可用 `index.html#dir=`）；刷新、先前的后退/前进、Esc 回上层都会回到同层。
+- 「文件夹」/「全部文档」是两种视图；`index.html#all` 或顶部的「全部文档」按钮回到旧的全部列表。旧查询参数（`q` / `group` / `area` / `type` / `date` / `year` / `month` / `day` / `sort`）仍自动进旧全部文档视图，不当作目录路径。
+- 从文件夹点进 `view.html` 时链接带 `from=<目录>`；阅读页「← 目录」和 Esc 回**原文件夹层**（翻上一篇/下一篇也保留 from）。没有 from 的旧阅读链接，返回按钮回 `#all`，不强迫认新目录。
+- 目录树从同一份已过排除规则的 `data.docs` 派生，写在 `data.json` / `data.js` 的 `tree` 字段（节点 `name/path/folders/docs`，`docs` 是 `data.docs` 的下标）；旧 `docs` 与其他字段未改，旧的 `view.html#doc=<slug>`、`doc-<hash>.html`、`content/...` 全保留。
+- 设置页/旧筛选仍在「全部文档」里；文件夹视图默认不挂 104 张旧卡片，只渲染当前层。
