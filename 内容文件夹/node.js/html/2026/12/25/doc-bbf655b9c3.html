@@ -1,0 +1,128 @@
+<!-- source: 作业/期末/开始手动实操/使用http模块连接/http模块的使用-1-路由.mjs -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>http模块的使用-1-路由 · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1798039815057">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1798039815057">
+<link rel="stylesheet" href="../../../../共享配置/css/notes-bili-study.css?v=1798039815057">
+<script src="../../../../共享配置/js/paper.js?v=1798039815057" defer></script></head>
+<body class="reader-page">
+<header class="topbar">
+<a class="topbar-back" href="../../../index.html?v=b992edf122#all">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">期末</span>
+      <h1>http模块的使用-1-路由</h1>
+      <div class="doc-meta">数据来源：作业/期末/开始手动实操/使用http模块连接/http模块的使用-1-路由.mjs · 创建 2026-12-25 · 更新于 2026-12-25 06:35</div>
+    </header>
+    <article class="doc"><pre class="node-sql"><code><span class="sql-comment">// 导入http、path、fs模块</span>
+<span class="sql-keyword">import</span> <span class="sql-ident">http</span> <span class="sql-keyword">from</span> <span class="sql-string">'node:http'</span>
+<span class="sql-keyword">import</span> <span class="sql-ident">path</span> <span class="sql-keyword">from</span> <span class="sql-string">'node:path'</span>
+<span class="sql-keyword">import</span> <span class="sql-ident">fs</span> <span class="sql-keyword">from</span> <span class="sql-string">'node:fs/promises'</span>
+
+<span class="sql-comment">// 引入自己的工具箱</span>
+<span class="sql-keyword">import</span> { <span class="sql-ident">promise_exists</span> } <span class="sql-keyword">from</span> <span class="sql-string">'../自建工具箱/judged_path.mjs'</span> <span class="sql-comment">// 命名导入要加{}</span>
+
+<span class="sql-keyword">const</span> <span class="sql-ident">server</span> <span class="sql-operator">=</span> <span class="sql-ident">http</span>.<span class="sql-ident">createServer</span>()
+
+<span class="sql-comment">// 设置响应根目录（提到回调外面，不用每次请求都算一遍）</span>
+<span class="sql-keyword">const</span> <span class="sql-ident">ROOT_DIR</span> <span class="sql-operator">=</span> <span class="sql-ident">path</span>.<span class="sql-ident">join</span>(<span class="sql-keyword">import</span>.<span class="sql-ident">meta</span>.<span class="sql-ident">dirname</span>, <span class="sql-string">'路由练习'</span>)
+
+<span class="sql-comment">// 设置路由表</span>
+<span class="sql-keyword">const</span> <span class="sql-ident">routes</span> <span class="sql-operator">=</span> {
+    <span class="sql-string">'/'</span><span class="sql-operator">:</span> <span class="sql-string">'index.html'</span>,
+    <span class="sql-string">'/api/about'</span><span class="sql-operator">:</span> <span class="sql-string">'about.html'</span>,
+    <span class="sql-string">'/api/study'</span><span class="sql-operator">:</span> <span class="sql-string">'study.html'</span>
+}
+
+<span class="sql-comment">// 配置路由路径函数</span>
+<span class="sql-keyword">function</span> <span class="sql-ident">routes_path</span>(<span class="sql-ident">ROOT_DIR</span>, <span class="sql-ident">route</span>) {
+    <span class="sql-keyword">return</span> <span class="sql-ident">path</span>.<span class="sql-ident">join</span>(<span class="sql-ident">ROOT_DIR</span>, <span class="sql-ident">routes</span>[<span class="sql-ident">route</span>])
+}
+
+
+<span class="sql-comment">// 开始事件监听</span>
+<span class="sql-ident">server</span>.<span class="sql-ident">on</span>(<span class="sql-string">'request'</span>, <span class="sql-keyword">async</span> (<span class="sql-ident">req</span>, <span class="sql-ident">res</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+    <span class="sql-comment">// 获取url</span>
+    <span class="sql-keyword">const</span> <span class="sql-ident">url</span> <span class="sql-operator">=</span> <span class="sql-ident">req</span>.<span class="sql-ident">url</span>
+
+    <span class="sql-comment">// 获取请求方式</span>
+    <span class="sql-keyword">const</span> <span class="sql-ident">method</span> <span class="sql-operator">=</span> <span class="sql-ident">req</span>.<span class="sql-ident">method</span>
+
+
+
+
+    <span class="sql-comment">// 判断请求方式</span>
+    <span class="sql-keyword">if</span> (<span class="sql-ident">method</span> <span class="sql-operator">=</span><span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">'GET'</span>) {
+        <span class="sql-comment">// 先查表：没登记的路由直接 404，不再去拼路径</span>
+        <span class="sql-keyword">if</span> (<span class="sql-operator">!</span><span class="sql-ident">routes</span>[<span class="sql-ident">url</span>]) {
+            <span class="sql-ident">res</span>.<span class="sql-ident">writeHead</span>(<span class="sql-number">404</span>, { <span class="sql-string">'Content-Type'</span><span class="sql-operator">:</span> <span class="sql-string">'text/html;charset=utf-8'</span> })
+            <span class="sql-ident">res</span>.<span class="sql-ident">end</span>(<span class="sql-string">'&lt;h1 style=&quot;color:red&quot;&gt;404 页面不存在&lt;/h1&gt;&lt;a href=&quot;/&quot;&gt;回首页&lt;/a&gt;'</span>)
+            <span class="sql-keyword">return</span>
+        }
+        <span class="sql-comment">// 拼接地址</span>
+        <span class="sql-keyword">const</span> <span class="sql-ident">url_path</span> <span class="sql-operator">=</span> <span class="sql-ident">routes_path</span>(<span class="sql-ident">ROOT_DIR</span>, <span class="sql-ident">url</span>)
+        <span class="sql-comment">// 写判断路由函数</span>
+        <span class="sql-keyword">async</span> <span class="sql-keyword">function</span> <span class="sql-ident">judge_url</span>(<span class="sql-ident">req_url</span>) {
+            <span class="sql-keyword">if</span> (<span class="sql-ident">url</span> <span class="sql-operator">=</span><span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-ident">req_url</span> <span class="sql-operator">&amp;</span><span class="sql-operator">&amp;</span> <span class="sql-keyword">await</span> <span class="sql-ident">promise_exists</span>(<span class="sql-ident">url_path</span>)) {
+                <span class="sql-comment">// // 读取文件</span>
+                <span class="sql-comment">// const data = await fs.readFile(url_path, 'utf-8')</span>
+                <span class="sql-comment">// 写响应头</span>
+                <span class="sql-ident">res</span>.<span class="sql-ident">writeHead</span>(<span class="sql-number">302</span>, {
+                    <span class="sql-string">'location'</span><span class="sql-operator">:</span> <span class="sql-string">`req_url`</span>
+                })
+
+                <span class="sql-comment">// res.end(data)</span>
+                <span class="sql-ident">res</span>.<span class="sql-ident">end</span>()
+                <span class="sql-keyword">return</span> <span class="sql-keyword">true</span>
+            } <span class="sql-keyword">else</span> {
+                <span class="sql-ident">res</span>.<span class="sql-ident">writeHead</span>(<span class="sql-number">404</span>, {
+                    <span class="sql-string">&quot;content-type&quot;</span><span class="sql-operator">:</span> <span class="sql-string">'text/html;charset=utf-8'</span>
+                })
+
+                <span class="sql-ident">res</span>.<span class="sql-ident">end</span>(<span class="sql-string">'&lt;h1 style=&quot;color:red&quot;&gt;文件丢失或不存在&lt;/h1'</span>)
+                <span class="sql-keyword">return</span> <span class="sql-keyword">true</span>
+            }
+        }
+        <span class="sql-comment">// 写路由</span>
+        <span class="sql-keyword">if</span> (<span class="sql-keyword">await</span> <span class="sql-ident">judge_url</span>(<span class="sql-ident">url</span>)) {
+            <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">'请求处理完成'</span>)
+        }
+
+    } <span class="sql-keyword">else</span> {
+        <span class="sql-ident">res</span>.<span class="sql-ident">writeHead</span>(<span class="sql-number">405</span>, {
+            <span class="sql-string">&quot;content-type&quot;</span><span class="sql-operator">:</span> <span class="sql-string">'text/html;charset=utf-8'</span>
+        })
+
+        <span class="sql-ident">res</span>.<span class="sql-ident">end</span>(<span class="sql-string">'&lt;h1 style=&quot;color:red&quot;&gt;不是GET请求&lt;/h1'</span>)
+    }
+})
+
+<span class="sql-ident">server</span>.<span class="sql-ident">listen</span>(<span class="sql-number">3500</span>, () <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+    <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">'服务器已经开启:http://localhost:3500'</span>)
+})</code></pre></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：作业/期末/开始手动实操/使用http模块连接/http模块的使用-1-路由.mjs</span></footer>
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], processEscapes: true }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'math', 'annotation', 'annotation-xml', 'mjx-container'] }, chtml: { scale: 1.0 } };</script>
+<script src="../../../../共享配置/vendor/mathjax/es5/tex-chtml-full.js?v=1798039815057"></script>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1798039815057"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1798039815057"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>
