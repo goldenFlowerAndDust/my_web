@@ -362,13 +362,25 @@
           const dir = String(doc.file || "").replace(/^content\//, "").replace(/\/[^/]+$/, "");
           if (!dir) return;
           const baseUrl = new URL(dir + "/", location.href);
-          docEl.querySelectorAll("[href],[src],[poster]").forEach((el) => {
-            for (const attr of ["href", "src", "poster"]) {
+          docEl.querySelectorAll("[href],[src],[poster],[data-local]").forEach((el) => {
+            for (const attr of ["href", "src", "poster", "data-local"]) {
               const value = el.getAttribute(attr);
               if (!value || /^([a-z][a-z0-9+.-]*:|\/\/|#|\/)/i.test(value)) continue;
               try { el.setAttribute(attr, new URL(value, baseUrl).href); } catch (error) { /* 保持原样 */ }
             }
           });
+          /* 2026-12-27 补：md 阅读器正文也要用替换脚本写入的 data-local 兜底。
+             只在本地上下文（file:// / localhost / 局域网）用本地源，线上 GitHub Pages
+             没有这些 mp4，绝不把 online 的 src 永久改回 404 的本地路径。 */
+          const localView = location.protocol === "file:" ||
+            location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.hostname === "::1" ||
+            /^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/.test(location.hostname) || location.hostname.endsWith(".local");
+          if (localView) {
+            docEl.querySelectorAll("video[data-local],audio[data-local],source[data-local]").forEach((el) => {
+              const local = el.getAttribute("data-local");
+              if (local) el.setAttribute("src", local);
+            });
+          }
         })();
         buildToc(payload.toc);
         enhance();
