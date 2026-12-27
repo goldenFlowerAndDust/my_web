@@ -5,3 +5,5 @@ async function exists(filePath){
 }
 
 export {exists as promise_exists}
+
+// 主要是将回调函数返回修改了下。原本是直接抛出异常
