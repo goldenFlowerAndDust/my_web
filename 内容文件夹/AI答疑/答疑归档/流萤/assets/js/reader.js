@@ -132,7 +132,9 @@
 
     return new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = doc.file;
+      /* 2026-12-27：content JS 正文可能被替换视频地址，带 buildId 取新 URL防旧缓存。 */
+      script.src = doc.file + (doc.file.includes("?") ? "&" : "?") + "v=" +
+        encodeURIComponent((INDEX && INDEX.buildId) || String(Date.now()));
       script.async = true;
       script.onload = () => {
         const payload = window.__DSH_DOC;
@@ -416,18 +418,29 @@
           const dir = String(doc.file || "").replace(/^content\//, "").replace(/\/[^/]+$/, "");
           if (!dir) return;
           const baseUrl = new URL(dir + "/", location.href);
-          docEl.querySelectorAll("[href],[src]").forEach((el) => {
-            for (const attr of ["href", "src"]) {
+          docEl.querySelectorAll("[href],[src],[data-local]").forEach((el) => {
+            for (const attr of ["href", "src", "data-local"]) {
               const value = el.getAttribute(attr);
               if (!value || /^([a-z][a-z0-9+.-]*:|\/\/|#|\/)/i.test(value)) continue;
               try {
                 /* 归档页的图写成 media/...（相对归档根），不能按 content 子目录解析；
                    知识站的图写成 ../../../assets/...，仍按 content 目录解析。 */
-                const siteRootRef = /^(media|assets|content)\//i.test(value);
+                const siteRootRef = attr !== "data-local" && /^(media|assets|content)\//i.test(value);
                 el.setAttribute(attr, new URL(value, siteRootRef ? location.href : baseUrl).href);
               } catch (error) { /* 保持原样 */ }
             }
           });
+          /* 2026-12-27 补：和静态 HTML 的 data-local 兜底同一份路径；
+             只在 file:// / localhost / 局域网本地上下文优先用本地源，线上不粘 404 本地路径。 */
+          const localView = location.protocol === "file:" ||
+            location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.hostname === "::1" ||
+            /^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/.test(location.hostname) || location.hostname.endsWith(".local");
+          if (localView) {
+            docEl.querySelectorAll("video[data-local],audio[data-local],source[data-local]").forEach((el) => {
+              const local = el.getAttribute("data-local");
+              if (local) el.setAttribute("src", local);
+            });
+          }
         })();
         buildToc(payload.toc);
         enhance();
