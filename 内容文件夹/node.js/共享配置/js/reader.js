@@ -115,7 +115,10 @@
 
     return new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = doc.file;
+      /* 2026-12-27：content JS 正文也会被替换视频地址（src→Release），
+         旧浏览器可能缓存旧版；带 buildId 取新 URL，buildId 变时同样失效。 */
+      script.src = doc.file + (doc.file.includes("?") ? "&" : "?") + "v=" +
+        encodeURIComponent((INDEX && INDEX.buildId) || String(Date.now()));
       script.async = true;
       script.onload = () => {
         const payload = window.__DSH_DOC;
