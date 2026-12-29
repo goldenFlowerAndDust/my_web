@@ -372,9 +372,14 @@
           /* 2026-12-27 补：md 阅读器正文也要用替换脚本写入的 data-local 兜底。
              只在本地上下文（file:// / localhost / 局域网）用本地源，线上 GitHub Pages
              没有这些 mp4，绝不把 online 的 src 永久改回 404 的本地路径。 */
-          const localView = location.protocol === "file:" ||
-            location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.hostname === "::1" ||
-            /^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/.test(location.hostname) || location.hostname.endsWith(".local");
+          /* Tailscale IPv4 落在 100.64.0.0/10（不是 RFC1918），MagicDNS 是 *.ts.net；
+             这两类也是私网本地访问，必须和 localhost/局域网一样走 data-local。 */
+          const hostRaw = location.hostname.replace(/^\[|\]$/g, "");
+          const localView = Boolean(window.__DSH_LOCAL_MEDIA_ROOT) || location.protocol === "file:" ||
+            hostRaw === "localhost" || hostRaw === "127.0.0.1" || hostRaw === "::1" ||
+            /^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/.test(hostRaw) ||
+            /^100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(hostRaw) ||
+            /^f[cd][0-9a-f]{2}:/i.test(hostRaw) || hostRaw.endsWith(".local") || hostRaw.endsWith(".ts.net");
           if (localView) {
             docEl.querySelectorAll("video[data-local],audio[data-local],source[data-local]").forEach((el) => {
               const local = el.getAttribute("data-local");

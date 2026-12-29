@@ -8,13 +8,13 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="theme-color" content="#425fe8">
 <title>手写路由 · 重新学习路径 · Node.js 笔记</title>
-<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1798356982371">
-<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1798356982371">
-<link rel="stylesheet" href="../../../../共享配置/css/notes-bili-study.css?v=1798356982371">
-<script src="../../../../共享配置/js/paper.js?v=1798356982371" defer></script></head>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1798435432150">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1798435432150">
+<link rel="stylesheet" href="../../../../共享配置/css/notes-bili-study.css?v=1798435432150">
+<script src="../../../../共享配置/js/paper.js?v=1798435432150" defer></script></head>
 <body class="reader-page">
 <header class="topbar">
-<a class="topbar-back" href="../../../index.html?v=f8c5b36f0f#all">← 目录</a>
+<a class="topbar-back" href="../../../index.html?v=9d548cfa61#all">← 目录</a>
   <span class="topbar-title">Node.js 笔记</span>
   <div class="topbar-actions">
     <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
@@ -26,7 +26,7 @@
     <header class="doc-head">
       <span class="card-tag">期末</span>
       <h1>手写路由 · 重新学习路径</h1>
-      <div class="doc-meta">数据来源：作业/期末/开始手动实操/使用http模块连接/路由练习/路由学习路径.md · 创建 2026-12-26 · 更新于 2026-12-26 15:51</div>
+      <div class="doc-meta">数据来源：作业/期末/开始手动实操/使用http模块连接/路由练习/路由学习路径.md · 创建 2026-12-26 · 更新于 2026-12-28 08:22</div>
     </header>
     <article class="doc"><blockquote><p>适用对象：刚从零手写完原生 <code>node:http</code> 路由、踩过一串坑，准备推倒重来、把每一步弄扎实的人。<br>用法：<strong>按顺序走，一次只做一步，每步过关了再进下一步。</strong> 不追求快，追求每一步都能自己解释清楚「为什么」。<br>本文件路径仅写动作与验收标准，不含实现代码。</p></blockquote>
 <hr>
@@ -58,6 +58,7 @@
 <ul><li>以前写三个并列 <code>if</code>，重复三段代码，还因为 <code>res.end()</code> 不终止函数而连环触发 404。</li><li>以前在查表之前就拼路径，未知路径让 <code>path.join</code> 收到 <code>undefined</code>，整个进程崩溃。</li><li>记住：<code>res.end()</code> 只结束 HTTP 响应，<strong>不结束 JS 函数</strong>；想让函数停下必须 <code>return</code>。</li></ul>
 <p><strong>过关标准</strong></p>
 <ul><li>四种访问分别得到 200 / 200 / 200 / 404，服务器不崩。</li><li>加一个新页面，只需要在路由表里加一行，不需要复制任何 <code>if</code>。</li><li>能解释为什么 <code>/favicon.ico</code> 会自己跑出来，以及为什么它不该把服务器搞崩。</li></ul>
+<p><video src="https://github.com/goldenFlowerAndDust/my_web/releases/download/video-v1/38cdbf7c.mp4" controls width="600" data-local="../../../../作业/期末/开始手动实操/使用http模块连接/路由练习/video/第三阶段.mp4"></video></p>
 <hr>
 <h2 id="sec-5">阶段 4：路径、模块与作用域 —— 把「挡在外面」彻底搞懂</h2>
 <p><strong>该干嘛</strong></p>
@@ -105,9 +106,9 @@
 </main>
 <footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：作业/期末/开始手动实操/使用http模块连接/路由练习/路由学习路径.md</span></footer>
 <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], processEscapes: true }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'math', 'annotation', 'annotation-xml', 'mjx-container'] }, chtml: { scale: 1.0 } };</script>
-<script src="../../../../共享配置/vendor/mathjax/es5/tex-chtml-full.js?v=1798356982371"></script>
-<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1798356982371"></script>
-<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1798356982371"></script>
+<script src="../../../../共享配置/vendor/mathjax/es5/tex-chtml-full.js?v=1798435432150"></script>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1798435432150"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1798435432150"></script>
 <script>
 try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
 </script>

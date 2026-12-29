@@ -1,0 +1,93 @@
+<!-- source: 作业/期末/开始手动实操/使用http模块连接/路由练习/第二次学习路由/阶段四-代码.mjs -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>阶段四-代码 · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1798435432150">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1798435432150">
+<link rel="stylesheet" href="../../../../共享配置/css/notes-bili-study.css?v=1798435432150">
+<script src="../../../../共享配置/js/paper.js?v=1798435432150" defer></script></head>
+<body class="reader-page">
+<header class="topbar">
+<a class="topbar-back" href="../../../index.html?v=9d548cfa61#all">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">期末</span>
+      <h1>阶段四-代码</h1>
+      <div class="doc-meta">数据来源：作业/期末/开始手动实操/使用http模块连接/路由练习/第二次学习路由/阶段四-代码.mjs · 创建 2026-12-29 · 更新于 2026-12-29 01:40</div>
+    </header>
+    <article class="doc"><pre class="node-sql"><code><span class="sql-comment">// 这个阶段，并没有什么新的知识，主要是排错</span>
+
+<span class="sql-comment">// 先导入工具函数，理解：回调函数的逻辑</span>
+
+<span class="sql-comment">// 首先我是mjs采用的是ESM的写法，导入使用的是：import 命名 from '地址/模块'，考试或许是：Cjs的写法，导入是：const/let/var 命名 = require('模块/其他')，切记不要写错了</span>
+
+<span class="sql-comment">// 关于地址，以本目录为主，../——向上一级、./——&gt;当前目录。</span>
+
+<span class="sql-comment">// 导入工具函数</span>
+
+<span class="sql-keyword">import</span> {<span class="sql-ident">promise_exists</span>} <span class="sql-keyword">from</span> <span class="sql-string">'../../../自建工具箱/judged_path.mjs'</span> <span class="sql-comment">// 可见，自建工具箱与 使用http模块连接是同一个兄弟，而当前文件再它内部，需要往上找</span>
+
+<span class="sql-comment">// 以上就工具函数导入了。该工具主要是用于判断文件是否存在。只是在原本的方法做了修改，因为是promise，fs.access 成功时 resolve 的是 undefined，失败时直接 reject 抛异常；，</span>
+<span class="sql-comment">// 后续不好判断，先返回的Boolean类型，后续好判断</span>
+
+<span class="sql-comment">// 导入path模块</span>
+<span class="sql-keyword">import</span> <span class="sql-ident">path</span> <span class="sql-keyword">from</span> <span class="sql-string">'node:path'</span>
+
+<span class="sql-comment">// 导入fs模块</span>
+<span class="sql-keyword">import</span> <span class="sql-ident">fs</span> <span class="sql-keyword">from</span> <span class="sql-string">'node:fs/promises'</span>
+
+<span class="sql-comment">// 获取当前文件目录</span>
+<span class="sql-keyword">const</span> <span class="sql-ident">path_dir</span> <span class="sql-operator">=</span> <span class="sql-ident">path</span>.<span class="sql-ident">join</span>(<span class="sql-keyword">import</span>.<span class="sql-ident">meta</span>.<span class="sql-ident">dirname</span>)
+
+<span class="sql-comment">// 通过工具函数，判断文件是否存在</span>
+<span class="sql-keyword">const</span> <span class="sql-ident">bool</span> <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">promise_exists</span>(<span class="sql-ident">path</span>.<span class="sql-ident">join</span>(<span class="sql-ident">path_dir</span>, <span class="sql-string">'结算四'</span>)) <span class="sql-comment">// 文件很明显不存在</span>
+<span class="sql-comment">// 如果这里不写 await，拿到的才会是 Promise 对象，放进 if 会恒真</span>
+<span class="sql-comment">// 第一个错误就出来了，返回的是一个promise对象，因为没有await。——当前已经修复，留作提示</span>
+<span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">bool</span>)
+
+<span class="sql-keyword">const</span> <span class="sql-ident">bool2</span> <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">promise_exists</span>(<span class="sql-ident">path</span>.<span class="sql-ident">join</span>(<span class="sql-ident">path_dir</span>, <span class="sql-string">'阶段四.mjs'</span>)) <span class="sql-comment">// 文件很明显存在——注意文件名要写全</span>
+<span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">bool2</span>)
+
+<span class="sql-comment">// 所以返回的是布尔值，就好判断了。相反如果是：普通的promise。</span>
+{
+   <span class="sql-keyword">try</span> {
+       <span class="sql-keyword">const</span> <span class="sql-ident">bool2</span> <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">fs</span>.<span class="sql-ident">access</span>(<span class="sql-ident">path</span>.<span class="sql-ident">join</span>(<span class="sql-ident">path_dir</span>, <span class="sql-string">'阶段四.mjs'</span>), <span class="sql-ident">fs</span>.<span class="sql-ident">constants</span>.<span class="sql-ident">F_OK</span>)
+       <span class="sql-keyword">const</span> <span class="sql-ident">bool</span> <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">fs</span>.<span class="sql-ident">access</span>(<span class="sql-ident">path</span>.<span class="sql-ident">join</span>(<span class="sql-ident">path_dir</span>, <span class="sql-string">'结算四'</span>), <span class="sql-ident">fs</span>.<span class="sql-ident">constants</span>.<span class="sql-ident">F_OK</span>)
+       <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">bool</span>, <span class="sql-ident">bool2</span>)
+   } <span class="sql-keyword">catch</span> (<span class="sql-ident">e</span>) {
+       <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">`文件路径不存在：${e.path}`</span>)
+   }
+    <span class="sql-comment">// 很明显，bool 抛出异常了，而不是返回布尔值，并且：通过IDE，也能看到，就算文件存在，返回的也是：void，到目前，关于fs.access()方法解释清楚了。</span>
+    <span class="sql-comment">// F_OK只是其中一个查找方式</span>
+    <span class="sql-comment">// Promise 的 fulfilled / rejected 由检查结果决定，F_OK 只是检查模式</span>
+}
+
+<span class="sql-comment">//阶段四：没有加入什么知识点，主要是理解原理。什么是promise、有几种状态，为什么promise没有err属性而是直接报错、怎么重新指向promise方法回调返回值以及什么时候能重新指向（是确定的有意的结果，还是确定没有意义的结果[以及]不确定且没有意义的结果）</span>
+<span class="sql-comment">// 以及 使用promise没有await结果的不同状态</span>
+<span class="sql-comment">// 和作用域与声明特性的区别——具体请看：阶段四.mjs。</span>
+<span class="sql-comment">// 那么第四阶段收尾</span></code></pre></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：作业/期末/开始手动实操/使用http模块连接/路由练习/第二次学习路由/阶段四-代码.mjs</span></footer>
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], processEscapes: true }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'math', 'annotation', 'annotation-xml', 'mjx-container'] }, chtml: { scale: 1.0 } };</script>
+<script src="../../../../共享配置/vendor/mathjax/es5/tex-chtml-full.js?v=1798435432150"></script>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1798435432150"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1798435432150"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>

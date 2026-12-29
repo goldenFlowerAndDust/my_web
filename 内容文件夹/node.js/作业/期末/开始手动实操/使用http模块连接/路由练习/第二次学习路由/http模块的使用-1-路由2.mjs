@@ -5,7 +5,7 @@ import path from 'node:path'
 import fs from 'node:fs/promises'
 
 // 导入自己的工具箱
-import {promise_exists} from '../../自建工具箱/judged_path.mjs' //因为promises只有报错，没有返回布尔值机制
+import {promise_exists} from '../../../自建工具箱/judged_path.mjs' //因为promises只有报错，没有返回布尔值机制
 
 // 创建服务器
 
@@ -27,7 +27,7 @@ server.on('request', async (request,response) => {
 
     // 先判断文件是否存在
     // 通过要求，故意写一次：不存在的路经
-    const noIndexPath = path.join(import.meta.dirname,'第二次学习路由-html','不存在的文件.html')
+    const noIndexPath = path.join(import.meta.dirname,'不存在的文件.html')
     // path.join会自动拼接路径 import.meta.dirname 是ESM的方法。对应 CJS的：path.join(_dirname,...)
 
     //然后进行判断
@@ -47,7 +47,7 @@ server.on('request', async (request,response) => {
     // charset=utf-8：设置字体编码，防止中文乱码
     //读取 index.html 文件内容
     // 动态获取index路径
-    const indexPath = path.join(import.meta.dirname,'第二次学习路由-html','index.html') //是path方法，不是fs的方法记住了
+    const indexPath = path.join(import.meta.dirname,'index.html') //是path方法，不是fs的方法记住了
     // 已知路径，通过fs
     const text = await fs.readFile(indexPath, 'utf-8') // 获取文本，utf-8编码
     // 读取错误路径——异常捕获
