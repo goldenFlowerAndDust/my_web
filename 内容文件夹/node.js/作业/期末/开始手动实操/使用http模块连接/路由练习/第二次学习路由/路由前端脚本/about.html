@@ -6,5 +6,28 @@
 </head>
 <body>
 <h1 style="color: red;text-align: center">about</h1>
+<div id="text"></div>
+<div id="post"></div>
+<script>
+    async function localapi() {
+        const res = await fetch('/api/about')
+        const txt = await res.text()
+        document.getElementById('text').innerText = txt;
+        console.log(txt) // 这里没有转成json
+    }
+
+    localapi() // 这个是已经完成了的。fetch，就是根后端交互获取数据的请求。通过自己定义的路由，进行匹配。所以切记，一定要是匹配，一致，否则就乱了
+    async function localapi_POST() {
+        const res = await fetch('/api/post', {
+            method: 'POST',
+            body: "这是一个POST请求&请回复"
+        })
+        const txt = await res.text()
+        document.getElementById('post').innerText = txt;
+        console.log(txt)
+    }
+
+    localapi_POST()
+</script>
 </body>
 </html>

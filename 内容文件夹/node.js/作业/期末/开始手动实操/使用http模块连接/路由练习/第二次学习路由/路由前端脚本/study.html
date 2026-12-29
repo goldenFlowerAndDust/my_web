@@ -5,6 +5,21 @@
     <title>study</title>
 </head>
 <body>
-    <h1 style="color: red;text-align: center">study</h1>
+<h1 style="color: red;text-align: center">study</h1>
+<div id="app"></div>
+<script>
+    // 首先先获取，后端传回的数据
+    async function Data() {
+        const res = await fetch('/api/study') // 后端是什么API，前端就是一样的
+        // 将内容提取出来，res是响应对象，内容在响应体
+        const data = await res.text() // 如果提取的是json，那么页面渲染的就是：[object,object]
+        const data_json = await JSON.parse(data) // 难道因为返回的是json，所以？
+        // 看来确实是，因为返回的是text，.json会报错
+        // 将内容放入容器
+        document.getElementById('app').innerHTML = data
+        console.log(data_json) //控制太看数组
+    }
+    Data() // 别忘记了，函数需要调用的呀
+</script>
 </body>
 </html>

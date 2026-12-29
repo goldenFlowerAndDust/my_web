@@ -1,0 +1,116 @@
+<!-- source: 作业/期末/开始手动实操/使用http模块连接/路由练习/第二次学习路由/阶段七/阶段七.mjs -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>阶段七 · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1798435432150">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1798435432150">
+<link rel="stylesheet" href="../../../../共享配置/css/notes-bili-study.css?v=1798435432150">
+<script src="../../../../共享配置/js/paper.js?v=1798435432150" defer></script></head>
+<body class="reader-page">
+<header class="topbar">
+<a class="topbar-back" href="../../../index.html?v=58475efd7a#all">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">期末</span>
+      <h1>阶段七</h1>
+      <div class="doc-meta">数据来源：作业/期末/开始手动实操/使用http模块连接/路由练习/第二次学习路由/阶段七/阶段七.mjs · 创建 2026-12-29 · 更新于 2026-12-29 07:34</div>
+    </header>
+    <article class="doc"><pre class="node-sql"><code><span class="sql-comment">// 阶段六已经把「前端怎么拿后端数据」跑通了：GET + url 查表 → 回 HTML 或 JSON → fetch 取走渲染。</span>
+<span class="sql-comment">// 阶段七补上反方向那一半：「前端怎么把数据送进后端」，也就是 POST 与请求体。</span>
+<span class="sql-comment">// 本文件只写理解与步骤（和前几阶段一样），代码自己敲，另存为 阶段七-代码.mjs。</span>
+
+<span class="sql-comment">// ============================================================</span>
+<span class="sql-comment">// 阶段七：POST 与请求体 —— 从「读」走向「写」</span>
+<span class="sql-comment">// ============================================================</span>
+
+<span class="sql-comment">// 【1】从哪份起步？</span>
+<span class="sql-comment">// 把 ../阶段六/阶段六-代码2.mjs 复制一份到 本文件夹/阶段七-代码.mjs，端口换成 8003。</span>
+<span class="sql-comment">// 现有三张表（Routing / route_judge / API）和 setHtmlFile(filename, root) 都保留不动，</span>
+<span class="sql-comment">// 但开头第一行要改成：const Root_Directory = path.join(import.meta.dirname, '..')</span>
+<span class="sql-comment">// （因为共享的「路由前端脚本/」和「json/」在上一层，不在本文件夹里）。</span>
+<span class="sql-comment">// 本阶段只往回调里加「POST 分支」和「405 分支」。</span>
+
+<span class="sql-comment">// 【2】先分清 GET 和 POST 的数据分别放在哪</span>
+<span class="sql-comment">//   - GET：参数贴在 URL 后面，比如 /api/items?id=1，req.url 里就能看到，请求体是空的。</span>
+<span class="sql-comment">//   - POST：数据放在「请求体」里，req.url 只有路径，数据不在 url 上。</span>
+<span class="sql-comment">// 所以阶段六只用 req.url 查表就够了；阶段七要读请求体，得另外收数据。</span>
+<span class="sql-comment">// 这一步就是所有「登录 / 注册 / 提交表单」的底层模型：收数据 → 处理 → 重定向回首页。</span>
+
+<span class="sql-comment">// 【3】第 1 步：把请求体收齐（关键：它是分块到达的）</span>
+<span class="sql-comment">// Node 的 req 是一个可读流，POST 的数据不会一次给全，而是一块一块来：</span>
+<span class="sql-comment">//   ① req.on('data', chunk =&gt; { ... })  —— 每来一块就拼到字符串里（chunk 是 Buffer，拼字符串时会自动转）</span>
+<span class="sql-comment">//   ② req.on('end', () =&gt; { ... })      —— 所有块到齐了，才做后面的解析和响应</span>
+<span class="sql-comment">// 因为这两个是事件回调、不是 await，最干净的做法是把它包成一个返回 Promise 的函数，</span>
+<span class="sql-comment">// 例如 readBody(req)：在 'end' 时 resolve(拼好的字符串)，在 'error' 时 reject。</span>
+<span class="sql-comment">// 然后回调里 const body = await readBody(req)，就能像读文件一样顺下来写。</span>
+<span class="sql-comment">// 提醒：一定要等 'end' 再解析，别在 'data' 里就急着处理——那时数据还没收全。</span>
+
+<span class="sql-comment">// 【4】第 2 步：解析请求体，看前端用什么格式发</span>
+<span class="sql-comment">// 常见两种，取决于请求头 Content-Type：</span>
+<span class="sql-comment">//   ① application/x-www-form-urlencoded —— HTML &lt;form method=&quot;post&quot;&gt; 的默认格式，</span>
+<span class="sql-comment">//      内容形如 name=新华字典&amp;price=20，用 new URLSearchParams(body) 解析，</span>
+<span class="sql-comment">//      再 .get('name')、.get('price') 取值（和 Python 的 dict 取值很像）。</span>
+<span class="sql-comment">//   ② application/json —— fetch 带 JSON.stringify 发过来的格式，</span>
+<span class="sql-comment">//      内容形如 {&quot;name&quot;:&quot;新华字典&quot;,&quot;price&quot;:20}，用 JSON.parse(body) 解析成对象。</span>
+<span class="sql-comment">// 建议先用原生表单测通第 ① 种，再顺手试第 ② 种，两种都认识最稳。</span>
+
+<span class="sql-comment">// 【5】第 3 步：处理 + 回 302 重定向</span>
+<span class="sql-comment">// 收到数据后先做一次简单判断（比如必填字段空不空），再决定响应：</span>
+<span class="sql-comment">//   - 成功：res.writeHead(302, { Location: '/' }) → res.end() → return</span>
+<span class="sql-comment">//     浏览器收到 302 会自动再发一次 GET /，于是回到首页，终端能看到「POST → 302 → 第二次 GET」。</span>
+<span class="sql-comment">//   - 失败：留在原处给提示，回 400 或 200 + 一段提示文字，同样 end 后 return。</span>
+<span class="sql-comment">// 回扣阶段三铁律：先算结果再写响应头；res.end() 只结束 HTTP 响应，不结束 JS 函数，必须 return。</span>
+<span class="sql-comment">// 注意：这次的 302 是「处理成功后让浏览器回首页」，和阶段三 route_judge 的「跳转表」是同一条规则，</span>
+<span class="sql-comment">// 只是这次的目标不是查表得来的，而是处理完决定的。</span>
+
+<span class="sql-comment">// 【6】第 4 步：非 GET / 非 POST 回 405</span>
+<span class="sql-comment">// 在 if (method === 'GET') / else if (method === 'POST') 之后补一个 else：</span>
+<span class="sql-comment">//   res.writeHead(405, { Allow: 'GET, POST', 'Content-Type': 'text/plain;charset=utf-8' })</span>
+<span class="sql-comment">//   res.end('405 Method Not Allowed') → return</span>
+<span class="sql-comment">// 405 = 方法不被允许，Allow 响应头告诉对方这个接口支持哪些方法。</span>
+
+<span class="sql-comment">// 【7】前端怎么测（两种都试一次，体感最清楚）</span>
+<span class="sql-comment">//   ① 原生表单：在某个页面放 &lt;form method=&quot;post&quot; action=&quot;/api/items&quot;&gt; 加几个 &lt;input name=&quot;...&quot;&gt; 和一个提交按钮；</span>
+<span class="sql-comment">//      提交后浏览器整页导航，能看到地址栏变化与 302 回首页。</span>
+<span class="sql-comment">//   ② fetch 发 POST：fetch('/api/items', { method: 'POST', headers: {'Content-Type': 'application/json'},</span>
+<span class="sql-comment">//      body: JSON.stringify({ name: '...', price: '...' }) })，不刷新页面。</span>
+<span class="sql-comment">// 记住阶段五的教训：同一个 Response 的 body 只能读一次，别 text() 之后又 json()。</span>
+
+<span class="sql-comment">// 【8】过关标准</span>
+<span class="sql-comment">// ① 终端能看到 POST 的请求体内容，以及随后 302 触发的第二次 GET /。</span>
+<span class="sql-comment">// ② 能说清：GET 的参数在 URL 上，POST 的数据在请求体里；请求体是分块到达的，要等 'end'。</span>
+<span class="sql-comment">// ③ 能解释 URLSearchParams 与 JSON.parse 分别对应哪种 Content-Type。</span>
+<span class="sql-comment">// ④ 发一个 PUT / DELETE 请求，能得到 405 + Allow 响应头。</span>
+
+<span class="sql-comment">// 【9】下一步预告</span>
+<span class="sql-comment">// 阶段八迁移到 Express：你手写的 req.on('data') + req.on('end') + 解析，</span>
+<span class="sql-comment">// 在 Express 里就是一行 app.use(express.urlencoded()) / express.json()；</span>
+<span class="sql-comment">// 你手写的 if (method === 'GET') + 查表，就是 app.get() / app.post()；</span>
+<span class="sql-comment">// 你那一串「拦下或放行」的 return，就是中间件 (req, res, next)。</span>
+<span class="sql-comment">// 到那时再把静态 JSON 换成 Mongoose 的 find() / create()，表单 + 表格操控数据库就闭环了。</span>
+</code></pre></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：作业/期末/开始手动实操/使用http模块连接/路由练习/第二次学习路由/阶段七/阶段七.mjs</span></footer>
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], processEscapes: true }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'math', 'annotation', 'annotation-xml', 'mjx-container'] }, chtml: { scale: 1.0 } };</script>
+<script src="../../../../共享配置/vendor/mathjax/es5/tex-chtml-full.js?v=1798435432150"></script>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1798435432150"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1798435432150"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>

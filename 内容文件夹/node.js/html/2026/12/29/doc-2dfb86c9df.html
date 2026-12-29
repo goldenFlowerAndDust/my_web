@@ -1,0 +1,121 @@
+<!-- source: 作业/期末/开始手动实操/期末题目/期末/原始代码/express_cms/routes/admin/nav.js -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>nav · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1798435432150">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1798435432150">
+<link rel="stylesheet" href="../../../../共享配置/css/notes-bili-study.css?v=1798435432150">
+<script src="../../../../共享配置/js/paper.js?v=1798435432150" defer></script></head>
+<body class="reader-page">
+<header class="topbar">
+<a class="topbar-back" href="../../../index.html?v=58475efd7a#all">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">期末</span>
+      <h1>nav</h1>
+      <div class="doc-meta">数据来源：作业/期末/开始手动实操/期末题目/期末/原始代码/express_cms/routes/admin/nav.js · 创建 2026-12-29 · 更新于 2026-12-24 01:38</div>
+    </header>
+    <article class="doc"><pre class="node-sql"><code><span class="sql-keyword">const</span> <span class="sql-ident">express</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">&quot;express&quot;</span>);
+<span class="sql-keyword">const</span> { <span class="sql-ident">getUnix</span> } <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">&quot;../../model/tools&quot;</span>);
+<span class="sql-keyword">const</span> <span class="sql-ident">NavModel</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">&quot;../../model/navModel&quot;</span>);
+
+<span class="sql-keyword">var</span> <span class="sql-ident">router</span> <span class="sql-operator">=</span> <span class="sql-ident">express</span>.<span class="sql-ident">Router</span>();
+<span class="sql-ident">router</span>.<span class="sql-keyword">get</span>(<span class="sql-string">&quot;/&quot;</span>, <span class="sql-keyword">async</span> (<span class="sql-ident">req</span>, <span class="sql-ident">res</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+    <span class="sql-keyword">var</span> <span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">NavModel</span>.<span class="sql-ident">find</span>({})
+    <span class="sql-ident">res</span>.<span class="sql-ident">render</span>(<span class="sql-string">&quot;admin/nav/index.html&quot;</span>, {
+        <span class="sql-ident">list</span><span class="sql-operator">:</span> <span class="sql-ident">result</span>
+    })
+})
+<span class="sql-ident">router</span>.<span class="sql-keyword">get</span>(<span class="sql-string">&quot;/add&quot;</span>, (<span class="sql-ident">req</span>, <span class="sql-ident">res</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+    <span class="sql-ident">res</span>.<span class="sql-ident">render</span>(<span class="sql-string">&quot;admin/nav/add.html&quot;</span>)
+})
+
+<span class="sql-ident">router</span>.<span class="sql-ident">post</span>(<span class="sql-string">&quot;/doAdd&quot;</span>, <span class="sql-keyword">async</span> (<span class="sql-ident">req</span>, <span class="sql-ident">res</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+    <span class="sql-keyword">try</span> {
+        <span class="sql-keyword">var</span> <span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-keyword">new</span> <span class="sql-ident">NavModel</span>(<span class="sql-function">Object</span>.<span class="sql-ident">assign</span>(<span class="sql-ident">req</span>.<span class="sql-ident">body</span>, { <span class="sql-ident">add_time</span><span class="sql-operator">:</span> <span class="sql-ident">getUnix</span>() }))
+        <span class="sql-keyword">await</span> <span class="sql-ident">result</span>.<span class="sql-ident">save</span>()
+        <span class="sql-ident">res</span>.<span class="sql-ident">render</span>(<span class="sql-string">&quot;admin/public/success.html&quot;</span>, {
+            <span class="sql-string">&quot;redirectUrl&quot;</span><span class="sql-operator">:</span> <span class="sql-string">&quot;/admin/nav&quot;</span>,
+            <span class="sql-string">&quot;message&quot;</span><span class="sql-operator">:</span> <span class="sql-string">&quot;增加数据成功&quot;</span>
+        })
+    } <span class="sql-keyword">catch</span> (<span class="sql-ident">error</span>) {
+        <span class="sql-ident">res</span>.<span class="sql-ident">render</span>(<span class="sql-string">&quot;admin/public/success.html&quot;</span>, {
+            <span class="sql-string">&quot;redirectUrl&quot;</span><span class="sql-operator">:</span> <span class="sql-string">&quot;/admin/nav/add&quot;</span>,
+            <span class="sql-string">&quot;message&quot;</span><span class="sql-operator">:</span> <span class="sql-string">&quot;增加数据失败&quot;</span>
+        })
+    }
+
+
+})
+
+<span class="sql-ident">router</span>.<span class="sql-keyword">get</span>(<span class="sql-string">&quot;/edit&quot;</span>, <span class="sql-keyword">async</span> (<span class="sql-ident">req</span>, <span class="sql-ident">res</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+    <span class="sql-keyword">var</span> <span class="sql-ident">id</span> <span class="sql-operator">=</span> <span class="sql-ident">req</span>.<span class="sql-ident">query</span>.<span class="sql-ident">id</span>;
+
+    <span class="sql-keyword">var</span> <span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">NavModel</span>.<span class="sql-ident">find</span>({ <span class="sql-string">&quot;_id&quot;</span><span class="sql-operator">:</span> <span class="sql-ident">id</span> })
+
+    <span class="sql-keyword">if</span> (<span class="sql-ident">result</span>.<span class="sql-ident">length</span> <span class="sql-operator">&gt;</span> <span class="sql-number">0</span>) {
+        <span class="sql-ident">res</span>.<span class="sql-ident">render</span>(<span class="sql-string">&quot;admin/nav/edit.html&quot;</span>, {
+            <span class="sql-ident">list</span><span class="sql-operator">:</span> <span class="sql-ident">result</span>[<span class="sql-number">0</span>]
+        })
+    } <span class="sql-keyword">else</span> {
+        <span class="sql-ident">res</span>.<span class="sql-ident">redirect</span>(<span class="sql-string">&quot;/admin/nav&quot;</span>)
+    }
+
+})
+
+<span class="sql-ident">router</span>.<span class="sql-ident">post</span>(<span class="sql-string">&quot;/doEdit&quot;</span>, <span class="sql-keyword">async</span> (<span class="sql-ident">req</span>, <span class="sql-ident">res</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+    <span class="sql-keyword">try</span> {
+        <span class="sql-keyword">await</span> <span class="sql-ident">NavModel</span>.<span class="sql-ident">updateOne</span>({ <span class="sql-string">&quot;_id&quot;</span><span class="sql-operator">:</span> <span class="sql-ident">req</span>.<span class="sql-ident">body</span>.<span class="sql-ident">id</span> }, <span class="sql-ident">req</span>.<span class="sql-ident">body</span>)
+        <span class="sql-ident">res</span>.<span class="sql-ident">render</span>(<span class="sql-string">&quot;admin/public/success.html&quot;</span>, {
+            <span class="sql-string">&quot;redirectUrl&quot;</span><span class="sql-operator">:</span> <span class="sql-string">&quot;/admin/nav&quot;</span>,
+            <span class="sql-string">&quot;message&quot;</span><span class="sql-operator">:</span> <span class="sql-string">&quot;修改数据成功&quot;</span>
+        })
+    } <span class="sql-keyword">catch</span> (<span class="sql-ident">error</span>) {
+        <span class="sql-ident">res</span>.<span class="sql-ident">render</span>(<span class="sql-string">&quot;admin/public/success.html&quot;</span>, {
+            <span class="sql-string">&quot;redirectUrl&quot;</span><span class="sql-operator">:</span> <span class="sql-string">&quot;/admin/nav/edit?id=&quot;</span> <span class="sql-operator">+</span> <span class="sql-ident">req</span>.<span class="sql-ident">body</span>.<span class="sql-ident">id</span>,
+            <span class="sql-string">&quot;message&quot;</span><span class="sql-operator">:</span> <span class="sql-string">&quot;修改数据失败&quot;</span>
+        })
+    }
+
+
+})
+
+<span class="sql-ident">router</span>.<span class="sql-keyword">get</span>(<span class="sql-string">&quot;/delete&quot;</span>, <span class="sql-keyword">async</span> (<span class="sql-ident">req</span>, <span class="sql-ident">res</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+    <span class="sql-keyword">var</span> <span class="sql-ident">id</span> <span class="sql-operator">=</span> <span class="sql-ident">req</span>.<span class="sql-ident">query</span>.<span class="sql-ident">id</span>;
+
+    <span class="sql-keyword">await</span> <span class="sql-ident">NavModel</span>.<span class="sql-ident">deleteOne</span>({ <span class="sql-string">&quot;_id&quot;</span><span class="sql-operator">:</span> <span class="sql-ident">id</span> })
+
+    <span class="sql-ident">res</span>.<span class="sql-ident">render</span>(<span class="sql-string">&quot;admin/public/success.html&quot;</span>, {
+        <span class="sql-string">&quot;redirectUrl&quot;</span><span class="sql-operator">:</span> <span class="sql-string">&quot;/admin/nav&quot;</span>,
+        <span class="sql-string">&quot;message&quot;</span><span class="sql-operator">:</span> <span class="sql-string">&quot;删除数据成功&quot;</span>
+    })
+
+})
+
+
+<span class="sql-function">module</span>.<span class="sql-function">exports</span> <span class="sql-operator">=</span> <span class="sql-ident">router</span></code></pre></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：作业/期末/开始手动实操/期末题目/期末/原始代码/express_cms/routes/admin/nav.js</span></footer>
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], processEscapes: true }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'math', 'annotation', 'annotation-xml', 'mjx-container'] }, chtml: { scale: 1.0 } };</script>
+<script src="../../../../共享配置/vendor/mathjax/es5/tex-chtml-full.js?v=1798435432150"></script>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1798435432150"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1798435432150"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>

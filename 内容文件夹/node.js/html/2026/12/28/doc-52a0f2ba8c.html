@@ -1,0 +1,152 @@
+<!-- source: 作业/期末/开始手动实操/使用http模块连接/路由练习/第二次学习路由/阶段三/阶段三-代码.mjs -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>阶段三-代码 · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1798435432150">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1798435432150">
+<link rel="stylesheet" href="../../../../共享配置/css/notes-bili-study.css?v=1798435432150">
+<script src="../../../../共享配置/js/paper.js?v=1798435432150" defer></script></head>
+<body class="reader-page">
+<header class="topbar">
+<a class="topbar-back" href="../../../index.html?v=58475efd7a#all">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">期末</span>
+      <h1>阶段三-代码</h1>
+      <div class="doc-meta">数据来源：作业/期末/开始手动实操/使用http模块连接/路由练习/第二次学习路由/阶段三/阶段三-代码.mjs · 创建 2026-12-28 · 更新于 2026-12-29 07:34</div>
+    </header>
+    <article class="doc"><pre class="node-sql"><code><span class="sql-comment">// 首先导入http模块</span>
+
+<span class="sql-keyword">import</span> <span class="sql-ident">http</span> <span class="sql-keyword">from</span> <span class="sql-string">'node:http'</span>
+
+<span class="sql-comment">// 导入 path 模块</span>
+<span class="sql-keyword">import</span> <span class="sql-ident">path</span> <span class="sql-keyword">from</span> <span class="sql-string">'node:path'</span>
+
+<span class="sql-comment">// 导入 fs 模块</span>
+<span class="sql-keyword">import</span> <span class="sql-ident">fs</span> <span class="sql-keyword">from</span> <span class="sql-string">'node:fs/promises'</span>
+
+<span class="sql-comment">// 先创建服务器对象</span>
+<span class="sql-keyword">const</span> <span class="sql-ident">server</span> <span class="sql-operator">=</span> <span class="sql-ident">http</span>.<span class="sql-ident">createServer</span>()
+
+<span class="sql-comment">// 获取当前文件根目录</span>
+<span class="sql-keyword">const</span> <span class="sql-ident">Root_Directory</span> <span class="sql-operator">=</span> <span class="sql-ident">path</span>.<span class="sql-ident">join</span>(<span class="sql-keyword">import</span>.<span class="sql-ident">meta</span>.<span class="sql-ident">dirname</span>, <span class="sql-string">'..'</span>)
+<span class="sql-comment">// 获取路由文件根目录</span>
+<span class="sql-keyword">const</span> <span class="sql-ident">route_Directory</span> <span class="sql-operator">=</span> <span class="sql-ident">path</span>.<span class="sql-ident">join</span>(<span class="sql-ident">Root_Directory</span>,<span class="sql-string">'路由前端脚本'</span>)
+
+<span class="sql-comment">// 路由表</span>
+<span class="sql-keyword">const</span> <span class="sql-ident">Routing</span> <span class="sql-operator">=</span> {
+    <span class="sql-string">'/'</span><span class="sql-operator">:</span> <span class="sql-string">'index.html'</span>,
+    <span class="sql-string">'/about'</span><span class="sql-operator">:</span> <span class="sql-string">'about.html'</span>,
+    <span class="sql-string">'/study'</span><span class="sql-operator">:</span> <span class="sql-string">'study.html'</span>,
+    <span class="sql-string">'/hobby'</span><span class="sql-operator">:</span> <span class="sql-string">'hobby.html'</span>,
+}
+
+<span class="sql-comment">// 跳转表——第一次请求：输入对应的键，然后会回调给浏览器，location。返回对应的值。然后：浏览器会根据值，将url返回，进行第二次请求——也就是路由表</span>
+<span class="sql-keyword">const</span> <span class="sql-ident">route_judge</span> <span class="sql-operator">=</span> {
+    <span class="sql-string">'/go-about'</span><span class="sql-operator">:</span><span class="sql-string">'/about'</span>,
+    <span class="sql-string">'/go-study'</span><span class="sql-operator">:</span><span class="sql-string">'/study'</span>,
+    <span class="sql-string">'/go-hobby'</span><span class="sql-operator">:</span><span class="sql-string">'/hobby'</span>,
+}
+<span class="sql-comment">// 路由表就是将对应的：url 以及 需要返回的内容，进行匹配，可视化以及维护方便。当然可以不写，后续维护起来很困难</span>
+
+<span class="sql-comment">// 再写事件监听</span>
+<span class="sql-ident">server</span>.<span class="sql-ident">on</span>(<span class="sql-string">'request'</span>, <span class="sql-keyword">async</span> (<span class="sql-ident">req</span>, <span class="sql-ident">res</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+    <span class="sql-comment">// req ————&gt; request 请求对象：涵盖：请求体、url地址（路由判断的就是它）、请求方式：POST、GET...</span>
+    <span class="sql-comment">// res ————&gt; response 响应对象：涵盖：响应体、响应头....</span>
+
+    <span class="sql-comment">// 先获取：请求对象的url和请求方式：method</span>
+    <span class="sql-keyword">const</span> {<span class="sql-ident">method</span>, <span class="sql-ident">url</span>} <span class="sql-operator">=</span> <span class="sql-ident">req</span>
+    <span class="sql-comment">// 判断请求方式</span>
+    <span class="sql-keyword">if</span> (<span class="sql-ident">method</span> <span class="sql-operator">=</span><span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-string">'GET'</span>) {
+        <span class="sql-comment">// 通过写的路由表，匹配对应的回复 url 就是：路由表的键</span>
+        <span class="sql-comment">// 大部分逻辑一致，可以先封装成函数</span>
+
+        <span class="sql-keyword">if</span> (<span class="sql-ident">route_judge</span>[<span class="sql-ident">url</span>]) { <span class="sql-comment">// 如果有走下一步</span>
+            <span class="sql-comment">//先写跳转响应头-一般没有响应体</span>
+            <span class="sql-ident">res</span>.<span class="sql-ident">writeHead</span>(<span class="sql-number">302</span>, {<span class="sql-ident">location</span><span class="sql-operator">:</span> <span class="sql-ident">route_judge</span>[<span class="sql-ident">url</span>]}) <span class="sql-comment">// 第二个参数要传对象</span>
+            <span class="sql-ident">res</span>.<span class="sql-ident">end</span>()
+            <span class="sql-keyword">return</span>
+        }
+
+        <span class="sql-comment">// 然后查表、判断，以及回复内容</span>
+        <span class="sql-keyword">const</span> <span class="sql-ident">fileName</span> <span class="sql-operator">=</span> <span class="sql-ident">Routing</span>[<span class="sql-ident">url</span>]
+        <span class="sql-keyword">if</span> (<span class="sql-operator">!</span><span class="sql-ident">fileName</span>) {
+            <span class="sql-comment">// 再写响应头——第二次请求，所以并不是更改请求，导致报错，也是为什么，302要写在，200前面</span>
+            <span class="sql-ident">res</span>.<span class="sql-ident">writeHead</span>(<span class="sql-number">404</span>,{<span class="sql-string">'content-Type'</span><span class="sql-operator">:</span> <span class="sql-string">'text/plain; charset=utf-8'</span>})
+            <span class="sql-ident">res</span>.<span class="sql-ident">end</span>(<span class="sql-string">'404 Not Found'</span>)
+            <span class="sql-keyword">return</span>
+        }
+        <span class="sql-comment">// 读取对应文件信息</span>
+
+        <span class="sql-comment">// 读取对应文件信息</span>
+        <span class="sql-keyword">const</span> <span class="sql-ident">txt</span> <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">fs</span>.<span class="sql-ident">readFile</span>(<span class="sql-ident">path</span>.<span class="sql-ident">join</span>(<span class="sql-ident">route_Directory</span>, <span class="sql-ident">fileName</span>),<span class="sql-string">'utf-8'</span>) <span class="sql-comment">// 因为已经做了判断了，如果文件不存在，会404。</span>
+
+        <span class="sql-comment">// 因为目前没有写路由，所以直接写响应即可</span>
+        <span class="sql-ident">res</span>.<span class="sql-ident">writeHead</span>(<span class="sql-number">200</span>, {<span class="sql-string">'Content-Type'</span><span class="sql-operator">:</span> <span class="sql-string">'text/html; charset=utf-8'</span>}) <span class="sql-comment">// plain——文本，不会渲染标签。utf-8编码，防止中文乱码</span>
+        <span class="sql-ident">res</span>.<span class="sql-ident">end</span>(<span class="sql-ident">txt</span>)
+
+        <span class="sql-comment">// 到目前为止，后端关于路由的配置已经，完整了，试着运行下</span>
+    }
+
+})
+
+<span class="sql-comment">// 然后开始监听端口</span>
+<span class="sql-ident">server</span>.<span class="sql-ident">listen</span>(<span class="sql-number">8000</span>,()<span class="sql-operator">=</span><span class="sql-operator">&gt;</span>{
+    <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-string">'服务器已经开启：http://localhost:8000'</span>)
+})
+
+
+<span class="sql-comment">// 目前为止：简单的服务器已经创建成功了，运行看下——&gt;可以看到，已经没啥问题了。</span>
+<span class="sql-comment">// 第二步：创建路由表以及对应的文件。</span>
+<span class="sql-comment">// 所有文件已经配好了。开始写路由表。</span>
+<span class="sql-comment">// 忘记设计主页了，设置上去</span>
+<span class="sql-comment">// plain是纯文本</span>
+<span class="sql-comment">// 通过实测，路由表已经大致了解了。主要就是方便查询、以及维护。不适用路由表，数据分散，且需要多个if判断。</span>
+<span class="sql-comment">// 路由本身就是：request.url()——&gt;通过后续判断，显示对应的内容</span>
+<span class="sql-comment">// 新知识点：跳转表，主要是用于 302 跳转，与路由表类似，统一管理。</span>
+<span class="sql-comment">/*</span>
+<span class="sql-comment">*   关于302整体执行流程：</span>
+<span class="sql-comment">*       1.打开服务器，进入默认主页</span>
+<span class="sql-comment">*       2.地址栏输入：对应跳转表键，执行302响应头，return退出这一次请求</span>
+<span class="sql-comment">*       3.然后传给浏览器，浏览器收到：location:url 信息，再一次请求服务器</span>
+<span class="sql-comment">*       4.服务器收到第二次请求：正确的url请求，判断url是否有对应信息(路由表的值)</span>
+<span class="sql-comment">*           1.没有走 404 这条直线</span>
+<span class="sql-comment">*           2.有，先读取内容，然后 响应头:200 ,响应体:内容。</span>
+<span class="sql-comment">*       5.以上是整个过程</span>
+<span class="sql-comment">* */</span>
+
+<span class="sql-comment">/*</span>
+<span class="sql-comment">*   总结遇到的问题：</span>
+<span class="sql-comment">*       1.将跳转302与get请求混为一谈，导致左右脑互博。</span>
+<span class="sql-comment">*       2.正确步骤：先确定：路由表、跳转表。先写302，然后200。302需要做判断+return。</span>
+<span class="sql-comment">*       3.writeHeader()写成setHeader()</span>
+<span class="sql-comment">*       4.多余写的200，未被删除</span>
+<span class="sql-comment">*       5.没有规定读取：utf-8，留下中文乱码可能性</span>
+<span class="sql-comment">* */</span>
+
+<span class="sql-comment">// 到目前为止，阶段三算是完成了，多出一个302请求。至于判断文件是否存在，已经被：const fileName = Routing[url]——解决了。没有会undefined——falsey——假值。</span></code></pre></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：作业/期末/开始手动实操/使用http模块连接/路由练习/第二次学习路由/阶段三/阶段三-代码.mjs</span></footer>
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], processEscapes: true }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'math', 'annotation', 'annotation-xml', 'mjx-container'] }, chtml: { scale: 1.0 } };</script>
+<script src="../../../../共享配置/vendor/mathjax/es5/tex-chtml-full.js?v=1798435432150"></script>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1798435432150"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1798435432150"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>

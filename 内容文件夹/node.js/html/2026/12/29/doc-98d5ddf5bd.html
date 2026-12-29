@@ -1,0 +1,108 @@
+<!-- source: 作业/期末/开始手动实操/使用http模块连接/路由练习/第二次学习路由/阶段五/阶段五.mjs -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>阶段五 · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1798435432150">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1798435432150">
+<link rel="stylesheet" href="../../../../共享配置/css/notes-bili-study.css?v=1798435432150">
+<script src="../../../../共享配置/js/paper.js?v=1798435432150" defer></script></head>
+<body class="reader-page">
+<header class="topbar">
+<a class="topbar-back" href="../../../index.html?v=58475efd7a#all">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">期末</span>
+      <h1>阶段五</h1>
+      <div class="doc-meta">数据来源：作业/期末/开始手动实操/使用http模块连接/路由练习/第二次学习路由/阶段五/阶段五.mjs · 创建 2026-12-29 · 更新于 2026-12-29 01:52</div>
+    </header>
+    <article class="doc"><pre class="node-sql"><code><span class="sql-comment">// 阶段四已经把「await、Promise 三态、F_OK、作用域、模块路径」这些底层账理顺了。</span>
+<span class="sql-comment">// 阶段五不学新的 Node API，只练一件事：把重复的逻辑封装成一个函数，并且封得干净。</span>
+<span class="sql-comment">// 本文件只写理解与步骤（和 阶段三.mjs、阶段四.mjs 一样），代码自己敲，另存为 阶段五-代码.mjs。</span>
+
+<span class="sql-comment">// ============================================================</span>
+<span class="sql-comment">// 阶段五：封装公共逻辑 —— 一次学会「什么该封、怎么封」</span>
+<span class="sql-comment">// ============================================================</span>
+
+<span class="sql-comment">// 【1】从哪份代码起步？</span>
+<span class="sql-comment">// 复制 阶段三-代码.mjs → 阶段五-代码.mjs，在副本上改，别动阶段三。</span>
+<span class="sql-comment">// 阶段三现在监听 8000，阶段五换成 8001，免得旧进程没关导致 EADDRINUSE。</span>
+<span class="sql-comment">// 端口改了不影响逻辑，只影响浏览器访问地址。</span>
+
+<span class="sql-comment">// 【2】先分清「变」与「不变」——封装之前必须先做这一步</span>
+<span class="sql-comment">// 打开 阶段三-代码.mjs，看请求回调里「查表成功之后」那几行（约 62~69 行）：</span>
+<span class="sql-comment">//   ① const txt = await fs.readFile(path.join(route_Directory, fileName), 'utf-8')</span>
+<span class="sql-comment">//   ② res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })</span>
+<span class="sql-comment">//   ③ res.end(txt)</span>
+<span class="sql-comment">// 每一次合法页面请求，这三行的动作一模一样：读文件 → 写 200 响应头 → 结束响应。</span>
+<span class="sql-comment">// 真正每次不同的是两个值：</span>
+<span class="sql-comment">//   - 用哪个响应对象 res（这次请求的）</span>
+<span class="sql-comment">//   - 读哪个文件（由 Routing[url] 查出来的 fileName）</span>
+<span class="sql-comment">// 顺便把「文件读不到 → 回 404」也算进这段逻辑里（try / catch），</span>
+<span class="sql-comment">// 这样以后不管是哪个页面，出错时的处理都只有一份。</span>
+<span class="sql-comment">// 记住这一句：变化的部分抽成数据（参数），不变的部分写成一份逻辑（函数）。</span>
+
+<span class="sql-comment">// 【3】第 1 步：抽出公共函数（只抽这一段，别一次全动）</span>
+<span class="sql-comment">// 在 server.on('request', async (req, res) =&gt; { ... }) 的【外面】定义一个 async 函数，</span>
+<span class="sql-comment">// 建议名字类似 sendHtmlFile，参数至少两个：res、完整文件路径（或 route_Directory + fileName）。</span>
+<span class="sql-comment">// 函数体里按顺序做：</span>
+<span class="sql-comment">//   ① try 里 await fs.readFile(..., 'utf-8')</span>
+<span class="sql-comment">//   ② 成功 → res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }) → res.end(txt)</span>
+<span class="sql-comment">//   ③ catch → res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }) → res.end('404 Not Found')</span>
+<span class="sql-comment">// 三条提醒：</span>
+<span class="sql-comment">//   - 函数必须是 async，因为里面有 await；调用处也必须 await，否则又回到阶段四「Promise 对象进 if 恒真」那类坑。</span>
+<span class="sql-comment">//   - 先算结果再写响应头：readFile 成功才写 200，失败才写 404，别先写死 200 再 catch（ERR_HTTP_HEADERS_SENT）。</span>
+<span class="sql-comment">//   - 这个阶段只封「读文件 + 回 200/404」；302 跳转和「挡未知路径」先留在请求回调里。</span>
+
+<span class="sql-comment">// 【4】第 2 步：三条封装铁律（对照自己早期写法逐条核）</span>
+<span class="sql-comment">//   ① 函数定义在请求回调外面：服务器启动时只创建一次，而不是每来一个请求就新建一个函数对象。</span>
+<span class="sql-comment">//   ② 依赖靠参数明着传：回调里用 const 声明的 url、fileName 等，函数内部一律不许直接引用。</span>
+<span class="sql-comment">//      阶段四已经验过——const 只活在它那个 {} 里，函数定义在外面就够不着，靠「闭包偷吃」迟早出事。</span>
+<span class="sql-comment">//   ③ 传进来的参数必须真的用上；不要为了「表示一切正常」再额外 return true。</span>
+<span class="sql-comment">//      调用方要的是页面已经发出去了，不是一句「我成功了」的回执；</span>
+<span class="sql-comment">//      返回值的意义是「给调用方提供决策依据」，没有依据就别返回，多一个信号只是噪音。</span>
+<span class="sql-comment">// 顺带对上阶段四那条边界：这里 catch 里回 404 是合理的，因为「文件丢了」对页面路由来说</span>
+<span class="sql-comment">// 是预期内的分支结果（答案），不是需要让进程崩掉的故障；但未知路径仍要先在回调里挡掉并 return。</span>
+
+<span class="sql-comment">// 【5】第 3 步：回头对照旧账</span>
+<span class="sql-comment">// 翻翻自己最早写的版本，找一找有没有这三类写法：</span>
+<span class="sql-comment">//   - 在 server.on('request', ...) 内部才定义函数（每请求重建一次）</span>
+<span class="sql-comment">//   - 函数形参收了 res / path，函数体里却没用，反而去读外层的变量</span>
+<span class="sql-comment">//   - 让工具函数返回一个 true 当「成功信号」，调用方其实根本没接</span>
+<span class="sql-comment">// 用上面三条铁律逐条说出差别，比背概念有用得多。</span>
+
+<span class="sql-comment">// 【6】过关标准</span>
+<span class="sql-comment">// ① 请求回调里只剩「挡未知路径 / 302 跳转」和「调用公共函数」这两个动作，不再有 readFile / writeHead(200)。</span>
+<span class="sql-comment">// ② 能说清：函数为什么不该定义在请求回调内部；为什么返回 true 的信号是多余的。</span>
+<span class="sql-comment">// ③ 能说清：哪些东西变成了参数、哪些东西留在函数里写死，依据是什么。</span>
+<span class="sql-comment">// ④ 浏览器依次访问 /、/about、/study、/hobby、/go-about、/notexist、/favicon.ico，</span>
+<span class="sql-comment">//    结果和阶段三完全一致（200 / 200 / 200 / 200 / 302→200 / 404 / 404），连刷不崩。</span>
+
+<span class="sql-comment">// 【7】这一步之后</span>
+<span class="sql-comment">// 封装能力一旦过关，后面阶段 6（302 与 /api 契约）、阶段 7（中间件）都是同一套思路的延伸：</span>
+<span class="sql-comment">// 公共逻辑抽成函数，差异靠参数或数据表传入，请求回调只负责「判断 + 调度」。</span>
+</code></pre></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：作业/期末/开始手动实操/使用http模块连接/路由练习/第二次学习路由/阶段五/阶段五.mjs</span></footer>
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], processEscapes: true }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'math', 'annotation', 'annotation-xml', 'mjx-container'] }, chtml: { scale: 1.0 } };</script>
+<script src="../../../../共享配置/vendor/mathjax/es5/tex-chtml-full.js?v=1798435432150"></script>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1798435432150"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1798435432150"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>
