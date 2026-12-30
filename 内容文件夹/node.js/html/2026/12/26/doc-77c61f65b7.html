@@ -14,7 +14,7 @@
 <script src="../../../../共享配置/js/paper.js?v=1798435432150" defer></script></head>
 <body class="reader-page">
 <header class="topbar">
-<a class="topbar-back" href="../../../index.html?v=58475efd7a#all">← 目录</a>
+<a class="topbar-back" href="../../../index.html?v=83549b1ea7#all">← 目录</a>
   <span class="topbar-title">Node.js 笔记</span>
   <div class="topbar-actions">
     <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
@@ -26,7 +26,7 @@
     <header class="doc-head">
       <span class="card-tag">期末</span>
       <h1>手写路由 · 重新学习路径</h1>
-      <div class="doc-meta">数据来源：作业/期末/开始手动实操/使用http模块连接/路由练习/路由学习路径.md · 创建 2026-12-26 · 更新于 2026-12-29 07:31</div>
+      <div class="doc-meta">数据来源：作业/期末/开始手动实操/使用http模块连接/路由练习/路由学习路径.md · 创建 2026-12-26 · 更新于 2026-12-30 11:24</div>
     </header>
     <article class="doc"><blockquote><p>适用对象：刚从零手写完原生 <code>node:http</code> 路由、踩过一串坑，准备推倒重来、把每一步弄扎实的人。<br>用法：<strong>按顺序走，一次只做一步，每步过关了再进下一步。</strong> 不追求快，追求每一步都能自己解释清楚「为什么」。<br>本文件路径仅写动作与验收标准，不含实现代码。</p></blockquote>
 <hr>
@@ -92,6 +92,7 @@
 <p><strong>为什么</strong>这是所有「登录 / 注册 / 提交表单」的底层模型：收数据 → 处理 → 重定向，全程纯后端。</p>
 <p><strong>过关标准</strong></p>
 <ul><li>能说清 GET 的请求参数在 URL 上、POST 的数据在请求体里。</li><li>终端能看到 POST 的请求体内容，以及随后 302 触发的第二次 GET。</li></ul>
+<p><video preload="none" src="https://github.com/goldenFlowerAndDust/my_web/releases/download/video-v1/7c1cc9b0.mp4" controls width="600" data-local="../../../../作业/期末/开始手动实操/使用http模块连接/路由练习/video/第七阶段.mp4"></video></p>
 <hr>
 <h2 id="sec-9">阶段 8：迁移到 Express —— 看框架替你包了哪一层</h2>
 <p><strong>该干嘛</strong></p>
@@ -99,6 +100,7 @@
 <p><strong>为什么</strong>框架不是新东西，它就是把今天手写的 <code>if</code>、响应头、<code>return</code>、302 封装成一句调用。亲手写过一遍再学框架，才会真的懂它。</p>
 <p><strong>过关标准</strong></p>
 <ul><li>能说出 <code>app.get()</code> 等价于手写版里的哪几步判断。</li><li>能说清中间件本质上就是一个「接收请求、响应、下一步」的函数，以及调用顺序为什么重要。</li></ul>
+<p><video preload="none" src="https://github.com/goldenFlowerAndDust/my_web/releases/download/video-v1/957ad8da.mp4" controls width="600" data-local="../../../../作业/期末/开始手动实操/使用http模块连接/路由练习/video/第八阶段.mp4"></video></p>
 <hr>
 <h2 id="sec-10">每步都要过一遍的自查清单</h2>
 <table><thead><tr><th>症状</th><th>先查什么</th></tr></thead><tbody><tr><td>改了代码没生效</td><td>旧 <code>node</code> 进程是不是还占着端口，有没有停掉重启</td></tr><tr><td>全部 404 或跳转失败</td><td>前端请求路径和后端路由表的键是否逐字一致</td></tr><tr><td>访问未知路径服务器崩了</td><td>有没有在拼路径<strong>之前</strong>先查表挡住 <code>undefined</code></td></tr><tr><td>报 <code>ERR_HTTP_HEADERS_SENT</code></td><td>响应头是不是在结果确定前就写了，或 <code>res.end()</code> 后没 <code>return</code> 又写了一次</td></tr><tr><td><code>if (某函数())</code> 永远为真</td><td>它是不是 <code>async</code> 函数、返回 Promise 却没 <code>await</code></td></tr><tr><td>报「某变量 is not defined」</td><td>变量是不是 <code>const</code> 在 <code>{}</code> 里，函数却定义在外面</td></tr><tr><td>找不到 HTML 文件</td><td>服务器文件挪到子目录后，相对路径有没有补 <code>..</code></td></tr><tr><td>中文乱码</td><td>响应头里是不是 <code>charset=utf-8</code>（等号），读取时有没有指定 <code>utf-8</code></td></tr><tr><td>点了按钮没反应、也不跳转</td><td>用的是脚本请求还是浏览器导航，302 要用导航才看得到</td></tr></tbody></table>

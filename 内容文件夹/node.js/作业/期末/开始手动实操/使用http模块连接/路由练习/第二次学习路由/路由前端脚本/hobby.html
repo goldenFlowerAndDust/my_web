@@ -7,6 +7,7 @@
 <body>
 <h1 style="color: red;text-align: center">你的爱好是：！！！！！！！！！！！！！！！</h1>
 <div id="app"></div>
+<div id="post"></div>
 <script>
     // 首先先获取，后端传回的数据
     async function Data() {
@@ -21,6 +22,17 @@
         console.log(data_json) //控制太看数组
     }
     Data() // 别忘记了，函数需要调用的呀
+
+    async function POST(){
+        const res = await fetch('/api/post', {
+            method: 'POST',
+            body: '这是POST请求，收到请回复'
+        })
+        const data = await res.text()
+        document.getElementById('post').innerText = data
+        console.log(data)
+    }
+    POST()
 </script>
 </body>
 </html>

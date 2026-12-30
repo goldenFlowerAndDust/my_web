@@ -37,7 +37,7 @@ const API = {
     '/api/about': 'json/packdocut.json',
     '/api/study': 'json/packdocut.json',
     '/api/hobby': 'json/packdocut.json',
-    '/api/post': '阶段七/post.txt'
+    '/api/post': '阶段七/post1.txt'
 }
 // 什么是 /api/？这是开发者之间的命名约定，不是 HTTP 的语法规定。
 // 以 /api 开头的路径，约定「只回数据（JSON / 文本），不回整页 HTML」，

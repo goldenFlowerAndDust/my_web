@@ -1,0 +1,157 @@
+<!-- source: 作业/期末/复习资料/12-Express迁移与中间件.md -->
+<!-- source-root: node.js -->
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-size="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#425fe8">
+<title>12-Express 迁移与中间件 · Node.js 笔记</title>
+<link rel="stylesheet" href="../../../../共享配置/vendor/katex/katex.min.css?v=1798435432150">
+<link rel="stylesheet" href="../../../../共享配置/css/notes.css?v=1798435432150">
+<link rel="stylesheet" href="../../../../共享配置/css/notes-bili-study.css?v=1798435432150">
+<script src="../../../../共享配置/js/paper.js?v=1798435432150" defer></script></head>
+<body class="reader-page">
+<header class="topbar">
+<a class="topbar-back" href="../../../index.html?v=83549b1ea7#all">← 目录</a>
+  <span class="topbar-title">Node.js 笔记</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
+    <a class="icon-btn" href="../../../../../../index.html" title="返回网站主页">⌂ 主页</a>
+  </div>
+</header>
+<main class="reader-shell reader-single">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <span class="card-tag">期末</span>
+      <h1>12-Express 迁移与中间件</h1>
+      <div class="doc-meta">数据来源：作业/期末/复习资料/12-Express迁移与中间件.md · 创建 2026-12-30 · 更新于 2026-12-30 10:11</div>
+    </header>
+    <article class="doc"><blockquote><p>这份笔记打包 2026-12-30 一天的学习：从手写完的原生 <code>node:http</code>（阶段 1–7），迁移到 Express（阶段 8）。<br>按当天学习顺序写，重点不是背 API，而是<strong>把你手写过的每一行，对上 Express 替你包了哪一层</strong>。<br>配套代码：<code>开始手动实操/使用http模块连接/路由练习/第二次学习路由/阶段八/阶段八-代码.mjs</code>。</p></blockquote>
+<hr>
+<h2 id="sec-1">一、先定路线：为什么先 Express，再接数据库</h2>
+<p>手写完阶段 7 后，摆在面前两条路：用原生 <code>http</code> 直接连 MongoDB，或者先学 Express。选了后者：</p>
+<table><thead><tr><th>理由</th><th>说明</th></tr></thead><tbody><tr><td>对齐考试</td><td>学校考的是 Express + Mongoose（复习资料 01/02/04/08 都是这套），原生 <code>http</code> 是练底层的</td></tr><tr><td>不重复造轮子</td><td>连接池、请求体分块收齐、JSON 序列化、错误兜底，Express + Mongoose 已包好</td></tr><tr><td>底层已经会了</td><td>手写过 <code>writeHead</code>、<code>return</code>、<code>data</code>/<code>end</code>、302 两步，看 Express 是一眼拆穿，不是背 API</td></tr></tbody></table>
+<p>一句话：<strong>底层自己盖过一遍，现在上框架收考试的分、顺便把「表单 + 表格操控数据库」跑起来。</strong></p>
+<hr>
+<h2 id="sec-2">二、装包与导入（阶段 8 第一次用第三方包）</h2>
+<p>在 <code>阶段八/</code> 目录开终端：</p>
+<pre><code class="language-bash">npm init -y
+npm install express</code></pre>
+<p>本机全局装过三个包管理器，选一个从头用到尾，别混用锁文件：</p>
+<table><thead><tr><th>命令</th><th>版本</th><th>安装写法</th></tr></thead><tbody><tr><td><code>npm</code></td><td>10.9.9（Node 自带）</td><td><code>npm install express</code></td></tr><tr><td><code>cnpm</code></td><td>9.4.0（已配 npmmirror 国内镜像）</td><td><code>cnpm install express</code></td></tr><tr><td><code>yarn</code></td><td>1.22.22（全局装过）</td><td><code>yarn add express</code></td></tr></tbody></table>
+<p>继续写 <code>.mjs</code>，<code>import express from 'express'</code> 即可，<strong>不需要</strong>给 <code>package.json</code> 加 <code>&quot;type&quot;: &quot;module&quot;</code>（<code>.mjs</code> 天然是 ESM）。别在 <code>.mjs</code> 里混 <code>require</code>。</p>
+<hr>
+<h2 id="sec-3">三、最关键的心智转弯：启动注册 vs 请求判断</h2>
+<p>这是当天绕得最久、也最值钱的一层：</p>
+<table><thead><tr><th></th><th>原生 <code>node:http</code>（阶段 1–7）</th><th>Express（阶段 8）</th></tr></thead><tbody><tr><td>什么时候决定「谁处理」</td><td><strong>每次请求进来</strong>，在一个大回调里查表 + <code>if</code> 判断</td><td><strong>服务器启动时</strong>，用 <code>app.get()</code> / <code>app.post()</code> 先把规矩登记好</td></tr><tr><td>请求来了做什么</td><td>查表、判断方法、拼路径、写响应头、<code>return</code></td><td>拿 <code>req.method + req.url</code> 直接对号入座，执行对应函数</td></tr></tbody></table>
+<p><strong>一条路由 = 方法 + 路径 + 处理函数</strong>，三件套：</p>
+<pre><code class="language-js">app.get('/about', (req, res) =&gt; { ... })    <span class="code-comment">// 注册一条 GET 路由</span>
+app.post('/api/post', (req, res) =&gt; { ... }) <span class="code-comment">// 注册一条 POST 路由</span></code></pre>
+<p>Express 内部维护一张路由表，每注册一次就往里加一行；请求进来时从上往下找<strong>第一个匹配</strong>的。所以「现在没有判断了」不是它聪明，是<strong>判断前移到了注册阶段</strong>。</p>
+<p>同一个路径可以注册不同方法的两条路由，互不干扰：<code>app.get('/api/post', ...)</code> 和 <code>app.post('/api/post', ...)</code> 各走各的（当天用浏览器 GET 和 curl POST 实测过，结果不同）。</p>
+<hr>
+<h2 id="sec-4">四、逐条对照迁移表（核心）</h2>
+<table><thead><tr><th>手写 <code>node:http</code></th><th>Express</th><th>省掉了什么</th></tr></thead><tbody><tr><td><code>http.createServer()</code> + <code>server.listen(8003)</code></td><td><code>express()</code> + <code>app.listen(8004)</code></td><td>少了 <code>server.on('request', ...)</code> 外壳</td></tr><tr><td><code>if (method === 'GET')</code> + <code>Routing</code> 表</td><td><code>app.get('/路径', handler)</code></td><td>方法判断 + 查表</td></tr><tr><td><code>route_judge</code> 302 + <code>Location</code> + <code>end()</code> + <code>return</code></td><td><code>res.redirect('/about')</code></td><td>状态码、Location、end、return</td></tr><tr><td><code>Routing[url]</code> + <code>setHtmlFile</code> + <code>writeHead(200, text/html)</code></td><td><code>res.sendFile(绝对路径)</code></td><td>读文件、Content-Type、状态码</td></tr><tr><td><code>API[url]</code> + <code>readFile</code> + <code>writeHead(200, application/json)</code></td><td><code>res.json(obj)</code> 或 <code>res.sendFile(json路径)</code></td><td>序列化、Content-Type</td></tr><tr><td><code>req.on('data')</code> + <code>req.on('end')</code> + <code>body += chunk</code> + <code>URLSearchParams</code>/<code>JSON.parse</code></td><td><code>app.use(express.urlencoded())</code> / <code>express.json()</code> → 直接读 <code>req.body</code></td><td>分块收齐、拼字符串、解析</td></tr><tr><td><code>if (!Routing[url]) { 404; return }</code></td><td>末尾 <code>app.use((req, res) =&gt; res.status(404).send(...))</code></td><td>每张表各自的 404 判断</td></tr><tr><td><code>try/catch</code> + <code>writeHead(500)</code></td><td>末尾 4 参数错误中间件</td><td>每个路由各自的 try/catch</td></tr></tbody></table>
+<hr>
+<h2 id="sec-5">五、响应方法全家桶</h2>
+<table><thead><tr><th>方法</th><th>默认状态码</th><th>默认 <code>Content-Type</code></th><th>用途</th></tr></thead><tbody><tr><td><code>res.send('文本')</code></td><td><strong>200</strong></td><td><code>text/html; charset=utf-8</code></td><td>发文本/HTML</td></tr><tr><td><code>res.json(obj)</code></td><td><strong>200</strong></td><td><code>application/json; charset=utf-8</code></td><td>发 JS 对象（内部 <code>JSON.stringify</code>）</td></tr><tr><td><code>res.sendFile(绝对路径)</code></td><td><strong>200</strong></td><td>按扩展名自动匹配</td><td>发磁盘文件</td></tr><tr><td><code>res.redirect('/about')</code></td><td><strong>302</strong></td><td>带 <code>Location</code> 头</td><td>让浏览器去请求新地址</td></tr><tr><td><code>res.status(404).send('...')</code></td><td>404</td><td>按内容推断</td><td>显式改状态码</td></tr></tbody></table>
+<p><strong>没有「200 方法」</strong>：200 是默认值，<code>res.status()</code> 只在「不是 200」时才需要写。<code>res.sendStatus(200)</code> 回的是状态文字 <code>&quot;OK&quot;</code> 当响应体，别和 <code>res.send()</code> 混。</p>
+<p><strong>发静态文件 <code>sendFile()</code> 就够了</strong>，它不解析内容、只看后缀贴标签：</p>
+<pre><code>.html → text/html; charset=utf-8     .css → text/css; charset=utf-8
+.json → application/json; charset=utf-8   .txt → text/plain; charset=utf-8
+.zip  → application/zip              .rar → application/vnd.rar
+.7z   → application/x-7z-compressed  不认识 → application/octet-stream（触发下载，不报错）</code></pre>
+<p>文本类自动带 <code>charset=utf-8</code>；二进制类（图片、压缩包）不带。自定义后缀想指定类型：<code>res.type('application/x-xxx')</code> 后再 <code>sendFile</code>，或 <code>mime.define()</code> 全项目扩展，或 <code>res.download(路径, 文件名)</code> 强制下载。</p>
+<p>两个硬性要求：</p>
+<ol><li><code>sendFile()</code> 必须给<strong>绝对路径</strong>（<code>path.join(ROOT_directory, ...)</code> 正好是）；</li><li><strong><code>res.redirect()</code> 给的是 URL 地址，不是磁盘路径</strong>——不能 <code>path.join</code>！当天踩过：<code>res.redirect(path.join('/about'))</code> 在 Windows 上 <code>Location</code> 变成 <code>\about</code>。</li></ol>
+<hr>
+<h2 id="sec-6">六、表驱动注册（当天采用的风格）</h2>
+<p>虽然 <code>app.get()</code> 本身就是表的一行，但你习惯「三张表集中管理」，用 <code>Object.entries</code> 循环注册，完全没问题：</p>
+<pre><code class="language-js">for (const [route, fileName] of Object.entries(Router_table)) {
+    app.get(route, (req, res) =&gt; res.sendFile(path.join(Rounting_directory, fileName)))
+}
+for (const [from, to] of Object.entries(Jump_table)) {
+    app.get(from, (req, res) =&gt; res.redirect(to))     <span class="code-comment">// ← 直接传地址</span>
+}</code></pre>
+<p><code>Object.entries(obj)</code> 把对象变成 <code>[[键, 值], ...]</code> 二维数组，左边 <code>[route, fileName]</code> 是<strong>数组解构</strong>（按位置取）；<code>for (const ... of ...)</code> 每次迭代的 <code>const</code> 是独立块级绑定，回调里引用不会串台（阶段四学的块级作用域）。</p>
+<p>判断标准：<strong>少量路由直接写 <code>app.get()</code> 更清楚；路由多、或想集中管理，表 + 循环更顺</strong>。不必再额外包一个「注册函数」，那是多一层间接。</p>
+<hr>
+<h2 id="sec-7">七、POST 与 <code>req.body</code></h2>
+<p>注册解析中间件（<strong>一次，放在所有路由之前</strong>）：</p>
+<pre><code class="language-js">app.use(express.urlencoded())   <span class="code-comment">// &lt;form method=&quot;post&quot;&gt; 的 application/x-www-form-urlencoded</span>
+app.use(express.json())         <span class="code-comment">// fetch 的 application/json</span>
+app.use(express.text())         <span class="code-comment">// text/plain 纯文本</span></code></pre>
+<p>然后 POST 路由里直接读 <code>req.body</code>：</p>
+<pre><code class="language-js">app.post('/api/post', (req, res) =&gt; {
+    console.log(req.body)       <span class="code-comment">// { name: '新华字典', price: '20' }</span>
+    res.redirect('/')
+})</code></pre>
+<p><strong><code>req.body</code> 是 <code>undefined</code> 的排查</strong>：三个中间件按 <code>Content-Type</code> 决定要不要解析，都不匹配就跳过。实测：</p>
+<table><thead><tr><th>发送方式</th><th><code>Content-Type</code></th><th><code>req.body</code></th></tr></thead><tbody><tr><td>curl <code>-d &quot;name=新华字典&quot;</code></td><td>默认 <code>application/x-www-form-urlencoded</code></td><td><code>{ name: '新华字典' }</code></td></tr><tr><td>fetch + <code>JSON.stringify</code></td><td><code>application/json</code></td><td><code>{ name: '新华字典' }</code></td></tr><tr><td>curl <code>-d &quot;你好这是post请求&quot;</code> 纯文本</td><td>无 / <code>text/plain</code></td><td><code>undefined</code>（没挂 <code>express.text()</code> 时）</td></tr></tbody></table>
+<p>另外：<strong>忘了注册中间件</strong>，<code>req.body</code> 也是 <code>undefined</code> 且请求体没人读，POST 会挂死。</p>
+<hr>
+<h2 id="sec-8">八、中间件：整个阶段 8 最绕也最值钱的部分</h2>
+<h3 id="sec-9">8.1 三层作用范围</h3>
+<table><thead><tr><th>层级</th><th>写法</th><th>作用范围</th><th>要不要 <code>Router()</code></th></tr></thead><tbody><tr><td>应用级</td><td><code>app.use(fn)</code></td><td>所有请求</td><td>❌</td></tr><tr><td>单条路由专用</td><td><code>app.get('/x', mw, handler)</code></td><td>只 <code>/x</code> 这一条</td><td>❌（mw 是函数，不是名字）</td></tr><tr><td>模块级</td><td><code>const r = express.Router()</code> → <code>r.use(...)</code> → <code>app.use('/前缀', r)</code></td><td>该前缀下整组路由</td><td>✅</td></tr></tbody></table>
+<p><code>express.Router()</code> 是工厂函数，返回 <strong>Router 实例</strong>（不是字面量）；<code>router.use()</code> 是给这个实例下的<strong>整组路由</strong>加技能；最后 <code>app.use('/users', router)</code> 把实例挂进主应用。<strong>逻辑写在函数体里，<code>use()</code> 只负责登记「什么时候过这道关」，调用由 Express 自动完成。</strong></p>
+<h3 id="sec-10">8.2 匹配条件与执行规则</h3>
+<table><thead><tr><th>注册方式</th><th>匹配条件</th></tr></thead><tbody><tr><td><code>app.use(fn)</code></td><td>所有方法、所有路径都匹配</td></tr><tr><td><code>app.use('/users', fn)</code></td><td>所有方法，路径以 <code>/users</code> 开头</td></tr><tr><td><code>app.get('/about', fn)</code></td><td>只 GET 且路径正好 <code>/about</code></td></tr><tr><td><code>app.post('/api/post', fn)</code></td><td>只 POST 且路径正好 <code>/api/post</code></td></tr></tbody></table>
+<p><strong><code>use</code> = 宽匹配，<code>get/post</code> = 窄匹配；匹配到就执行传进去的函数。</strong> 流水线从上往下找第一个匹配的。</p>
+<h3 id="sec-11">8.3 <code>next()</code> 与 <code>return</code> 不是一回事</h3>
+<table><thead><tr><th>中间件写法</th><th>当前函数</th><th>整条请求</th></tr></thead><tbody><tr><td>调 <code>next()</code></td><td>结束</td><td>✅ <strong>放行</strong>，继续往下走</td></tr><tr><td>写了 <code>res.send()</code> 不调 <code>next()</code></td><td>结束</td><td>🛑 <strong>正常结束</strong>（拦下）</td></tr><tr><td>既不回响应也不 <code>next()</code></td><td>结束</td><td>⏸ <strong>挂死</strong>，浏览器一直转圈</td></tr></tbody></table>
+<ul><li><code>next()</code> ≈ 「放行，交给下一棒」，<strong>不是 <code>return</code></strong>；<code>return</code> 只退出当前函数，不推动流水线。</li><li>常见 <code>return res.status(401).send('未登录')</code> 里的 <code>return</code>，只是防止继续往下执行到 <code>next()</code>；真正拦下靠的是「回了响应 + 没调 <code>next()</code>」。</li><li><strong>终点型中间件（404 兜底、错误中间件）不写 <code>next()</code>；放行型（日志、鉴权通过、解析）必须写 <code>next()</code></strong>。官方的 <code>express.json()</code> 等内部已经替你调了 <code>next()</code>，所以自己没写过 ≠ 不需要。</li></ul>
+<h3 id="sec-12">8.4 <code>next()</code> 传参</h3>
+<p>正式用法只有三种：</p>
+<table><thead><tr><th>调用</th><th>效果</th></tr></thead><tbody><tr><td><code>next()</code></td><td>正常放行</td></tr><tr><td><code>next(err)</code></td><td>跳过普通流程，直接进入末尾 4 参数错误中间件</td></tr><tr><td><code>next('route')</code></td><td>跳过当前路由余下的 handler，去试下一个匹配同路径的路由</td></tr></tbody></table>
+<p>不能传函数名或路径来「指定跳转」；想让浏览器去别处用 <code>res.redirect()</code>。</p>
+<hr>
+<h2 id="sec-13">九、兜底三件套（顺序不能乱）</h2>
+<p>流水线末尾长这样：</p>
+<pre><code class="language-js"><span class="code-comment">// ① 405：路径登记过，但方法不对（Express 不会自动回 405，默认落到 404）</span>
+app.use((req, res, next) =&gt; {
+    const known = Router_table[req.url] || Jump_table[req.url] || API_table[req.url]
+    if (known) {
+        return res.status(405).set('Allow', 'GET, POST').send('405 Method Not Allowed')
+    }
+    next()                                  <span class="code-comment">// 路径没登记，放行给 404</span>
+})
+
+<span class="code-comment">// ② 404：没匹配到任何路由（3 个参数 = 普通中间件）</span>
+app.use((req, res) =&gt; {
+    res.status(404).send('404 Not Found')
+})
+
+<span class="code-comment">// ③ 500 / 文件丢失：sendFile 报错或 next(err)（4 个参数 = 错误中间件）</span>
+app.use((err, req, res, next) =&gt; {
+    console.log('错误原因：', err.path)
+    res.status(err.status || 500).send('服务器出错！！！')
+})</code></pre>
+<p><strong>参数个数决定身份</strong>：Express 看回调的形参数量，3 个 <code>(req, res, next)</code> 是普通中间件，<strong>4 个 <code>(err, req, res, next)</code> 才是错误中间件</strong>（哪怕 <code>next</code> 用不上也得占位置）。当天把 4 个写成 3 个，结果 <code>sendFile</code> 找不到文件时 Express 找不到错误处理器，吐了默认 HTML 错误源码，而不是自己写的提示。</p>
+<p>错误来源：<code>sendFile</code> 找不到文件自动 <code>next(err)</code>（<code>err.status</code> 为 404，文件系统错误没有 <code>statusMessage</code>）；自己写 <code>try/catch</code> 时 <code>catch (e) { next(e) }</code>。</p>
+<p><strong>405 的 <code>Allow</code> 响应头是必带的</strong>，只回 405 不完整。</p>
+<hr>
+<h2 id="sec-14">十、当天踩坑清单（按发生顺序）</h2>
+<table><thead><tr><th>#</th><th>现象</th><th>根因</th><th>修法</th></tr></thead><tbody><tr><td>1</td><td><code>PathError: Missing parameter name at index 1: *</code></td><td>Express <strong>5.3.0</strong> 换了 <code>path-to-regexp</code> v8，老写法 <code>app.all('*')</code> 不合法</td><td>用 <code>app.use((req,res)=&gt;...)</code> 或 <code>app.all('*splat', ...)</code></td></tr><tr><td>2</td><td><code>GET /go-about</code> 的 <code>Location: \about</code></td><td><code>res.redirect(path.join(address))</code> 把 URL 当磁盘路径拼</td><td>直接 <code>res.redirect(address)</code></td></tr><tr><td>3</td><td><code>GET /notexist</code> 显示 Express 默认 Error HTML</td><td>只写了 4 参数错误中间件，没有 3 参数 404 兜底</td><td>两个兜底分开写</td></tr><tr><td>4</td><td>4 参数错误中间件不生效</td><td>少写 <code>next</code>，变成 3 参数普通中间件</td><td>补满 4 个形参</td></tr><tr><td>5</td><td><code>req.body</code> 是 <code>undefined</code></td><td>请求没带匹配的 <code>Content-Type</code>，或没注册对应解析中间件</td><td>按格式挂 <code>urlencoded</code> / <code>json</code> / <code>text</code></td></tr><tr><td>6</td><td><code>body</code> 拼出 <code>undefined你好...</code></td><td><code>let body</code> 没初始化</td><td><code>let body = ''</code></td></tr><tr><td>7</td><td><code>app.all('*')</code> 想「失败回主页」</td><td>302 不能同时 <code>res.send()</code>；成功/失败都回主页混淆了语义</td><td>成功才 302，失败 400 + 提示，未知 404</td></tr></tbody></table>
+<hr>
+<h2 id="sec-15">十一、当前状态与下一步</h2>
+<p><code>阶段八-代码.mjs</code> 已实现：三张表 + 三个 <code>for</code> 循环注册、<code>res.sendFile</code> 发页面与 API 文件、<code>res.redirect</code> 跳转、<code>express.urlencoded/json/text</code> 解析 <code>req.body</code>、404 与错误中间件兜底。还剩两处小尾巴：<code>res.redirect(path.join(address))</code> 去掉 <code>path.join</code>、循环里的三个 <code>app.use</code> 提到所有路由之前只写一次。</p>
+<p><strong>下一步</strong>：把静态的 <code>packdocut.json</code> 换成 Mongoose 的 <code>Model.find()</code> / <code>create()</code>，四条接口闭环——</p>
+<pre><code>GET    /              → 表单 + 表格页面
+GET    /api/items     → 从 MongoDB 读列表回 JSON
+POST   /api/items     → 收表单写库，成功后 302 回首页
+DELETE /api/items/:id → 删一条</code></pre>
+<p>前面手写的七个阶段 + Express 迁移，到这里 HTTP 这条线就完整了。</p></article>
+  </div>
+</main>
+<footer class="page-footer"><span>Node.js · 笔记归档</span><span>数据来源：作业/期末/复习资料/12-Express迁移与中间件.md</span></footer>
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], processEscapes: true }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'math', 'annotation', 'annotation-xml', 'mjx-container'] }, chtml: { scale: 1.0 } };</script>
+<script src="../../../../共享配置/vendor/mathjax/es5/tex-chtml-full.js?v=1798435432150"></script>
+<script src="../../../../共享配置/vendor/katex/katex.min.js?v=1798435432150"></script>
+<script src="../../../../共享配置/vendor/katex/auto-render.min.js?v=1798435432150"></script>
+<script>
+try { renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false }); } catch (e) {}
+</script>
+</body>
+</html>
