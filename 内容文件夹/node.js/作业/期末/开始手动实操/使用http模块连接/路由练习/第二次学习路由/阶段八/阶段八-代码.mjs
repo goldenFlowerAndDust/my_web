@@ -51,12 +51,15 @@ const API_table = {
 for (let [route, address] of Object.entries(Jump_table)) {
     // 注册跳转表
     app.get(route, (req, res) => {
+        console.log(req.query)
+        console.log(req.params)
         res.redirect(address)
     })
 }
 // 注册 路由表
 for (let [route, address] of Object.entries(Router_table)) {
     app.get(route, (req, res) => {
+        console.log(req.query)
         res.sendFile(path.join(Rounting_directory, address))
     })
 }
@@ -64,6 +67,7 @@ for (let [route, address] of Object.entries(Router_table)) {
 // 注册 API表
 for (let [route, address] of Object.entries(API_table)) {
     app.get(route, (req, res) => {
+        console.log(req.query)
         res.sendFile(path.join(ROOT_directory, address))
     })
 

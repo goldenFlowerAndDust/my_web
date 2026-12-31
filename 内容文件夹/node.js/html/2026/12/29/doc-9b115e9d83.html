@@ -14,7 +14,7 @@
 <script src="../../../../共享配置/js/paper.js?v=1798435432150" defer></script></head>
 <body class="reader-page">
 <header class="topbar">
-<a class="topbar-back" href="../../../index.html?v=83549b1ea7#all">← 目录</a>
+<a class="topbar-back" href="../../../index.html?v=6542b9e500#all">← 目录</a>
   <span class="topbar-title">Node.js 笔记</span>
   <div class="topbar-actions">
     <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
@@ -26,12 +26,12 @@
     <header class="doc-head">
       <span class="card-tag">期末</span>
       <h1>manager</h1>
-      <div class="doc-meta">数据来源：作业/期末/开始手动实操/期末题目/期末/原始代码/express_cms/routes/admin/manager.js · 创建 2026-12-29 · 更新于 2026-12-24 03:31</div>
+      <div class="doc-meta">数据来源：作业/期末/开始手动实操/期末题目/期末/原始代码/express_cms/routes/admin/manager.js · 创建 2026-12-29 · 更新于 2026-12-31 08:34</div>
     </header>
     <article class="doc"><pre class="node-sql"><code><span class="sql-keyword">const</span> <span class="sql-ident">express</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">&quot;express&quot;</span>);
 <span class="sql-keyword">const</span> <span class="sql-ident">router</span> <span class="sql-operator">=</span> <span class="sql-ident">express</span>.<span class="sql-ident">Router</span>();
 <span class="sql-keyword">const</span> <span class="sql-ident">ManagerModel</span> <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">&quot;../../model/managerModel&quot;</span>);
-<span class="sql-keyword">const</span> { <span class="sql-ident">md5</span>,<span class="sql-ident">getUnix</span> } <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">&quot;../../model/tools&quot;</span>);
+<span class="sql-keyword">const</span> {<span class="sql-ident">md5</span>, <span class="sql-ident">getUnix</span>} <span class="sql-operator">=</span> <span class="sql-function">require</span>(<span class="sql-string">&quot;../../model/tools&quot;</span>);
 
 <span class="sql-ident">router</span>.<span class="sql-keyword">get</span>(<span class="sql-string">&quot;/&quot;</span>, <span class="sql-keyword">async</span> (<span class="sql-ident">req</span>, <span class="sql-ident">res</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
 
@@ -51,43 +51,89 @@
 <span class="sql-comment"> * 添加管理员</span>
 <span class="sql-comment"> */</span>
 <span class="sql-ident">router</span>.<span class="sql-ident">post</span>(<span class="sql-string">&quot;/doAdd&quot;</span>, <span class="sql-keyword">async</span> (<span class="sql-ident">req</span>, <span class="sql-ident">res</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
-<span class="sql-comment">// 代码实现</span>
+        <span class="sql-comment">// 代码实现</span>
+        <span class="sql-keyword">const</span> <span class="sql-ident">body</span> <span class="sql-operator">=</span> <span class="sql-ident">req</span>.<span class="sql-ident">body</span>
+        <span class="sql-comment">// 先获取信息：username，password，rpassword,email,mobile</span>
+        <span class="sql-keyword">const</span> <span class="sql-ident">pick</span> <span class="sql-operator">=</span> (<span class="sql-ident">obj</span>, <span class="sql-ident">keys</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+            <span class="sql-keyword">return</span> <span class="sql-function">Object</span>.<span class="sql-ident">fromEntries</span>(<span class="sql-ident">keys</span>.<span class="sql-ident">map</span>(<span class="sql-ident">k</span> <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> [<span class="sql-ident">k</span>, <span class="sql-ident">obj</span>[<span class="sql-ident">k</span>]]))
+        }
 
-}
-  
+        <span class="sql-keyword">const</span> <span class="sql-ident">users</span> <span class="sql-operator">=</span> <span class="sql-ident">pick</span>(<span class="sql-ident">body</span>, [<span class="sql-string">'username'</span>, <span class="sql-string">'password'</span>, <span class="sql-string">'rpassword'</span>, <span class="sql-string">'email'</span>, <span class="sql-string">'mobile'</span>])
+
+        <span class="sql-keyword">const</span> <span class="sql-ident">messages</span> <span class="sql-operator">=</span> <span class="sql-keyword">await</span> {
+            <span class="sql-string">'username'</span><span class="sql-operator">:</span> [<span class="sql-string">'用户名不能为空'</span>],
+            <span class="sql-string">'password'</span><span class="sql-operator">:</span> [<span class="sql-string">'密码不能为空'</span>],
+            <span class="sql-string">'mobile'</span><span class="sql-operator">:</span> [<span class="sql-string">'电话不能为空'</span>],
+            <span class="sql-string">'email'</span><span class="sql-operator">:</span> [<span class="sql-string">'邮件不能为空'</span>],
+            <span class="sql-string">'rpassword'</span><span class="sql-operator">:</span> [<span class="sql-string">'确认密码不能为空'</span>, <span class="sql-string">'密码与确认密码不一致'</span>],
+        }
+
+        <span class="sql-keyword">for</span> (<span class="sql-keyword">const</span> [<span class="sql-ident">head</span>, <span class="sql-ident">value</span>] <span class="sql-keyword">of</span> <span class="sql-function">Object</span>.<span class="sql-ident">entries</span>(<span class="sql-ident">users</span>)) {
+            <span class="sql-keyword">if</span> (<span class="sql-operator">!</span><span class="sql-ident">value</span>) {
+                <span class="sql-ident">res</span>.<span class="sql-ident">render</span>(<span class="sql-string">'admin/public/error'</span>, {<span class="sql-ident">message</span><span class="sql-operator">:</span> <span class="sql-ident">messages</span>[<span class="sql-ident">head</span>][<span class="sql-number">0</span>], <span class="sql-ident">redirectUrl</span><span class="sql-operator">:</span> <span class="sql-string">'/admin/manager/add'</span>})
+                <span class="sql-keyword">return</span>
+            }
+        }
+
+        <span class="sql-keyword">if</span> (<span class="sql-ident">users</span>.<span class="sql-ident">password</span>.<span class="sql-ident">length</span> <span class="sql-operator">&lt;</span> <span class="sql-number">6</span> <span class="sql-operator">|</span><span class="sql-operator">|</span> <span class="sql-ident">users</span>.<span class="sql-ident">rpassword</span>.<span class="sql-ident">length</span> <span class="sql-operator">&lt;</span> <span class="sql-number">6</span>) {
+            <span class="sql-ident">res</span>.<span class="sql-ident">render</span>(<span class="sql-string">'admin/public/error'</span>, {<span class="sql-ident">message</span><span class="sql-operator">:</span> <span class="sql-string">'密码需要大于六位数'</span>, <span class="sql-ident">redirectUrl</span><span class="sql-operator">:</span> <span class="sql-string">'/admin/manager/add'</span>})
+            <span class="sql-keyword">return</span>
+        }
+
+        <span class="sql-keyword">if</span> (<span class="sql-ident">users</span>.<span class="sql-ident">password</span> <span class="sql-operator">!</span><span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-ident">users</span>.<span class="sql-ident">rpassword</span>) {
+            <span class="sql-ident">res</span>.<span class="sql-ident">render</span>(<span class="sql-string">'admin/public/error'</span>, {<span class="sql-ident">message</span><span class="sql-operator">:</span> <span class="sql-ident">messages</span>.<span class="sql-ident">rpassword</span>[<span class="sql-number">1</span>], <span class="sql-ident">redirectUrl</span><span class="sql-operator">:</span> <span class="sql-string">'/admin/manager/add'</span>})
+            <span class="sql-keyword">return</span>
+        }
+
+        <span class="sql-comment">// 开始查找user是否已经在数据库</span>
+        <span class="sql-keyword">const</span> <span class="sql-ident">exists</span> <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">ManagerModel</span>.<span class="sql-ident">findOne</span>({<span class="sql-ident">username</span><span class="sql-operator">:</span> <span class="sql-ident">users</span>.<span class="sql-ident">username</span>})
+        <span class="sql-keyword">if</span> (<span class="sql-ident">exists</span>) {
+            <span class="sql-ident">res</span>.<span class="sql-ident">render</span>(<span class="sql-string">'admin/public/error'</span>, {<span class="sql-ident">message</span><span class="sql-operator">:</span> <span class="sql-string">'当前用户已经存在，请重新添加'</span>, <span class="sql-ident">redirectUrl</span><span class="sql-operator">:</span> <span class="sql-string">'/admin/manager/add'</span>})
+            <span class="sql-keyword">return</span>
+        }
+
+        <span class="sql-keyword">const</span> <span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-keyword">new</span> <span class="sql-ident">ManagerModel</span>({
+            <span class="sql-ident">username</span><span class="sql-operator">:</span> <span class="sql-ident">users</span>.<span class="sql-ident">username</span>,
+            <span class="sql-ident">mobile</span><span class="sql-operator">:</span> <span class="sql-ident">users</span>.<span class="sql-ident">mobile</span>,
+            <span class="sql-ident">email</span><span class="sql-operator">:</span> <span class="sql-ident">users</span>.<span class="sql-ident">email</span>,
+            <span class="sql-ident">password</span><span class="sql-operator">:</span> <span class="sql-ident">md5</span>(<span class="sql-ident">users</span>.<span class="sql-ident">password</span>),
+            <span class="sql-ident">add_time</span><span class="sql-operator">:</span> <span class="sql-ident">getUnix</span>(),
+            <span class="sql-ident">status</span><span class="sql-operator">:</span> <span class="sql-ident">body</span>.<span class="sql-ident">status</span>,
+        })
+
+        <span class="sql-keyword">await</span> <span class="sql-ident">result</span>.<span class="sql-ident">save</span>()
+        <span class="sql-ident">res</span>.<span class="sql-ident">redirect</span>(<span class="sql-string">'/admin/manager'</span>)
+    }
 )
-
 
 
 <span class="sql-ident">router</span>.<span class="sql-keyword">get</span>(<span class="sql-string">&quot;/edit&quot;</span>, <span class="sql-keyword">async</span> (<span class="sql-ident">req</span>, <span class="sql-ident">res</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
 
     <span class="sql-comment">//获取要修改数据的id</span>
     <span class="sql-keyword">var</span> <span class="sql-ident">id</span> <span class="sql-operator">=</span> <span class="sql-ident">req</span>.<span class="sql-ident">query</span>.<span class="sql-ident">id</span>;
-    <span class="sql-keyword">var</span> <span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">ManagerModel</span>.<span class="sql-ident">find</span>({<span class="sql-string">&quot;_id&quot;</span><span class="sql-operator">:</span><span class="sql-ident">id</span>});
+    <span class="sql-keyword">var</span> <span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">ManagerModel</span>.<span class="sql-ident">find</span>({<span class="sql-string">&quot;_id&quot;</span><span class="sql-operator">:</span> <span class="sql-ident">id</span>});
     <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">result</span>);
-    <span class="sql-keyword">if</span> (<span class="sql-ident">result</span>.<span class="sql-ident">length</span><span class="sql-operator">&gt;</span><span class="sql-number">0</span>){
-        <span class="sql-ident">res</span>.<span class="sql-ident">render</span>(<span class="sql-string">&quot;admin/manager/edit.html&quot;</span>,{
-            <span class="sql-ident">list</span><span class="sql-operator">:</span><span class="sql-ident">result</span>[<span class="sql-number">0</span>]
+    <span class="sql-keyword">if</span> (<span class="sql-ident">result</span>.<span class="sql-ident">length</span> <span class="sql-operator">&gt;</span> <span class="sql-number">0</span>) {
+        <span class="sql-ident">res</span>.<span class="sql-ident">render</span>(<span class="sql-string">&quot;admin/manager/edit.html&quot;</span>, {
+            <span class="sql-ident">list</span><span class="sql-operator">:</span> <span class="sql-ident">result</span>[<span class="sql-number">0</span>]
         })
-    }<span class="sql-keyword">else</span>{
+    } <span class="sql-keyword">else</span> {
         <span class="sql-ident">res</span>.<span class="sql-ident">redirect</span>(<span class="sql-string">&quot;/admin/manager&quot;</span>)
     }
 
 })
 
 
-
-
 <span class="sql-ident">router</span>.<span class="sql-ident">post</span>(<span class="sql-string">&quot;/doEdit&quot;</span>, <span class="sql-keyword">async</span> (<span class="sql-ident">req</span>, <span class="sql-ident">res</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
-    
-    <span class="sql-keyword">var</span> <span class="sql-ident">id</span> <span class="sql-operator">=</span> <span class="sql-ident">req</span>.<span class="sql-ident">body</span>.<span class="sql-ident">id</span>;    
+
+    <span class="sql-keyword">var</span> <span class="sql-ident">id</span> <span class="sql-operator">=</span> <span class="sql-ident">req</span>.<span class="sql-ident">body</span>.<span class="sql-ident">id</span>;
     <span class="sql-keyword">var</span> <span class="sql-ident">password</span> <span class="sql-operator">=</span> <span class="sql-ident">req</span>.<span class="sql-ident">body</span>.<span class="sql-ident">password</span>;
     <span class="sql-keyword">var</span> <span class="sql-ident">rpassword</span> <span class="sql-operator">=</span> <span class="sql-ident">req</span>.<span class="sql-ident">body</span>.<span class="sql-ident">rpassword</span>;
     <span class="sql-keyword">var</span> <span class="sql-ident">email</span> <span class="sql-operator">=</span> <span class="sql-ident">req</span>.<span class="sql-ident">body</span>.<span class="sql-ident">email</span>;
     <span class="sql-keyword">var</span> <span class="sql-ident">mobile</span> <span class="sql-operator">=</span> <span class="sql-ident">req</span>.<span class="sql-ident">body</span>.<span class="sql-ident">mobile</span>;
     <span class="sql-keyword">var</span> <span class="sql-ident">status</span> <span class="sql-operator">=</span> <span class="sql-ident">req</span>.<span class="sql-ident">body</span>.<span class="sql-ident">status</span>;
 
-    <span class="sql-keyword">if</span> (<span class="sql-ident">password</span>.<span class="sql-ident">length</span><span class="sql-operator">&gt;</span><span class="sql-number">0</span>){ <span class="sql-comment">//修改密码</span>
+    <span class="sql-keyword">if</span> (<span class="sql-ident">password</span>.<span class="sql-ident">length</span> <span class="sql-operator">&gt;</span> <span class="sql-number">0</span>) { <span class="sql-comment">//修改密码</span>
         <span class="sql-keyword">if</span> (<span class="sql-ident">password</span>.<span class="sql-ident">length</span> <span class="sql-operator">&lt;</span> <span class="sql-number">6</span>) {
             <span class="sql-ident">res</span>.<span class="sql-ident">render</span>(<span class="sql-string">'admin/public/error'</span>, {
                 <span class="sql-ident">message</span><span class="sql-operator">:</span> <span class="sql-string">'密码长度不能小于6位'</span>,
@@ -95,35 +141,35 @@
             })
             <span class="sql-keyword">return</span>;
         }
-        <span class="sql-keyword">if</span> (<span class="sql-ident">password</span> <span class="sql-operator">!</span><span class="sql-operator">=</span> <span class="sql-ident">rpassword</span>) {
+        <span class="sql-keyword">if</span> (<span class="sql-ident">password</span> <span class="sql-operator">!</span><span class="sql-operator">=</span><span class="sql-operator">=</span> <span class="sql-ident">rpassword</span>) {
             <span class="sql-ident">res</span>.<span class="sql-ident">render</span>(<span class="sql-string">'admin/public/error'</span>, {
                 <span class="sql-ident">message</span><span class="sql-operator">:</span> <span class="sql-string">&quot;密码和确认密码不一致&quot;</span>,
                 <span class="sql-ident">redirectUrl</span><span class="sql-operator">:</span> <span class="sql-string">'/admin/manager/edit?id='</span> <span class="sql-operator">+</span> <span class="sql-ident">id</span>
             })
             <span class="sql-keyword">return</span>;
         }
-        <span class="sql-keyword">await</span> <span class="sql-ident">ManagerModel</span>.<span class="sql-ident">updateOne</span>({<span class="sql-string">&quot;_id&quot;</span><span class="sql-operator">:</span><span class="sql-ident">id</span>},  {          
+        <span class="sql-keyword">await</span> <span class="sql-ident">ManagerModel</span>.<span class="sql-ident">updateOne</span>({<span class="sql-string">&quot;_id&quot;</span><span class="sql-operator">:</span> <span class="sql-ident">id</span>}, {
             <span class="sql-string">&quot;email&quot;</span><span class="sql-operator">:</span> <span class="sql-ident">email</span>,
             <span class="sql-string">&quot;mobile&quot;</span><span class="sql-operator">:</span> <span class="sql-ident">mobile</span>,
-            <span class="sql-string">&quot;password&quot;</span><span class="sql-operator">:</span><span class="sql-ident">md5</span>(<span class="sql-ident">password</span>),
-            <span class="sql-string">&quot;status&quot;</span><span class="sql-operator">:</span><span class="sql-ident">status</span>
+            <span class="sql-string">&quot;password&quot;</span><span class="sql-operator">:</span> <span class="sql-ident">md5</span>(<span class="sql-ident">password</span>),
+            <span class="sql-string">&quot;status&quot;</span><span class="sql-operator">:</span> <span class="sql-ident">status</span>
         })
-       
-    }<span class="sql-keyword">else</span>{  <span class="sql-comment">//不修改密码，只修改其他信息</span>
 
-        <span class="sql-keyword">await</span> <span class="sql-ident">ManagerModel</span>.<span class="sql-ident">updateOne</span>({<span class="sql-string">&quot;_id&quot;</span><span class="sql-operator">:</span><span class="sql-ident">id</span>},  {          
+    } <span class="sql-keyword">else</span> {  <span class="sql-comment">//不修改密码，只修改其他信息</span>
+
+        <span class="sql-keyword">await</span> <span class="sql-ident">ManagerModel</span>.<span class="sql-ident">updateOne</span>({<span class="sql-string">&quot;_id&quot;</span><span class="sql-operator">:</span> <span class="sql-ident">id</span>}, {
             <span class="sql-string">&quot;email&quot;</span><span class="sql-operator">:</span> <span class="sql-ident">email</span>,
             <span class="sql-string">&quot;mobile&quot;</span><span class="sql-operator">:</span> <span class="sql-ident">mobile</span>,
-            <span class="sql-string">&quot;status&quot;</span><span class="sql-operator">:</span><span class="sql-ident">status</span>
+            <span class="sql-string">&quot;status&quot;</span><span class="sql-operator">:</span> <span class="sql-ident">status</span>
         })
     }
     <span class="sql-ident">res</span>.<span class="sql-ident">redirect</span>(<span class="sql-string">&quot;/admin/manager&quot;</span>)
 
 })
 
-<span class="sql-ident">router</span>.<span class="sql-keyword">get</span>(<span class="sql-string">&quot;/delete&quot;</span>, <span class="sql-keyword">async</span> (<span class="sql-ident">req</span>, <span class="sql-ident">res</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {    
+<span class="sql-ident">router</span>.<span class="sql-keyword">get</span>(<span class="sql-string">&quot;/delete&quot;</span>, <span class="sql-keyword">async</span> (<span class="sql-ident">req</span>, <span class="sql-ident">res</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
     <span class="sql-keyword">var</span> <span class="sql-ident">id</span> <span class="sql-operator">=</span> <span class="sql-ident">req</span>.<span class="sql-ident">query</span>.<span class="sql-ident">id</span>;
-    <span class="sql-keyword">var</span> <span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">ManagerModel</span>.<span class="sql-ident">deleteOne</span>({<span class="sql-string">&quot;_id&quot;</span><span class="sql-operator">:</span><span class="sql-ident">id</span>});
+    <span class="sql-keyword">var</span> <span class="sql-ident">result</span> <span class="sql-operator">=</span> <span class="sql-keyword">await</span> <span class="sql-ident">ManagerModel</span>.<span class="sql-ident">deleteOne</span>({<span class="sql-string">&quot;_id&quot;</span><span class="sql-operator">:</span> <span class="sql-ident">id</span>});
     <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">result</span>)
     <span class="sql-ident">res</span>.<span class="sql-ident">render</span>(<span class="sql-string">'admin/public/success.html'</span>, {
         <span class="sql-ident">message</span><span class="sql-operator">:</span> <span class="sql-string">&quot;删除数据成功&quot;</span>,

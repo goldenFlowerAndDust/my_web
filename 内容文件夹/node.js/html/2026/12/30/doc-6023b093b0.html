@@ -14,7 +14,7 @@
 <script src="../../../../共享配置/js/paper.js?v=1798435432150" defer></script></head>
 <body class="reader-page">
 <header class="topbar">
-<a class="topbar-back" href="../../../index.html?v=83549b1ea7#all">← 目录</a>
+<a class="topbar-back" href="../../../index.html?v=6542b9e500#all">← 目录</a>
   <span class="topbar-title">Node.js 笔记</span>
   <div class="topbar-actions">
     <a class="icon-btn" href="../../../../../自建本地网站/导航栏内容/博客/Node.js博客.html" title="返回 Node.js 博客">← 博客</a>
@@ -26,7 +26,7 @@
     <header class="doc-head">
       <span class="card-tag">期末</span>
       <h1>阶段八-代码</h1>
-      <div class="doc-meta">数据来源：作业/期末/开始手动实操/使用http模块连接/路由练习/第二次学习路由/阶段八/阶段八-代码.mjs · 创建 2026-12-30 · 更新于 2026-12-30 10:14</div>
+      <div class="doc-meta">数据来源：作业/期末/开始手动实操/使用http模块连接/路由练习/第二次学习路由/阶段八/阶段八-代码.mjs · 创建 2026-12-30 · 更新于 2026-12-31 05:14</div>
     </header>
     <article class="doc"><pre class="node-sql"><code><span class="sql-comment">// 经过前面七个阶段，关于node:http，已经学完了。</span>
 <span class="sql-comment">// 现在将所学的知识转移到express，框架。</span>
@@ -81,12 +81,15 @@
 <span class="sql-keyword">for</span> (<span class="sql-keyword">let</span> [<span class="sql-ident">route</span>, <span class="sql-ident">address</span>] <span class="sql-keyword">of</span> <span class="sql-function">Object</span>.<span class="sql-ident">entries</span>(<span class="sql-ident">Jump_table</span>)) {
     <span class="sql-comment">// 注册跳转表</span>
     <span class="sql-ident">app</span>.<span class="sql-keyword">get</span>(<span class="sql-ident">route</span>, (<span class="sql-ident">req</span>, <span class="sql-ident">res</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+        <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">req</span>.<span class="sql-ident">query</span>)
+        <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">req</span>.<span class="sql-ident">params</span>)
         <span class="sql-ident">res</span>.<span class="sql-ident">redirect</span>(<span class="sql-ident">address</span>)
     })
 }
 <span class="sql-comment">// 注册 路由表</span>
 <span class="sql-keyword">for</span> (<span class="sql-keyword">let</span> [<span class="sql-ident">route</span>, <span class="sql-ident">address</span>] <span class="sql-keyword">of</span> <span class="sql-function">Object</span>.<span class="sql-ident">entries</span>(<span class="sql-ident">Router_table</span>)) {
     <span class="sql-ident">app</span>.<span class="sql-keyword">get</span>(<span class="sql-ident">route</span>, (<span class="sql-ident">req</span>, <span class="sql-ident">res</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+        <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">req</span>.<span class="sql-ident">query</span>)
         <span class="sql-ident">res</span>.<span class="sql-ident">sendFile</span>(<span class="sql-ident">path</span>.<span class="sql-ident">join</span>(<span class="sql-ident">Rounting_directory</span>, <span class="sql-ident">address</span>))
     })
 }
@@ -94,6 +97,7 @@
 <span class="sql-comment">// 注册 API表</span>
 <span class="sql-keyword">for</span> (<span class="sql-keyword">let</span> [<span class="sql-ident">route</span>, <span class="sql-ident">address</span>] <span class="sql-keyword">of</span> <span class="sql-function">Object</span>.<span class="sql-ident">entries</span>(<span class="sql-ident">API_table</span>)) {
     <span class="sql-ident">app</span>.<span class="sql-keyword">get</span>(<span class="sql-ident">route</span>, (<span class="sql-ident">req</span>, <span class="sql-ident">res</span>) <span class="sql-operator">=</span><span class="sql-operator">&gt;</span> {
+        <span class="sql-function">console</span>.<span class="sql-ident">log</span>(<span class="sql-ident">req</span>.<span class="sql-ident">query</span>)
         <span class="sql-ident">res</span>.<span class="sql-ident">sendFile</span>(<span class="sql-ident">path</span>.<span class="sql-ident">join</span>(<span class="sql-ident">ROOT_directory</span>, <span class="sql-ident">address</span>))
     })
 
